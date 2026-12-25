@@ -7,6 +7,7 @@ import { LEDGE_TOP_Y } from '../../../comun/parque/medidas.js';
 import { pelvisGroup } from '../../../comun/avatar/esqueleto.js';
 import { dodgeTrial, findDodge, getDodgeSegment, measureLegGap, NO_DODGE } from './esquive.js';
 import { computeFrame, fr } from './cuadro.js';
+import { dibujarDescanso } from './descanso.js';
 import {
   applyDodge, blendSkatingArms, computeGrindArms, finishArms, placePelvis, placeSkates, placeSpotGuides,
   poseApproach, poseEntryJump, poseExit, poseGrind, poseTorso, rollBeforeTrick, solveLegs, syncGrindEffects,
@@ -31,6 +32,7 @@ function updateSceneFocus() {
 
 // Dibuja el momento p. Con dodgeTrial activo solo calcula piernas y mide distancias.
 export function updateSceneForProgress(p) {
+  if (state.descanso && !dodgeTrial) { isCurrentlyGrinding = false; dibujarDescanso(); return; }
   // El desvío se busca primero: la búsqueda llama a esta misma función y reutiliza los mismos datos.
   let dodge = dodgeTrial;
   if (!dodge) {

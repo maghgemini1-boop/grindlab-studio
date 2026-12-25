@@ -16,6 +16,7 @@ import './comun/parque/cajon-y-baranda.js';
 import './comun/parque/bajadas.js';
 import './comun/parque/kinks.js';
 import './comun/parque/quarters.js';
+import './comun/parque/banca.js';
 import './comun/parque/flechas.js';
 import './comun/util/mallas.js';
 import './comun/parque/union.js';

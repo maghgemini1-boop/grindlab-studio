@@ -262,7 +262,7 @@
   <div id="playback-dock">
     <div class="w-full max-w-[690px] flex flex-col items-end gap-2">
       <div class="urban-glass rounded-2xl px-3 py-2.5 w-full flex flex-col gap-2 pointer-events-auto">
-        <div class="flex items-center gap-2.5">
+        <div id="dock-tiempo" class="flex items-center gap-2.5">
           <button id="btn-play-pause" title="Reproducir / Pausar (Espacio)" class="h-8 px-3 rounded-lg bg-slate-100 text-slate-950 hover:bg-white text-xs font-bold flex items-center gap-1.5 transition">
             <svg id="svg-icon-pause" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
             <svg id="svg-icon-play" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
@@ -305,6 +305,7 @@
           </div>
           <div id="dock-tabs" class="flex items-center gap-1 ml-auto">
             <button type="button" id="btn-free-ride" aria-pressed="false" title="Líneas al azar por todo el parque (F)" class="h-8 px-2 sm:px-2.5 rounded-lg text-[11px] font-bold transition whitespace-nowrap">Free ride</button>
+            <button type="button" id="btn-descanso" aria-pressed="false" title="Sentarse en la banca (B)" class="h-8 px-2 sm:px-2.5 rounded-lg text-[11px] font-bold transition whitespace-nowrap">Descanso</button>
             <button type="button" id="btn-sheet-avatar" data-sheet="avatar" aria-expanded="false" class="sheet-btn h-8 px-2 sm:px-2.5 rounded-lg text-[11px] font-bold transition whitespace-nowrap">Avatar</button>
             <button type="button" id="btn-sheet-studio" data-sheet="estudio" aria-expanded="false" class="sheet-btn h-8 px-2 sm:px-2.5 rounded-lg text-[11px] font-bold transition whitespace-nowrap">Estudio</button>
             <button type="button" id="btn-sheet-switchup" data-sheet="switchup" aria-expanded="false" title="Encadenar trucos en una sola grindeada (U)" class="sheet-btn h-8 px-2 sm:px-2.5 rounded-lg text-[11px] font-bold transition whitespace-nowrap inline-flex items-center gap-1"><span>Switch-Up</span><span id="switchup-btn-dot" class="hidden w-1.5 h-1.5 rounded-full bg-cyan-400"></span></button>

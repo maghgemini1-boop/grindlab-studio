@@ -10,6 +10,7 @@ import { ultimoGiro } from '../motor/comunes.js';
 import { getResolvedSwitchUpItems, normalizeTransitionSpin, ultimoGiroSU } from '../motor/switchup-giros.js';
 import { prepareDodges } from '../motor/esquive.js';
 import { isCurrentlyGrinding, sparkOrigin, updateSceneForProgress } from '../motor/mover.js';
+import { pasoDescanso } from '../motor/descanso.js';
 import { activeCamKeys, updateCamera, updateCameraFreeMove } from '../../../comun/camara/camara.js';
 import { elScrubber } from '../interfaz/elementos.js';
 import { pasoFreeRide } from '../interfaz/free-ride.js';
@@ -31,13 +32,15 @@ export function animate(now) {
     reloj.ultimo = now;
     return;
   }
-  const isPaused = !state.playing || state.studyPose;
+  // El descanso es lento: también se dibuja a 30 FPS, para no gastar batería
+  const isPaused = !state.playing || state.studyPose || state.descanso;
   const isInteracting = activeCamKeys.size > 0 || now - lastInputAt < INPUT_GRACE_MS;
   // Margen de 2 ms para absorber la variación del reloj de la pantalla.
   if (isPaused && !isInteracting && now - reloj.ultimo < IDLE_FRAME_MS - 2) return;
   const dt = Math.min(0.05, (now - reloj.ultimo) / 1000);
   reloj.ultimo = now;
-  if (state.playing && !state.studyPose) {
+  if (state.descanso) pasoDescanso(dt);
+  else if (state.playing && !state.studyPose) {
     // Velocidad modulada según fase (impulso vs deslizamiento en grind)
     let phaseSpeedMult = 1.0;
     if (state.progress < 0.32) {

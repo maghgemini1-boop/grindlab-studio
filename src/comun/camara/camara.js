@@ -86,6 +86,19 @@ export function setCameraFixed(fixed) {
   syncCameraModeUI();
   showToast(fixed ? 'Cámara fija' : 'La cámara sigue al patinador');
 }
+// Copia exacta de la cámara, para dejarla tal como estaba después de un modo especial
+export function copiarCamara() {
+  const { theta, phi, radius, yOffset } = cam;
+  return { cam: { theta, phi, radius, yOffset }, pan: camPan.clone(), sigue: camFollow.clone(), fija: state.camFixed, encuadre: state.camPreset };
+}
+export function volverCamara(copia) {
+  Object.assign(cam, copia.cam);
+  camPan.copy(copia.pan);
+  camFollow.copy(copia.sigue);
+  state.camFixed = copia.fija;
+  state.camPreset = copia.encuadre;
+  syncCameraModeUI();
+}
 export function syncCameraModeUI() {
   document.querySelectorAll('.cam-mode-btn').forEach(b => {
     const active = (b.dataset.camMode === 'fixed') === state.camFixed;

@@ -35,6 +35,7 @@ Object.assign(state, {
   calibSection: 'leftFoot',
   studyPose: false,
   freeRide: false,
+  descanso: false, // sentado en la banca
   studioTab: 'truco', // 'truco' | 'pose' | 'mas'
   switchUpActive: false,
   switchUpStyle: guardado.switchUp.style,
