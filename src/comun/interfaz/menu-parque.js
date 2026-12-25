@@ -1,6 +1,8 @@
-// Menú de lluvia y luces, junto al botón del ojo. Lo elegido queda guardado en el navegador.
+// Menú de lluvia, luces y vista, junto al botón del ojo. Lo elegido queda guardado en el navegador.
 import { applyQuality } from '../base/calidad.js';
+import { applyCameraPreset } from '../camara/camara.js';
 import { ponerLluvia } from '../efectos/clima.js';
+import { state } from '../estado/estado.js';
 import { ambiente, AMBIENTES, ponerAmbiente } from '../parque/ambientes.js';
 
 const CLAVE = 'grindlab_parque';
@@ -20,9 +22,11 @@ function leer() {
 export function conectarMenuParque() {
   const menu = document.getElementById('menu-parque'), boton = document.getElementById('btn-parque');
   const lluvia = document.getElementById('btn-lluvia'), opciones = document.getElementById('opciones-luces');
+  const vista = document.getElementById('btn-vista-ciudad');
 
   const mostrar = () => {
     lluvia.setAttribute('aria-checked', String(parque.lluvia));
+    vista.setAttribute('aria-checked', String(state.camPreset === 'ciudad'));
     opciones.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.luces === parque.luces)));
   };
   const aplicar = () => {
@@ -33,6 +37,7 @@ export function conectarMenuParque() {
   const abrir = si => {
     if (si) { // justo debajo de la ficha
       const ficha = document.querySelector('#trick-info-hud > div').getBoundingClientRect(), b = boton.getBoundingClientRect();
+      mostrar();
       menu.classList.remove('hidden');
       const alto = menu.offsetHeight, ancho = menu.offsetWidth;
       const cabe = b.bottom + 8 + alto <= window.innerHeight - 8;
@@ -54,6 +59,8 @@ export function conectarMenuParque() {
     opciones.appendChild(b);
   });
   lluvia.addEventListener('click', () => { parque.lluvia = !parque.lluvia; aplicar(); guardar(); });
+  // La vista no se guarda: la página siempre abre con la cámara normal. Se cierra el menú para poder verla.
+  vista.addEventListener('click', () => { applyCameraPreset(state.camPreset === 'ciudad' ? '34' : 'ciudad'); abrir(false); });
   boton.addEventListener('click', () => abrir(!abierto()));
   document.addEventListener('pointerdown', e => { if (abierto() && !menu.contains(e.target) && !boton.contains(e.target)) abrir(false); });
   // Escape cierra primero este menú; cualquier otra tecla sigue su curso

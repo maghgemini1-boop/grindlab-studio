@@ -342,3 +342,6 @@ body.hud-oculto #btn-parque { display: none; }
   #trick-info-hud > div > :first-child { column-gap: 2px; }
   #hud-brand-badge { margin-right: 0; letter-spacing: 0.04em; }
 }
+/* Página pública: "Guardado" solo le sirve a quien edita; los botones quedan a la derecha */
+body.is-readonly #hud-calib-badge { display: none; }
+body.is-readonly #btn-toggle-hud-info { margin-left: auto; }
