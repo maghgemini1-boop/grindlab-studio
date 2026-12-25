@@ -20,16 +20,18 @@ export function conectarReproduccion() {
     updatePlayUI();
     updateSceneForProgress(state.progress);
   });
-  document.querySelectorAll('.speed-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.speed = parseFloat(btn.dataset.speed);
-      document.querySelectorAll('.speed-btn').forEach(b => {
-        const act = parseFloat(b.dataset.speed) === state.speed;
-        b.className = 'speed-btn h-7 px-2 rounded-md text-[10.5px] transition ' +
-          (act ? 'font-bold bg-white/15 text-white' : 'font-medium text-slate-400 hover:text-white');
-      });
-    });
-  });
+  // Velocidad: de 0.25x a 2x; el número vuelve a 1x
+  const velocidad = document.getElementById('sl-velocidad'), numero = document.getElementById('btn-velocidad');
+  const ponerVelocidad = v => {
+    state.speed = v;
+    velocidad.value = v;
+    numero.textContent = `${v}x`;
+    velocidad.setAttribute('aria-valuetext', `${v}x`);
+  };
+  velocidad.addEventListener('input', () => ponerVelocidad(parseFloat(velocidad.value)));
+  numero.addEventListener('click', () => { ponerVelocidad(1); numero.blur(); });
+  // Suelta el foco al terminar, para que las flechas vuelvan a mover la cámara
+  velocidad.addEventListener('pointerup', () => velocidad.blur());
   document.querySelectorAll('.cam-mode-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const fixed = btn.dataset.camMode === 'fixed';

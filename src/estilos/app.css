@@ -230,7 +230,6 @@ body.panel-open #quick-obstacle-bar {
   /* Lista de trucos: la dificultad vuelve a ser una etiqueta; lápiz y papelera, más anchos */
   #trick-picker-list button[title^="Clic para cambiar"] { min-height: 26px; }
   #trick-picker-list button[title^="Editar nombre"], #trick-picker-list button[title^="Quitar truco"], #trick-picker-list button[title^="Eliminar"] { min-width: 34px; }
-  #playback-dock .speed-btn { min-width: 36px; }
   #btn-toggle-hud-info { width: 36px; height: 36px; margin: -6px -8px -6px 0; }
 
   /* Deslizadores: riel más grueso, perilla grande y 36 px de alto para tocar */
@@ -353,3 +352,8 @@ body.is-readonly #hud-calib-badge { display: none; }
 body.free-ride #switchup-scrubber-ticks { display: none; }
 body.free-ride #switchup-btn-dot { display: none; }
 @media (max-width: 374px) { #dock-tabs > button { padding: 0 4px; font-size: 12px; } }
+
+/* Velocidad de reproducción */
+#sl-velocidad { width: 104px; }
+@media (pointer: coarse) { #control-velocidad { height: 40px; } #sl-velocidad { width: 88px; } }
+@media (max-width: 374px) { #sl-velocidad { width: 74px; } #control-velocidad { padding: 0 6px; gap: 4px; } #btn-velocidad { min-width: 34px; } }

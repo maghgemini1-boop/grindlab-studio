@@ -84,7 +84,8 @@ function mostrarEstado() {
 // Lo llama el bucle en cada cuadro que avanza
 export function pasoFreeRide() {
   if (!state.freeRide) return;
-  prepararProxima(state.progress > 0.8 ? MS_APURADO : MS_POR_CUADRO);
+  // Más rápido = menos tiempo para calcular la próxima línea
+  prepararProxima((state.progress > 0.8 ? MS_APURADO : MS_POR_CUADRO) * Math.max(1, state.speed));
   if (state.progress >= FIN) {
     // Si el equipo no alcanzó a calcular la próxima, se repite esta desde otro ángulo
     if (proxima && proxima.lista) { const { linea } = proxima; proxima = null; ponerLinea(linea); }
