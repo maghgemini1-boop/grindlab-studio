@@ -183,6 +183,11 @@ export function findDodge(segment, pStart, pEnd) {
   while (!r.done) r = job.next();
   return r.value;
 }
+// Igual que findDodge, pero por partes: quien lo usa decide cuánto avanza en cada cuadro
+export function* planDodge(segment, pStart, pEnd) {
+  const key = dodgeKey(segment, pStart, pEnd);
+  return dodgeCache.get(key) || (yield* searchDodge(key, segment, pStart, pEnd));
+}
 // Adelanta el cálculo de los próximos saltos mientras se reproduce, unos milisegundos por cuadro.
 let dodgeJob = null;
 export function prepareDodges(budgetMs) {
@@ -209,7 +214,7 @@ export const MOTION_LIMITS = { skates: 0.09, legs: 0.06, knee: 0.15 };
 const FINE_LIMITS = { skates: 0.095, legs: 0.064, knee: 0.14 };
 // Nota de un desvío ya planificado: 0 = limpio según esos límites.
 const _prevL = new THREE.Vector3(), _prevR = new THREE.Vector3(), _velL = new THREE.Vector3(), _velR = new THREE.Vector3(), _step = new THREE.Vector3();
-function rateDodge(dodge, pStart, pEnd, limits) {
+export function rateDodge(dodge, pStart, pEnd, limits) {
   let skates = 9, legs = 9, jerk = 0, n = 0;
   for (let p = pStart + 1e-4; p < pEnd; p += 0.004, n++) {
     const g = probeLegGap(p, dodge);

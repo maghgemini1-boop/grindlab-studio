@@ -17,6 +17,7 @@ import './motor/esquive.js';
 import './motor/cuadro.js';
 import './motor/pasos.js';
 import './motor/mover.js';
+import './motor/free-ride.js';
 import './interfaz/elementos.js';
 import './interfaz/acciones-truco.js';
 import './interfaz/categorias.js';
@@ -39,6 +40,7 @@ import { conectarDeshacer } from './interfaz/deshacer.js';
 import { conectarRespaldos } from './interfaz/respaldos.js';
 import './interfaz/aviso-choque.js';
 import { conectarRevision } from './interfaz/revision.js';
+import { conectarFreeRide } from './interfaz/free-ride.js';
 import './interfaz/solo-lectura.js';
 import { conectarBucle } from './base/bucle.js';
 import { init } from './base/inicio.js';
@@ -57,6 +59,7 @@ export function iniciarPatinAgresivo() {
   conectarDeshacer();
   conectarRespaldos();
   conectarRevision();
+  conectarFreeRide();
   conectarBucle();
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

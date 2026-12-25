@@ -12,6 +12,7 @@ import { prepareDodges } from '../motor/esquive.js';
 import { isCurrentlyGrinding, sparkOrigin, updateSceneForProgress } from '../motor/mover.js';
 import { activeCamKeys, updateCamera, updateCameraFreeMove } from '../../../comun/camara/camara.js';
 import { elScrubber } from '../interfaz/elementos.js';
+import { pasoFreeRide } from '../interfaz/free-ride.js';
 import { updatePoseWarning } from '../interfaz/aviso-choque.js';
 
 export const reloj = {
@@ -67,6 +68,7 @@ export function animate(now) {
 
     prepareDodges(3);
     state.progress += dt * 0.175 * state.speed * phaseSpeedMult;
+    pasoFreeRide();
     if (state.progress > 1) state.progress -= 1;
     elScrubber.value = Math.round(state.progress * 1000);
     updateSceneForProgress(state.progress);

@@ -36,6 +36,7 @@
         <span id="hud-calib-badge" class="ml-auto text-[9px] font-mono-tech uppercase text-slate-400">
           Calibrado
         </span>
+        <span id="hud-botones" class="flex items-center gap-1 ml-auto">
         <button type="button" id="btn-toggle-hud-info" title="Mostrar u ocultar detalles del truco" aria-expanded="true"
           class="w-6 h-6 rounded-lg bg-white/5 hover:bg-white/15 text-slate-400 hover:text-white flex items-center justify-center transition">
           <svg id="hud-info-chevron" class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
@@ -50,6 +51,7 @@
           class="w-6 h-6 rounded-lg bg-white/5 hover:bg-white/15 text-slate-400 hover:text-white flex items-center justify-center transition">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="raya" d="M4 4l16 16"/></svg>
         </button>
+        </span>
       </div>
 
       <!-- Nombre del truco y subtítulo -->
@@ -279,11 +281,10 @@
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div id="dock-view-controls" class="flex flex-wrap items-center gap-2">
-          <div class="flex items-center gap-0.5 bg-black/45 p-0.5 rounded-lg border border-white/5 font-mono-tech">
-          <button data-speed="0.25" class="speed-btn h-7 px-2 rounded-md text-[10.5px] font-medium text-slate-400 hover:text-white transition">0.25x</button>
-          <button data-speed="0.5" class="speed-btn h-7 px-2 rounded-md text-[10.5px] font-medium text-slate-400 hover:text-white transition">0.5x</button>
-          <button data-speed="1" class="speed-btn h-7 px-2 rounded-md text-[10.5px] font-bold bg-white/15 text-white transition">1x</button>
-        </div>
+          <div id="control-velocidad" class="flex items-center gap-2 bg-black/45 px-2 h-8 rounded-lg border border-white/5">
+            <input id="sl-velocidad" type="range" min="0.25" max="2" step="0.25" value="1" class="scrubber" aria-label="Velocidad de reproducción" aria-valuetext="1x" title="Velocidad de reproducción" />
+            <button type="button" id="btn-velocidad" title="Volver a 1x" class="w-9 text-right font-mono-tech text-[11px] font-bold text-white">1x</button>
+          </div>
           <div class="flex items-center gap-0.5 bg-black/45 p-0.5 rounded-lg border border-white/5" role="group" aria-label="Cámara">
             <svg class="w-3.5 h-3.5 mx-1 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
             <button type="button" data-cam-mode="follow" title="La cámara sigue al patinador (C). Toca otra vez para recentrar" class="cam-mode-btn h-7 px-2 rounded-md text-[10.5px] transition">Seguir</button>
@@ -292,6 +293,7 @@
           <button type="button" id="btn-quality" class="h-8 px-2 rounded-lg border text-[10.5px] font-bold transition">HD</button>
           </div>
           <div id="dock-tabs" class="flex items-center gap-1 ml-auto">
+            <button type="button" id="btn-free-ride" aria-pressed="false" title="Líneas al azar por todo el parque (F)" class="h-8 px-2 sm:px-2.5 rounded-lg text-[11px] font-bold transition whitespace-nowrap">Free ride</button>
             <button type="button" id="btn-sheet-avatar" data-sheet="avatar" aria-expanded="false" class="sheet-btn h-8 px-2 sm:px-2.5 rounded-lg text-[11px] font-bold transition whitespace-nowrap">Avatar</button>
             <button type="button" id="btn-sheet-studio" data-sheet="estudio" aria-expanded="false" class="sheet-btn h-8 px-2 sm:px-2.5 rounded-lg text-[11px] font-bold transition whitespace-nowrap">Estudio</button>
             <button type="button" id="btn-sheet-switchup" data-sheet="switchup" aria-expanded="false" title="Encadenar trucos en una sola grindeada (U)" class="sheet-btn h-8 px-2 sm:px-2.5 rounded-lg text-[11px] font-bold transition whitespace-nowrap inline-flex items-center gap-1"><span>Switch-Up</span><span id="switchup-btn-dot" class="hidden w-1.5 h-1.5 rounded-full bg-cyan-400"></span></button>

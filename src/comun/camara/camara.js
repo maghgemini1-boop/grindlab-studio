@@ -64,6 +64,13 @@ export function applyCameraPreset(preset) {
 
   centerCameraOnSkater();
 }
+// Corte directo a una toma. Con cámara fija, queda como un trípode apuntando al centro del spot.
+export function encuadrar({ theta, phi, radius, yOffset }, centro = null) {
+  Object.assign(cam, { theta, phi, radius, yOffset });
+  camPan.set(0, 0, 0);
+  if (state.camFixed && centro) camFollow.set(centro.x, centro.y + yOffset, centro.z);
+  else camFollow.set(sceneFocus.x, Math.max(0.32, sceneFocus.y + yOffset), sceneFocus.z);
+}
 // Con cámara fija, los encuadres y el recentrado la llevan al patinador y la dejan ahí.
 function centerCameraOnSkater() {
   if (state.camFixed) camFollow.set(sceneFocus.x, Math.max(0.32, sceneFocus.y + cam.yOffset), sceneFocus.z);

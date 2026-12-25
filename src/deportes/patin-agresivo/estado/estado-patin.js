@@ -34,6 +34,7 @@ Object.assign(state, {
   legCollision: true,
   calibSection: 'leftFoot',
   studyPose: false,
+  freeRide: false,
   studioTab: 'truco', // 'truco' | 'pose' | 'mas'
   switchUpActive: false,
   switchUpStyle: guardado.switchUp.style,
@@ -71,5 +72,6 @@ export function serializeSwitchUpConfig() {
   };
 }
 export function saveSwitchUpConfig() {
+  if (state.freeRide) return true; // las líneas al azar no reemplazan tu secuencia
   return writeStorageRecord(SWITCHUP_STORAGE_KEY, serializeSwitchUpConfig(), 'la secuencia Switch-Up');
 }

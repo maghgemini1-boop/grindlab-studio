@@ -230,7 +230,6 @@ body.panel-open #quick-obstacle-bar {
   /* Lista de trucos: la dificultad vuelve a ser una etiqueta; lápiz y papelera, más anchos */
   #trick-picker-list button[title^="Clic para cambiar"] { min-height: 26px; }
   #trick-picker-list button[title^="Editar nombre"], #trick-picker-list button[title^="Quitar truco"], #trick-picker-list button[title^="Eliminar"] { min-width: 34px; }
-  #playback-dock .speed-btn { min-width: 36px; }
   #btn-toggle-hud-info { width: 36px; height: 36px; margin: -6px -8px -6px 0; }
 
   /* Deslizadores: riel más grueso, perilla grande y 36 px de alto para tocar */
@@ -281,6 +280,7 @@ body.panel-open #quick-obstacle-bar {
   #trick-info-hud { width: auto; max-width: calc(100vw - 160px); }
   #trick-info-hud > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 4px; padding: 0 2px 0 12px; min-height: 40px; border-radius: 12px; }
   #trick-info-hud > div > :first-child { grid-column: 2; grid-row: 1; flex-wrap: nowrap; gap: 0; }
+  #hud-botones { gap: 0; }
   #hud-trick-title { grid-column: 1; grid-row: 1; margin: 0; font-size: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #hud-family-badge, #hud-calib-badge, #trick-info-hud #hud-trick-subtitle, body.is-readonly #hud-brand-badge { display: none; }
   #trick-info-hud #btn-toggle-hud-info, #trick-info-hud #btn-hud, #trick-info-hud #btn-parque { width: 32px; height: 36px; margin: 0; background: none; }
@@ -344,4 +344,16 @@ body.hud-oculto #btn-parque { display: none; }
 }
 /* Página pública: "Guardado" solo le sirve a quien edita; los botones quedan a la derecha */
 body.is-readonly #hud-calib-badge { display: none; }
-body.is-readonly #btn-toggle-hud-info { margin-left: auto; }
+
+/* Free ride */
+#btn-free-ride { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #cbd5e1; }
+#btn-free-ride:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
+#btn-free-ride[aria-pressed="true"] { background: #f59e0b; border-color: #f59e0b; color: #020617; }
+body.free-ride #switchup-scrubber-ticks { display: none; }
+body.free-ride #switchup-btn-dot { display: none; }
+@media (max-width: 374px) { #dock-tabs > button { padding: 0 4px; font-size: 12px; } }
+
+/* Velocidad de reproducción */
+#sl-velocidad { width: 104px; }
+@media (pointer: coarse) { #control-velocidad { height: 40px; } #sl-velocidad { width: 88px; } }
+@media (max-width: 374px) { #sl-velocidad { width: 74px; } #control-velocidad { padding: 0 6px; gap: 4px; } #btn-velocidad { min-width: 34px; } }
