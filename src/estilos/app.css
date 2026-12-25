@@ -283,13 +283,18 @@ body.panel-open #quick-obstacle-bar {
   #trick-info-hud > div > :first-child { grid-column: 2; grid-row: 1; flex-wrap: nowrap; }
   #hud-trick-title { grid-column: 1; grid-row: 1; margin: 0; font-size: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #hud-family-badge, #hud-calib-badge, #trick-info-hud #hud-trick-subtitle, body.is-readonly #hud-brand-badge { display: none; }
-  #trick-info-hud #btn-toggle-hud-info { width: 36px; height: 36px; margin: 0; background: none; }
+  #trick-info-hud #btn-toggle-hud-info, #trick-info-hud #btn-hud { width: 36px; height: 36px; margin: 0; background: none; }
+  #trick-info-hud #btn-hud { margin-left: -4px; }
+  /* La dificultad se ve al abrir la ficha: así cabe más del nombre */
+  #trick-info-hud:has(#btn-toggle-hud-info[aria-expanded="false"]) #hud-diff-badge, body.panel-open #btn-hud { display: none; }
 
   /* Ficha abierta: ocupa a lo más la mitad del alto y se desplaza por dentro */
   #trick-info-hud:has(#btn-toggle-hud-info[aria-expanded="true"]) { width: 300px; max-width: calc(100vw - 24px); z-index: 31; }
   #hud-details-body { grid-column: 1 / -1; margin: 0; padding: 10px 8px 12px 0; max-height: min(46vh, 300px); overflow-y: auto; }
   #hud-details-body .overflow-y-auto { max-height: none; }
   #trick-note { line-height: 1.45; }
+
+  body.hud-oculto #trick-info-hud { max-width: calc(100vw - 24px); }
 
   /* Spot: un botón que despliega las seis opciones */
   #btn-spot { display: inline-flex; }
@@ -308,3 +313,12 @@ body.panel-open #quick-obstacle-bar {
   body:has(#btn-toggle-hud-info[aria-expanded="true"]):not(.panel-open) #quick-obstacle-bar { visibility: hidden; }
 }
 @media (pointer: coarse) and (max-width: 374px) { #dock-view-controls svg { display: none; } }
+
+/* Controles ocultos: queda la escena y la ficha del truco (botón del ojo o tecla H) */
+#playback-dock { transition: right 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, visibility 0.2s; }
+body.hud-oculto #playback-dock, body.hud-oculto #quick-obstacle-bar, body.hud-oculto #side-panel { opacity: 0; visibility: hidden; pointer-events: none; }
+#btn-hud .raya { display: none; }
+body.hud-oculto #btn-hud .raya { display: inline; }
+body.hud-oculto #btn-hud { color: #fcd34d; }
+@media (pointer: coarse) and (min-width: 768px) { #btn-hud { width: 36px; height: 36px; margin: -6px -8px -6px 0; } }
+

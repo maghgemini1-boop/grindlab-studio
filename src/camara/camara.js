@@ -85,6 +85,21 @@ export function syncCameraModeUI() {
   });
 }
 
+/* Encuadre según la pantalla (lo calcula interfaz/paneles.js):
+   lejos = cuánto se aleja la cámara; sube = píxeles que sube la imagen para que los controles no tapen al patinador. */
+export const encuadre = { lejos: 1, sube: 0 };
+let subeActual = 0;
+// De cerca (rostro, pies) se aleja menos, para que el acercamiento siga sirviendo
+const distancia = () => cam.radius * (1 + (encuadre.lejos - 1) * THREE.MathUtils.clamp((cam.radius - 0.8) / 1.6, 0, 1));
+function aplicarSubida(dt) {
+  if (!encuadre.sube && !subeActual) return;
+  subeActual += (encuadre.sube - subeActual) * (1 - Math.pow(0.86, dt * 60));
+  if (Math.abs(encuadre.sube - subeActual) < 0.5) subeActual = encuadre.sube;
+  const w = window.innerWidth, h = window.innerHeight;
+  if (subeActual) camera.setViewOffset(w, h, 0, subeActual, w, h);
+  else camera.clearViewOffset();
+}
+
 const _camDesired = new THREE.Vector3();
 export function updateCamera(dt = 1 / 60) {
   _camDesired.set(sceneFocus.x, Math.max(0.32, sceneFocus.y + cam.yOffset), sceneFocus.z);
@@ -93,11 +108,12 @@ export function updateCamera(dt = 1 / 60) {
   else if (camFollow.distanceTo(_camDesired) > 5.5) camFollow.copy(_camDesired);
   else camFollow.lerp(_camDesired, 1 - Math.pow(0.86, dt * 60)); // misma velocidad a 60 y 120 Hz
   cam.target.copy(camFollow).add(camPan);
-  const sinPhi = Math.sin(cam.phi);
+  aplicarSubida(dt);
+  const sinPhi = Math.sin(cam.phi), radio = distancia();
   camera.position.set(
-    cam.target.x + cam.radius * sinPhi * Math.sin(cam.theta),
-    Math.max(0.18, cam.target.y + cam.radius * Math.cos(cam.phi)),
-    cam.target.z + cam.radius * sinPhi * Math.cos(cam.theta)
+    cam.target.x + radio * sinPhi * Math.sin(cam.theta),
+    Math.max(0.18, cam.target.y + radio * Math.cos(cam.phi)),
+    cam.target.z + radio * sinPhi * Math.cos(cam.theta)
   );
   camera.lookAt(cam.target);
 }
