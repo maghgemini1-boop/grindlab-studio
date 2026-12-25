@@ -4,6 +4,7 @@ import './comun/base/arranque.js';
 import './comun/base/deporte.js';
 import './comun/interfaz/avisos.js';
 import './comun/avatar/opciones.js';
+import './comun/avatar/guardados.js';
 import './comun/estado/almacen.js';
 import './comun/estado/estado.js';
 import './comun/parque/medidas.js';

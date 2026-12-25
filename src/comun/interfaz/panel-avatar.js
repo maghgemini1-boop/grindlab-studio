@@ -1,10 +1,12 @@
 // Panel Avatar
 import { deporte } from '../base/deporte.js';
 import {
-  AVATAR_OPTIONS, AVATAR_VALID, DEFAULT_AVATAR, DEFAULT_SKATE_COLORS, normalizeHexColor, SKATE_COLOR_PARTS,
+  AVATAR_OPTIONS, DEFAULT_AVATAR, DEFAULT_SKATE_COLORS, normalizeHexColor, SKATE_COLOR_PARTS,
   SKATE_SWATCH_LABELS
 } from '../avatar/opciones.js';
+import { avatarAlAzar } from '../avatar/guardados.js';
 import { showToast } from './avisos.js';
+import { conectarMisAvatares, pintarAvatares } from './mis-avatares.js';
 import { saveAvatarConfig, state } from '../estado/estado.js';
 import { applyAvatarThemeMaterials, rebuildAvatar } from '../avatar/armado.js';
 import { applyCameraPreset } from '../camara/camara.js';
@@ -123,6 +125,7 @@ function setAvatarTab(tab) {
 }
 
 export function syncAvatarUI() {
+  pintarAvatares();
   const av = state.avatar;
   document.querySelectorAll('.avatar-opt-btn').forEach(btn => {
     const prop = btn.dataset.avatarProp;
@@ -171,10 +174,15 @@ function applyAvatarChange() {
   syncAvatarUI();
   deporte.dibujar(state.progress);
 }
+export function usarAvatar(avatar) {
+  state.avatar = avatar;
+  applyAvatarChange();
+}
 
 export function conectarPanelAvatar() {
   renderAvatarOptions();
   setAvatarTab(avatarTab);
+  conectarMisAvatares(usarAvatar);
   document.querySelectorAll('.avatar-tab-btn').forEach(b => b.addEventListener('click', () => setAvatarTab(b.dataset.avatarTab)));
   document.getElementById('btn-avatar-face').addEventListener('click', () => applyCameraPreset('face'));
 
@@ -221,18 +229,7 @@ export function conectarPanelAvatar() {
   });
 
   document.getElementById('btn-avatar-random').addEventListener('click', () => {
-    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-    Object.keys(AVATAR_VALID).forEach(k => {
-      if (k === 'gender') return; // Mantiene el género seleccionado
-      state.avatar[k] = pick(AVATAR_VALID[k]);
-      // Accesorios: que no salgan todos a la vez y se alcance a ver la cara
-      if (['mask', 'glasses', 'headwear', 'faceDetail'].includes(k) && Math.random() < 0.55) state.avatar[k] = 'none';
-    });
-    SKATE_COLOR_PARTS.forEach(part => {
-      state.avatar[part.prop] = pick(part.presets);
-    });
-    if (state.avatar.gender === 'female') state.avatar.facialHair = 'none';
-    state.avatar.hoodUp = (state.avatar.outerTop === 'parka' || state.avatar.outerTop === 'hoodie') ? (Math.random() < 0.35) : false;
+    state.avatar = avatarAlAzar(state.avatar.gender); // mantiene el género seleccionado
     applyAvatarChange();
     showToast('Estilo de avatar aleatorio aplicado');
   });

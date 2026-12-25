@@ -357,3 +357,22 @@ body.free-ride #switchup-btn-dot { display: none; }
 #sl-velocidad { width: 104px; }
 @media (pointer: coarse) { #control-velocidad { height: 40px; } #sl-velocidad { width: 88px; } }
 @media (max-width: 374px) { #sl-velocidad { width: 74px; } #control-velocidad { padding: 0 6px; gap: 4px; } #btn-velocidad { min-width: 34px; } }
+
+/* Avatar en el Free ride */
+#free-ride-avatar { display: none; }
+body.free-ride #free-ride-avatar { display: flex; }
+.fr-avatar-btn { color: #94a3b8; font-weight: 500; white-space: nowrap; }
+.fr-avatar-btn:hover { color: #fff; }
+.fr-avatar-btn[aria-pressed="true"] { background: rgba(255, 255, 255, 0.15); color: #fff; font-weight: 700; }
+@media (max-width: 374px) { #free-ride-avatar > span { display: none; } }
+
+/* "Ajustar este truco": solo en Estudio y con el Free ride en pausa */
+#btn-ajustar-truco { display: none; white-space: nowrap; }
+body.free-ride.en-pausa:not(.is-readonly) #btn-ajustar-truco { display: block; }
+body.free-ride.en-pausa:not(.is-readonly) #btn-fr-guardar { margin-left: 0; }
+/* En celular la fila es angosta: en pausa, los botones toman el lugar de las opciones de avatar */
+@media (max-width: 639px) {
+  body.free-ride.en-pausa:not(.is-readonly) #free-ride-avatar > span, body.free-ride.en-pausa:not(.is-readonly) #free-ride-avatar > div { display: none; }
+  body.free-ride.en-pausa:not(.is-readonly) #btn-ajustar-truco { flex: 1; }
+}
+@media (pointer: coarse) { #free-ride-avatar { min-height: 46px; } } /* la barra no cambia de alto al pausar */

@@ -38,6 +38,7 @@ export function updatePlayUI() {
   document.getElementById('svg-icon-pause').classList.toggle('hidden', !isPlaying);
   document.getElementById('svg-icon-play').classList.toggle('hidden', isPlaying);
   document.getElementById('label-play-pause').textContent = isPlaying ? 'Pausar' : 'Reproducir';
+  document.body.classList.toggle('en-pausa', !isPlaying);
 }
 
 // Mapea superficies detalladas de fábrica (groves/negative) a las 3 opciones simples de la UI

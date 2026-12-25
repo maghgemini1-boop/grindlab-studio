@@ -70,7 +70,7 @@ function syncStudioTabs() {
       (active ? 'bg-amber-500 text-slate-950' : 'bg-white/5 text-slate-300 hover:text-white');
   });
 }
-function setStudioTab(tab) {
+export function setStudioTab(tab) {
   if (state.studioTab === tab) return;
   state.studioTab = tab;
   if (state.pickerOpen) {

@@ -6,9 +6,10 @@ import { showToast } from '../../../comun/interfaz/avisos.js';
 import { armarLinea, datosToma, elegirToma, revisarLinea } from '../motor/free-ride.js';
 import { updateSceneForProgress } from '../motor/mover.js';
 import { updatePlayUI } from './calibrador.js';
-import { setSheet } from './paneles.js';
+import { setSheet, updatePanelVisibility } from './paneles.js';
 import { MOTION_KEYS, withTemporaryState } from './revision.js';
 import { syncUI } from './sincronizar.js';
+import { cambiarAvatarDeLinea, conectarFreeRideAvatar, devolverAvatar, mostrarModo } from './free-ride-avatar.js';
 import { fichaSU } from './switchup-ficha.js';
 
 const INICIO = 0.05, FIN = 0.975, CORTE_TRUCO = 0.29; // momentos de la vuelta: entra rodando, corte antes de saltar
@@ -26,6 +27,7 @@ function ponerLinea(linea) {
   Object.assign(state, linea, { progress: INICIO });
   corteHecho = Math.random() < 0.4; // algunas líneas van en una sola toma
   fichaSU.clave = '';
+  cambiarAvatarDeLinea();
   syncUI();
   updateSceneForProgress(state.progress);
   ponerCamara(elegirToma('inicio', toma));
@@ -64,6 +66,7 @@ export function iniciarFreeRide() {
 }
 export function pararFreeRide() {
   if (!state.freeRide) return;
+  devolverAvatar();
   setCameraFixed(antes.estado.camFixed);
   Object.assign(state, antes.estado, { freeRide: false });
   proxima = null;
@@ -79,6 +82,8 @@ export function pararFreeRide() {
 function mostrarEstado() {
   document.body.classList.toggle('free-ride', state.freeRide);
   document.getElementById('btn-free-ride').setAttribute('aria-pressed', String(state.freeRide));
+  mostrarModo();
+  updatePanelVisibility(); // la barra de abajo cambia de alto
 }
 
 // Lo llama el bucle en cada cuadro que avanza
@@ -97,6 +102,7 @@ export function pasoFreeRide() {
 }
 
 export function conectarFreeRide() {
+  conectarFreeRideAvatar();
   document.getElementById('btn-free-ride').addEventListener('click', e => {
     if (state.freeRide) pararFreeRide(); else iniciarFreeRide();
     e.currentTarget.blur();
