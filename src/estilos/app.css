@@ -1,0 +1,310 @@
+:root {
+  color-scheme: dark;
+  --bg-asphalt: #090b10;
+  --glass-bg: rgba(13, 16, 23, 0.94);
+  --glass-border: rgba(255, 255, 255, 0.085);
+  --glass-specular: rgba(255, 255, 255, 0.08);
+  --accent-sodium: #f59e0b;
+  --panel-w: 360px;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-asphalt);
+  color: #e2e8f0;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+.font-display { font-family: 'Barlow Condensed', sans-serif; }
+.font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+
+#viewport-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+/* Superficie glassmorphism nocturna con borde especular superior */
+.urban-glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-specular), 0 22px 48px rgba(0, 0, 0, 0.58);
+}
+
+/* Fix de solapamiento en laptops (>= 1024px) */
+#playback-dock {
+  position: fixed;
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  transition: right 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 1024px) {
+  body.panel-open #playback-dock {
+    right: calc(var(--panel-w) + 24px);
+  }
+  body.panel-closed #playback-dock {
+    right: 12px;
+  }
+}
+
+body.low-quality .backdrop-blur-sm { backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* Scrubber de precisión */
+input[type="range"].scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"].scrubber::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.22);
+}
+input[type="range"].scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 13px;
+  width: 13px;
+  border-radius: 9999px;
+  background: var(--accent-sodium);
+  border: 2px solid #090b10;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.72);
+  margin-top: -4.5px;
+  transition: transform 0.12s ease;
+}
+input[type="range"].scrubber:hover::-webkit-slider-thumb {
+  transform: scale(1.16);
+}
+input[type="range"].scrubber::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.22);
+}
+input[type="range"].scrubber::-moz-range-thumb {
+  height: 13px;
+  width: 13px;
+  border-radius: 9999px;
+  background: var(--accent-sodium);
+  border: 2px solid #090b10;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.72);
+}
+
+/* Scrollbar sutil */
+.dark-scroll::-webkit-scrollbar { width: 5px; }
+.dark-scroll::-webkit-scrollbar-track { background: transparent; }
+.dark-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 9999px;
+}
+
+/* Transición fluida del panel lateral */
+#side-panel {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+.panel-collapsed-desktop {
+  transform: translateX(calc(100% + 24px));
+  opacity: 0;
+  pointer-events: none;
+}
+.panel-collapsed-mobile {
+  transform: translateY(calc(100% + 24px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Zonas clickeables del SVG de suela */
+.sole-zone {
+  cursor: pointer;
+  transition: fill-opacity 0.16s ease, filter 0.16s ease, stroke-width 0.16s ease;
+}
+.sole-zone:hover {
+  fill-opacity: 0.72 !important;
+}
+.sole-zone.is-active {
+  fill-opacity: 0.94 !important;
+  filter: drop-shadow(0 0 6px currentColor);
+  stroke-width: 2.6;
+}
+
+/* Acordeones del calibrador */
+details.calib-accordion > summary {
+  list-style: none;
+  cursor: pointer;
+}
+details.calib-accordion > summary::-webkit-details-marker { display: none; }
+details.calib-accordion[open] > summary .acc-chevron { transform: rotate(180deg); }
+.acc-chevron { transition: transform 0.2s ease; }
+
+/* Selector circular de color libre para patines */
+input[type="color"].skate-color-input {
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 0;
+  border: 2px dashed rgba(255, 255, 255, 0.35);
+  border-radius: 9999px;
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+}
+input[type="color"].skate-color-input::-webkit-color-swatch-wrapper { padding: 0; }
+input[type="color"].skate-color-input::-webkit-color-swatch { border: none; border-radius: 9999px; }
+input[type="color"].skate-color-input::-moz-color-swatch { border: none; border-radius: 9999px; }
+input[type="color"].skate-color-input:hover { border-color: rgba(245, 158, 11, 0.85); }
+
+/* Vista limpia: ficha informativa superior izquierda siempre visible */
+#hud-brand-badge { display: none; }
+body.is-readonly #hud-brand-badge { display: inline-flex; }
+.sheet-btn { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: #cbd5e1; }
+.sheet-btn[aria-expanded="true"] { background: #f59e0b; border-color: #f59e0b; color: #020617; }
+
+/* Selector rápido de obstáculos visible al inicio */
+#quick-obstacle-bar {
+  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+body.panel-open #quick-obstacle-bar {
+  opacity: 0;
+  visibility: hidden; /* sus botones no deben recibir toques mientras no se ve */
+  pointer-events: none;
+  transform: translateY(-8px);
+}
+
+/* Con espacio de sobra, la barra Spot queda visible junto al panel y Estudio no repite el obstáculo */
+@media (min-width: 1180px) {
+  body.panel-open #quick-obstacle-bar {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    right: calc(var(--panel-w) + 24px);
+  }
+  #studio-obstacle { display: none; }
+}
+/* En pantallas chicas la ficha del truco se contrae mientras hay un panel abierto, para no taparlo */
+@media (max-width: 1023px) {
+  body.panel-open #hud-details-body,
+  body.panel-open #btn-toggle-hud-info { display: none; }
+}
+/* Celular en horizontal: el panel va al costado, a toda la altura, y la barra de abajo se angosta */
+@media (max-height: 500px) and (min-width: 640px) and (max-width: 1023px) {
+  #side-panel {
+    left: auto;
+    top: 12px;
+    width: 340px;
+    bottom: 12px !important;
+    max-height: none !important;
+  }
+  body.panel-open #playback-dock { right: 364px; }
+}
+
+/* =======================================================
+   PANTALLAS TÁCTILES: textos y controles a la medida del dedo
+   ======================================================= */
+@media (pointer: coarse) {
+  body { --tap: 40px; touch-action: manipulation; }
+  body [class~="text-[8px]"], body [class~="text-[8.5px]"], body [class~="text-[9px]"], body [class~="text-[9.5px]"] { font-size: 11px; }
+  body [class~="text-[10px]"], body [class~="text-[10.5px]"] { font-size: 12px; }
+  body [class~="text-[11px]"], body [class~="text-xs"] { font-size: 13px; }
+  body [class~="tracking-wider"] { letter-spacing: 0.03em; }
+
+  /* Botones, listas y campos */
+  #side-panel button, #playback-dock button, #quick-obstacle-bar button, [id$="-modal"] button,
+  #side-panel select, #side-panel input[type="text"], [id$="-modal"] select, [id$="-modal"] input[type="text"] { min-height: var(--tap); }
+  #side-panel button[class~="w-4"], #side-panel button[class~="w-5"], #side-panel button[class~="w-6"], #side-panel button[class~="w-7"] { min-width: 36px; }
+  #side-panel summary { min-height: 36px; }
+  /* Con menos de 16 px, el iPhone acerca la pantalla solo al escribir */
+  body input[type="text"], body textarea, body select { font-size: 16px; }
+
+  /* Muestras de color: se agranda la zona de toque sin deformar el círculo */
+  #side-panel button.avatar-swatch-btn, #side-panel button.skate-swatch-btn, #side-panel input.skate-color-input {
+    width: 32px; height: 32px; min-width: 32px; min-height: 32px;
+  }
+
+  /* Lista de trucos: la dificultad vuelve a ser una etiqueta; lápiz y papelera, más anchos */
+  #trick-picker-list button[title^="Clic para cambiar"] { min-height: 26px; }
+  #trick-picker-list button[title^="Editar nombre"], #trick-picker-list button[title^="Quitar truco"], #trick-picker-list button[title^="Eliminar"] { min-width: 34px; }
+  #playback-dock .speed-btn { min-width: 36px; }
+  #btn-toggle-hud-info { width: 36px; height: 36px; margin: -6px -8px -6px 0; }
+
+  /* Deslizadores: riel más grueso, perilla grande y 36 px de alto para tocar */
+  body input[type="range"].scrubber { height: 36px; touch-action: pan-y; }
+  input[type="range"].scrubber::-webkit-slider-runnable-track { height: 6px; }
+  input[type="range"].scrubber::-webkit-slider-thumb { height: 24px; width: 24px; margin-top: -9px; }
+  input[type="range"].scrubber::-moz-range-track { height: 6px; }
+  input[type="range"].scrubber::-moz-range-thumb { height: 20px; width: 20px; }
+}
+/* Paneles angostos (celular chico o en horizontal): los 7 colores caben en una fila */
+@media (pointer: coarse) and (max-width: 374px), (pointer: coarse) and (max-height: 500px) {
+  #side-panel button.avatar-swatch-btn, #side-panel button.skate-swatch-btn, #side-panel input.skate-color-input {
+    width: 27px; height: 27px; min-width: 27px; min-height: 27px;
+  }
+  #trick-picker-list [data-row-fam] { display: none; }
+}
+/* Celular vertical con un panel abierto: velocidad, cámara y HD se guardan para dejar más alto al panel */
+@media (pointer: coarse) and (max-width: 639px) {
+  body.panel-open #dock-view-controls { display: none; }
+  #dock-tabs { flex: 1 1 100%; }
+  #dock-tabs > button { flex: 1 1 0; justify-content: center; }
+}
+#studio-tab-mas { margin-top: 0 !important; }
+@media (pointer: coarse) {
+  /* Barra de Pose en una sola fila; la de arriba aparece solo si hay un aviso de choque */
+  #pose-actions > :first-child { display: none; }
+  #pose-actions.has-warning > :first-child { display: flex; }
+  #pose-actions:not(.has-warning) > :last-child { margin-top: 0; }
+  #pose-actions.has-warning #pose-warning { margin-left: 0; }
+  #pose-actions.has-warning #calib-target-label, #pose-actions.has-warning #calib-status-badge { display: none; }
+  #hud-support-left, #hud-support-right { white-space: normal; }
+  /* Ventanas emergentes: si no caben, se desplazan */
+  body [id$="-modal"] { overflow-y: auto; align-items: flex-start; }
+  body [id$="-modal"] > div { margin-top: auto; margin-bottom: auto; }
+}
+#btn-save-pose.is-dirty { box-shadow: 0 0 0 2px #0d1017, 0 0 0 4px rgba(252, 211, 77, 0.9); }
+@media (pointer: coarse) and (max-width: 374px) {
+  #btn-revert-pose svg { display: none; }
+  #side-panel button.skate-swatch-btn, #side-panel input.skate-color-input { width: 24px; height: 24px; min-width: 24px; min-height: 24px; }
+}
+
+/* =======================================================
+   CELULAR: la ficha y el spot parten como dos botones chicos arriba
+   (misma condición que PANTALLA_CHICA en interfaz/paneles.js)
+   ======================================================= */
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  /* Ficha contraída: nombre, dificultad y flecha en una fila */
+  #trick-info-hud { width: auto; max-width: calc(100vw - 168px); }
+  #trick-info-hud > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; padding: 0 4px 0 12px; min-height: 40px; border-radius: 12px; }
+  #trick-info-hud > div > :first-child { grid-column: 2; grid-row: 1; flex-wrap: nowrap; }
+  #hud-trick-title { grid-column: 1; grid-row: 1; margin: 0; font-size: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #hud-family-badge, #hud-calib-badge, #trick-info-hud #hud-trick-subtitle, body.is-readonly #hud-brand-badge { display: none; }
+  #trick-info-hud #btn-toggle-hud-info { width: 36px; height: 36px; margin: 0; background: none; }
+
+  /* Ficha abierta: ocupa a lo más la mitad del alto y se desplaza por dentro */
+  #trick-info-hud:has(#btn-toggle-hud-info[aria-expanded="true"]) { width: 300px; max-width: calc(100vw - 24px); z-index: 31; }
+  #hud-details-body { grid-column: 1 / -1; margin: 0; padding: 10px 8px 12px 0; max-height: min(46vh, 300px); overflow-y: auto; }
+  #hud-details-body .overflow-y-auto { max-height: none; }
+  #trick-note { line-height: 1.45; }
+
+  /* Spot: un botón que despliega las seis opciones */
+  #btn-spot { display: inline-flex; }
+  #quick-obstacle-bar:not(.abierto) #spot-menu { display: none; }
+  #quick-obstacle-bar.abierto #btn-spot svg { transform: rotate(180deg); }
+  #spot-opciones { display: grid; grid-template-columns: repeat(2, 1fr); }
+  #spot-opciones button { padding: 0 14px; }
+
+  /* Con un panel abierto la ficha queda solo con el nombre */
+  body.panel-open #trick-info-hud { width: auto; max-width: calc(100vw - 24px); }
+  body.panel-open #trick-info-hud > div { padding-right: 12px; }
+}
+@media (pointer: coarse) and (max-height: 500px) { #spot-opciones { grid-template-columns: repeat(3, 1fr); } }
+/* Vertical: con la ficha abierta se guarda el botón de spot, para que no se encimen */
+@media (max-width: 767px) {
+  body:has(#btn-toggle-hud-info[aria-expanded="true"]):not(.panel-open) #quick-obstacle-bar { visibility: hidden; }
+}
+@media (pointer: coarse) and (max-width: 374px) { #dock-view-controls svg { display: none; } }
