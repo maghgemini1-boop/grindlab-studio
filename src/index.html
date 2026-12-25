@@ -279,6 +279,16 @@
         <span id="hud-time-pct" class="font-mono-tech text-[10px] text-slate-400 w-8 text-right">60%</span>
       </div>
         </div>
+        <!-- Solo durante el Free ride: quién patina en cada línea -->
+        <div id="free-ride-avatar" class="items-center gap-2" role="group" aria-label="Avatar en el Free ride">
+          <span class="text-[11px] font-semibold text-slate-300 shrink-0">Avatar</span>
+          <div class="flex items-center gap-0.5 bg-black/45 p-0.5 rounded-lg border border-white/5">
+            <button type="button" data-fr-avatar="mismo" title="Siempre el que tienes puesto" class="fr-avatar-btn h-7 px-2.5 rounded-md text-[11px] transition">El mío</button>
+            <button type="button" data-fr-avatar="lista" title="Uno de tus avatares guardados en cada línea" class="fr-avatar-btn h-7 px-2.5 rounded-md text-[11px] transition">Mi lista</button>
+            <button type="button" data-fr-avatar="azar" title="Un avatar nuevo al azar en cada línea" class="fr-avatar-btn h-7 px-2.5 rounded-md text-[11px] transition">Al azar</button>
+          </div>
+          <button type="button" id="btn-fr-guardar" title="Guardar este avatar en Mis avatares" class="hidden ml-auto h-8 px-2.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-bold text-amber-300 transition">Guardar</button>
+        </div>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div id="dock-view-controls" class="flex flex-wrap items-center gap-2">
           <div id="control-velocidad" class="flex items-center gap-2 bg-black/45 px-2 h-8 rounded-lg border border-white/5">
@@ -344,6 +354,18 @@
             <button type="button" data-avatar-prop="gender" data-avatar-val="male" class="avatar-opt-btn h-8 rounded-md text-[11px] font-bold bg-amber-500 text-slate-950 transition">Masculino</button>
             <button type="button" data-avatar-prop="gender" data-avatar-val="female" class="avatar-opt-btn h-8 rounded-md text-[11px] font-semibold text-slate-400 hover:text-white transition">Femenino</button>
           </div>
+        </div>
+
+        <!-- Avatares guardados con nombre -->
+        <div class="bg-black/35 border border-white/5 rounded-xl p-2.5 space-y-2">
+          <span class="block text-[9.5px] font-bold uppercase tracking-wider text-slate-400">Mis avatares</span>
+          <div id="lista-avatares" class="space-y-1 max-h-44 overflow-y-auto dark-scroll"></div>
+          <p id="sin-avatares" class="text-[11px] text-slate-400">Arma uno que te guste, ponle nombre y guárdalo aquí.</p>
+          <button type="button" id="btn-actualizar-avatar" class="hidden w-full h-8 px-2 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-semibold text-amber-300 truncate transition"></button>
+          <form id="form-avatar" class="flex items-center gap-1.5">
+            <input id="nombre-avatar" type="text" maxlength="24" autocomplete="off" aria-label="Nombre del avatar" class="flex-1 min-w-0 h-8 rounded-lg bg-white/5 border border-white/10 px-2.5 text-[11px] text-white placeholder:text-slate-500 outline-none focus:border-amber-400" />
+            <button type="submit" class="h-8 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold transition">Guardar</button>
+          </form>
         </div>
 
         <div id="avatar-tabs" role="tablist" aria-label="Secciones de Avatar" class="grid grid-cols-5 gap-1 bg-black/35 border border-white/5 rounded-xl p-1">

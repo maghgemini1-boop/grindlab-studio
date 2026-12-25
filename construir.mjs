@@ -57,8 +57,8 @@ const TRUCOS = 'src/deportes/patin-agresivo/datos/mis-trucos.json';
 async function misTrucos() {
   const d = JSON.parse(await readFile(ruta(TRUCOS), 'utf8'));
   if (!String(d.schema).startsWith('grindlab-base') || !Object.keys(d.customPoses || {}).length) throw new Error(`${TRUCOS} no parece un archivo exportado desde Estudio`);
-  const { exportedAt, avatar, customPoses, customTricks, trickMeta, trickOrder, hiddenTricks, categories, switchUp } = d;
-  return { exportedAt, avatar, customPoses, customTricks, trickMeta, trickOrder, hiddenTricks, categories, switchUp };
+  const { exportedAt, avatar, avatares, customPoses, customTricks, trickMeta, trickOrder, hiddenTricks, categories, switchUp } = d;
+  return { exportedAt, avatar, avatares, customPoses, customTricks, trickMeta, trickOrder, hiddenTricks, categories, switchUp };
 }
 function conDatos(html, datos) {
   const vacio = 'window.__GRINDLAB_BAKED__ = null;';

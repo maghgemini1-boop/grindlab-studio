@@ -90,7 +90,9 @@ const TOMAS = {
 };
 const PESOS = { inicio: [['ciudad', 4], ['lejos', 3], ['frente', 2], ['atras', 3]], truco: [['ciudad', 3], ['piso', 3], ['costado', 3], ['frente', 2]] };
 export function elegirToma(momento, distintaDe = '') {
-  return conPeso(PESOS[momento].filter(([t]) => t !== distintaDe));
+  // De pie en el celular la pantalla es angosta: al llegar rodando, esas dos dejan al patinador en la orilla
+  const angosta = momento === 'inicio' && window.innerHeight > window.innerWidth ? ['atras', 'frente'] : [];
+  return conPeso(PESOS[momento].filter(([t]) => t !== distintaDe && !angosta.includes(t)));
 }
 export function datosToma(nombre) {
   const [angulo, phi, radius, yOffset] = TOMAS[nombre];

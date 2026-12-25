@@ -21,9 +21,11 @@ export const state = {
   camFixed: false, // true = la cámara no sigue al patinador
   panelOpen: false,
   sheet: null,
-  avatar: cargarAvatar()
+  avatar: cargarAvatar(),
+  avatarPrestado: false
 };
 
 export function saveAvatarConfig() {
+  if (state.avatarPrestado) return true; // el Free ride muestra otros avatares sin tocar el tuyo
   return writeStorageRecord(AVATAR_STORAGE_KEY, state.avatar, 'el avatar');
 }

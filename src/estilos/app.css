@@ -357,3 +357,11 @@ body.free-ride #switchup-btn-dot { display: none; }
 #sl-velocidad { width: 104px; }
 @media (pointer: coarse) { #control-velocidad { height: 40px; } #sl-velocidad { width: 88px; } }
 @media (max-width: 374px) { #sl-velocidad { width: 74px; } #control-velocidad { padding: 0 6px; gap: 4px; } #btn-velocidad { min-width: 34px; } }
+
+/* Avatar en el Free ride */
+#free-ride-avatar { display: none; }
+body.free-ride #free-ride-avatar { display: flex; }
+.fr-avatar-btn { color: #94a3b8; font-weight: 500; white-space: nowrap; }
+.fr-avatar-btn:hover { color: #fff; }
+.fr-avatar-btn[aria-pressed="true"] { background: rgba(255, 255, 255, 0.15); color: #fff; font-weight: 700; }
+@media (max-width: 374px) { #free-ride-avatar > span { display: none; } }

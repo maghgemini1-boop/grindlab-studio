@@ -2,6 +2,7 @@
 import { serializeSwitchUpConfig } from '../estado/estado-patin.js';
 import { CLEAN_HTML_TEMPLATE } from '../../../comun/base/arranque.js';
 import { TRICKS } from '../datos/trucos.js';
+import { exportarAvatares } from '../../../comun/avatar/guardados.js';
 import { showToast } from '../../../comun/interfaz/avisos.js';
 import { getCategoryOrder, guardado } from '../estado/guardado.js';
 import { clonePose, ensureFullTrickOrder } from '../estado/lista-trucos.js';
@@ -13,7 +14,7 @@ function buildFullExportPayload() {
   return {
     schema: 'grindlab-base-v3', exportedAt: new Date().toISOString(),
     activeTrick: getPoseStorageKey(), activePose: clonePose(state.activePose),
-    avatar: { ...state.avatar },
+    avatar: { ...state.avatar }, avatares: exportarAvatares(),
     customPoses: guardado.customPoses, customTricks: guardado.customTricks, trickMeta: guardado.trickMeta,
     trickOrder: ensureFullTrickOrder(),
     hiddenTricks: guardado.hiddenTricks.filter(id => Boolean(TRICKS[id])),
@@ -60,7 +61,7 @@ export function conectarExportar() {
     triggerDownload('grindlab-poses-base.json', JSON.stringify(buildFullExportPayload(), null, 2), 'application/json');
   });
   document.getElementById('btn-export-readonly').addEventListener('click', () => {
-    const baked = { readOnly: true, exportedAt: new Date().toISOString(), avatar: { ...state.avatar }, customPoses: guardado.customPoses, customTricks: guardado.customTricks, trickMeta: guardado.trickMeta, trickOrder: ensureFullTrickOrder(), hiddenTricks: guardado.hiddenTricks.filter(id => Boolean(TRICKS[id])), categories: { order: [...getCategoryOrder()], labels: { ...guardado.categoryConfig.labels } }, switchUp: serializeSwitchUpConfig() };
+    const baked = { readOnly: true, exportedAt: new Date().toISOString(), avatar: { ...state.avatar }, avatares: exportarAvatares(), customPoses: guardado.customPoses, customTricks: guardado.customTricks, trickMeta: guardado.trickMeta, trickOrder: ensureFullTrickOrder(), hiddenTricks: guardado.hiddenTricks.filter(id => Boolean(TRICKS[id])), categories: { order: [...getCategoryOrder()], labels: { ...guardado.categoryConfig.labels } }, switchUp: serializeSwitchUpConfig() };
     const safeJson = JSON.stringify(baked).replace(/<\/script/gi, '<\\/script');
     const markerRe = /\/\*__GRINDLAB_BAKED_CONFIG_START__\*\/[\s\S]*?\/\*__GRINDLAB_BAKED_CONFIG_END__\*\//;
     const replacement = `/*__GRINDLAB_BAKED_CONFIG_START__*/window.__GRINDLAB_BAKED__ = ${safeJson};/*__GRINDLAB_BAKED_CONFIG_END__*/`;

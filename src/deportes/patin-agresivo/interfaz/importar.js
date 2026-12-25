@@ -1,4 +1,5 @@
 // Importar y validar un respaldo
+import { sumarAvatares } from '../../../comun/avatar/guardados.js';
 import { saveCustomPoses, saveSwitchUpConfig } from '../estado/estado-patin.js';
 import { FORBIDDEN_KEYS, isPlainRecord, normalizeIdArray } from '../../../comun/estado/almacen.js';
 import { DIFFICULTY_META, TRICKS } from '../datos/trucos.js';
@@ -128,7 +129,7 @@ export function conectarImportar() {
       if (!raw) throw new Error('El contenido está vacío.');
       if (raw.length > 5 * 1024 * 1024) throw new Error('El JSON supera el límite de 5 MB.');
       const parsed = JSON.parse(raw);
-      if (!isPlainRecord(parsed) || !(parsed.customPoses || parsed.customTricks || parsed.trickMeta || parsed.activePose || parsed.ledgeFoot || parsed.avatar || parsed.trickOrder || parsed.hiddenTricks || parsed.categories || parsed.switchUp)) throw new Error('No se reconocieron datos de GrindLab.');
+      if (!isPlainRecord(parsed) || !(parsed.customPoses || parsed.customTricks || parsed.trickMeta || parsed.activePose || parsed.ledgeFoot || parsed.avatar || parsed.avatares || parsed.trickOrder || parsed.hiddenTricks || parsed.categories || parsed.switchUp)) throw new Error('No se reconocieron datos de GrindLab.');
 
       // Validar todo antes de modificar el estado: una importación fallida no aplica cambios parciales.
       if (parsed.customPoses !== undefined) validateImportedMap(parsed.customPoses, 'customPoses');
@@ -191,12 +192,13 @@ export function conectarImportar() {
         normalizeSwitchUpCuts(state.switchUpQueue.length);
         saveSwitchUpConfig();
       }
+      if (parsed.avatares) sumarAvatares(parsed.avatares);
       if (parsed.avatar && isPlainRecord(parsed.avatar)) {
         state.avatar = normalizeAvatarConfig(parsed.avatar);
         saveAvatarConfig();
         rebuildAvatar();
-        syncAvatarUI();
       }
+      syncAvatarUI();
       // Una exportación completa trae su truco activo: se abre ese truco. Su pose no se guarda
       // encima del que estaba abierto; solo una pose suelta se aplica al truco actual.
       let importedActive = null;
