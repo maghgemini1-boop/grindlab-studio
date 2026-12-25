@@ -52,92 +52,62 @@ scene.fog = new THREE.FogExp2(0x060811, 0.0175);
 
 export const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 160);
 
-// 4.1 IBL PROCEDURAL CYBER-NOIR (PMREMGenerator) + CIELO LLUVIOSO
-function createNocturnalEnvironment() {
+// 4.1 REFLEJOS Y CIELO: se pintan con los colores del ambiente elegido (ver ambientes.js)
+const degradado = (ctx, paradas) => {
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  paradas.forEach(([en, color]) => g.addColorStop(en, color));
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 1024, 512);
+};
+const mancha = (ctx, x, y, r, r0, paradas) => {
+  const g = ctx.createRadialGradient(x, y, r0, x, y, r);
+  paradas.forEach(([en, color]) => g.addColorStop(en, color));
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(x - r, y - r, r * 2, r * 2);
+};
+function lienzoCielo() {
   const c = document.createElement('canvas');
   c.width = 1024;
   c.height = 512;
-  const ctx = c.getContext('2d');
+  return c;
+}
 
-  // Cielo nocturno húmedo con resplandor urbano cian/violeta en el horizonte
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, 512);
-  skyGrad.addColorStop(0.00, '#03050c');
-  skyGrad.addColorStop(0.34, '#091124');
-  skyGrad.addColorStop(0.47, '#161b33');
-  skyGrad.addColorStop(0.52, '#1a1226');
-  skyGrad.addColorStop(0.58, '#0b0e18');
-  skyGrad.addColorStop(1.00, '#04060a');
-  ctx.fillStyle = skyGrad;
-  ctx.fillRect(0, 0, 1024, 512);
-
-  // Focos de neón cian, magenta, violeta y farolas frías para reflejos en suelo húmedo y coping
-  const drawSpot = (x, y, r, color0, color1) => {
-    const g = ctx.createRadialGradient(x, y, r * 0.04, x, y, r);
-    g.addColorStop(0, color0);
-    g.addColorStop(0.35, color1);
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(x - r, y - r, r * 2, r * 2);
-  };
-  // Luces cenitales frías de callejón lluvioso
-  drawSpot(240, 130, 115, 'rgba(224,242,254,0.95)', 'rgba(56,189,248,0.45)');
-  drawSpot(760, 140, 110, 'rgba(241,245,249,0.90)', 'rgba(129,140,248,0.40)');
-  // Carteles de neón reflejándose en el horizonte
-  drawSpot(140, 235, 130, 'rgba(0,229,255,0.95)', 'rgba(0,229,255,0.32)');
-  drawSpot(460, 225, 135, 'rgba(255,46,147,0.92)', 'rgba(217,70,239,0.34)');
-  drawSpot(680, 230, 125, 'rgba(168,85,247,0.85)', 'rgba(99,102,241,0.30)');
-  drawSpot(900, 240, 115, 'rgba(255,82,82,0.80)', 'rgba(245,158,11,0.28)');
-
+// Lo que se refleja en el piso mojado, el coping y los patines
+export function crearReflejos({ cielo, focos }) {
+  const c = lienzoCielo(), ctx = c.getContext('2d');
+  degradado(ctx, cielo);
+  focos.forEach(([x, y, r, centro, medio]) => mancha(ctx, x, y, r, r * 0.04, [[0, centro], [0.35, medio]]));
   const envTex = new THREE.CanvasTexture(c);
   envTex.mapping = THREE.EquirectangularReflectionMapping;
   envTex.colorSpace = THREE.SRGBColorSpace;
-
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
   const envRT = pmrem.fromEquirectangular(envTex);
-  scene.environment = envRT.texture;
   envTex.dispose();
   pmrem.dispose();
+  return envRT.texture;
 }
-createNocturnalEnvironment();
 
-// Domo atmosférico nocturno con bruma urbana y resplandor de ciudad
-(function createCyberSkyDome() {
-  const c = document.createElement('canvas');
-  c.width = 1024;
-  c.height = 512;
-  const ctx = c.getContext('2d');
-  const g = ctx.createLinearGradient(0, 0, 0, 512);
-  g.addColorStop(0.00, '#02040a');
-  g.addColorStop(0.36, '#081022');
-  g.addColorStop(0.49, '#161b30');
-  g.addColorStop(0.53, '#1e152c');
-  g.addColorStop(0.60, '#070910');
-  g.addColorStop(1.00, '#04050a');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 1024, 512);
-
-  // Nubes bajas lluviosas iluminadas tenuemente por el neón de la ciudad
-  for (let i = 0; i < 24; i++) {
-    const x = Math.random() * 1024;
-    const y = 110 + Math.random() * 130;
-    const r = 60 + Math.random() * 110;
-    const cg = ctx.createRadialGradient(x, y, 5, x, y, r);
-    const col = i % 3 === 0 ? 'rgba(0,229,255,0.06)' : (i % 3 === 1 ? 'rgba(217,70,239,0.06)' : 'rgba(148,163,184,0.05)');
-    cg.addColorStop(0, col);
-    cg.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = cg;
-    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+// Domo atmosférico con bruma urbana y resplandor de ciudad
+const domoLienzo = lienzoCielo(), domoCtx = domoLienzo.getContext('2d');
+const nubes = Array.from({ length: 24 }, () => ({ x: Math.random() * 1024, y: 110 + Math.random() * 130, r: 60 + Math.random() * 110 }));
+const domoTex = new THREE.CanvasTexture(domoLienzo);
+domoTex.colorSpace = THREE.SRGBColorSpace;
+scene.add(new THREE.Mesh(
+  new THREE.SphereGeometry(72, 32, 20),
+  new THREE.MeshBasicMaterial({ map: domoTex, side: THREE.BackSide, fog: false, depthWrite: false })
+));
+export function pintarCielo({ cielo, colorNubes, estrellas = 0 }) {
+  degradado(domoCtx, cielo);
+  for (let i = 0; i < estrellas; i++) { // posiciones fijas
+    const x = (i * 397.13) % 1024, y = (i * 151.7) % 235;
+    domoCtx.fillStyle = `rgba(226,236,255,${0.25 + (i % 7) * 0.1})`;
+    domoCtx.fillRect(x, y, i % 9 === 0 ? 2 : 1, i % 9 === 0 ? 2 : 1);
   }
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  const dome = new THREE.Mesh(
-    new THREE.SphereGeometry(72, 32, 20),
-    new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false, depthWrite: false })
-  );
-  scene.add(dome);
-})();
+  nubes.forEach(({ x, y, r }, i) => mancha(domoCtx, x, y, r, 5, [[0, colorNubes[i % 3]]]));
+  domoTex.needsUpdate = true;
+}
 
 // 4.2 RIG DE ILUMINACIÓN CYBER-NEÓN + LUZ DINÁMICA DE CONTACTO
 // Intensidades calibradas para el modelo físico de luces de Three.js r158 (useLegacyLights = false)
@@ -160,7 +130,7 @@ scene.add(keyLight);
 scene.add(keyLight.target);
 
 // Contraluz neón cian potente para recortar el contorno del abrigo negro y cabello
-const rimLight = new THREE.DirectionalLight(0x00e5ff, 3.30);
+export const rimLight = new THREE.DirectionalLight(0x00e5ff, 3.30);
 rimLight.position.set(5.6, 4.8, -5.2);
 scene.add(rimLight);
 

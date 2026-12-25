@@ -40,6 +40,11 @@
           class="w-6 h-6 rounded-lg bg-white/5 hover:bg-white/15 text-slate-400 hover:text-white flex items-center justify-center transition">
           <svg id="hud-info-chevron" class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
         </button>
+        <!-- Lluvia y luces del parque -->
+        <button type="button" id="btn-parque" title="Lluvia y luces" aria-label="Lluvia y luces" aria-expanded="false" aria-controls="menu-parque"
+          class="w-6 h-6 rounded-lg bg-white/5 hover:bg-white/15 text-slate-400 hover:text-white flex items-center justify-center transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 15a4.5 4.5 0 0 0 .3-9A6.5 6.5 0 0 0 5.4 7.7 3.8 3.8 0 0 0 6 15h11.5"/><path d="M8 18.5 7 21M12.5 18.5l-1 2.5M17 18.5 16 21"/></svg>
+        </button>
         <!-- Deja solo esta ficha en pantalla -->
         <button type="button" id="btn-hud" title="Ocultar controles (H)" aria-label="Ocultar controles (H)" aria-pressed="false"
           class="w-6 h-6 rounded-lg bg-white/5 hover:bg-white/15 text-slate-400 hover:text-white flex items-center justify-center transition">
@@ -108,6 +113,18 @@
   <!-- ========================================================= -->
   <!-- SELECTOR RÁPIDO DE OBSTÁCULOS (VISIBLE AL INICIO)         -->
   <!-- ========================================================= -->
+  <!-- Menú de lluvia y luces (lo abre el botón junto al ojo) -->
+  <div id="menu-parque" class="hidden fixed z-40 w-[264px] max-w-[calc(100vw-24px)] urban-glass rounded-2xl p-3 space-y-3">
+    <button type="button" id="btn-lluvia" role="switch" aria-checked="true" class="w-full h-10 flex items-center justify-between text-[12px] font-semibold text-slate-100">
+      <span>Lluvia</span>
+      <span class="interruptor" aria-hidden="true"></span>
+    </button>
+    <div class="pt-3 border-t border-white/10">
+      <p class="text-[12px] font-semibold text-slate-100 mb-2">Luces</p>
+      <div id="opciones-luces" class="grid grid-cols-2 gap-1.5" role="group" aria-label="Luces del parque"></div>
+    </div>
+  </div>
+
   <nav id="quick-obstacle-bar" aria-label="Selector rápido de obstáculos"
     class="fixed z-30 top-3 right-3 flex flex-col items-end gap-1.5 pointer-events-none">
     <!-- Solo en celular: muestra el spot actual y abre el menú -->

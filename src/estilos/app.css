@@ -278,15 +278,14 @@ body.panel-open #quick-obstacle-bar {
    ======================================================= */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   /* Ficha contraída: nombre, dificultad y flecha en una fila */
-  #trick-info-hud { width: auto; max-width: calc(100vw - 168px); }
-  #trick-info-hud > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; padding: 0 4px 0 12px; min-height: 40px; border-radius: 12px; }
-  #trick-info-hud > div > :first-child { grid-column: 2; grid-row: 1; flex-wrap: nowrap; }
+  #trick-info-hud { width: auto; max-width: calc(100vw - 160px); }
+  #trick-info-hud > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 4px; padding: 0 2px 0 12px; min-height: 40px; border-radius: 12px; }
+  #trick-info-hud > div > :first-child { grid-column: 2; grid-row: 1; flex-wrap: nowrap; gap: 0; }
   #hud-trick-title { grid-column: 1; grid-row: 1; margin: 0; font-size: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #hud-family-badge, #hud-calib-badge, #trick-info-hud #hud-trick-subtitle, body.is-readonly #hud-brand-badge { display: none; }
-  #trick-info-hud #btn-toggle-hud-info, #trick-info-hud #btn-hud { width: 36px; height: 36px; margin: 0; background: none; }
-  #trick-info-hud #btn-hud { margin-left: -4px; }
+  #trick-info-hud #btn-toggle-hud-info, #trick-info-hud #btn-hud, #trick-info-hud #btn-parque { width: 32px; height: 36px; margin: 0; background: none; }
   /* La dificultad se ve al abrir la ficha: así cabe más del nombre */
-  #trick-info-hud:has(#btn-toggle-hud-info[aria-expanded="false"]) #hud-diff-badge, body.panel-open #btn-hud { display: none; }
+  #trick-info-hud:has(#btn-toggle-hud-info[aria-expanded="false"]) #hud-diff-badge, body.panel-open #btn-hud, body.panel-open #btn-parque { display: none; }
 
   /* Ficha abierta: ocupa a lo más la mitad del alto y se desplaza por dentro */
   #trick-info-hud:has(#btn-toggle-hud-info[aria-expanded="true"]) { width: 300px; max-width: calc(100vw - 24px); z-index: 31; }
@@ -322,3 +321,24 @@ body.hud-oculto #btn-hud .raya { display: inline; }
 body.hud-oculto #btn-hud { color: #fcd34d; }
 @media (pointer: coarse) and (min-width: 768px) { #btn-hud { width: 36px; height: 36px; margin: -6px -8px -6px 0; } }
 
+/* Lluvia y luces */
+body.hud-oculto #btn-parque { display: none; }
+#btn-parque[aria-expanded="true"] { color: #fcd34d; }
+@media (pointer: coarse) and (min-width: 768px) { #btn-parque { width: 36px; height: 36px; margin: -6px -6px -6px 0; } }
+.interruptor { width: 40px; height: 22px; border-radius: 11px; background: rgba(255, 255, 255, 0.14); position: relative; transition: background 0.18s; }
+.interruptor::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #e2e8f0; transition: transform 0.18s; }
+[aria-checked="true"] > .interruptor { background: #f59e0b; }
+[aria-checked="true"] > .interruptor::after { transform: translateX(18px); }
+.opcion-luz { height: 58px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.12); display: flex; align-items: flex-end; padding: 6px 9px; font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px #000, 0 0 8px #000; text-align: left; }
+.opcion-luz[aria-pressed="true"] { border-color: #f59e0b; box-shadow: 0 0 0 1px #f59e0b; }
+#menu-parque button:focus-visible { outline: 2px solid #fcd34d; outline-offset: 2px; }
+/* Celular muy angosto: la ficha se abre tocando el nombre, y así el nombre cabe */
+@media (max-width: 374px) {
+  #hud-trick-title { font-size: 18px; }
+  #trick-info-hud #btn-toggle-hud-info[aria-expanded="false"] { display: none; }
+}
+/* Computador: la fila de arriba de la ficha se aprieta un poco para que quepa el tercer botón */
+@media (min-width: 768px) and (pointer: fine) {
+  #trick-info-hud > div > :first-child { column-gap: 2px; }
+  #hud-brand-badge { margin-right: 0; letter-spacing: 0.04em; }
+}

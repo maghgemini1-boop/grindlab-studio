@@ -6,6 +6,8 @@ import {
 import { scene } from '../parque/escena.js';
 import { createGlowTexture } from '../parque/texturas.js';
 import { flickerNeonMats } from '../parque/entorno.js';
+import { animarCiudad, ciudad } from '../parque/ciudad.js';
+import { floorMat } from '../parque/suelo.js';
 
 // Lluvia nocturna ligera distribuida por todo el skatepark ampliado
 const RAIN_COUNT = 380;
@@ -31,6 +33,14 @@ const rainLines = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({
 }));
 scene.add(rainLines);
 
+// Con lluvia el piso refleja; sin lluvia queda seco y opaco
+const PISO_MOJADO = { roughness: 0.72, envMapIntensity: 1.35 }, PISO_SECO = { roughness: 1.15, envMapIntensity: 0.45 };
+export function ponerLluvia(llueve) {
+  rainLines.visible = llueve;
+  Object.assign(floorMat, llueve ? PISO_MOJADO : PISO_SECO);
+  ciudad.mojar(llueve ? 1 : 0);
+}
+
 // Vapor urbano / neblina baja a lo largo de ambos costados del skatepark
 const steamTex = createGlowTexture('rgba(190,210,245,0.22)', 'rgba(120,160,220,0.06)');
 const steamPuffs = [];
@@ -55,7 +65,8 @@ for (let i = 0; i < 18; i++) {
 
 // Actualiza lluvia, vapor y parpadeo realista de neón (llamado desde animate())
 export function updateDust(dt, nowSec) {
-  for (let i = 0; i < RAIN_COUNT; i++) {
+  animarCiudad(nowSec);
+  for (let i = 0; rainLines.visible && i < RAIN_COUNT; i++) {
     const dy = rainSpeeds[i] * dt;
     rainPositions[i * 6 + 1] -= dy;
     rainPositions[i * 6 + 4] -= dy;
@@ -66,7 +77,7 @@ export function updateDust(dt, nowSec) {
       rainPositions[i * 6 + 4] = topY - len;
     }
   }
-  rainGeo.attributes.position.needsUpdate = true;
+  rainGeo.attributes.position.needsUpdate = rainLines.visible;
 
   // Flotación suave del vapor
   steamPuffs.forEach(sp => {
