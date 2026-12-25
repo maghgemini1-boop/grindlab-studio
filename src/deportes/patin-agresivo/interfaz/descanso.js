@@ -1,6 +1,7 @@
 // Botón "Descanso": sienta al personaje en la banca y, al salir, deja todo como estaba
-import { copiarCamara, encuadrar, setCameraFixed, volverCamara } from '../../../comun/camara/camara.js';
+import { copiarCamara, encuadrar, frente, setCameraFixed, volverCamara } from '../../../comun/camara/camara.js';
 import { state } from '../../../comun/estado/estado.js';
+import { BANCA } from '../../../comun/parque/banca.js';
 import { empezarDescanso } from '../motor/descanso.js';
 import { updateSceneForProgress } from '../motor/mover.js';
 import { elHudSubtitle, elHudTitle } from './elementos.js';
@@ -8,7 +9,7 @@ import { pararFreeRide } from './free-ride.js';
 import { setSheet, updatePanelVisibility } from './paneles.js';
 import { syncUI } from './sincronizar.js';
 
-const TOMA = { theta: -0.55, phi: 1.46, radius: 3.4, yOffset: -0.10 }; // baja y de tres cuartos
+const TOMA = { theta: BANCA.mira + 0.62, phi: 1.46, radius: 3.4, yOffset: -0.10 }; // baja y de tres cuartos
 let camaraAntes = null;
 
 function mostrarEstado() {
@@ -25,6 +26,7 @@ export function iniciarDescanso() {
   state.descanso = true;
   empezarDescanso();
   updateSceneForProgress(state.progress); // con state.descanso dibuja la banca
+  frente.giro = BANCA.mira;
   encuadrar(TOMA);
   elHudTitle.textContent = 'Descanso';
   elHudSubtitle.textContent = 'Una pausa en la banca';
@@ -34,6 +36,7 @@ export function iniciarDescanso() {
 export function pararDescanso() {
   if (!state.descanso) return;
   state.descanso = false;
+  frente.giro = null;
   syncUI(); // vuelve el truco y su ficha
   volverCamara(camaraAntes);
   camaraAntes = null;

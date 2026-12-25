@@ -13,6 +13,16 @@ const camFollow = new THREE.Vector3(0, 0.95, 0);
 const camPan = new THREE.Vector3();
 export const activeCamKeys = new Set();
 
+/* Personaje quieto con un muro detrás: `giro` es hacia dónde mira. Los encuadres se cuentan desde su frente
+   y la cámara no pasa para atrás del muro. null = normal. */
+export const frente = { giro: null };
+const AL_COSTADO = 1.42; // cuánto se puede rodear, en radianes
+function quedarAlFrente() {
+  if (frente.giro === null) return;
+  const d = THREE.MathUtils.euclideanModulo(cam.theta - frente.giro + Math.PI, Math.PI * 2) - Math.PI;
+  cam.theta = frente.giro + THREE.MathUtils.clamp(d, -AL_COSTADO, AL_COSTADO);
+}
+
 function clampPan() {
   camPan.x = THREE.MathUtils.clamp(camPan.x, -28, 36);
   camPan.y = THREE.MathUtils.clamp(camPan.y, -1.2, 6.5);
@@ -53,7 +63,7 @@ function aimAtFace() {
 export function applyCameraPreset(preset) {
   state.camPreset = preset;
   camPan.set(0, 0, 0);
-  const sideSign = getSideSign();
+  const sideSign = frente.giro === null ? getSideSign() : -1;
   if (preset === '34') { cam.theta = -sideSign * 0.92; cam.phi = 1.16; cam.radius = 3.15; cam.yOffset = 0.02; }
   else if (preset === 'feet') { cam.theta = -sideSign * 1.12; cam.phi = 1.32; cam.radius = 1.48; cam.yOffset = -0.34; }
   else if (preset === 'face') aimAtFace();
@@ -61,6 +71,7 @@ export function applyCameraPreset(preset) {
   else if (preset === 'top') { cam.theta = -sideSign * 1.55; cam.phi = 0.22; cam.radius = 3.55; cam.yOffset = -0.15; }
   // Baja y mirando un poco hacia arriba: el patinador con la ciudad detrás
   else if (preset === 'ciudad') { cam.theta = -sideSign * 0.5; cam.phi = 1.62; cam.radius = 4.5; cam.yOffset = 0.42; }
+  if (frente.giro !== null && preset !== 'face') cam.theta += frente.giro;
 
   centerCameraOnSkater();
 }
@@ -131,6 +142,7 @@ export function updateCamera(dt = 1 / 60) {
   else if (camFollow.distanceTo(_camDesired) > 5.5) camFollow.copy(_camDesired);
   else camFollow.lerp(_camDesired, 1 - Math.pow(0.86, dt * 60)); // misma velocidad a 60 y 120 Hz
   cam.target.copy(camFollow).add(camPan);
+  quedarAlFrente();
   aplicarSubida(dt);
   const sinPhi = Math.sin(cam.phi), radio = distancia();
   camera.position.set(

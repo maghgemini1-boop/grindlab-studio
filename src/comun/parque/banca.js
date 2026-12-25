@@ -1,11 +1,12 @@
-// Banca de concreto y metal, en la zona plana del frente: ahí se sienta el personaje en el modo descanso
+// Banca de concreto y metal, apoyada en el muro de la plataforma: ahí se sienta el personaje en el modo descanso
 import * as THREE from 'three';
+import { DECK_EDGE_X } from './medidas.js';
 import { scene } from './escena.js';
 import { darkSteelMat, parkSteelMat } from './entorno.js';
 import { createGlowTexture } from './texturas.js';
 
-// Centro de la banca y altura del asiento. Mira hacia +Z, con el parque y la ciudad detrás.
-export const BANCA = { x: 1.0, z: 10.5, alto: 0.46, fondo: 0.46 };
+// Centro, altura del asiento y hacia dónde mira (radianes; 0 = +Z). El muro queda de respaldo y al frente están el cajón y la baranda.
+export const BANCA = { x: DECK_EDGE_X - 0.28, z: -7.45, mira: -Math.PI / 2, alto: 0.46, fondo: 0.46 };
 const LARGO = 2.1, NEON = 0xffb238;
 
 // Concreto gastado: poros, manchas y vetas
@@ -61,5 +62,6 @@ function texturaConcreto() {
   brillo.position.set(0, 0.014, 0.22);
   g.add(brillo);
   g.position.set(BANCA.x, 0, BANCA.z);
+  g.rotation.y = BANCA.mira;
   scene.add(g);
 })();
