@@ -12,7 +12,7 @@ import { elScrubber } from './elementos.js';
 import { updatePlayUI } from './calibrador.js';
 import { syncUI } from './sincronizar.js';
 
-const MOTION_KEYS = ['obstacle', 'ledgeSide', 'activeTrickId', 'variation', 'activePose', 'startMode', 'entryMode', 'entrySpin', 'exitSpin', 'exitSpinDir',
+export const MOTION_KEYS = ['obstacle', 'ledgeSide', 'activeTrickId', 'variation', 'activePose', 'startMode', 'entryMode', 'entrySpin', 'exitSpin', 'exitSpinDir',
   'legCollision', 'studyPose', 'switchUpActive', 'switchUpQueue', 'switchUpCuts', 'switchUpStyle', 'switchUpStartMode', 'switchUpEntryMode', 'switchUpEntrySpin', 'switchUpExitSpin', 'switchUpExitSpinDir'];
 let motionCheckRun = 0;
 

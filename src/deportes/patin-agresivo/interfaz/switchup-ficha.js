@@ -337,7 +337,8 @@ export function syncSwitchUpHUD(resolved, suFrame) {
   const chainText = chainParts.join(' ');
 
   elHudTitle.textContent = displayName;
-  elHudSubtitle.textContent = `Switch-Up ${idx + 1}/${N} · ${chainText}`;
+  const modo = state.freeRide ? 'Free ride' : 'Switch-Up';
+  elHudSubtitle.textContent = state.freeRide && N === 1 ? modo : `${modo} ${idx + 1}/${N} · ${chainText}`;
   elHudSubtitle.classList.remove('hidden');
 
   elHudFamily.textContent = N >= 2 ? `Switch-Up (${N})` : getHudFamilyLabel(t.family || 'custom');
