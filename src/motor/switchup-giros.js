@@ -1,0 +1,112 @@
+// Giros y cruces entre trucos de un Switch-Up
+import * as THREE from 'three';
+import { TRANS_SPINS_CROSS, TRANS_SPINS_SAME, VALID_SU_TRANS_SPINS } from '../datos/constantes.js';
+import { guardado } from '../estado/guardado.js';
+import { extractPoseFromEntry, getTrickById } from '../estado/lista-trucos.js';
+import { state } from '../estado/estado.js';
+import { getValidEntrySpinsForTrick, getValidExitSpinsForTrick } from '../estado/giros.js';
+import { buildDefaultPoseFor, trickSupportsVariation } from '../estado/pose-activa.js';
+
+export const ultimoGiroSU = {
+  transicion: 0
+};
+
+function isSwitchUpCrossGroup(trickA, trickB) {
+  return Boolean(trickA && trickB && ((trickA.family === 'groove') !== (trickB.family === 'groove')));
+}
+export function getValidTransitionSpins(trickA, trickB) {
+  return isSwitchUpCrossGroup(trickA, trickB) ? TRANS_SPINS_CROSS : TRANS_SPINS_SAME;
+}
+export function normalizeTransitionSpin(trickA, trickB, rawDeg) {
+  const valid = getValidTransitionSpins(trickA, trickB);
+  if (valid.includes(rawDeg)) return rawDeg;
+  if (rawDeg === 0) return 0;
+  const mapToCross = { 180: 270, 360: 450, 540: 630 };
+  const mapToSame  = { 270: 180, 450: 360, 630: 540 };
+  const mapped = isSwitchUpCrossGroup(trickA, trickB) ? mapToCross[rawDeg] : mapToSame[rawDeg];
+  return valid.includes(mapped) ? mapped : 0;
+}
+export function getSwitchUpTransHalfFrac(spinDeg) {
+  if (spinDeg >= 360) return 0.27;
+  if (spinDeg > 0) return 0.23;
+  return 0.19;
+}
+export function normalizeSwitchUpSpins() {
+  const resolved = getResolvedSwitchUpItems();
+  if (resolved.length === 0) return;
+  const firstValid = getValidEntrySpinsForTrick(resolved[0].trick);
+  if (!firstValid.includes(state.switchUpEntrySpin)) {
+    const mapToG = { 180: 270, 360: 450, 540: 630, 720: 630 };
+    const mapToS = { 270: 180, 450: 360, 630: 540 };
+    const m = resolved[0].trick.family === 'groove' ? mapToG[state.switchUpEntrySpin] : mapToS[state.switchUpEntrySpin];
+    state.switchUpEntrySpin = firstValid.includes(m) ? m : firstValid[0];
+  }
+  const lastValid = getValidExitSpinsForTrick(resolved[resolved.length - 1].trick);
+  if (!lastValid.includes(state.switchUpExitSpin)) {
+    const mapToG = { 180: 270, 360: 450, 540: 630 };
+    const mapToS = { 270: 180, 450: 360, 630: 540 };
+    const m = resolved[resolved.length - 1].trick.family === 'groove' ? mapToG[state.switchUpExitSpin] : mapToS[state.switchUpExitSpin];
+    state.switchUpExitSpin = lastValid.includes(m) ? m : 0;
+  }
+  for (let i = 0; i < state.switchUpQueue.length - 1; i++) {
+    const a = getTrickById(state.switchUpQueue[i].trickId);
+    const b = getTrickById(state.switchUpQueue[i + 1].trickId);
+    if (a && b) {
+      state.switchUpQueue[i].spinOut = normalizeTransitionSpin(a, b, state.switchUpQueue[i].spinOut || 0);
+      state.switchUpQueue[i].dirOut = state.switchUpQueue[i].dirOut === -1 ? -1 : 1;
+    }
+  }
+}
+
+export function resolveSwitchUpItem(item) {
+  if (!item) return null;
+  const t = getTrickById(item.trickId);
+  if (!t) return null;
+  const effVar = trickSupportsVariation(t) ? (item.variation || 'normal') : 'normal';
+  const key = `${t.id}:${effVar}`;
+  const savedPose = extractPoseFromEntry(guardado.customPoses[key]);
+  return {
+    trick: t,
+    variation: effVar,
+    key,
+    spinOut: VALID_SU_TRANS_SPINS.has(item.spinOut) ? item.spinOut : 0,
+    dirOut: item.dirOut === -1 ? -1 : 1,
+    pose: savedPose || buildDefaultPoseFor(t.id, effVar)
+  };
+}
+
+export function getResolvedSwitchUpItems() {
+  const out = [];
+  for (let i = 0; i < state.switchUpQueue.length; i++) {
+    const r = resolveSwitchUpItem(state.switchUpQueue[i]);
+    if (r) out.push(r);
+  }
+  return out;
+}
+
+export function isSwitchUpModeRunning() {
+  return Boolean(state.switchUpActive && getResolvedSwitchUpItems().length >= 1);
+}
+
+export function makeCtxForFlip(trick, sideSign, flipBool, spinDirHint, baseEntryCtx = null) {
+  const isGroove = Boolean(trick && trick.family === 'groove');
+  const dir = spinDirHint === -1 ? -1 : 1;
+  return {
+    isAlleyOrTrue: baseEntryCtx ? baseEntryCtx.isAlleyOrTrue : false,
+    isGrooveRigid: isGroove,
+    spinDeg: baseEntryCtx ? baseEntryCtx.spinDeg : 0,
+    aoDir: baseEntryCtx ? baseEntryCtx.aoDir : 0,
+    effSide: (!isGroove && flipBool) ? -sideSign : sideSign,
+    zDir: flipBool ? -1 : 1,
+    spinOffset: flipBool ? (dir * Math.PI) : 0,
+    flipPose180: Boolean(flipBool),
+    startMode: baseEntryCtx ? baseEntryCtx.startMode : state.switchUpStartMode,
+    entryMode: baseEntryCtx ? baseEntryCtx.entryMode : state.switchUpEntryMode
+  };
+}
+
+// Planifica la orientación (flip 0/1) y el giro exacto de cada paso de la secuencia Switch-Up
+// ¿La pose deja las piernas cruzadas, vista desde el cuerpo?
+export function isPoseCrossed(pose) {
+  return (pose.ledgeFoot.z - pose.outerFoot.z) * Math.sin(THREE.MathUtils.degToRad(pose.body.torsoYaw || 0)) < -0.05;
+}

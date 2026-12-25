@@ -1,0 +1,138 @@
+// Cambio de postura en Soul y Groove; aplicar un truco a los pies
+import { showToast } from './avisos.js';
+import { getCategoryLabel } from '../estado/guardado.js';
+import { getAllTricksList, getTrickById, inferFootMetaFromPose } from '../estado/lista-trucos.js';
+import { state } from '../estado/estado.js';
+import { getEffectiveSideSign } from '../estado/giros.js';
+import { loadPoseForCurrentTrick } from '../estado/pose-activa.js';
+import {
+  getGrooveStance, getSoulBaseKey, isGrooveFamily, isSoulGroupFamily, normalizeGrooveBaseName
+} from '../estado/nombres.js';
+import { clearDeleteConfirm } from './acciones-truco.js';
+import { categoryButtonClass } from './categorias.js';
+
+export function syncFamFilterButtons() {
+  document.querySelectorAll('#trick-cat-grid [data-fam-filter]').forEach(b => {
+    b.className = categoryButtonClass(b.dataset.famFilter === state.pickerFilter);
+  });
+  const grooveRow = document.getElementById('groove-stance-filter-row');
+  if (grooveRow) grooveRow.classList.toggle('hidden', state.pickerFilter !== 'groove');
+  document.querySelectorAll('.groove-filter-btn').forEach(b => {
+    const act = b.dataset.grooveFilter === state.grooveFilter;
+    b.className = 'groove-filter-btn h-5 rounded-md transition ' + (act ? 'bg-amber-500/20 text-amber-300 font-bold' : 'text-slate-400 hover:text-white font-semibold');
+  });
+}
+export function switchSoulPosture(targetVar) {
+  const current = getTrickById(state.activeTrickId);
+  if (!current) return;
+  if (current.family === 'custom') {
+    state.variation = targetVar;
+    loadPoseForCurrentTrick();
+    return;
+  }
+  if (!isSoulGroupFamily(current)) return;
+
+  const targetFam = targetVar === 'normal' ? 'soul' : targetVar;
+  const targetFilter = targetFam;
+  state.pickerEditingKey = null;
+  clearDeleteConfirm(false);
+  state.pickerFilter = targetFilter;
+  syncFamFilterButtons();
+
+  const baseKey = getSoulBaseKey(current);
+  const allTricks = getAllTricksList();
+  const famLabel = getCategoryLabel(targetFam);
+
+  // 1) Si ya está en la categoría objetivo, mantener el mismo truco
+  if (current.family === targetFam) {
+    state.variation = 'normal';
+    loadPoseForCurrentTrick();
+    return;
+  }
+
+  // 2) Priorizar un truco explícito en la categoría destino con el mismo nombre base
+  const explicitMatch = allTricks.find(cand => cand.family === targetFam && getSoulBaseKey(cand) === baseKey);
+  if (explicitMatch) {
+    state.activeTrickId = explicitMatch.id;
+    state.variation = 'normal';
+    loadPoseForCurrentTrick();
+    return;
+  }
+
+  // 3) Si el destino es Topside/Negative, usar la variación sobre el truco Soul equivalente
+  if (targetVar === 'topside' || targetVar === 'negative') {
+    if (current.family === 'soul') {
+      state.variation = targetVar;
+      loadPoseForCurrentTrick();
+      return;
+    }
+    const soulMatch = allTricks.find(cand => cand.family === 'soul' && getSoulBaseKey(cand) === baseKey);
+    if (soulMatch) {
+      state.activeTrickId = soulMatch.id;
+      state.variation = targetVar;
+      loadPoseForCurrentTrick();
+      return;
+    }
+  }
+
+  // 4) Respaldo: seleccionar el primer truco disponible en la categoría destino
+  const fallback = allTricks.find(cand => cand.family === targetFam)
+    || ((targetVar === 'topside' || targetVar === 'negative') ? allTricks.find(cand => cand.family === 'soul') : null);
+  if (fallback) {
+    state.activeTrickId = fallback.id;
+    state.variation = (fallback.family === 'soul') ? targetVar : 'normal';
+    loadPoseForCurrentTrick();
+    showToast(`Sin equivalente en ${famLabel} · mostrando "${fallback.name}"`);
+  } else {
+    showToast(`No hay trucos disponibles en ${famLabel}`, true);
+  }
+}
+export function switchGrooveStance(targetStance) {
+  const current = getTrickById(state.activeTrickId);
+  if (!isGrooveFamily(current)) return;
+
+  state.pickerEditingKey = null;
+  clearDeleteConfirm(false);
+  state.pickerFilter = 'groove';
+  state.grooveFilter = targetStance;
+  syncFamFilterButtons();
+
+  const stanceLabel = targetStance === 'bs' ? 'BS' : 'FS';
+  const curStance = getGrooveStance(current);
+  if (curStance === targetStance) {
+    return;
+  }
+
+  const baseKey = normalizeGrooveBaseName(current.name);
+  const allGrooveTarget = getAllTricksList().filter(cand => cand.family === 'groove' && getGrooveStance(cand) === targetStance);
+  const exactMatch = baseKey ? allGrooveTarget.find(cand => normalizeGrooveBaseName(cand.name) === baseKey) : null;
+  if (exactMatch) {
+    state.activeTrickId = exactMatch.id;
+    state.variation = 'normal';
+    loadPoseForCurrentTrick();
+    return;
+  }
+  if (allGrooveTarget.length > 0) {
+    const fallback = allGrooveTarget[0];
+    state.activeTrickId = fallback.id;
+    state.variation = 'normal';
+    loadPoseForCurrentTrick();
+    showToast(`Sin equivalente ${stanceLabel} para "${current.name}" · mostrando "${fallback.name}"`);
+  } else {
+    showToast(`No hay trucos ${stanceLabel} en Frame/H-Block`, true);
+  }
+}
+
+export function applyTrickToFeet() {
+  const ledgeF = inferFootMetaFromPose(state.activePose.ledgeFoot);
+  const outerF = inferFootMetaFromPose(state.activePose.outerFoot);
+  const t = getTrickById(state.activeTrickId);
+  if (t && (t.id === 'unity' || t.id === 'savannah')) ledgeF.pos = 'crossed';
+  if (getEffectiveSideSign() === 1) {
+    state.feet.left = { ...ledgeF };
+    state.feet.right = { ...outerF };
+  } else {
+    state.feet.right = { ...ledgeF };
+    state.feet.left = { ...outerF };
+  }
+}
