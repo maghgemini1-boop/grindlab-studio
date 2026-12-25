@@ -58,7 +58,15 @@ export function normalizeSwitchUpConfig(raw) {
   return out;
 }
 
-if (BAKED_CONFIG && typeof BAKED_CONFIG === 'object') {
+// Estudio trae tus trucos (datos/mis-trucos.json) para la primera visita; si este navegador ya tiene los suyos, mandan esos.
+function hayTrucosGuardados() {
+  try {
+    return [STORAGE_KEY, CUSTOM_TRICKS_KEY, TRICK_META_KEY, TRICK_ORDER_KEY].some(k => window.localStorage.getItem(k) !== null);
+  } catch (_) { return false; }
+}
+const primeraVisita = !IS_READ_ONLY && Boolean(BAKED_CONFIG) && !hayTrucosGuardados();
+
+if (BAKED_CONFIG && (IS_READ_ONLY || primeraVisita)) {
   if (BAKED_CONFIG.customPoses) guardado.customPoses = JSON.parse(JSON.stringify(BAKED_CONFIG.customPoses));
   if (BAKED_CONFIG.customTricks) guardado.customTricks = JSON.parse(JSON.stringify(BAKED_CONFIG.customTricks));
   if (BAKED_CONFIG.trickMeta) guardado.trickMeta = JSON.parse(JSON.stringify(BAKED_CONFIG.trickMeta));
@@ -124,4 +132,11 @@ export function isCategoryConfigCustom() {
     if (getCategoryLabel(defId) !== DEFAULT_CATEGORY_LABELS[defId]) return true;
   }
   return false;
+}
+// Desde aquí lo de la primera visita es del navegador: lo que edites o borres se respeta al volver
+if (primeraVisita) {
+  writeStorageRecord(STORAGE_KEY, guardado.customPoses, 'las poses');
+  saveCustomTricksAndMeta();
+  saveTrickLayout();
+  saveCategoryConfig();
 }

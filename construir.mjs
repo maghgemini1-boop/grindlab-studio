@@ -1,4 +1,6 @@
-/* Genera dist/GrindLab_v2.html: un solo archivo, con el motor 3D y las letras adentro.
+/* Genera, cada una en un solo archivo con el motor 3D y las letras adentro:
+     dist/index.html              la página pública: solo lectura, con los trucos de mis-trucos.json
+     dist/estudio/index.html      Estudio, para configurar (el mismo archivo que dist/GrindLab_v2.html)
      npm run construir            versión para usar y compartir
      npm run trabajar             igual, pero se rehace sola cada vez que guardas un cambio
    Opciones: --legible (sin comprimir)  --three-externo (usa window.THREE; lo ocupan las pruebas) */
@@ -50,17 +52,39 @@ async function revisarOrden() {
     }
   }
 }
+// Los trucos que ve el público: el archivo que descarga "Exportar" en Estudio, tal cual
+const TRUCOS = 'src/deportes/patin-agresivo/datos/mis-trucos.json';
+async function misTrucos() {
+  const d = JSON.parse(await readFile(ruta(TRUCOS), 'utf8'));
+  if (!String(d.schema).startsWith('grindlab-base') || !Object.keys(d.customPoses || {}).length) throw new Error(`${TRUCOS} no parece un archivo exportado desde Estudio`);
+  const { exportedAt, avatar, customPoses, customTricks, trickMeta, trickOrder, hiddenTricks, categories, switchUp } = d;
+  return { exportedAt, avatar, customPoses, customTricks, trickMeta, trickOrder, hiddenTricks, categories, switchUp };
+}
+function conDatos(html, datos) {
+  const vacio = 'window.__GRINDLAB_BAKED__ = null;';
+  if (html.split(vacio).length !== 2) throw new Error('No encontré dónde poner los trucos en src/index.html');
+  return html.replace(vacio, () => `window.__GRINDLAB_BAKED__ = ${JSON.stringify(datos).replaceAll('<', '\\u003c')};`);
+}
 async function construir() {
   const t = performance.now();
   await revisarOrden();
   const [html, css, js] = await Promise.all([readFile(ruta('src/index.html'), 'utf8'), estilos(), codigo()]);
   let salida = html.replace('{{estilos}}', () => css).replace('{{codigo}}', () => js);
   if (externo) salida = salida.replace('<style data-grindlab>', '<script data-grindlab src="three.min.js"></script>\n<style data-grindlab>');
-  await mkdir(ruta('dist'), { recursive: true });
-  const nombre = `dist/GrindLab_v2${externo ? '_pruebas' : ''}.html`;
-  await writeFile(ruta(nombre), salida);
-  if (!externo) await writeFile(ruta('dist/index.html'), salida); // el mismo archivo, para publicarlo como página web
-  console.log(`${nombre}: ${Math.round(Buffer.byteLength(salida) / 1024)} KB en ${Math.round(performance.now() - t)} ms`);
+  await mkdir(ruta('dist/estudio'), { recursive: true });
+  const archivos = {};
+  if (externo) archivos['dist/GrindLab_v2_pruebas.html'] = salida; // sin trucos adentro: cada prueba pone los suyos
+  else {
+    const datos = await misTrucos();
+    const estudio = conDatos(salida, datos).replace('<title>', () => '<meta name="robots" content="noindex" />\n  <title>');
+    archivos['dist/index.html'] = conDatos(salida, { readOnly: true, ...datos });
+    archivos['dist/estudio/index.html'] = archivos['dist/GrindLab_v2.html'] = estudio;
+  }
+  for (const [nombre, texto] of Object.entries(archivos)) {
+    await writeFile(ruta(nombre), texto);
+    console.log(`${nombre}: ${Math.round(Buffer.byteLength(texto) / 1024)} KB`);
+  }
+  console.log(`Listo en ${Math.round(performance.now() - t)} ms`);
 }
 
 await construir();

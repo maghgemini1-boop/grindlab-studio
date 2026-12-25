@@ -6,9 +6,9 @@ import { readStorageRecord, writeStorageRecord } from './almacen.js';
 
 const AVATAR_STORAGE_KEY = 'grindlab_avatar_v1';
 function cargarAvatar() {
-  const base = BAKED_CONFIG && BAKED_CONFIG.avatar ? normalizeAvatarConfig(BAKED_CONFIG.avatar) : { ...DEFAULT_AVATAR };
   const propio = IS_READ_ONLY ? {} : readStorageRecord(AVATAR_STORAGE_KEY, 'avatar');
-  return Object.keys(propio).length > 0 ? normalizeAvatarConfig({ ...base, ...propio }) : base;
+  if (Object.keys(propio).length > 0) return normalizeAvatarConfig({ ...DEFAULT_AVATAR, ...propio });
+  return BAKED_CONFIG && BAKED_CONFIG.avatar ? normalizeAvatarConfig(BAKED_CONFIG.avatar) : { ...DEFAULT_AVATAR };
 }
 
 export const state = {

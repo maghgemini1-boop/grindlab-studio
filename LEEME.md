@@ -1,6 +1,13 @@
 # GrindLab v2
 
 La app se usa con un solo archivo: `dist/GrindLab_v2.html`. Se abre con doble clic y funciona sin internet.
+En la web hay dos direcciones:
+
+| Dirección | Qué es |
+|---|---|
+| `/` | La página pública, de solo lectura: ver trucos, armar Switch-Ups, cambiar spot, cámara y avatar. |
+| `/estudio` | Estudio completo, para configurar. No es secreta, pero lo que alguien edite ahí queda solo en su navegador. |
+
 El código está repartido en `src/`. Un comando junta todo y genera ese archivo.
 
 ## Para cambiar el código
@@ -9,6 +16,13 @@ El código está repartido en `src/`. Un comando junta todo y genera ese archivo
 2. Abre una terminal en esta carpeta y escribe `npm install`. Una sola vez, con internet.
 3. `npm run construir` genera `dist/GrindLab_v2.html`.
    `npm run trabajar` hace lo mismo y lo rehace solo cada vez que guardas un cambio; recarga la página para verlo.
+
+## Cambiar los trucos que ve el público
+
+1. En Estudio, usa **Exportar** para descargar el archivo JSON.
+2. Reemplaza con él `src/deportes/patin-agresivo/datos/mis-trucos.json` (mismo nombre) y súbelo a GitHub.
+
+Estudio también parte con esos trucos en un navegador nuevo. Si el navegador ya tiene trucos guardados, se quedan los suyos.
 
 ## Publicar en Vercel
 
@@ -26,6 +40,7 @@ Cada vez que subes un cambio a la rama principal en GitHub, Vercel publica la ve
 | Quiero cambiar… | Dónde (dentro de `src/`) |
 |---|---|
 | Poses y textos de los trucos base | `deportes/patin-agresivo/datos/trucos.js` |
+| Trucos que ve el público | `deportes/patin-agresivo/datos/mis-trucos.json` |
 | Patines | `deportes/patin-agresivo/equipo/patines.js` |
 | Movimiento de cada fase | `deportes/patin-agresivo/motor/pasos.js` |
 | Cambios entre trucos (Switch-Up) | `deportes/patin-agresivo/motor/switchup.js` |
@@ -44,7 +59,7 @@ Cada vez que subes un cambio a la rama principal en GitHub, Vercel publica la ve
 - `state` guarda el estado de la app; cada deporte le suma lo suyo (ver `estado/estado-patin.js`).
 - El orden de los imports importa: la escena se arma al cargar cada módulo.
 - Los botones se conectan dentro de una función `conectar…()`.
-- Tus poses y trucos creados en la app **no están en esta carpeta**: viven en el navegador. Respáldalos con Exportar.
+- Tus poses y trucos creados en la app viven en el navegador hasta que los exportas a `mis-trucos.json`. Respáldalos seguido con Exportar.
 
 ## Cuando llegue el segundo deporte
 

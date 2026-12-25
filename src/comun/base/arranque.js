@@ -8,7 +8,7 @@ function captureCleanHtmlTemplate() {
 }
 export const CLEAN_HTML_TEMPLATE = captureCleanHtmlTemplate();
 
-// El HTML de solo lectura trae aquí las poses y el avatar; en el normal es null (ver src/index.html)
+// Poses, trucos y avatar que construir.mjs o Exportar dejan dentro del HTML; readOnly: true es la versión pública
 export const BAKED_CONFIG = window.__GRINDLAB_BAKED__ || null;
 
 export const IS_READ_ONLY = Boolean(BAKED_CONFIG && BAKED_CONFIG.readOnly);
