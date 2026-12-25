@@ -5,7 +5,7 @@ import { activePointers, gesto } from '../camara/gestos.js';
 import { clearDeleteConfirm } from './acciones-truco.js';
 import { cancelCategoryRename } from './categorias.js';
 import { renderTrickPickerList, updatePickerOpenState } from './selector.js';
-import { setSheet } from './paneles.js';
+import { controlesOcultos, mostrarControles, setSheet } from './paneles.js';
 import { elTrickModal } from './modal-truco.js';
 import { elImportModal } from './importar.js';
 
@@ -27,7 +27,8 @@ export function conectarTeclado() {
     if (state.pickerEditingKey) { state.pickerEditingKey = null; renderTrickPickerList(); return; }
     if (state.pickerCatEditingId) { cancelCategoryRename(); return; }
     if (state.pickerOpen) { state.pickerOpen = false; updatePickerOpenState(); return; }
-    if (state.sheet) setSheet(state.sheet);
+    if (state.sheet) { setSheet(state.sheet); return; }
+    if (controlesOcultos()) mostrarControles(true);
   });
 
   // Atajos de teclado + movimiento libre de cámara (WASD / Flechas / Q-E / R)
@@ -46,6 +47,7 @@ export function conectarTeclado() {
     else if (k === 'm') document.getElementById('btn-sheet-studio').click();
     else if (k === 'v') document.getElementById('btn-sheet-avatar').click();
     else if (k === 'u') document.getElementById('btn-sheet-switchup').click();
+    else if (k === 'h') mostrarControles(controlesOcultos());
     else if (k === 'r') resetCameraPan(true);
     else if (k === 'c') setCameraFixed(!state.camFixed);
     else if (e.key === '1') applyCameraPreset('34');

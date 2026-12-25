@@ -1,6 +1,7 @@
 // Paneles y pestañas
 import { IS_READ_ONLY } from '../base/arranque.js';
 import { state } from '../estado/estado.js';
+import { encuadre } from '../camara/camara.js';
 import { updatePickerOpenState } from './selector.js';
 import { syncSwitchUpHeaderAndBtn } from './switchup-ficha.js';
 import { refreshSwitchUpPanel } from './switchup-cola.js';
@@ -25,7 +26,31 @@ export function updatePanelVisibility() {
   }
   const quickObsBar = document.getElementById('quick-obstacle-bar');
   if (quickObsBar) quickObsBar.style.bottom = window.innerWidth >= 768 ? '' : `${dockH + 20}px`;
+  ajustarEncuadre(dockH);
 }
+
+// En celular la cámara se aleja y centra al patinador en la parte libre de la pantalla
+function ajustarEncuadre(dockH) {
+  const w = window.innerWidth, h = window.innerHeight;
+  const chica = window.matchMedia(PANTALLA_CHICA).matches;
+  const vertical = Math.min(1, Math.max(0, (0.9 - w / h) / 0.4)); // 0 = cuadrada, 1 = celular de pie
+  const sinControles = document.body.classList.contains('hud-oculto');
+  const panelAbajo = state.panelOpen && w < 640 ? elSidePanel.offsetHeight + 8 : 0;
+  encuadre.lejos = !chica ? 1 : 1 + 0.42 * vertical + (panelAbajo ? 1.1 : 0) + (w > h && !sinControles ? 0.28 : 0);
+  encuadre.sube = chica && !sinControles ? Math.round((dockH + 12 + panelAbajo - 56) / 2) : 0;
+}
+
+/* Oculta o muestra los controles. Queda solo la ficha del truco, con el botón para volver. */
+export function mostrarControles(ver) {
+  if (!ver && state.panelOpen) setSheet(state.sheet);
+  document.body.classList.toggle('hud-oculto', !ver);
+  const btn = document.getElementById('btn-hud');
+  btn.setAttribute('aria-pressed', String(!ver));
+  btn.title = ver ? 'Ocultar controles (H)' : 'Mostrar controles (H)';
+  btn.setAttribute('aria-label', btn.title);
+  updatePanelVisibility();
+}
+export const controlesOcultos = () => document.body.classList.contains('hud-oculto');
 
 // Menús: solo uno abierto a la vez (Cámara, Avatar, Estudio o Switch-Up)
 function syncStudioTabs() {
@@ -56,6 +81,7 @@ function setStudioTab(tab) {
 }
 
 export function setSheet(name) {
+  if (controlesOcultos() && state.sheet !== name) mostrarControles(true); // abrir un panel trae de vuelta los controles
   state.sheet = state.sheet === name ? null : name;
   state.panelOpen = state.sheet === 'estudio' || state.sheet === 'avatar' || state.sheet === 'switchup';
   if (state.sheet !== 'estudio' && state.pickerOpen) {
@@ -88,6 +114,7 @@ function abrirSpot(abrir) {
 export function conectarPaneles() {
   const barraSpot = document.getElementById('quick-obstacle-bar');
   document.getElementById('btn-spot').addEventListener('click', () => abrirSpot(!barraSpot.classList.contains('abierto')));
+  document.getElementById('btn-hud').addEventListener('click', e => { mostrarControles(controlesOcultos()); e.currentTarget.blur(); });
   // Se cierra al elegir un spot o al tocar cualquier otra parte
   document.getElementById('spot-opciones').addEventListener('click', () => abrirSpot(false));
   document.addEventListener('pointerdown', e => { if (!barraSpot.contains(e.target)) abrirSpot(false); });

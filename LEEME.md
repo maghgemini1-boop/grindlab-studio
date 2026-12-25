@@ -44,5 +44,7 @@ Cada vez que subes un cambio a la rama principal en GitHub, Vercel publica la ve
 - Los datos que cambian desde varios lugares viven en un objeto compartido: `state` (la app), `guardado` (lo que se guarda).
 - Tus poses y trucos creados en la app **no están en esta carpeta**: viven en el navegador. Respáldalos con Exportar.
 
+La tecla **H** o el botón del ojo en la ficha ocultan los controles.
+
 `npm run construir -- --legible` genera el HTML sin comprimir, útil para buscar errores.
 Las letras incluidas son libres (SIL Open Font License, ver `src/letras/LICENCIAS.txt`). El motor 3D es Three.js r158 (MIT).
