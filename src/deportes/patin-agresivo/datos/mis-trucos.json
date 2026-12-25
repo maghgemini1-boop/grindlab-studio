@@ -1212,19 +1212,19 @@
    "savedAt": "2026-12-24T19:27:01.582Z",
    "pose": {
     "ledgeFoot": {
-     "surface": "soul",
-     "z": 0.02,
-     "x": 0.04,
-     "y": 0,
+     "surface": "grove_ext",
+     "z": -0.0223,
+     "x": 0.0305,
+     "y": -0.0069,
      "yaw": 76,
      "pitch": 8,
      "roll": 34
     },
     "outerFoot": {
-     "surface": "air",
-     "z": -0.76,
-     "x": 0.05,
-     "y": -0.01,
+     "surface": "grove_int",
+     "z": -0.6888,
+     "x": 0.0457,
+     "y": 0.0107,
      "yaw": 89,
      "pitch": 15,
      "roll": 46
@@ -1264,14 +1264,14 @@
     "entrySpin": 270,
     "variation": "normal",
     "ledgeFoot": {
-     "pos": "back",
-     "surface": "soul",
+     "pos": "front",
+     "surface": "grove_ext",
      "angle": "backlean"
     },
     "outerFoot": {
-     "pos": "air",
-     "surface": "air",
-     "angle": "plano"
+     "pos": "back",
+     "surface": "grove_int",
+     "angle": "toedown"
     }
    }
   },
@@ -1422,19 +1422,19 @@
    "savedAt": "2026-12-25T06:29:43.804Z",
    "pose": {
     "ledgeFoot": {
-     "surface": "soul",
-     "z": 0.06,
-     "x": -0.03,
-     "y": 0.08,
+     "surface": "grove_int",
+     "z": -0.0141,
+     "x": -0.0095,
+     "y": 0.0094,
      "yaw": 87,
      "pitch": 19,
      "roll": -29
     },
     "outerFoot": {
-     "surface": "air",
-     "z": -0.51,
-     "x": 0.01,
-     "y": -0.01,
+     "surface": "grove_ext",
+     "z": -0.5767,
+     "x": 0.0005,
+     "y": 0.0211,
      "yaw": 89,
      "pitch": 15,
      "roll": -37
@@ -1475,13 +1475,13 @@
     "variation": "normal",
     "ledgeFoot": {
      "pos": "front",
-     "surface": "soul",
+     "surface": "grove_int",
      "angle": "toedown"
     },
     "outerFoot": {
-     "pos": "air",
-     "surface": "air",
-     "angle": "plano"
+     "pos": "back",
+     "surface": "grove_ext",
+     "angle": "toedown"
     }
    }
   },
@@ -1492,19 +1492,19 @@
    "savedAt": "2026-12-25T06:35:40.918Z",
    "pose": {
     "ledgeFoot": {
-     "surface": "soul",
-     "z": -0.53,
-     "x": 0.01,
-     "y": 0.02,
+     "surface": "grove_int",
+     "z": -0.6133,
+     "x": 0.0083,
+     "y": 0.0829,
      "yaw": 117,
      "pitch": 32,
      "roll": 62
     },
     "outerFoot": {
-     "surface": "air",
-     "z": 0.12,
-     "x": 0.01,
-     "y": -0.01,
+     "surface": "grove_ext",
+     "z": 0.049,
+     "x": 0.0018,
+     "y": 0.0102,
      "yaw": 89,
      "pitch": 19,
      "roll": -46
@@ -1545,13 +1545,13 @@
     "variation": "normal",
     "ledgeFoot": {
      "pos": "back",
-     "surface": "soul",
+     "surface": "grove_int",
      "angle": "toedown"
     },
     "outerFoot": {
-     "pos": "air",
-     "surface": "air",
-     "angle": "plano"
+     "pos": "front",
+     "surface": "grove_ext",
+     "angle": "toedown"
     }
    }
   },
@@ -1562,19 +1562,19 @@
    "savedAt": "2026-12-25T06:40:03.448Z",
    "pose": {
     "ledgeFoot": {
-     "surface": "soul",
-     "z": -0.53,
-     "x": 0.01,
-     "y": 0.02,
+     "surface": "grove_ext",
+     "z": -0.5691,
+     "x": 0.03,
+     "y": 0.0199,
      "yaw": 117,
      "pitch": 32,
      "roll": 43
     },
     "outerFoot": {
-     "surface": "air",
-     "z": 0.12,
-     "x": 0.01,
-     "y": -0.01,
+     "surface": "grove_int",
+     "z": 0.0965,
+     "x": -0.0133,
+     "y": 0.0565,
      "yaw": 89,
      "pitch": 19,
      "roll": -46
@@ -1615,13 +1615,13 @@
     "variation": "normal",
     "ledgeFoot": {
      "pos": "back",
-     "surface": "soul",
+     "surface": "grove_ext",
      "angle": "toedown"
     },
     "outerFoot": {
-     "pos": "air",
-     "surface": "air",
-     "angle": "plano"
+     "pos": "front",
+     "surface": "grove_int",
+     "angle": "toedown"
     }
    }
   }
@@ -1636,14 +1636,14 @@
    "note": "",
    "description": "",
    "ledgeFoot": {
-    "pos": "back",
-    "surface": "soul",
+    "pos": "front",
+    "surface": "grove_ext",
     "angle": "backlean"
    },
    "outerFoot": {
-    "pos": "air",
-    "surface": "air",
-    "angle": "plano"
+    "pos": "back",
+    "surface": "grove_int",
+    "angle": "toedown"
    },
    "pose": {
     "ledgeFoot": {
@@ -1837,14 +1837,14 @@
    "note": "",
    "description": "",
    "ledgeFoot": {
-    "pos": "back",
-    "surface": "soul",
-    "angle": "backlean"
+    "pos": "front",
+    "surface": "grove_int",
+    "angle": "toedown"
    },
    "outerFoot": {
-    "pos": "air",
-    "surface": "air",
-    "angle": "plano"
+    "pos": "back",
+    "surface": "grove_ext",
+    "angle": "toedown"
    },
    "pose": {
     "ledgeFoot": {
@@ -1904,14 +1904,14 @@
    "note": "",
    "description": "",
    "ledgeFoot": {
-    "pos": "front",
-    "surface": "soul",
+    "pos": "back",
+    "surface": "grove_int",
     "angle": "toedown"
    },
    "outerFoot": {
-    "pos": "air",
-    "surface": "air",
-    "angle": "plano"
+    "pos": "front",
+    "surface": "grove_ext",
+    "angle": "toedown"
    },
    "pose": {
     "ledgeFoot": {
@@ -1964,7 +1964,7 @@
   },
   "custom_bs_savanah_cr2s": {
    "id": "custom_bs_savanah_cr2s",
-   "name": "BS Savanah",
+   "name": "BS Savannah",
    "family": "groove",
    "difficulty": "avanzado",
    "facing": "forward",
@@ -1972,13 +1972,13 @@
    "description": "",
    "ledgeFoot": {
     "pos": "back",
-    "surface": "soul",
+    "surface": "grove_ext",
     "angle": "toedown"
    },
    "outerFoot": {
-    "pos": "air",
-    "surface": "air",
-    "angle": "plano"
+    "pos": "front",
+    "surface": "grove_int",
+    "angle": "toedown"
    },
    "pose": {
     "ledgeFoot": {

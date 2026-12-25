@@ -14,6 +14,8 @@ import {
   getSwitchUpTransHalfFrac, isPoseCrossed, makeCtxForFlip, normalizeTransitionSpin, ultimoGiroSU
 } from './switchup-giros.js';
 
+const TIEMPO_CRUCE_DOBLE = 1.5;
+
 function computeSwitchUpSequencePlan(resolved, sideSign) {
   const N = resolved.length;
   const item0 = resolved[0];
@@ -71,6 +73,8 @@ function computeSwitchUpSequencePlan(resolved, sideSign) {
       deltaYaw: targetYawB - prev.yaw,
       // Descruzar las piernas toma lo mismo en una secuencia larga que en una de dos trucos.
       halfFrac: getSwitchUpTransHalfFrac(transDeg) * (N > 2 && (isPoseCrossed(itemA.pose) || isPoseCrossed(itemB.pose)) ? N / 2 : 1)
+        // De cruzado a cruzado dando media vuelta (FS Unity <-> BS Unity) las piernas recorren más: necesitan más tiempo.
+        * (transDeg === 0 && isPoseCrossed(itemA.pose) && isPoseCrossed(itemB.pose) && Math.abs(targetYawB - prev.yaw) > 1.6 ? TIEMPO_CRUCE_DOBLE : 1)
     };
   }
 

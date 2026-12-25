@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { saveSwitchUpConfig } from '../estado/estado-patin.js';
 import { showToast } from '../../../comun/interfaz/avisos.js';
 import { getCategoryLabel, getHudFamilyLabel, guardado } from '../estado/guardado.js';
-import { getTrickById, inferFootMetaFromPose } from '../estado/lista-trucos.js';
+import { getTrickById, inferFeetMetaFromPose } from '../estado/lista-trucos.js';
 import { state } from '../../../comun/estado/estado.js';
 import { getEntrySpinContext, getValidEntrySpinsForTrick, getValidExitSpinsForTrick } from '../estado/giros.js';
 import { getObstacleInfo, LABEL_SURF, SURF_CSS } from '../../../comun/parque/medidas.js';
@@ -381,8 +381,9 @@ export function syncSwitchUpHUD(resolved, suFrame) {
   }
 
   const effSide = suFrame.grind ? suFrame.grind.effSide : (state.ledgeSide === 'left' ? 1 : -1);
-  const fL = inferFootMetaFromPose(effSide === 1 ? pose.ledgeFoot : pose.outerFoot);
-  const fR = inferFootMetaFromPose(effSide === 1 ? pose.outerFoot : pose.ledgeFoot);
+  const pies = inferFeetMetaFromPose(pose);
+  const fL = effSide === 1 ? pies.ledgeFoot : pies.outerFoot;
+  const fR = effSide === 1 ? pies.outerFoot : pies.ledgeFoot;
   const posShort = { front: 'Adel.', back: 'Atrás', crossed: 'Cruz.', air: 'Aire' };
   const angleLabels = { plano: 'Plano', toeup: 'Toe-Up', toedown: 'Toe-Down', backlean: 'Boot Atrás', fwdlean: 'Boot Adel.' };
   const dotL = document.getElementById('hud-dot-left');

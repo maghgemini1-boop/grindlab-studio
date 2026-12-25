@@ -3,7 +3,7 @@ import { IS_READ_ONLY } from '../../../comun/base/arranque.js';
 import { showToast } from '../../../comun/interfaz/avisos.js';
 import { guardado, saveCustomTricksAndMeta, saveTrickLayout } from '../estado/guardado.js';
 import {
-  clonePose, ensureFullTrickOrder, getTrickById, getTrickIds, inferFootMetaFromPose
+  clonePose, ensureFullTrickOrder, getTrickById, getTrickIds, inferFeetMetaFromPose
 } from '../estado/lista-trucos.js';
 import { state } from '../../../comun/estado/estado.js';
 import { commitCurrentPoseToStorage, trickSupportsVariation } from '../estado/pose-activa.js';
@@ -75,8 +75,7 @@ export function conectarModalTruco() {
       const slug = 'custom_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') + '_' + Date.now().toString(36).slice(-4);
       guardado.customTricks[slug] = {
         id: slug, name, family, difficulty, facing: 'forward', note, description,
-        ledgeFoot: inferFootMetaFromPose(state.activePose.ledgeFoot),
-        outerFoot: inferFootMetaFromPose(state.activePose.outerFoot),
+        ...inferFeetMetaFromPose(state.activePose),
         pose: clonePose(state.activePose)
       };
       const fullOrder = ensureFullTrickOrder();

@@ -3,7 +3,7 @@ import { saveCustomPoses } from './estado-patin.js';
 import { TRICKS } from '../datos/trucos.js';
 import { guardado } from './guardado.js';
 import {
-  clonePose, extractParamsFromEntry, extractPoseFromEntry, getTrickById, inferFootMetaFromPose
+  clonePose, extractParamsFromEntry, extractPoseFromEntry, getTrickById, inferFeetMetaFromPose
 } from './lista-trucos.js';
 import { state } from '../../../comun/estado/estado.js';
 import { normalizeEntrySpinForCurrentTrick } from './giros.js';
@@ -79,8 +79,7 @@ export function commitCurrentPoseToStorage() {
       entryMode: state.entryMode,
       entrySpin: state.entrySpin,
       variation: state.variation,
-      ledgeFoot: inferFootMetaFromPose(state.activePose.ledgeFoot),
-      outerFoot: inferFootMetaFromPose(state.activePose.outerFoot)
+      ...inferFeetMetaFromPose(state.activePose)
     }
   };
   state.poseDirty = false;

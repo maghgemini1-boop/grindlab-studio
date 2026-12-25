@@ -1,7 +1,7 @@
 // Cambio de postura en Soul y Groove; aplicar un truco a los pies
 import { showToast } from '../../../comun/interfaz/avisos.js';
 import { getCategoryLabel } from '../estado/guardado.js';
-import { getAllTricksList, getTrickById, inferFootMetaFromPose } from '../estado/lista-trucos.js';
+import { getAllTricksList, getTrickById, inferFeetMetaFromPose } from '../estado/lista-trucos.js';
 import { state } from '../../../comun/estado/estado.js';
 import { getEffectiveSideSign } from '../estado/giros.js';
 import { loadPoseForCurrentTrick } from '../estado/pose-activa.js';
@@ -124,8 +124,7 @@ export function switchGrooveStance(targetStance) {
 }
 
 export function applyTrickToFeet() {
-  const ledgeF = inferFootMetaFromPose(state.activePose.ledgeFoot);
-  const outerF = inferFootMetaFromPose(state.activePose.outerFoot);
+  const { ledgeFoot: ledgeF, outerFoot: outerF } = inferFeetMetaFromPose(state.activePose);
   const t = getTrickById(state.activeTrickId);
   if (t && (t.id === 'unity' || t.id === 'savannah')) ledgeF.pos = 'crossed';
   if (getEffectiveSideSign() === 1) {

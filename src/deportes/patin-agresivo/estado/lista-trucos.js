@@ -101,7 +101,7 @@ export function extractPoseFromEntry(entry) {
 export function extractParamsFromEntry(entry) {
   return (entry && entry.params) ? entry.params : null;
 }
-export function inferFootMetaFromPose(fp) {
+function inferFootMetaFromPose(fp) {
   const isAir = fp.surface === 'air';
   const pos = isAir ? 'air' : (fp.z >= 0.05 ? 'front' : 'back');
   let angle = 'plano';
@@ -112,4 +112,14 @@ export function inferFootMetaFromPose(fp) {
     else if (fp.roll <= -24) angle = 'fwdlean';
   }
   return { pos, surface: fp.surface, angle };
+}
+// Los dos pies juntos: si ambos apoyan, el de más adelante es "front" y el otro "back"
+export function inferFeetMetaFromPose(pose) {
+  const ledgeFoot = inferFootMetaFromPose(pose.ledgeFoot), outerFoot = inferFootMetaFromPose(pose.outerFoot);
+  if (ledgeFoot.pos !== 'air' && ledgeFoot.pos === outerFoot.pos) {
+    const ledgeFirst = pose.ledgeFoot.z >= pose.outerFoot.z;
+    ledgeFoot.pos = ledgeFirst ? 'front' : 'back';
+    outerFoot.pos = ledgeFirst ? 'back' : 'front';
+  }
+  return { ledgeFoot, outerFoot };
 }

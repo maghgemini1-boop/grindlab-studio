@@ -1,5 +1,6 @@
 // Primer dibujo de la app
-import { getTrickById, getTrickIds } from '../estado/lista-trucos.js';
+import { getAllTricksList, getTrickById, getTrickIds } from '../estado/lista-trucos.js';
+import { IS_READ_ONLY } from '../../../comun/base/arranque.js';
 import { state } from '../../../comun/estado/estado.js';
 import { loadPoseForCurrentTrick, trickSupportsVariation } from '../estado/pose-activa.js';
 import { rebuildAvatar } from '../../../comun/avatar/armado.js';
@@ -19,6 +20,9 @@ export function init() {
   applyReadOnlyModeIfNeeded();
   // En celular la ficha parte contraída, para ver el parque
   if (window.matchMedia(PANTALLA_CHICA).matches) document.getElementById('btn-toggle-hud-info').click();
+  // La página pública abre con el Soul, el truco más básico; si no está, con el de siempre
+  const soul = IS_READ_ONLY && getAllTricksList().find(t => t.name.trim().toLowerCase() === 'soul');
+  if (soul) state.activeTrickId = soul.id;
   const initialIds = getTrickIds();
   if (!initialIds.includes(state.activeTrickId)) {
     state.activeTrickId = initialIds[0];
