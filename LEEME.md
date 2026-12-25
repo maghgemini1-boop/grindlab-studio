@@ -46,6 +46,7 @@ Cada vez que subes un cambio a la rama principal en GitHub, Vercel publica la ve
 | Cambios entre trucos (Switch-Up) | `deportes/patin-agresivo/motor/switchup.js` |
 | Desvío para que las piernas no choquen | `deportes/patin-agresivo/motor/esquive.js` |
 | Free ride: líneas al azar y tomas de cámara | `deportes/patin-agresivo/motor/free-ride.js` |
+| Botón "Ajustar este truco" del Free ride | `deportes/patin-agresivo/interfaz/ajustar-truco.js` |
 | Lista de trucos, Estudio y botones | `deportes/patin-agresivo/interfaz/` |
 | Opciones del panel Avatar | `comun/avatar/opciones.js` |
 | Avatares guardados y generador al azar | `comun/avatar/guardados.js` |

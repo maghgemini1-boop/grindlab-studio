@@ -33,7 +33,8 @@ export function resetSwitchUpCuts() {
 }
 export const fichaSU = {
   clave: '',
-  filaActiva: -1
+  filaActiva: -1,
+  enPantalla: null // truco que se está viendo: { trickId, variation }
 };
 
 function getSwitchUpItemLabel(resolvedItem) {
@@ -318,6 +319,7 @@ export function syncSwitchUpHUD(resolved, suFrame) {
   const idx = suFrame.activeIdx;
   const transKey = resolved.slice(0, -1).map((it, i) => `${normalizeTransitionSpin(it.trick, resolved[i + 1].trick, it.spinOut || 0)}${it.dirOut === -1 ? 'L' : 'R'}`).join(',');
   const hudKey = `${idx}|${suFrame.isTransitioning ? 1 : 0}|${suFrame.nextIdx}|${suFrame.swSpinDeg}|${state.ledgeSide}|${state.obstacle}|${state.switchUpStartMode}|${state.switchUpEntryMode}|${state.switchUpEntrySpin}|${state.switchUpExitSpin}|${state.switchUpExitSpinDir}|${transKey}`;
+  fichaSU.enPantalla = { trickId: resolved[idx].trick.id, variation: state.switchUpQueue[idx].variation };
   if (hudKey === fichaSU.clave) return;
   fichaSU.clave = hudKey;
 

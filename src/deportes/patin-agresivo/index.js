@@ -41,6 +41,7 @@ import { conectarRespaldos } from './interfaz/respaldos.js';
 import './interfaz/aviso-choque.js';
 import { conectarRevision } from './interfaz/revision.js';
 import { conectarFreeRide } from './interfaz/free-ride.js';
+import { conectarAjustarTruco } from './interfaz/ajustar-truco.js';
 import './interfaz/solo-lectura.js';
 import { conectarBucle } from './base/bucle.js';
 import { init } from './base/inicio.js';
@@ -60,6 +61,7 @@ export function iniciarPatinAgresivo() {
   conectarRespaldos();
   conectarRevision();
   conectarFreeRide();
+  conectarAjustarTruco();
   conectarBucle();
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
