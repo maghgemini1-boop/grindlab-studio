@@ -5,7 +5,7 @@
 import { build } from 'esbuild';
 import postcss from 'postcss';
 import tailwind from 'tailwindcss';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { watch } from 'node:fs';
 
 const opcion = nombre => process.argv.includes(nombre);
@@ -37,8 +37,22 @@ async function codigo() {
   });
   return outputFiles[0].text;
 }
+// Regla de orden: src/comun sirve a todos los deportes, así que nunca importa uno; y un deporte no importa a otro.
+async function revisarOrden() {
+  for (const f of await readdir(ruta('src'), { recursive: true })) {
+    const archivo = f.replaceAll('\\', '/');
+    if (!archivo.endsWith('.js')) continue;
+    const [zona, deporte] = archivo.split('/');
+    for (const [, destino] of (await readFile(ruta(`src/${archivo}`), 'utf8')).matchAll(/(?:from|^import) '(\.[^']+)'/gm)) {
+      const [otraZona, otroDeporte] = new URL(destino, `file:///${archivo}`).pathname.slice(1).split('/');
+      if (zona === 'comun' && otraZona === 'deportes') throw new Error(`${archivo} es común y no puede importar ${destino}`);
+      if (zona === 'deportes' && otraZona === 'deportes' && deporte !== otroDeporte) throw new Error(`${archivo} no puede importar otro deporte: ${destino}`);
+    }
+  }
+}
 async function construir() {
   const t = performance.now();
+  await revisarOrden();
   const [html, css, js] = await Promise.all([readFile(ruta('src/index.html'), 'utf8'), estilos(), codigo()]);
   let salida = html.replace('{{estilos}}', () => css).replace('{{codigo}}', () => js);
   if (externo) salida = salida.replace('<style data-grindlab>', '<script data-grindlab src="three.min.js"></script>\n<style data-grindlab>');

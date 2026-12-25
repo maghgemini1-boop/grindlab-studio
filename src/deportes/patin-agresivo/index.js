@@ -1,0 +1,64 @@
+// Patín agresivo en línea: carga sus piezas en orden y conecta sus botones
+import './datos/trucos.js';
+import './datos/constantes.js';
+import './estado/guardado.js';
+import './estado/lista-trucos.js';
+import './estado/estado-patin.js';
+import './estado/giros.js';
+import './estado/pose-activa.js';
+import './estado/nombres.js';
+import './equipo/patines.js';
+import './motor/rodillas.js';
+import './motor/comunes.js';
+import './motor/switchup-giros.js';
+import './motor/switchup.js';
+import './motor/rodar.js';
+import './motor/esquive.js';
+import './motor/cuadro.js';
+import './motor/pasos.js';
+import './motor/mover.js';
+import './interfaz/elementos.js';
+import './interfaz/acciones-truco.js';
+import './interfaz/categorias.js';
+import './interfaz/selector.js';
+import './interfaz/calibrador.js';
+import './interfaz/posturas.js';
+import './interfaz/sincronizar.js';
+import './interfaz/switchup-ficha.js';
+import { conectarSwitchupCola } from './interfaz/switchup-cola.js';
+import { conectarPaneles } from './interfaz/paneles.js';
+import { conectarPasarTruco } from './interfaz/pasar-truco.js';
+import { conectarSwitchupBotones } from './interfaz/switchup-botones.js';
+import { conectarCalibradorBotones } from './interfaz/calibrador-botones.js';
+import { conectarModalTruco } from './interfaz/modal-truco.js';
+import { conectarExportar } from './interfaz/exportar.js';
+import { conectarImportar } from './interfaz/importar.js';
+import { conectarReproduccion } from './interfaz/reproduccion.js';
+import { conectarTeclado } from './interfaz/teclado.js';
+import { conectarDeshacer } from './interfaz/deshacer.js';
+import { conectarRespaldos } from './interfaz/respaldos.js';
+import './interfaz/aviso-choque.js';
+import { conectarRevision } from './interfaz/revision.js';
+import './interfaz/solo-lectura.js';
+import { conectarBucle } from './base/bucle.js';
+import { init } from './base/inicio.js';
+
+export function iniciarPatinAgresivo() {
+  conectarSwitchupCola();
+  conectarPaneles();
+  conectarPasarTruco();
+  conectarSwitchupBotones();
+  conectarCalibradorBotones();
+  conectarModalTruco();
+  conectarExportar();
+  conectarImportar();
+  conectarReproduccion();
+  conectarTeclado();
+  conectarDeshacer();
+  conectarRespaldos();
+  conectarRevision();
+  conectarBucle();
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+}

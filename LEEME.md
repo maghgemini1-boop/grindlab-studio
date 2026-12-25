@@ -16,33 +16,41 @@ El código está repartido en `src/`. Un comando junta todo y genera ese archivo
 Cada vez que subes un cambio a la rama principal en GitHub, Vercel publica la versión nueva sola, en la misma dirección.
 `dist/` y `node_modules/` no se suben: se generan solos.
 
-## Dónde está cada cosa
+## Cómo está ordenado
 
-| Quiero cambiar… | Carpeta o archivo |
+- `src/comun/`: lo que sirve para cualquier deporte (personajes, parque, cámara, efectos, guardado).
+- `src/deportes/patin-agresivo/`: lo propio del patín (trucos, patines, movimientos, Switch-Up y sus paneles).
+- `src/main.js`: carga lo común y arranca el deporte.
+- `src/index.html`, `src/estilos/`, `src/letras/`: estructura de la pantalla, estilos y tipografías.
+
+| Quiero cambiar… | Dónde (dentro de `src/`) |
 |---|---|
-| Poses y textos de los trucos base | `src/datos/trucos.js` |
-| Opciones del panel Avatar (nombres, colores) | `src/datos/opciones-avatar.js` |
-| Lo que se guarda en el navegador | `src/estado/guardado.js` |
-| Obstáculos, piso, luces, letreros | `src/parque/` |
-| Chispas, lluvia, halos | `src/efectos/` |
-| Medidas de cada cuerpo | `src/avatar/cuerpos.js` |
-| Rostro, implantes, neón | `src/avatar/rostro-pintura.js`, `rostro-forma.js`, `implantes.js` |
-| Pelo, gorros, ropa, telas, patines | `src/avatar/` |
-| Movimiento de cada fase | `src/motor/pasos.js` |
-| Cambios entre trucos | `src/motor/switchup.js` |
-| Desvío para que las piernas no choquen | `src/motor/esquive.js` |
-| Cámara | `src/camara/` |
-| Paneles y botones | `src/interfaz/` |
-| Textos y estructura de la pantalla | `src/index.html` |
-| Estilos | `src/estilos/app.css` y clases de Tailwind en el HTML |
+| Poses y textos de los trucos base | `deportes/patin-agresivo/datos/trucos.js` |
+| Patines | `deportes/patin-agresivo/equipo/patines.js` |
+| Movimiento de cada fase | `deportes/patin-agresivo/motor/pasos.js` |
+| Cambios entre trucos (Switch-Up) | `deportes/patin-agresivo/motor/switchup.js` |
+| Desvío para que las piernas no choquen | `deportes/patin-agresivo/motor/esquive.js` |
+| Lista de trucos, Estudio y botones | `deportes/patin-agresivo/interfaz/` |
+| Opciones del panel Avatar | `comun/avatar/opciones.js` |
+| Cuerpos, rostro, pelo, ropa | `comun/avatar/` |
+| Obstáculos, piso, luces, letreros | `comun/parque/` |
+| Cámara | `comun/camara/` |
+| Chispas, lluvia, halos | `comun/efectos/` |
 
 ## Reglas para que siga ordenado
 
-- `src/main.js` importa los módulos en un orden que importa: datos, parque, avatar, motor, interfaz. La escena se arma al cargarlos.
-- El motor no importa paneles. Si un panel necesita enterarse de cada cuadro, se inscribe en `alMover` (`src/motor/mover.js`).
-- En los paneles, los botones se conectan dentro de una función `conectar…()` que llama `main.js`.
-- Los datos que cambian desde varios lugares viven en un objeto compartido: `state` (la app), `guardado` (lo que se guarda).
+- **Lo común nunca importa un deporte, y un deporte no importa a otro.** `npm run construir` lo revisa y se detiene si pasa.
+- Lo común avisa al deporte con los enganches de `comun/base/deporte.js`.
+- `state` guarda el estado de la app; cada deporte le suma lo suyo (ver `estado/estado-patin.js`).
+- El orden de los imports importa: la escena se arma al cargar cada módulo.
+- Los botones se conectan dentro de una función `conectar…()`.
 - Tus poses y trucos creados en la app **no están en esta carpeta**: viven en el navegador. Respáldalos con Exportar.
+
+## Cuando llegue el segundo deporte
+
+1. Crear `src/deportes/<deporte>/` con sus datos, equipo, motor e interfaz, y una función que lo inicie.
+2. Lo que ambos necesiten (por ejemplo la lista de trucos o los paneles, que hoy viven en el patín) se pasa a `comun/` en ese momento, no antes.
+3. `main.js` elige qué deporte arrancar.
 
 La tecla **H** o el botón del ojo en la ficha ocultan los controles.
 
