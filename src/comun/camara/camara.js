@@ -59,6 +59,8 @@ export function applyCameraPreset(preset) {
   else if (preset === 'face') aimAtFace();
   else if (preset === 'front') { cam.theta = -sideSign * 0.22; cam.phi = 1.24; cam.radius = 2.85; cam.yOffset = 0.0; }
   else if (preset === 'top') { cam.theta = -sideSign * 1.55; cam.phi = 0.22; cam.radius = 3.55; cam.yOffset = -0.15; }
+  // Baja y mirando un poco hacia arriba: el patinador con la ciudad detrás
+  else if (preset === 'ciudad') { cam.theta = -sideSign * 0.5; cam.phi = 1.62; cam.radius = 4.5; cam.yOffset = 0.42; }
 
   centerCameraOnSkater();
 }

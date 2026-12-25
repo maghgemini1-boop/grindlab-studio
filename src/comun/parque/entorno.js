@@ -158,35 +158,6 @@ function createNeonSign(text, hexColor, w, h, vertical = false) {
   scene.add(qpGroup);
 })();
 
-// 1B) Rampa de impulso (Roll-In Bank) en el extremo trasero de la zona plana (-Z = -20.5)
-(function buildStartRollIn() {
-  const bankGroup = new THREE.Group();
-  const bankW = 16.4;
-  const bShape = new THREE.Shape();
-  bShape.moveTo(0, 0);
-  bShape.lineTo(2.6, 0);
-  bShape.lineTo(0.8, 1.15);
-  bShape.lineTo(0, 1.15);
-  bShape.closePath();
-
-  const bGeo = new THREE.ExtrudeGeometry(bShape, { depth: bankW, bevelEnabled: false });
-  bGeo.center();
-  const bMesh = new THREE.Mesh(bGeo, parkConcreteMat);
-  bMesh.rotation.y = -Math.PI / 2;
-  bMesh.position.set(-7.6, 0.575, -20.6);
-  bMesh.receiveShadow = true;
-  bankGroup.add(bMesh);
-
-  const neonEdge = new THREE.Mesh(
-    new THREE.BoxGeometry(bankW - 0.3, 0.022, 0.022),
-    new THREE.MeshBasicMaterial({ color: 0xe838ff })
-  );
-  neonEdge.position.set(-7.6, 1.16, -21.1);
-  bankGroup.add(neonEdge);
-
-  scene.add(bankGroup);
-})();
-
 // 2) Manual Pad decorativo en el margen izquierdo lejano (fuera de las pistas activas)
 (function buildSideManualPad() {
   const mp = new THREE.Group();

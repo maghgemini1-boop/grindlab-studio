@@ -146,7 +146,7 @@ export function registerFontTextureRedraw(redrawFn) {
 }
 
 // Generador procedural de grafitis urbanos con drips, neón y desgaste stencil
-export function createGraffitiTexture(w, h, style) {
+export function createGraffitiTexture(w, h, style, mural = 'CYBER PARK // NO FEAR') {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   const ctx = c.getContext('2d');
@@ -168,6 +168,18 @@ export function createGraffitiTexture(w, h, style) {
     ctx.fillRect(x - r, y - r, r * 2, r * 2);
   };
 
+  // Escribe con contorno; si el texto no cabe en ese ancho, achica la letra
+  const drawTag = (text, px, maxW, borde, color, trazo, relleno, x = 0, y = 0) => {
+    const letra = n => `italic 900 ${n}px "Barlow Condensed", sans-serif`;
+    ctx.font = letra(px);
+    const mide = ctx.measureText(text).width + borde;
+    if (mide > maxW) ctx.font = letra(Math.floor(px * maxW / mide));
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = borde; ctx.strokeStyle = '#05070d'; ctx.strokeText(text, x, y);
+    ctx.lineWidth = trazo; ctx.strokeStyle = color; ctx.strokeText(text, x, y);
+    ctx.fillStyle = relleno; ctx.fillText(text, x, y);
+  };
+
   const drawDrips = (count, xMin, xMax, yStart, color) => {
     ctx.fillStyle = color;
     for (let i = 0; i < count; i++) {
@@ -184,56 +196,24 @@ export function createGraffitiTexture(w, h, style) {
     drawSprayBlob(w * 0.55, h * 0.48, 155, 'rgba(232,56,255,0.22)');
     drawSprayBlob(w * 0.84, h * 0.54, 130, 'rgba(255,46,76,0.20)');
 
-    ctx.save();
-    ctx.translate(w * 0.24, h * 0.56);
-    ctx.rotate(-0.04);
-    ctx.font = 'italic 900 104px "Barlow Condensed", sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.lineWidth = 14; ctx.strokeStyle = '#05070d';
-    ctx.strokeText('GRINDLAB', 0, 0);
-    ctx.lineWidth = 6; ctx.strokeStyle = '#00e5ff';
-    ctx.strokeText('GRINDLAB', 0, 0);
-    ctx.fillStyle = '#e0f2fe';
-    ctx.fillText('GRINDLAB', 0, 0);
-    ctx.restore();
-
-    ctx.save();
-    ctx.translate(w * 0.60, h * 0.52);
-    ctx.rotate(0.03);
-    ctx.font = 'italic 900 92px "Barlow Condensed", sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.lineWidth = 12; ctx.strokeStyle = '#05070d';
-    ctx.strokeText('SOUL // ROYALE', 0, 0);
-    ctx.lineWidth = 5; ctx.strokeStyle = '#e838ff';
-    ctx.strokeText('SOUL // ROYALE', 0, 0);
-    ctx.fillStyle = '#fae8ff';
-    ctx.fillText('SOUL // ROYALE', 0, 0);
-    ctx.restore();
-
-    ctx.save();
-    ctx.translate(w * 0.88, h * 0.55);
-    ctx.rotate(-0.06);
-    ctx.font = '900 72px "Barlow Condensed", sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.strokeStyle = '#ff2e4c'; ctx.lineWidth = 5;
-    ctx.strokeText('UFS-09', 0, 0);
-    ctx.fillStyle = '#ffe600';
-    ctx.fillText('UFS-09', 0, 0);
-    ctx.restore();
+    [
+      ['GRINDLAB', 0.18, 0.56, -0.04, 104, 0.29, 14, '#00e5ff', 6, '#e0f2fe'],
+      ['SOUL // ROYALE', 0.535, 0.52, 0.03, 92, 0.36, 12, '#e838ff', 5, '#fae8ff'],
+      ['UFS-09', 0.86, 0.55, -0.06, 72, 0.19, 9, '#ff2e4c', 5, '#ffe600']
+    ].forEach(([text, x, y, giro, px, ancho, borde, color, trazo, relleno]) => {
+      ctx.save();
+      ctx.translate(w * x, h * y);
+      ctx.rotate(giro);
+      drawTag(text, px, w * ancho, borde, color, trazo, relleno);
+      ctx.restore();
+    });
 
     drawDrips(18, w * 0.08, w * 0.38, h * 0.66, 'rgba(0,229,255,0.72)');
     drawDrips(16, w * 0.44, w * 0.76, h * 0.64, 'rgba(232,56,255,0.72)');
   } else if (style === 'quarter-mural') {
     drawSprayBlob(w * 0.30, h * 0.5, 165, 'rgba(232,56,255,0.24)');
     drawSprayBlob(w * 0.70, h * 0.5, 165, 'rgba(0,229,255,0.24)');
-    ctx.font = 'italic 900 128px "Barlow Condensed", sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.lineWidth = 16; ctx.strokeStyle = '#05070d';
-    ctx.strokeText('CYBER PARK // NO FEAR', w * 0.5, h * 0.52);
-    ctx.lineWidth = 6; ctx.strokeStyle = '#00e5ff';
-    ctx.strokeText('CYBER PARK // NO FEAR', w * 0.5, h * 0.52);
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillText('CYBER PARK // NO FEAR', w * 0.5, h * 0.52);
+    drawTag(mural, 128, w * 0.94, 16, '#00e5ff', 6, '#f8fafc', w * 0.5, h * 0.52);
     drawDrips(24, w * 0.12, w * 0.88, h * 0.72, 'rgba(232,56,255,0.65)');
   } else if (style === 'floor-main') {
     drawSprayBlob(w * 0.5, h * 0.5, 210, 'rgba(0,229,255,0.22)');

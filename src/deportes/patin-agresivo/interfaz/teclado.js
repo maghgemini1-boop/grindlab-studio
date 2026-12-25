@@ -54,6 +54,7 @@ export function conectarTeclado() {
     else if (e.key === '2') applyCameraPreset('feet');
     else if (e.key === '3') applyCameraPreset('front');
     else if (e.key === '4') applyCameraPreset('top');
+    else if (e.key === '5') applyCameraPreset('ciudad');
   });
   window.addEventListener('keyup', e => {
     activeCamKeys.delete(e.key.toLowerCase());

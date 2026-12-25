@@ -205,21 +205,6 @@ scene.add(stairPlazaGroup);
 
   // Segundo set de bajada: 3 bloques escalón (4 contrahuellas desde 0.74 hasta 0.00)
   addKinkStepSet(KINK_Z3, KINK_Z4, KINK_MID_H, 0, 4, false);
-
-  // Rampa trasera suave en el extremo superior de la plataforma (-Z = -21.2)
-  const rearDeckShape = new THREE.Shape();
-  rearDeckShape.moveTo(0, 0);
-  rearDeckShape.lineTo(1.8, 0);
-  rearDeckShape.lineTo(0.5, 0.72);
-  rearDeckShape.lineTo(0, 0.72);
-  rearDeckShape.closePath();
-  const rearDeckGeo = new THREE.ExtrudeGeometry(rearDeckShape, { depth: plazaW - 0.6, bevelEnabled: false });
-  rearDeckGeo.center();
-  const rearDeckMesh = new THREE.Mesh(rearDeckGeo, parkConcreteMat);
-  rearDeckMesh.rotation.y = -Math.PI / 2;
-  rearDeckMesh.position.set(plazaCenterX, DECK_H + 0.36, -21.4);
-  rearDeckMesh.receiveShadow = true;
-  stairPlazaGroup.add(rearDeckMesh);
 })();
 
 // CAJÓN EN BAJADA / HUBBA (x = +5.8, paralelo a los 8 escalones)

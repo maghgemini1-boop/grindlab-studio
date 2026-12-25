@@ -48,7 +48,12 @@ Cada vez que subes un cambio a la rama principal en GitHub, Vercel publica la ve
 | Lista de trucos, Estudio y botones | `deportes/patin-agresivo/interfaz/` |
 | Opciones del panel Avatar | `comun/avatar/opciones.js` |
 | Cuerpos, rostro, pelo, ropa | `comun/avatar/` |
-| Obstáculos, piso, luces, letreros | `comun/parque/` |
+| Obstáculos, piso, luces base | `comun/parque/` |
+| Publicidad de neón (textos y dibujos) | `comun/parque/letreros.js` |
+| Quarter pipes del fondo | `comun/parque/quarters.js` |
+| Edificios y dónde va cada letrero | `comun/parque/ciudad.js` |
+| Ambientes de luz (Neón, Noir, Ocaso, Luna clara) | `comun/parque/ambientes.js` |
+| Menú de lluvia y luces | `comun/interfaz/menu-parque.js` |
 | Cámara | `comun/camara/` |
 | Chispas, lluvia, halos | `comun/efectos/` |
 

@@ -1,5 +1,6 @@
 // Calidad alta o baja y tamaño de pantalla
 import { deporte } from './deporte.js';
+import { ambiente } from '../parque/ambientes.js';
 import {
   camera, container, fillLight, hemiLight, keyLight, neonMagentaLight, pantalla, renderer
 } from '../parque/escena.js';
@@ -17,7 +18,7 @@ export function applyQuality() {
   }
   neonMagentaLight.visible = !lowQuality;
   fillLight.visible = !lowQuality;
-  hemiLight.intensity = lowQuality ? 2.35 : 1.95; // compensa las dos luces apagadas
+  hemiLight.intensity = ambiente.hemi * (lowQuality ? 2.35 / 1.95 : 1); // compensa las dos luces apagadas
   document.body.classList.toggle('low-quality', lowQuality);
   const btn = document.getElementById('btn-quality');
   if (btn) {
