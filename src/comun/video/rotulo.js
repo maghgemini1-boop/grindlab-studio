@@ -9,6 +9,7 @@ export const FORMATOS = {
   cuadrado: { nombre: 'Cuadrado', medida: [1080, 1080], arriba: 0.04, abajo: 0.035, lado: 0.05, marca: 0.09 },
   horizontal: { nombre: 'Horizontal', medida: [1920, 1080], arriba: 0.045, abajo: 0.05, lado: 0.035, marca: 0 }
 };
+const SE_LEE = 14, LINEAS = 4; // cadena de un combo, de pie: letra más chica que se lee bien, y a cuántas líneas puede llegar
 const LETRA = 'px "Barlow Condensed", "Arial Narrow", sans-serif';
 
 // Rectángulo con cada esquina distinta, como cortado a mano
@@ -70,14 +71,31 @@ export function crearRotulo({ formato, ancho, alto, leer, direccion }) {
     if (mide() > tope) { cuerpo = 25 * u; mide(); lineas = enDos(regla, texto); }
     while (mide() > tope && cuerpo > 12 * u) cuerpo *= 0.94;
     const w = mide() + orilla * 2, renglon = cuerpo * 1.02, h = renglon * lineas.length + 13 * u;
-    // La cadena del combo. De pie va en una línea, achicada si no cabe; en los otros formatos, un truco por línea: a lo largo taparía al patinador
-    const separa = centrado ? '  →  ' : '→ ', renglones = centrado ? 1 : cadena.length, pedazos = cadena.map((p, i) => ({ ...p, antes: i ? (p.giro ? `${separa}${p.giro}${centrado ? '  ' : ' '}` : separa) : '' }));
-    let chico = 18 * u, largo = 0;
-    const medirCadena = () => { regla.font = `800 ${chico}${LETRA}`; const anchos = pedazos.map(p => regla.measureText(p.antes + p.texto).width); largo = centrado ? anchos.reduce((s, a) => s + a, 0) : Math.max(0, ...anchos); };
-    medirCadena();
-    if (largo > cabe - 8 * u) { chico *= (cabe - 8 * u) / largo; medirCadena(); }
+    /* La cadena del combo. De pie va en una línea, achicada si no cabe; si quedaría muy chica para leerla, baja a las líneas que
+       haga falta. En los otros formatos, un truco por línea: a lo largo taparía al patinador */
+    const separa = centrado ? '  →  ' : '→ ', pedazos = cadena.map((p, i) => ({ ...p, antes: i ? (p.giro ? `${separa}${p.giro}${centrado ? '  ' : ' '}` : separa) : '' }));
+    const cabeCadena = cabe - 8 * u, anchoDe = p => regla.measureText(p.antes + p.texto).width;
+    let chico = 18 * u, seSuman = centrado ? Infinity : 0, largo = 0, renglones = []; // seSuman: hasta qué ancho se siguen sumando trucos a una línea
+    const armarCadena = () => {
+      regla.font = `800 ${chico}${LETRA}`;
+      renglones = [];
+      let van = 0;
+      largo = 0;
+      for (const p of pedazos) {
+        if (renglones.length && van + anchoDe(p) <= seSuman) { renglones.at(-1).push(p); van += anchoDe(p); }
+        else { const q = { ...p, antes: p.antes.trimStart() }; renglones.push([q]); van = anchoDe(q); }
+        largo = Math.max(largo, van);
+      }
+    };
+    armarCadena();
+    if (centrado && chico * cabeCadena / largo < SE_LEE * u) {
+      seSuman = cabeCadena;
+      for (chico = 16 * u, armarCadena(); renglones.length > LINEAS && chico > 9 * u; armarCadena()) chico *= 0.94; // un combo larguísimo no puede tapar la escena
+    }
+    if (largo > cabeCadena) { chico *= cabeCadena / largo; armarCadena(); }
+    const altoCadena = 22 * u * renglones.length;
 
-    const total = Math.max(w, largo) + aire * 2, c = lienzoDe(total, h + aire * 2 + (pedazos.length ? 18 * u + 22 * u * renglones : 0)), x = c.getContext('2d');
+    const total = Math.max(w, largo) + aire * 2, c = lienzoDe(total, h + aire * 2 + (pedazos.length ? 18 * u + altoCadena : 0)), x = c.getContext('2d');
     const cx = centrado ? total / 2 : aire + w / 2, cy = aire + h / 2;
     x.save();
     x.translate(cx, cy);
@@ -104,16 +122,17 @@ export function crearRotulo({ formato, ancho, alto, leer, direccion }) {
     x.font = `800 ${chico}${LETRA}`;
     x.textBaseline = 'middle';
     x.lineJoin = 'round';
-    let en = centrado ? (total - largo) / 2 : aire;
-    let y = aire + h + 32 * u;
-    pedazos.forEach((p, i) => {
-      if (i && !centrado) { en = aire; y += 22 * u; }
-      if (p.antes) { conBorde(x, p.antes, en, y, 4.5 * u, papel, tinta); en += x.measureText(p.antes).width; }
-      conBorde(x, p.texto, en, y, 4.5 * u, p.actual ? sol : papel, tinta);
-      en += x.measureText(p.texto).width;
+    renglones.forEach((linea, i) => {
+      const y = aire + h + (32 + 22 * i) * u;
+      let en = centrado ? (total - linea.reduce((s, p) => s + x.measureText(p.antes + p.texto).width, 0)) / 2 : aire;
+      linea.forEach(p => {
+        if (p.antes) { conBorde(x, p.antes, en, y, 4.5 * u, papel, tinta); en += x.measureText(p.antes).width; }
+        conBorde(x, p.texto, en, y, 4.5 * u, p.actual ? sol : papel, tinta);
+        en += x.measureText(p.texto).width;
+      });
     });
     const y0 = Math.round(alto * arriba - aire + anillo + 4 * u);
-    return { lienzo: c, x: Math.round(centrado ? (ancho - total) / 2 : margen - aire + anillo), y: y0, hasta: (y0 + aire + h + (pedazos.length ? 42 : nivel ? 16 : 4) * u) / alto };
+    return { lienzo: c, x: Math.round(centrado ? (ancho - total) / 2 : margen - aire + anillo), y: y0, hasta: (y0 + aire + h + (pedazos.length ? 42 + (centrado ? 22 * (renglones.length - 1) : 0) : nivel ? 16 : 4) * u) / alto };
   }
 
   function pintarMarca() {

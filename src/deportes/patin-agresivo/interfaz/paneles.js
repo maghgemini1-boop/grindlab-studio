@@ -10,6 +10,7 @@ import { syncSwitchUpHeaderAndBtn } from './switchup-ficha.js';
 import { refreshSwitchUpPanel } from './switchup-cola.js';
 import { pintarCombos } from './combos.js';
 import { abrirVestidor, cerrarVestidor, encuadrarVestidor } from './vestidor.js';
+import { ajustarNombre } from './elementos.js';
 import { mostrarListaTrucos, verMarcado } from './hoja-trucos.js';
 import { despertar } from './mirando.js';
 
@@ -33,6 +34,7 @@ export function updatePanelVisibility() {
   document.body.classList.toggle('panel-closed', !state.panelOpen);
   elSidePanel.inert = !state.panelOpen;
   document.body.style.setProperty('--dock-h', `${$('playback-dock').offsetHeight}px`);
+  ajustarNombre();
   if (state.sheet === 'avatar') encuadrarVestidor(false);
   else ajustarEncuadre();
 }
@@ -54,6 +56,7 @@ function ajustarEncuadre() {
   encuadre.cabe = distanciaQueCabe(Math.max(120, libre), h);
   encuadre.escala = hoja ? Math.max(0.34, libre / (h * 0.72)) : 1;
   encuadre.sube = limpio ? 0 : Math.round((tapado + (hoja ? AIRE_ABAJO - AIRE_ARRIBA : -56)) / 2);
+  encuadre.piso = !limpio && abajo && !hoja ? h - $('fila-sorpresa').getBoundingClientRect().top + 8 : 0; // 8: están inclinados y con orilla
   encuadre.corre = state.panelOpen && !abajo ? Math.round(elSidePanel.offsetWidth / 2) : 0;
 }
 

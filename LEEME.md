@@ -149,7 +149,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 - Custom son los trucos creados en Estudio, que además salen en su tipo.
 - Con un filtro puesto, los botones anterior y siguiente, y también Seguir patinando, pasan solo por los trucos filtrados. Sin filtro, anterior y siguiente van por los trucos en el orden de Estudio, y mantienen Topside o Negative si el que viene también está ahí. Si el truco en pantalla no es de esa lista, siguiente entra por el primero y anterior por el último.
 - El truco que se marca en la lista es también desde donde parten anterior y siguiente: los dos usan `filaEnPantalla`.
-- El buscador entiende además el nivel y otros nombres de cada tipo ("negativo", "groove"): están en `TAMBIEN`, en `palabras.js`.
+- El buscador mira todos los tipos y niveles; un nivel elegido con algo escrito se suma a la búsqueda. Entiende además el nivel, otros nombres de cada tipo ("negativo", "groove") y "frontside" o "backside": están en `TAMBIEN` y `LADO`, en `palabras.js`.
 
 ## El cuerpo del patinador
 

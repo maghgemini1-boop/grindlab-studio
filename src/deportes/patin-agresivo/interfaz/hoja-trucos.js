@@ -4,10 +4,11 @@ import { crearBoton, mostrarEnTira } from '../../../comun/interfaz/iconos.js';
 import { getCategoryLabel, getCategoryOrder, guardado } from '../estado/guardado.js';
 import { extractPoseFromEntry, getTrickById } from '../estado/lista-trucos.js';
 import { buildDefaultPoseFor, loadPoseForCurrentTrick } from '../estado/pose-activa.js';
+import { getGrooveStance } from '../estado/nombres.js';
 import { filaEnPantalla, filtro, hayFiltro, NIVELES, nivelDe, trucosDe } from '../estado/tipos.js';
 import { updatePlayUI } from './calibrador.js';
 import { fraseDe, huella } from './frases.js';
-import { TAMBIEN, TIPOS } from './palabras.js';
+import { LADO, TAMBIEN, TIPOS } from './palabras.js';
 import { setSheet } from './paneles.js';
 import { getDifficultyMeta } from './selector.js';
 import { syncUI } from './sincronizar.js';
@@ -21,6 +22,7 @@ const NIVEL = {
 const ENTRADA = 0.2; // parte un poco antes del salto
 const $ = id => document.getElementById(id);
 let filas = [], hechas = '', tiposHechos = '';
+let nivelBuscado = 'todos'; // el nivel mientras se busca; al borrar lo escrito vuelve el del filtro
 const limpio = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const cuantos = (n, nivel = 'todos') => `${n} ${n === 1 ? 'truco' : 'trucos'}${NIVEL[nivel][n === 1 ? 1 : 2]}`;
 
@@ -34,10 +36,10 @@ function elegir({ t, variacion }) {
   syncUI();
 }
 const etiquetas = ({ t, variacion }) => (variacion !== 'normal' ? [variacion] : t.isCustom ? [t.family, 'custom'] : [t.family]).map(getCategoryLabel).join(' ');
-// Lo que alguien puede escribir y no se lee en la fila: "negativo", "groove", "difícil"
+// Lo que alguien puede escribir y no se lee en la fila: "negativo", "groove", "difícil", "backside"
 const sinonimos = ({ t, variacion }) => {
   const nivel = nivelDe(t), grupo = Object.keys(NIVEL).find(id => id !== 'todos' && NIVELES[id].includes(nivel));
-  return [TAMBIEN[variacion === 'normal' ? t.family : variacion], getDifficultyMeta(t).label, ...NIVEL[grupo]].join(' ');
+  return [TAMBIEN[variacion === 'normal' ? t.family : variacion], LADO[getGrooveStance(t)], getDifficultyMeta(t).label, ...NIVEL[grupo]].join(' ');
 };
 function crearFila(f) {
   const { t, variacion, nombre } = f, original = getTrickById(t.id).name, pose = extractPoseFromEntry(guardado.customPoses[f.clave]) || buildDefaultPoseFor(t.id, variacion);
@@ -74,13 +76,21 @@ function armarTipos() {
     const b = crearBoton('chip', nombre), cuenta = document.createElement('i');
     b.dataset.tipo = id;
     b.append(' ', cuenta);
-    b.addEventListener('click', () => ponerFiltro({ tipo: id }));
+    b.addEventListener('click', () => ponerFiltro({ tipo: id, nivel: $('nivel-truco').value })); // con el nivel que se está viendo
     return b;
   }));
 }
 function ponerFiltro(cual) {
   Object.assign(filtro, cual);
   $('buscar-truco').value = '';
+  $('side-panel-scroll').scrollTop = 0;
+  filtrar();
+  marcarTruco();
+}
+// Con algo escrito, el nivel se suma a la búsqueda en vez de borrarla
+function ponerNivel(nivel) {
+  if (!limpio($('buscar-truco').value)) { ponerFiltro({ nivel }); return; }
+  nivelBuscado = nivel;
   $('side-panel-scroll').scrollTop = 0;
   filtrar();
   marcarTruco();
@@ -92,34 +102,36 @@ function buscar(texto) {
 }
 function filtrar() {
   armarFilas();
-  // Al buscar se miran todos: el filtro no debe esconder lo que se está escribiendo
-  const texto = limpio($('buscar-truco').value), { tipo, nivel } = filtro, nivelVisto = texto ? 'todos' : nivel;
-  const ver = texto ? buscar(texto) : trucosDe().map(f => filas.find(x => x.clave === f.clave));
+  // Al buscar se miran todos: el filtro no debe esconder lo que se está escribiendo. Un nivel elegido ahí sí se suma
+  const texto = limpio($('buscar-truco').value), { tipo } = filtro;
+  if (!texto) nivelBuscado = 'todos';
+  const nivel = texto ? nivelBuscado : filtro.nivel;
+  const ver = texto ? buscar(texto).filter(f => NIVELES[nivel].includes(nivelDe(f.t))) : trucosDe().map(f => filas.find(x => x.clave === f.clave));
   $('lista-trucos').replaceChildren(...ver.map(f => f.boton));
 
   document.querySelectorAll('#filtros-truco button').forEach(b => {
-    const puesto = !texto && b.dataset.tipo === tipo, n = trucosDe(b.dataset.tipo, nivelVisto).length;
+    const puesto = !texto && b.dataset.tipo === tipo, n = trucosDe(b.dataset.tipo, nivel).length;
     b.setAttribute('aria-pressed', String(puesto));
     b.setAttribute('aria-label', `${getCategoryLabel(b.dataset.tipo)} ${cuantos(n)}`); // el número solo no dice qué cuenta
     b.querySelector('i').textContent = n;
     if (puesto) mostrarEnTira(b.parentElement, b);
   });
-  $('nivel-truco').value = nivelVisto;
-  $('campo-nivel').classList.toggle('puesto', nivelVisto !== 'todos');
+  $('nivel-truco').value = nivel;
+  $('campo-nivel').classList.toggle('puesto', nivel !== 'todos');
   $('btn-quitar-filtros').classList.toggle('hidden', Boolean(texto) || !hayFiltro());
 
   const cuenta = document.createElement('b');
-  cuenta.textContent = `${texto ? cuantos(ver.length) : cuantos(ver.length, nivel)}.`;
-  document.querySelector('#resumen-trucos p').replaceChildren(cuenta, texto ? ' Buscando en todos los tipos y niveles.' : ` ${TIPOS[tipo]}`);
+  cuenta.textContent = `${cuantos(ver.length, nivel)}.`;
+  document.querySelector('#resumen-trucos p').replaceChildren(cuenta, texto ? ` Buscando en todos los tipos${nivel === 'todos' ? ' y niveles' : ''}.` : ` ${TIPOS[tipo]}`);
   $('sin-trucos').classList.toggle('hidden', ver.length > 0);
   if (!ver.length) explicarVacio(texto, tipo, nivel);
 }
 // Una lista vacía dice por qué, y su botón siempre lleva a trucos
 function explicarVacio(texto, tipo, nivel) {
-  const [p, b] = $('sin-trucos').children, hayEnOtroNivel = !texto && nivel !== 'todos' && trucosDe(tipo, 'todos').length > 0;
-  p.textContent = texto ? 'No hay trucos con ese nombre.' : hayEnOtroNivel ? `En ${getCategoryLabel(tipo)} no hay trucos${NIVEL[nivel][2]}.` : `Todavía no hay trucos en ${getCategoryLabel(tipo)}.`;
-  b.textContent = texto ? 'Borrar la búsqueda' : hayEnOtroNivel ? `Ver ${getCategoryLabel(tipo)} en todos los niveles` : 'Ver todos los trucos';
-  b.onclick = e => { ponerFiltro(texto ? {} : hayEnOtroNivel ? { nivel: 'todos' } : { tipo: 'all', nivel: 'todos' }); if (!e.detail) enfocarTipo(); };
+  const [p, b] = $('sin-trucos').children, hayEnOtroNivel = nivel !== 'todos' && (texto ? buscar(texto) : trucosDe(tipo, 'todos')).length > 0;
+  p.textContent = texto ? `No hay trucos${NIVEL[nivel][2]} con ese nombre.` : hayEnOtroNivel ? `En ${getCategoryLabel(tipo)} no hay trucos${NIVEL[nivel][2]}.` : `Todavía no hay trucos en ${getCategoryLabel(tipo)}.`;
+  b.textContent = texto ? (hayEnOtroNivel ? 'Buscar en todos los niveles' : 'Borrar la búsqueda') : hayEnOtroNivel ? `Ver ${getCategoryLabel(tipo)} en todos los niveles` : 'Ver todos los trucos';
+  b.onclick = e => { if (texto && hayEnOtroNivel) ponerNivel('todos'); else ponerFiltro(texto ? {} : hayEnOtroNivel ? { nivel: 'todos' } : { tipo: 'all', nivel: 'todos' }); if (!e.detail) enfocarTipo(); };
 }
 // Con teclado, el foco no se pierde junto con el botón que se acaba de esconder
 const enfocarTipo = () => (document.querySelector('#filtros-truco [aria-pressed="true"]') || $('buscar-truco')).focus();
@@ -153,7 +165,7 @@ export function mostrarListaTrucos() {
 export function conectarHojaTrucos() {
   const campo = $('buscar-truco'), buscarYMarcar = () => { filtrar(); marcarTruco(); };
   $('nivel-truco').append(...Object.entries(NIVEL).map(([id, [nombre]]) => new Option(nombre, id)));
-  $('nivel-truco').addEventListener('change', e => ponerFiltro({ nivel: e.target.value }));
+  $('nivel-truco').addEventListener('change', e => ponerNivel(e.target.value));
   $('side-panel-scroll').addEventListener('scroll', () => { deslizo = performance.now(); }, { passive: true });
   $('btn-quitar-filtros').addEventListener('click', e => { ponerFiltro({ tipo: 'all', nivel: 'todos' }); if (!e.detail) enfocarTipo(); });
   campo.addEventListener('input', buscarYMarcar);

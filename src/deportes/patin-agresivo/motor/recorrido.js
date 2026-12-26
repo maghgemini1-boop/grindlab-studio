@@ -108,7 +108,7 @@ const _corre = _v(), _p = _v(), _plano = _q(), _nada = _q(), _foco = _v();
 const equilibrio = { ...quieto }; // con el peso que pide la curva o la escalera
 
 // Del parque a las coordenadas en que se dibuja, con el spot que viene ya en su lugar
-function alMundo(x, y, z, out) {
+export function alMundo({ x, y, z }, out) {
   const { lugar } = paseo, s = Math.sin(lugar.mira), c = Math.cos(lugar.mira), dx = x - lugar.x, dz = z - lugar.z;
   return out.set(dx * c - dz * s + lugar.centro, y - lugar.y, dx * s + dz * c);
 }
@@ -147,7 +147,7 @@ export function dibujarPaseo(dt) {
   _z.crossVectors(_x, _y);
   _gira.setFromRotationMatrix(_base.makeBasis(_x, _y, _z));
   _yaw.setFromAxisAngle(ARRIBA, rumbo);
-  alMundo(_r.x, _r.y, _r.z, _sitio);
+  alMundo(_r, _sitio);
   _corre.copy(_raiz).applyQuaternion(_gira).negate().add(_sitio);
 
   const enPaso = pies();
@@ -198,7 +198,7 @@ function pies() {
     if (!peso) continue;
     enPaso = Math.max(enPaso, peso);
     // El peldaño, visto desde el cuerpo sin mover
-    alMundo(_pie.x, _pie.y, _pie.z, _p).sub(_corre).applyQuaternion(_menos.copy(_gira).invert());
+    alMundo(_pie, _p).sub(_corre).applyQuaternion(_menos.copy(_gira).invert());
     _p.x += pie * 0.12 * _g.frente;
     _p.y += TOBILLO + _pie.alza;
     tobillo.lerp(_p, peso);

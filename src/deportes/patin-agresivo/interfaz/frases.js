@@ -38,7 +38,7 @@ export function fraseDe(truco, pose) {
   if (!apoya.length) return 'Los dos patines en el aire.';
   if (apoya.length === 1) return `Solo el pie de ${apoya[0].pos === 'back' ? 'atrás' : 'adelante'}, sobre ${PARTE[apoya[0].surface]}.`;
   if (apoya[0].surface === apoya[1].surface) return `Los dos pies sobre ${PARTE[apoya[0].surface]}.`;
-  return `Adelante, ${PARTE[apoya[0].surface]}; atrás, ${PARTE[apoya[1].surface]}.`;
+  return `Adelante, sobre ${PARTE[apoya[0].surface]}; atrás, sobre ${PARTE[apoya[1].surface]}.`;
 }
 
 /* La huella: los dos patines vistos desde arriba sobre el borde donde se grindea (la línea), con la parte que apoya

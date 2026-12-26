@@ -13,10 +13,14 @@ export const elCopySelect = document.getElementById('copy-pose-select');
 
 // El nombre en el cartel. Uno largo va en letra más chica y en dos líneas, para que se lea entero
 export function ponerNombre(texto) {
+  elHudTitle.textContent = texto;
+  ajustarNombre();
+}
+// Se mide de nuevo cuando cambia el ancho del cartel: al girar el teléfono, o al abrir y cerrar la hoja
+export function ajustarNombre() {
   const cartel = elHudTitle, sobra = () => cartel.scrollWidth / cartel.clientWidth;
-  cartel.textContent = texto;
   cartel.style.removeProperty('--achica');
-  cartel.classList.toggle('largo', texto.length > 16);
+  cartel.classList.toggle('largo', cartel.textContent.length > 16);
   if (sobra() > 1) cartel.classList.add('largo'); // "Neg Top Pornstar" en un teléfono
   const queda = sobra(); // una palabra muy larga no se puede partir: se achica un poco más
   if (queda > 1) cartel.style.setProperty('--achica', (0.75 / queda).toFixed(2));
