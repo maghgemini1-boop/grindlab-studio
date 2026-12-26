@@ -1,5 +1,6 @@
 // Quién patina en cada línea del Free ride: el tuyo, uno de tu lista o uno al azar
-import { avatarAlAzar, listaAvatares, mismoAvatar } from '../../../comun/avatar/guardados.js';
+import { personajeAlAzar } from '../../../comun/avatar/elenco.js';
+import { listaAvatares, mismoAvatar } from '../../../comun/avatar/guardados.js';
 import { rebuildAvatar } from '../../../comun/avatar/armado.js';
 import { showToast } from '../../../comun/interfaz/avisos.js';
 import { guardarAvatarActual } from '../../../comun/interfaz/mis-avatares.js';
@@ -33,10 +34,9 @@ function siguienteDeLista() {
   return lista.find(a => a.id === porMostrar.shift()).avatar;
 }
 export function cambiarAvatarDeLinea() {
-  // Con el panel Avatar abierto se queda el tuyo, para que puedas editarlo tranquilo
-  if (modo === 'mismo' || state.sheet === 'avatar' || (modo === 'lista' && !listaAvatares().length)) { devolverAvatar(); return; }
+  if (modo === 'mismo' || (modo === 'lista' && !listaAvatares().length)) { devolverAvatar(); return; }
   if (!state.avatarPrestado) propio = state.avatar;
-  poner(modo === 'azar' ? avatarAlAzar() : { ...siguienteDeLista() }, true);
+  poner(modo === 'azar' ? personajeAlAzar() : { ...siguienteDeLista() }, true);
   mostrarModo();
 }
 export function mostrarModo() {
@@ -46,15 +46,14 @@ export function mostrarModo() {
 }
 export function conectarFreeRideAvatar() {
   document.querySelectorAll('.fr-avatar-btn').forEach(b => b.addEventListener('click', () => {
-    if (b.dataset.frAvatar === 'lista' && !listaAvatares().length) { showToast('Tu lista está vacía: guarda un avatar en el panel Avatar', true); return; }
+    if (b.dataset.frAvatar === 'lista' && !listaAvatares().length) { showToast('Todavía no guardas personajes. Hazlo en Patinador', true); return; }
     modo = b.dataset.frAvatar;
     try { window.localStorage.setItem(CLAVE, modo); } catch (_) {}
     cambiarAvatarDeLinea();
     mostrarModo();
     updateSceneForProgress(state.progress);
-    b.blur();
   }));
-  document.getElementById('btn-fr-guardar').addEventListener('click', e => { guardarAvatarActual(); mostrarModo(); e.currentTarget.blur(); });
+  document.getElementById('btn-fr-guardar').addEventListener('click', () => { guardarAvatarActual(); mostrarModo(); });
   // Abrir el panel Avatar trae de vuelta el tuyo antes de editar
   document.addEventListener('click', e => {
     if (state.avatarPrestado && e.target.closest && e.target.closest('[data-sheet="avatar"]')) { devolverAvatar(); updateSceneForProgress(state.progress); }

@@ -45,6 +45,11 @@ import { conectarRevision } from './interfaz/revision.js';
 import { conectarFreeRide } from './interfaz/free-ride.js';
 import { conectarDescanso } from './interfaz/descanso.js';
 import { conectarAjustarTruco } from './interfaz/ajustar-truco.js';
+import { conectarHojaTrucos } from './interfaz/hoja-trucos.js';
+import { conectarHojaCamara } from './interfaz/hoja-camara.js';
+import { conectarObstaculos } from './interfaz/obstaculos.js';
+import { conectarAjustes } from './interfaz/ajustes.js';
+import { conectarMirando } from './interfaz/mirando.js';
 import './interfaz/solo-lectura.js';
 import { conectarBucle } from './base/bucle.js';
 import { init } from './base/inicio.js';
@@ -66,6 +71,11 @@ export function iniciarPatinAgresivo() {
   conectarFreeRide();
   conectarDescanso();
   conectarAjustarTruco();
+  conectarHojaTrucos();
+  conectarHojaCamara();
+  conectarObstaculos();
+  conectarAjustes();
+  conectarMirando();
   conectarBucle();
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

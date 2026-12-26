@@ -4,12 +4,12 @@ import { state } from '../estado/estado.js';
 import {
   darkAccentMat, darkLensMat, hairMat, hatMat, helmetMat, neonAccentMat, parkaPlainMat, parkaTrimMat
 } from './materiales.js';
-import { ease, lerpN, table } from '../util/matematica.js';
+import { ease, lerpN } from '../util/matematica.js';
 import { clearDynamicGroup, createSurface, ellipsoid, mergeSurfaces, tubeFn } from '../util/superficies.js';
 import { hairGroup, hoodGroup } from './esqueleto.js';
 import { evalHeadPoint } from './cuerpos.js';
-import { HOOD } from './torso.js';
-import { createHairKit, HAIR_STYLES, hatLine, isHoodOn } from './pelo.js';
+import { createHairKit, hatLine, isHoodOn } from './pelo.js';
+import { HAIR_STYLES } from './peinados.js';
 
 export function rebuildHairAndHood(spec) {
   clearDynamicGroup(hairGroup);
@@ -18,7 +18,7 @@ export function rebuildHairAndHood(spec) {
   (HAIR_STYLES[style] || HAIR_STYLES.long)(kit);
   if (kit.strands.length > 0) hairGroup.add(mergeSurfaces(kit.strands, hairMat));
   rebuildHeadwear(spec);
-  rebuildHood();
+  rebuildHood(spec);
 }
 
 const HEADWEAR = {
@@ -35,14 +35,15 @@ const HEADWEAR = {
   cap(spec, add, flip = 0) {
     const low = t => hatLine('cap', t);
     add(createSurface(60, 20, hatMat, (u, v) => { const t = u * Math.PI * 2; const p = evalHeadPoint(t, lerpN(low(t), 1, v), 1.10, spec); p.y += 0.006 * ease(0.2, 0.8, v); return p; }, true));
-    const dir = flip ? -1 : 1, base = flip ? 0.12 : 0.42;
-    // Visera curva, con cara de arriba y de abajo
-    [0, 1].forEach(side => add(createSurface(26, 10, side ? darkAccentMat : hatMat, (u, v) => {
-      const a = lerpN(-1.12, 1.12, u), p = evalHeadPoint(a, base, 1.09, spec), reach = 0.074 * Math.pow(Math.cos(a * 0.98), 0.75);
-      return new THREE.Vector3(p.x * (1 - v * 0.05) * dir, p.y - v * 0.010 - Math.pow(a, 2) * 0.012 * v - side * 0.0032, (p.z + v * reach) * dir);
+    const mira = flip ? Math.PI : 0, dir = flip ? -1 : 1;
+    // Visera curva, con cara de arriba y de abajo (hacia atrás no cabe bajo la capucha). Nace dentro de la copa y la cruza
+    // justo sobre su borde, que sube y baja con el ángulo: así nunca queda una rendija entre las dos
+    if (!(flip && isHoodOn())) [0, 1].forEach(side => add(createSurface(26, 10, side ? darkAccentMat : hatMat, (u, v) => {
+      const a = lerpN(-1.22, 1.22, u), p = evalHeadPoint(mira + a, low(mira + a) + 0.045, 1.045, spec), reach = 0.086 * Math.pow(Math.max(0, Math.cos(a * 1.26)), 0.62);
+      return new THREE.Vector3(p.x * (1 - v * 0.04), p.y - v * 0.013 - a * a * 0.013 * v - side * 0.0034, p.z + v * reach * dir);
     })));
     add(ellipsoid(hatMat, 0.006, 0.004, 0.006, 0, 0.14 + spec.headRy * 1.10 + 0.008, 0, 8));
-    const logo = evalHeadPoint(0, 0.70, 1.125, spec), m = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.020, 0.004), neonAccentMat);
+    const logo = evalHeadPoint(0, 0.70, 1.108, spec), m = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.020, 0.004), neonAccentMat);
     m.position.set(0, logo.y + 0.004, logo.z * (flip ? -1 : 1)); m.rotation.x = (flip ? 1 : -1) * 0.72; if (!flip) add(m);
   },
   capback(spec, add) { HEADWEAR.cap(spec, add, Math.PI); },
@@ -62,7 +63,7 @@ const HEADWEAR = {
     }));
   },
   headphones(spec, add) {
-    const X = spec.headRx + 0.017, top = 0.14 + spec.headRy + 0.026;
+    const X = spec.headRx + 0.017, top = 0.14 + spec.headRy + 0.021;
     const band = v => { const a = lerpN(-1.62, 1.62, v); return new THREE.Vector3(Math.sin(a) * X, 0.142 + Math.cos(a) * (top - 0.142), -0.010); };
     add(createSurface(9, 40, helmetMat, tubeFn(band, v => 0.0052 + 0.004 * Math.sin(v * Math.PI), new THREE.Vector3(0, 0, 1)), true));
     [-1, 1].forEach(s => {
@@ -75,17 +76,25 @@ function rebuildHeadwear(spec) {
   if (make) make(spec, m => hairGroup.add(m));
 }
 
-function rebuildHood() {
+/* CAPUCHA PUESTA. Un óvalo ceñido a la cabeza (el pelo ya viene aplastado) que se abre en el rostro y abraza
+   el cuello. Se recorre desde un polo en la nuca: `giro` da la vuelta y `v` va del polo al borde de la cara. */
+const POLO = new THREE.Vector3(0, 0.243, -0.970), ARRIBA = new THREE.Vector3(0, 0.970, 0.243), PICO = new THREE.Vector3(0, 0.62, -0.785);
+function hoodPoint(giro, v, spec, holgura) {
+  const top = Math.cos(giro), borde = 2.02 + 0.16 * ease(0.2, -1, top), th = borde * Math.pow(v, 0.86), s = Math.sin(th);
+  const d = POLO.clone().multiplyScalar(Math.cos(th)).addScaledVector(ARRIBA, s * top); d.x += s * Math.sin(giro);
+  const g = holgura + 0.115 * Math.pow(Math.max(0, d.dot(PICO)), 7) + 0.018 * ease(0.86, 1, v); // punta atrás y boca algo abierta
+  const p = new THREE.Vector3(d.x * (spec.headRx + 0.026) * g, 0.137 + d.y * (spec.headRy + 0.035) * g, -0.012 + d.z * (spec.headRz + 0.022) * g);
+  // Pliegues de tela, más marcados hacia el cuello
+  const bajo = ease(0.10, -0.01, p.y), ola = Math.sin(giro * 9 + v * 5) * 0.0022 * (0.35 + bajo) * ease(0.05, 0.40, v) + Math.sin(p.y * 105 + Math.abs(p.x) * 45) * 0.0011 * ease(0.02, 0.10, -p.z) * ease(0.17, 0.05, p.y);
+  const q = Math.hypot(p.x, p.z + 0.012) || 1, cx = p.x / q, cz = (p.z + 0.012) / q, k = ease(0.055, -0.012, p.y);
+  p.x = lerpN(p.x, cx * (spec.neck + 0.040), k) + cx * ola; p.z = lerpN(p.z, cz * (spec.neck + 0.030) - 0.010, k) + cz * ola;
+  return p;
+}
+function rebuildHood(spec) {
   if (!isHoodOn()) return;
-  const hoodPoint = (u, v) => {
-    const [, rx, y, rz] = table(HOOD, v);
-    const gap = 1.12 * ease(0.02, 0.34, v) - 0.34 * ease(0.66, 1.0, v);
-    const t = gap + u * (Math.PI * 2 - gap * 2);
-    const fold = 1 + Math.sin(t * 6 + v * 9) * 0.014 * v + Math.sin(t * 3 + v * 22) * 0.010 * ease(0.4, 0.9, v);
-    return new THREE.Vector3(Math.sin(t) * rx * fold, y, Math.cos(t) * rz * fold - 0.014);
-  };
-  hoodGroup.add(createSurface(48, 34, parkaPlainMat, hoodPoint));
-  [0, 1].forEach(edge => hoodGroup.add(createSurface(9, 34, parkaTrimMat, tubeFn(v => hoodPoint(edge, v), () => 0.0078, new THREE.Vector3(1, 0, 0)), true)));
-  // Costura central
-  hoodGroup.add(createSurface(6, 30, parkaTrimMat, tubeFn(v => hoodPoint(0.5, lerpN(0.04, 1, v)).multiplyScalar(1.004), () => 0.0030, new THREE.Vector3(1, 0, 0)), true));
+  const av = state.avatar, holgura = Math.max(av.hair === 'afro' ? 1.06 : 1, { beanie: 1.05, helmet: 1.08, headphones: 1.15 }[av.headwear] || 1), P = (giro, v) => hoodPoint(giro, v, spec, holgura);
+  hoodGroup.add(createSurface(56, 24, parkaPlainMat, (u, v) => P(u * Math.PI * 2, v), true));
+  // Ribete grueso que enmarca la cara y costura central
+  hoodGroup.add(createSurface(8, 56, parkaTrimMat, tubeFn(v => P(v * Math.PI * 2, 1), () => 0.0072, new THREE.Vector3(0, 0, 1)), true));
+  hoodGroup.add(createSurface(6, 22, parkaTrimMat, tubeFn(v => P(0, lerpN(0.02, 0.99, v)), () => 0.0026, new THREE.Vector3(1, 0, 0)), true));
 }

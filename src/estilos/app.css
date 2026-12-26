@@ -1,407 +1,124 @@
+@import "./barras.css";
+@import "./hoja.css";
+@import "./vestidor.css";
+@import "./estudio.css";
+
+/* Identidad: fanzine y stickers de patín. Barras de tinta, hojas de papel rasgado y un solo color de acento, naranja
+   spray, siempre con texto de tinta encima (contraste 7:1). El contorno es el mismo del personaje: grueso y parejo.
+   Tailwind se agrega después de esto y sus reglas para botones ganan a una clase sola: por eso "button.algo". */
 :root {
-  color-scheme: dark;
-  --bg-asphalt: #090b10;
-  --glass-bg: rgba(13, 16, 23, 0.94);
-  --glass-border: rgba(255, 255, 255, 0.085);
-  --glass-specular: rgba(255, 255, 255, 0.08);
-  --accent-sodium: #f59e0b;
-  --panel-w: 360px;
+  color-scheme: light;
+  --tinta: #0b0813;
+  --tinta-media: #4b4459;   /* texto secundario sobre papel (8:1) */
+  --papel: #f4f0e4;
+  --papel-hondo: #e3dcc9;
+  --spray: #ff5a1f;
+  --spray-hondo: #a92f05;   /* el acento como texto sobre papel (6:1) */
+  --lila: #cdc1f1;
+  --sol: #ffd23f;
+  --borde: 2.5px solid var(--tinta);
+  /* Esquinas cortadas a mano: cada lado distinto */
+  --corte: 11px 5px 13px 6px;
+  --corte-chico: 8px 4px 9px 4px;
+  --letra: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --arriba: env(safe-area-inset-top, 0px);
+  --abajo: env(safe-area-inset-bottom, 0px);
+  --izq: env(safe-area-inset-left, 0px);
+  --der: env(safe-area-inset-right, 0px);
+  --hoja-lado: 392px;       /* ancho de la hoja cuando va a la derecha */
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: var(--bg-asphalt);
-  color: #e2e8f0;
-  overflow: hidden;
   margin: 0;
-  padding: 0;
-}
-
-.font-display { font-family: 'Barlow Condensed', sans-serif; }
-.font-mono-tech { font-family: 'JetBrains Mono', monospace; }
-
-#viewport-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  touch-action: none;
-}
-
-/* Superficie glassmorphism nocturna con borde especular superior */
-.urban-glass {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 var(--glass-specular), 0 22px 48px rgba(0, 0, 0, 0.58);
-}
-
-/* Fix de solapamiento en laptops (>= 1024px) */
-#playback-dock {
-  position: fixed;
-  bottom: 12px;
-  left: 12px;
-  right: 12px;
-  z-index: 20;
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-  transition: right 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-@media (min-width: 1024px) {
-  body.panel-open #playback-dock {
-    right: calc(var(--panel-w) + 24px);
-  }
-  body.panel-closed #playback-dock {
-    right: 12px;
-  }
-}
-
-body.low-quality .backdrop-blur-sm { backdrop-filter: none; -webkit-backdrop-filter: none; }
-
-/* Scrubber de precisión */
-input[type="range"].scrubber {
-  -webkit-appearance: none;
-  appearance: none;
-  background: transparent;
-  cursor: pointer;
-}
-input[type="range"].scrubber::-webkit-slider-runnable-track {
-  height: 4px;
-  border-radius: 9999px;
-  background: rgba(148, 163, 184, 0.22);
-}
-input[type="range"].scrubber::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 13px;
-  width: 13px;
-  border-radius: 9999px;
-  background: var(--accent-sodium);
-  border: 2px solid #090b10;
-  box-shadow: 0 0 10px rgba(245, 158, 11, 0.72);
-  margin-top: -4.5px;
-  transition: transform 0.12s ease;
-}
-input[type="range"].scrubber:hover::-webkit-slider-thumb {
-  transform: scale(1.16);
-}
-input[type="range"].scrubber::-moz-range-track {
-  height: 4px;
-  border-radius: 9999px;
-  background: rgba(148, 163, 184, 0.22);
-}
-input[type="range"].scrubber::-moz-range-thumb {
-  height: 13px;
-  width: 13px;
-  border-radius: 9999px;
-  background: var(--accent-sodium);
-  border: 2px solid #090b10;
-  box-shadow: 0 0 10px rgba(245, 158, 11, 0.72);
-}
-
-/* Scrollbar sutil */
-.dark-scroll::-webkit-scrollbar { width: 5px; }
-.dark-scroll::-webkit-scrollbar-track { background: transparent; }
-.dark-scroll::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.22);
-  border-radius: 9999px;
-}
-
-/* Transición fluida del panel lateral */
-#side-panel {
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
-}
-.panel-collapsed-desktop {
-  transform: translateX(calc(100% + 24px));
-  opacity: 0;
-  pointer-events: none;
-}
-.panel-collapsed-mobile {
-  transform: translateY(calc(100% + 24px));
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* Zonas clickeables del SVG de suela */
-.sole-zone {
-  cursor: pointer;
-  transition: fill-opacity 0.16s ease, filter 0.16s ease, stroke-width 0.16s ease;
-}
-.sole-zone:hover {
-  fill-opacity: 0.72 !important;
-}
-.sole-zone.is-active {
-  fill-opacity: 0.94 !important;
-  filter: drop-shadow(0 0 6px currentColor);
-  stroke-width: 2.6;
-}
-
-/* Acordeones del calibrador */
-details.calib-accordion > summary {
-  list-style: none;
-  cursor: pointer;
-}
-details.calib-accordion > summary::-webkit-details-marker { display: none; }
-details.calib-accordion[open] > summary .acc-chevron { transform: rotate(180deg); }
-.acc-chevron { transition: transform 0.2s ease; }
-
-/* Selector circular de color libre para patines */
-input[type="color"].skate-color-input {
-  -webkit-appearance: none;
-  appearance: none;
-  padding: 0;
-  border: 2px dashed rgba(255, 255, 255, 0.35);
-  border-radius: 9999px;
-  background: transparent;
-  cursor: pointer;
   overflow: hidden;
+  overscroll-behavior: none;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  background: #090b10;
+  color: var(--tinta);
+  -webkit-tap-highlight-color: transparent;
 }
-input[type="color"].skate-color-input::-webkit-color-swatch-wrapper { padding: 0; }
-input[type="color"].skate-color-input::-webkit-color-swatch { border: none; border-radius: 9999px; }
-input[type="color"].skate-color-input::-moz-color-swatch { border: none; border-radius: 9999px; }
-input[type="color"].skate-color-input:hover { border-color: rgba(245, 158, 11, 0.85); }
+.hidden, [hidden] { display: none !important; }
+.font-display { font-family: var(--letra); }
+.font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+#viewport-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-/* Vista limpia: ficha informativa superior izquierda siempre visible */
-#hud-brand-badge { display: none; }
-body.is-readonly #hud-brand-badge { display: inline-flex; }
-.sheet-btn { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: #cbd5e1; }
-.sheet-btn[aria-expanded="true"] { background: #f59e0b; border-color: #f59e0b; color: #020617; }
+/* El foco del teclado se ve sobre tinta y sobre papel */
+:focus-visible { outline: 3px solid var(--spray-hondo); outline-offset: 2px; }
+header :focus-visible, #playback-dock :focus-visible { outline-color: var(--sol); }
 
-/* Skateparks */
-.parque-btn { flex: 1 1 0; height: 30px; padding: 0 7px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 11px; font-weight: 600; color: #94a3b8; white-space: nowrap; transition: background 0.18s, color 0.18s; }
-.parque-btn:hover { color: #fff; }
-.parque-btn[aria-pressed="true"] { background: rgba(255, 255, 255, 0.13); color: #fff; font-weight: 700; }
-.parque-btn:focus-visible { outline: 2px solid #fcd34d; outline-offset: 1px; }
-.parque-muestra { width: 9px; height: 9px; border-radius: 50%; flex: none; opacity: 0.55; }
-.parque-btn[aria-pressed="true"] .parque-muestra { opacity: 1; }
+/* Íconos: trazo grueso y puntas redondas */
+.icono { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.icono .relleno, symbol .relleno { fill: currentColor; fill-opacity: 0.22; }
+
+/* --- Botones --- */
+button.boton-tinta, button.boton-papel, label.boton-papel, button.boton-spray {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 44px; min-height: 44px;
+  font-family: var(--letra); font-weight: 700; font-size: 17px; line-height: 1; letter-spacing: 0.01em; white-space: nowrap;
+  border-radius: var(--corte-chico); transition: transform 0.12s, background-color 0.12s;
+}
+button.boton-tinta { background-color: var(--tinta); color: var(--papel); box-shadow: 0 0 0 2px rgba(244, 240, 228, 0.2); }
+button.boton-papel, label.boton-papel { padding: 0 12px; border: 2px solid var(--tinta); background-color: transparent; color: var(--tinta); cursor: pointer; }
+button.boton-papel .icono { width: 20px; height: 20px; }
+button.boton-spray { padding: 0 18px; border: var(--borde); background-color: var(--spray); color: var(--tinta); font-weight: 800; font-size: 19px; }
+button:active { transform: scale(0.96); }
+button:disabled { opacity: 0.38; cursor: default; transform: none; }
+button.boton-papel.peligro { background-color: var(--tinta); color: var(--papel); }
+@media (hover: hover) {
+  button.boton-papel:not(:disabled):hover, label.boton-papel:hover { background-color: var(--papel-hondo); }
+  button.boton-tinta:hover { background-color: #2b2540; }
+  button.boton-spray:hover { background-color: #ff7a47; }
+}
+button.enlace { min-height: 44px; padding: 0 2px; font-family: var(--letra); font-weight: 700; font-size: 16px; color: var(--spray-hondo); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+/* Nivel del truco: un sticker de color plano */
+.nivel { flex: none; padding: 2px 7px 3px; border: 2px solid var(--tinta); border-radius: 6px 3px 7px 3px; background: #7be0a3; color: var(--tinta); font-family: var(--letra); font-weight: 700; font-size: 14px; line-height: 1; white-space: nowrap; }
+.nivel[data-nivel="intermedio"] { background: var(--sol); }
+.nivel[data-nivel="avanzado"] { background: #ff9166; }
+.nivel[data-nivel="pro"] { background: #ff7ab8; }
+
+/* Aviso breve: una tira de cinta */
+#toast-msg {
+  position: fixed; left: 50%; top: calc(104px + var(--arriba)); z-index: 60; width: max-content; max-width: min(88vw, 420px); padding: 10px 18px 11px;
+  background: var(--sol); color: var(--tinta); font-family: var(--letra); font-weight: 700; font-size: 18px; line-height: 1.15; text-align: center;
+  clip-path: polygon(0 0, 3px 22%, 0 40%, 4px 60%, 0 80%, 2px 100%, 100% 100%, calc(100% - 4px) 78%, 100% 58%, calc(100% - 3px) 36%, 100% 18%, calc(100% - 2px) 0);
+  transform: translate(-50%, -14px) rotate(-1.2deg); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.2s, transform 0.2s, visibility 0s 0.2s;
+}
+#toast-msg.visible { opacity: 1; visibility: visible; transform: translate(-50%, 0) rotate(-1.2deg); transition-delay: 0s; }
+/* El primer aviso va junto a "Sorpréndeme", para no tapar la cara */
+@media (orientation: portrait) { body.mirando.primera-vez #toast-msg { top: auto; bottom: calc(var(--dock-h, 190px) + 10px); } }
+#toast-msg.con-error { background: #ff7a7a; }
+
+/* Cambio de skatepark: fundido y cartel con el nombre del lugar */
 #telon { position: fixed; inset: 0; z-index: 25; background: #04050a; opacity: 0; pointer-events: none; transition: opacity 0.5s ease; }
 #telon.visible { opacity: 1; transition-duration: 0.24s; }
-#cartel-parque { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -46%); z-index: 26; width: max-content; max-width: 100vw; padding: 46px clamp(20px, 7vw, 110px); text-align: center; pointer-events: none; background: radial-gradient(closest-side, rgba(4, 5, 10, 0.72), rgba(4, 5, 10, 0.45) 55%, transparent); opacity: 0; transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); text-shadow: 0 2px 18px rgba(0, 0, 0, 0.75), 0 0 3px rgba(0, 0, 0, 0.6); }
-#cartel-parque.visible { opacity: 1; transform: translate(-50%, -50%); }
-#cartel-nombre { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: clamp(34px, 7vw, 68px); line-height: 1; letter-spacing: 0.03em; text-transform: uppercase; color: #fff; }
-#cartel-lema { margin-top: 10px; font-size: 14px; font-weight: 500; color: #dbe3ef; }
-body[data-parque="azotea"] #cartel-nombre { font-family: 'Inter', sans-serif; font-weight: 300; font-size: clamp(25px, 5vw, 50px); letter-spacing: 0.17em; margin-right: -0.17em; color: #ffe9cd; }
-body[data-parque="subterraneo"] #cartel-nombre { color: #ffc878; letter-spacing: 0.06em; text-shadow: 0 0 22px rgba(125, 255, 94, 0.55), 0 2px 10px rgba(0, 0, 0, 0.8); }
-@media (prefers-reduced-motion: reduce) { #telon, #cartel-parque { transition: none; } }
-
-/* Selector rápido de obstáculos visible al inicio */
-#quick-obstacle-bar {
-  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-}
-body.panel-open #quick-obstacle-bar {
-  opacity: 0;
-  visibility: hidden; /* sus botones no deben recibir toques mientras no se ve */
-  pointer-events: none;
-  transform: translateY(-8px);
+/* Va en una orilla, lejos del centro: ahí está el patinador en el parque nuevo */
+#cartel-parque { position: fixed; left: calc(20px + var(--izq)); top: calc(96px + var(--arriba)); z-index: 26; width: max-content; max-width: min(400px, calc(100vw - 40px)); padding: 12px 18px 14px; pointer-events: none; background: var(--papel); border: 3px solid var(--tinta); border-radius: 16px 6px 18px 7px; box-shadow: 0 0 0 4px var(--papel); opacity: 0; transform: rotate(-2deg) scale(0.9); transform-origin: 0 0; transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.2, 1.5, 0.4, 1); }
+#cartel-parque.visible { opacity: 1; transform: rotate(-2deg); }
+#cartel-nombre { font-family: var(--letra); font-weight: 800; font-size: 34px; line-height: 0.95; text-transform: uppercase; color: var(--tinta); }
+#cartel-lema { margin: 5px 0 0; font-size: 14px; line-height: 1.35; font-weight: 500; color: var(--tinta-media); }
+/* En teléfono, una sola línea bajo el nombre del truco */
+@media (max-width: 767px), (max-height: 500px) {
+  #cartel-parque { left: calc(12px + var(--izq)); top: calc(76px + var(--arriba)); padding: 5px 11px 7px; border-width: 2.5px; border-radius: 10px 4px 11px 5px; box-shadow: 0 0 0 3px var(--papel); }
+  #cartel-nombre { font-size: 22px; line-height: 1; white-space: nowrap; }
+  #cartel-lema { display: none; }
 }
 
-/* Con espacio de sobra, la barra Spot queda visible junto al panel y Estudio no repite el obstáculo */
-@media (min-width: 1180px) {
-  body.panel-open #quick-obstacle-bar {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-    right: calc(var(--panel-w) + 24px);
-  }
-  #studio-obstacle { display: none; }
-}
-/* En pantallas chicas la ficha del truco se contrae mientras hay un panel abierto, para no taparlo */
-@media (max-width: 1023px) {
-  body.panel-open #hud-details-body,
-  body.panel-open #btn-toggle-hud-info { display: none; }
-}
-/* Celular en horizontal: el panel va al costado, a toda la altura, y la barra de abajo se angosta */
-@media (max-height: 500px) and (min-width: 640px) and (max-width: 1023px) {
-  #side-panel {
-    left: auto;
-    top: 12px;
-    width: 340px;
-    bottom: 12px !important;
-    max-height: none !important;
-  }
-  body.panel-open #playback-dock { right: 364px; }
+/* Primera visita: un sticker con la marca y qué es esto */
+#bienvenida { position: fixed; left: calc(14px + var(--izq)); right: calc(14px + var(--der)); top: calc(118px + var(--arriba)); z-index: 27; display: flex; flex-direction: column; gap: 3px; width: fit-content; max-width: 330px; padding: 11px 18px 13px; pointer-events: none; background: var(--papel); border: 3px solid var(--tinta); border-radius: 17px 7px 19px 8px; box-shadow: 0 0 0 5px var(--papel); opacity: 0; visibility: hidden; transform: rotate(-2deg) translateY(-14px) scale(0.94); transform-origin: 0 0; transition: opacity 0.25s, transform 0.35s cubic-bezier(0.2, 1.5, 0.4, 1), visibility 0s 0.35s; }
+#bienvenida.visible { opacity: 1; visibility: visible; transform: rotate(-2deg); transition-delay: 0s; }
+body.panel-open #bienvenida { opacity: 0; visibility: hidden; }
+#bienvenida b { font-family: var(--letra); font-weight: 800; font-size: 40px; line-height: 0.9; text-transform: uppercase; color: var(--tinta); }
+#bienvenida b::after { content: ""; display: block; width: 100%; height: 7px; margin-top: 5px; background: var(--spray); clip-path: polygon(0 30%, 40% 0, 100% 20%, 98% 80%, 55% 70%, 2% 100%); }
+#bienvenida span { font-family: var(--letra); font-weight: 700; font-size: 20px; line-height: 1.12; }
+/* En pantallas chicas cabe entre el nombre del truco y el engranaje, sin llegar al patinador */
+@media (max-width: 767px), (max-height: 500px) {
+  #bienvenida { top: calc(86px + var(--arriba)); max-width: min(270px, calc(100vw - 90px)); padding: 8px 14px 10px; border-width: 2.5px; box-shadow: 0 0 0 4px var(--papel); }
+  #bienvenida b { font-size: 30px; }
+  #bienvenida b::after { height: 5px; margin-top: 3px; }
+  #bienvenida span { font-size: 17px; }
 }
 
-/* =======================================================
-   PANTALLAS TÁCTILES: textos y controles a la medida del dedo
-   ======================================================= */
-@media (pointer: coarse) {
-  body { --tap: 40px; touch-action: manipulation; }
-  body [class~="text-[8px]"], body [class~="text-[8.5px]"], body [class~="text-[9px]"], body [class~="text-[9.5px]"] { font-size: 11px; }
-  body [class~="text-[10px]"], body [class~="text-[10.5px]"] { font-size: 12px; }
-  body [class~="text-[11px]"], body [class~="text-xs"] { font-size: 13px; }
-  body [class~="tracking-wider"] { letter-spacing: 0.03em; }
-
-  /* Botones, listas y campos */
-  #side-panel button, #playback-dock button, #quick-obstacle-bar button, [id$="-modal"] button,
-  #side-panel select, #side-panel input[type="text"], [id$="-modal"] select, [id$="-modal"] input[type="text"] { min-height: var(--tap); }
-  #side-panel button[class~="w-4"], #side-panel button[class~="w-5"], #side-panel button[class~="w-6"], #side-panel button[class~="w-7"] { min-width: 36px; }
-  #side-panel summary { min-height: 36px; }
-  /* Con menos de 16 px, el iPhone acerca la pantalla solo al escribir */
-  body input[type="text"], body textarea, body select { font-size: 16px; }
-
-  /* Muestras de color: se agranda la zona de toque sin deformar el círculo */
-  #side-panel button.avatar-swatch-btn, #side-panel button.skate-swatch-btn, #side-panel input.skate-color-input {
-    width: 32px; height: 32px; min-width: 32px; min-height: 32px;
-  }
-
-  /* Lista de trucos: la dificultad vuelve a ser una etiqueta; lápiz y papelera, más anchos */
-  #trick-picker-list button[title^="Clic para cambiar"] { min-height: 26px; }
-  #trick-picker-list button[title^="Editar nombre"], #trick-picker-list button[title^="Quitar truco"], #trick-picker-list button[title^="Eliminar"] { min-width: 34px; }
-  #btn-toggle-hud-info { width: 36px; height: 36px; margin: -6px -8px -6px 0; }
-
-  /* Deslizadores: riel más grueso, perilla grande y 36 px de alto para tocar */
-  body input[type="range"].scrubber { height: 36px; touch-action: pan-y; }
-  input[type="range"].scrubber::-webkit-slider-runnable-track { height: 6px; }
-  input[type="range"].scrubber::-webkit-slider-thumb { height: 24px; width: 24px; margin-top: -9px; }
-  input[type="range"].scrubber::-moz-range-track { height: 6px; }
-  input[type="range"].scrubber::-moz-range-thumb { height: 20px; width: 20px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation: none !important; scroll-behavior: auto !important; }
 }
-/* Paneles angostos (celular chico o en horizontal): los 7 colores caben en una fila */
-@media (pointer: coarse) and (max-width: 374px), (pointer: coarse) and (max-height: 500px) {
-  #side-panel button.avatar-swatch-btn, #side-panel button.skate-swatch-btn, #side-panel input.skate-color-input {
-    width: 27px; height: 27px; min-width: 27px; min-height: 27px;
-  }
-  #trick-picker-list [data-row-fam] { display: none; }
-}
-/* Celular vertical con un panel abierto: velocidad, cámara y HD se guardan para dejar más alto al panel */
-@media (pointer: coarse) and (max-width: 639px) {
-  body.panel-open #dock-view-controls { display: none; }
-  #dock-tabs { flex: 1 1 100%; }
-  #dock-tabs > button { flex: 1 1 0; justify-content: center; }
-}
-#studio-tab-mas { margin-top: 0 !important; }
-@media (pointer: coarse) {
-  /* Barra de Pose en una sola fila; la de arriba aparece solo si hay un aviso de choque */
-  #pose-actions > :first-child { display: none; }
-  #pose-actions.has-warning > :first-child { display: flex; }
-  #pose-actions:not(.has-warning) > :last-child { margin-top: 0; }
-  #pose-actions.has-warning #pose-warning { margin-left: 0; }
-  #pose-actions.has-warning #calib-target-label, #pose-actions.has-warning #calib-status-badge { display: none; }
-  #hud-support-left, #hud-support-right { white-space: normal; }
-  /* Ventanas emergentes: si no caben, se desplazan */
-  body [id$="-modal"] { overflow-y: auto; align-items: flex-start; }
-  body [id$="-modal"] > div { margin-top: auto; margin-bottom: auto; }
-}
-#btn-save-pose.is-dirty { box-shadow: 0 0 0 2px #0d1017, 0 0 0 4px rgba(252, 211, 77, 0.9); }
-@media (pointer: coarse) and (max-width: 374px) {
-  #btn-revert-pose svg { display: none; }
-  #side-panel button.skate-swatch-btn, #side-panel input.skate-color-input { width: 24px; height: 24px; min-width: 24px; min-height: 24px; }
-}
-
-/* =======================================================
-   CELULAR: la ficha y el spot parten como dos botones chicos arriba
-   (misma condición que PANTALLA_CHICA en interfaz/paneles.js)
-   ======================================================= */
-@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  /* Ficha contraída: nombre, dificultad y flecha en una fila */
-  #trick-info-hud { width: auto; max-width: calc(100vw - 160px); }
-  #trick-info-hud > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 4px; padding: 0 2px 0 12px; min-height: 40px; border-radius: 12px; }
-  #trick-info-hud > div > :first-child { grid-column: 2; grid-row: 1; flex-wrap: nowrap; gap: 0; }
-  #hud-botones { gap: 0; }
-  #hud-trick-title { grid-column: 1; grid-row: 1; margin: 0; font-size: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #hud-family-badge, #hud-calib-badge, #trick-info-hud #hud-trick-subtitle, body.is-readonly #hud-brand-badge { display: none; }
-  #trick-info-hud #btn-toggle-hud-info, #trick-info-hud #btn-hud, #trick-info-hud #btn-parque { width: 32px; height: 36px; margin: 0; background: none; }
-  /* La dificultad se ve al abrir la ficha: así cabe más del nombre */
-  #trick-info-hud:has(#btn-toggle-hud-info[aria-expanded="false"]) #hud-diff-badge, body.panel-open #btn-hud, body.panel-open #btn-parque { display: none; }
-
-  /* Ficha abierta: ocupa a lo más la mitad del alto y se desplaza por dentro */
-  #trick-info-hud:has(#btn-toggle-hud-info[aria-expanded="true"]) { width: 300px; max-width: calc(100vw - 24px); z-index: 31; }
-  #hud-details-body { grid-column: 1 / -1; margin: 0; padding: 10px 8px 12px 0; max-height: min(46vh, 300px); overflow-y: auto; }
-  #hud-details-body .overflow-y-auto { max-height: none; }
-  #trick-note { line-height: 1.45; }
-
-  body.hud-oculto #trick-info-hud { max-width: calc(100vw - 24px); }
-
-  /* Spot: un botón que despliega las seis opciones */
-  #btn-spot { display: inline-flex; }
-  #quick-obstacle-bar:not(.abierto) #spot-menu { display: none; }
-  #quick-obstacle-bar.abierto #btn-spot svg { transform: rotate(180deg); }
-  #spot-opciones { display: grid; grid-template-columns: repeat(2, 1fr); }
-  #spot-opciones button { padding: 0 14px; }
-  #parque-opciones { flex-direction: column; align-items: stretch; }
-  .parque-btn { flex: none; height: var(--tap, 40px); justify-content: flex-start; font-size: 13px; }
-
-  /* Con un panel abierto la ficha queda solo con el nombre */
-  body.panel-open #trick-info-hud { width: auto; max-width: calc(100vw - 24px); }
-  body.panel-open #trick-info-hud > div { padding-right: 12px; }
-}
-@media (pointer: coarse) and (max-height: 500px) { #spot-opciones { grid-template-columns: repeat(3, 1fr); } #parque-opciones { flex-direction: row; } }
-/* Vertical: con la ficha abierta se guarda el botón de spot, para que no se encimen */
-@media (max-width: 767px) {
-  body:has(#btn-toggle-hud-info[aria-expanded="true"]):not(.panel-open) #quick-obstacle-bar { visibility: hidden; }
-}
-@media (pointer: coarse) and (max-width: 374px) { #dock-view-controls svg { display: none; } }
-
-/* Controles ocultos: queda la escena y la ficha del truco (botón del ojo o tecla H) */
-#playback-dock { transition: right 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, visibility 0.2s; }
-body.hud-oculto #playback-dock, body.hud-oculto #quick-obstacle-bar, body.hud-oculto #side-panel { opacity: 0; visibility: hidden; pointer-events: none; }
-#btn-hud .raya { display: none; }
-body.hud-oculto #btn-hud .raya { display: inline; }
-body.hud-oculto #btn-hud { color: #fcd34d; }
-@media (pointer: coarse) and (min-width: 768px) { #btn-hud { width: 36px; height: 36px; margin: -6px -8px -6px 0; } }
-
-/* Lluvia y luces */
-body.hud-oculto #btn-parque { display: none; }
-#btn-parque[aria-expanded="true"] { color: #fcd34d; }
-@media (pointer: coarse) and (min-width: 768px) { #btn-parque { width: 36px; height: 36px; margin: -6px -6px -6px 0; } }
-.interruptor { width: 40px; height: 22px; border-radius: 11px; background: rgba(255, 255, 255, 0.14); position: relative; transition: background 0.18s; }
-.interruptor::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #e2e8f0; transition: transform 0.18s; }
-[aria-checked="true"] > .interruptor { background: #f59e0b; }
-[aria-checked="true"] > .interruptor::after { transform: translateX(18px); }
-.opcion-luz { height: 58px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.12); display: flex; align-items: flex-end; padding: 6px 9px; font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px #000, 0 0 8px #000; text-align: left; }
-.opcion-luz[aria-pressed="true"] { border-color: #f59e0b; box-shadow: 0 0 0 1px #f59e0b; }
-#menu-parque button:focus-visible { outline: 2px solid #fcd34d; outline-offset: 2px; }
-/* Celular muy angosto: la ficha se abre tocando el nombre, y así el nombre cabe */
-@media (max-width: 374px) {
-  #hud-trick-title { font-size: 18px; }
-  #trick-info-hud #btn-toggle-hud-info[aria-expanded="false"] { display: none; }
-}
-/* Computador: la fila de arriba de la ficha se aprieta un poco para que quepa el tercer botón */
-@media (min-width: 768px) and (pointer: fine) {
-  #trick-info-hud > div > :first-child { column-gap: 2px; }
-  #hud-brand-badge { margin-right: 0; letter-spacing: 0.04em; }
-}
-/* Página pública: "Guardado" solo le sirve a quien edita; los botones quedan a la derecha */
-body.is-readonly #hud-calib-badge { display: none; }
-
-/* Free ride */
-#btn-free-ride { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #cbd5e1; }
-#btn-free-ride:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
-#btn-free-ride[aria-pressed="true"] { background: #f59e0b; border-color: #f59e0b; color: #020617; }
-body.free-ride #switchup-scrubber-ticks { display: none; }
-body.free-ride #switchup-btn-dot { display: none; }
-/* Celular de pie: cinco botones en una fila, cada uno del ancho de su texto */
-@media (max-width: 639px) { #dock-tabs { gap: 3px; } #dock-tabs > button { flex: 1 1 auto; padding: 0 3px; font-size: 12px; } }
-@media (max-width: 374px) { #dock-tabs { gap: 2px; } #dock-tabs > button { padding: 0 1px; font-size: 11px; letter-spacing: -0.02em; } }
-
-/* Descanso: se esconde lo que es de trucos */
-#btn-descanso { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #cbd5e1; }
-#btn-descanso:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
-#btn-descanso[aria-pressed="true"] { background: #f59e0b; border-color: #f59e0b; color: #020617; }
-body.descanso #dock-tiempo, body.descanso #control-velocidad, body.descanso #hud-details-body,
-body.descanso #hud-family-badge, body.descanso #hud-diff-badge, body.descanso #hud-calib-badge,
-body.descanso #btn-toggle-hud-info { display: none; }
-
-/* Velocidad de reproducción */
-#sl-velocidad { width: 104px; }
-@media (pointer: coarse) { #control-velocidad { height: 40px; } #sl-velocidad { width: 88px; } }
-@media (max-width: 374px) { #sl-velocidad { width: 74px; } #control-velocidad { padding: 0 6px; gap: 4px; } #btn-velocidad { min-width: 34px; } }
-
-/* Avatar en el Free ride */
-#free-ride-avatar { display: none; }
-body.free-ride #free-ride-avatar { display: flex; }
-.fr-avatar-btn { color: #94a3b8; font-weight: 500; white-space: nowrap; }
-.fr-avatar-btn:hover { color: #fff; }
-.fr-avatar-btn[aria-pressed="true"] { background: rgba(255, 255, 255, 0.15); color: #fff; font-weight: 700; }
-@media (max-width: 374px) { #free-ride-avatar > span { display: none; } }
-
-/* "Ajustar este truco": solo en Estudio y con el Free ride en pausa */
-#btn-ajustar-truco { display: none; white-space: nowrap; }
-body.free-ride.en-pausa:not(.is-readonly) #btn-ajustar-truco { display: block; }
-body.free-ride.en-pausa:not(.is-readonly) #btn-fr-guardar { margin-left: 0; }
-/* En celular la fila es angosta: en pausa, los botones toman el lugar de las opciones de avatar */
-@media (max-width: 639px) {
-  body.free-ride.en-pausa:not(.is-readonly) #free-ride-avatar > span, body.free-ride.en-pausa:not(.is-readonly) #free-ride-avatar > div { display: none; }
-  body.free-ride.en-pausa:not(.is-readonly) #btn-ajustar-truco { flex: 1; }
-}
-@media (pointer: coarse) { #free-ride-avatar { min-height: 46px; } } /* la barra no cambia de alto al pausar */

@@ -1,0 +1,151 @@
+/* Portada de carga. Va incrustada al principio de la página, antes que el resto de los estilos.
+   Todo lo que se mueve usa transform: así sigue fluido aunque el código esté armando la escena. */
+#portada {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  background:
+    linear-gradient(transparent 82%, #07060f 82.1%),
+    repeating-conic-gradient(from 3deg at 50% 38%, rgba(255, 255, 255, 0.05) 0 7.5deg, transparent 0 15deg),
+    linear-gradient(#0a0620 0, #34125f 42%, #d02c7a 78%);
+  color: #fff;
+  font: 700 15px/1.35 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: opacity 0.45s ease 0.12s, transform 0.55s cubic-bezier(0.7, 0, 0.3, 1) 0.12s;
+}
+#portada .p-ciudad {
+  position: absolute;
+  left: 0;
+  bottom: 17.9%;
+  width: 100%;
+  height: max(32%, 18.75vw); /* nunca se le cortan los techos */
+}
+/* Asfalto mojado: el neón de arriba, estirado */
+#portada::after {
+  content: '';
+  position: absolute;
+  inset: 82% 0 0;
+  background:
+    linear-gradient(90deg, transparent 21%, rgba(255, 46, 147, 0.5) 22% 28%, transparent 29% 65%, rgba(0, 229, 255, 0.45) 66% 68%, transparent 69%),
+    linear-gradient(90deg, transparent 41%, rgba(255, 179, 0, 0.35) 42% 47%, transparent 48%);
+  -webkit-mask: linear-gradient(#000, transparent 85%);
+  mask: linear-gradient(#000, transparent 85%);
+}
+#portada .p-centro {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 42%;
+  width: min(82vw, 520px, 92vh);
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+#portada .p-logo { display: block; width: 100%; overflow: visible; }
+
+/* La barra es una baranda, y el avance es un patín que la va moliendo */
+#portada .p-baranda {
+  position: relative;
+  height: 12px;
+  margin: 70px 0 18px;
+  border: 3px solid #07060f;
+  border-radius: 9px;
+  background: #4a3a78;
+  box-shadow: 0 5px 0 #07060f;
+}
+#portada .p-avance {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: linear-gradient(#fff3c4 34%, #ffb300 35%);
+  transform-origin: 0 50%;
+  transform: scaleX(0.04);
+  animation: p-llenar 14s linear forwards;
+}
+#portada .p-patin {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3px;
+  height: 46px;
+  transform: translateX(4%);
+  animation: p-mover 14s linear forwards;
+}
+#portada .p-patin svg { position: absolute; left: -46px; bottom: 0; height: 100%; overflow: visible; transform: rotate(-4deg); }
+#portada .p-patin b {
+  position: absolute;
+  left: -44px;
+  bottom: 0;
+  width: 13px;
+  height: 4px;
+  border-radius: 2px;
+  background: #ffe27a;
+  animation: p-chispa 0.42s linear infinite;
+}
+#portada .p-patin b:nth-of-type(2) { background: #ff2e93; animation-delay: -0.11s; --y: -26px; --x: -38px; }
+#portada .p-patin b:nth-of-type(3) { background: #fff; animation-delay: -0.22s; --y: -8px; --x: -54px; }
+#portada .p-patin b:nth-of-type(4) { background: #00e5ff; animation-delay: -0.32s; --y: -34px; --x: -22px; }
+#portada p { margin: 0; }
+#portada .p-texto { font-size: 18px; letter-spacing: 0.01em; text-shadow: 0 2px 0 #07060f; }
+#portada .p-lenta, #portada .p-fallo { display: none; }
+#portada.lenta .p-lenta, #portada.fallo .p-fallo { display: block; }
+#portada.lenta .p-frases, #portada.fallo .p-frases { display: none; }
+
+/* Qué se puede hacer aquí: tres frases que se turnan, sin código, para que sigan aunque la página esté ocupada */
+#portada .p-frases { display: grid; justify-content: center; }
+#portada .p-frases span { grid-area: 1 / 1; white-space: nowrap; opacity: 0; animation: p-frase 9s linear infinite; }
+#portada .p-frases span:nth-child(2) { animation-delay: 3s; }
+#portada .p-frases span:nth-child(3) { animation-delay: 6s; }
+#portada .p-recargar {
+  display: none;
+  height: 48px;
+  margin-top: 16px;
+  padding: 0 32px;
+  border: 3px solid #07060f;
+  border-radius: 12px;
+  background: #ffb300;
+  color: #07060f;
+  font: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
+#portada.lenta .p-recargar, #portada.fallo .p-recargar { display: inline-block; }
+#portada.fallo .p-avance, #portada.fallo .p-patin { animation-play-state: paused; }
+#portada.fallo .p-patin b { display: none; }
+
+/* Termina: el patín sale disparado y la portada se levanta */
+#portada.lista { opacity: 0; pointer-events: none; transform: translateY(-6%); }
+#portada.lista .p-avance { animation: none; transform: none; }
+
+@keyframes p-llenar {
+  0% { transform: scaleX(0.04); } 12% { transform: scaleX(0.34); } 30% { transform: scaleX(0.62); }
+  60% { transform: scaleX(0.84); } 100% { transform: scaleX(0.96); }
+}
+@keyframes p-mover {
+  0% { transform: translateX(4%); } 12% { transform: translateX(34%); } 30% { transform: translateX(62%); }
+  60% { transform: translateX(84%); } 100% { transform: translateX(96%); }
+}
+@keyframes p-chispa {
+  from { transform: none; opacity: 1; }
+  to { transform: translate(var(--x, -46px), var(--y, -16px)) scale(0.3); opacity: 0; }
+}
+@keyframes p-frase {
+  0% { opacity: 0; transform: translateX(18px); }
+  4%, 30% { opacity: 1; transform: none; }
+  33.3%, 100% { opacity: 0; transform: translateX(-18px); }
+}
+@media (max-height: 500px) {
+  #portada { background-size: 100% 112%, auto, auto; }
+  #portada::after { inset: 92% 0 0; }
+  #portada .p-centro { width: min(56vw, 400px); }
+  #portada .p-baranda { margin: 56px 0 14px; }
+  #portada .p-centro { top: 36%; }
+  #portada .p-ciudad { height: 18.75vw; bottom: 7.9%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #portada .p-patin b { display: none; }
+  #portada .p-frases span { animation: none; }
+  #portada .p-frases span:first-child { opacity: 1; }
+  #portada.lista { transform: none; }
+}

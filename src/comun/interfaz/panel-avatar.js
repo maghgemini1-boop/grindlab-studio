@@ -1,243 +1,278 @@
-// Panel Avatar
+/* Vestidor: la hoja Patinador. Abre solo con el elenco; al pedir "Cambiar a mi gusto" pasa a las pestañas, con una sola
+   característica a la vez. "Elenco", en la cabecera, vuelve al principio.
+   Aquí se decide qué se muestra; dónde se para el personaje y desde dónde se lo mira lo pone el deporte (ver `vestidor`). */
 import { deporte } from '../base/deporte.js';
+import { BAKED_CONFIG, IS_READ_ONLY } from '../base/arranque.js';
 import {
-  AVATAR_OPTIONS, DEFAULT_AVATAR, DEFAULT_SKATE_COLORS, normalizeHexColor, SKATE_COLOR_PARTS,
-  SKATE_SWATCH_LABELS
+  AVATAR_OPTIONS, DEFAULT_AVATAR, DEFAULT_SKATE_COLORS, normalizeAvatarConfig, normalizeHexColor, SKATE_COLOR_PARTS,
+  SKATE_SWATCH_LABELS, VESTIDOR
 } from '../avatar/opciones.js';
-import { avatarAlAzar } from '../avatar/guardados.js';
+import { ELENCO, personajeAlAzar } from '../avatar/elenco.js';
+import { mismoAvatar } from '../avatar/guardados.js';
 import { showToast } from './avisos.js';
-import { conectarMisAvatares, pintarAvatares } from './mis-avatares.js';
-import { saveAvatarConfig, state } from '../estado/estado.js';
+import { abrirFormulario, conectarMisAvatares, fichasGuardadas, pintarAvatares } from './mis-avatares.js';
+import { crearBoton, mostrarEnTira } from './iconos.js';
+import { miniatura } from './miniaturas.js';
+import { hayAvatarGuardado, saveAvatarConfig, state } from '../estado/estado.js';
 import { applyAvatarThemeMaterials, rebuildAvatar } from '../avatar/armado.js';
-import { applyCameraPreset } from '../camara/camara.js';
 
-// Sincronización y eventos del personalizador de Avatar y Patines
-function applySkateColorChange() {
-  saveAvatarConfig();
-  applyAvatarThemeMaterials();
-  syncAvatarUI();
+// Lo reemplaza el deporte: recibe la pestaña abierta (null = cuerpo entero) y si la persona acaba de cambiarla
+export const vestidor = { enfocar() {} };
+
+const LISTAS = {
+  gender: [['female', 'Femenina'], ['male', 'Masculina']],
+  ...Object.fromEntries(AVATAR_OPTIONS.map(o => [o.prop, Object.entries(o.options || o.colors).map(([v, n]) => [v, Array.isArray(n) ? n[0] : n])])),
+  ...Object.fromEntries(SKATE_COLOR_PARTS.map(p => [p.prop, p.presets.map(hex => [hex, SKATE_SWATCH_LABELS[hex] || hex])]))
+};
+const esPatin = prop => prop in DEFAULT_SKATE_COLORS;
+
+/* --- Lo que tapa lo que estás eligiendo se esconde solo en la vista previa; tu personaje no cambia
+   hasta que toques "Quitar". Cada una: [qué se esconde, con qué valor, nombre, cuándo tapa] */
+const conCapucha = av => av.hoodUp && ['parka', 'hoodie'].includes(av.outerTop);
+const COSAS = {
+  mask: ['none', 'el cubrebocas', av => av.mask !== 'none'],
+  glasses: ['none', 'los lentes', av => av.glasses !== 'none'],
+  headwear: ['none', 'lo de la cabeza', av => !['none', 'headphones'].includes(av.headwear)],
+  hoodUp: [false, 'la capucha', conCapucha],
+  outerTop: ['none', 'la chaqueta', av => av.outerTop !== 'none']
+};
+const TAPAN = {
+  mouth: ['mask'], lips: ['mask'], facialHair: ['mask'], faceDetail: ['mask', 'glasses'], jewelry: ['mask', 'hoodUp'],
+  eyeShape: ['glasses'], eyes: ['glasses'], eyeType: ['glasses'], brows: ['glasses', 'hoodUp'],
+  hair: ['hoodUp', 'headwear'], hairColor: ['hoodUp', 'headwear'], headwear: ['hoodUp'],
+  innerTop: ['outerTop'], implant: ['mask', 'glasses', 'hoodUp'], circuit: ['mask'], implantColor: ['mask'], skin: ['mask']
+};
+
+let pestana = 'cara', enElenco = true, abierto = false, armadoCon = '';
+const parte = Object.fromEntries(Object.entries(VESTIDOR).map(([t, l]) => [t, l[0][0]]));
+let historial = [];
+
+const tapando = () => (abierto && !enElenco ? (TAPAN[parte[pestana]] || []).filter(k => COSAS[k][2](state.avatar)) : []);
+function vistaPrevia() {
+  const ocultas = tapando();
+  return ocultas.length ? { ...state.avatar, ...Object.fromEntries(ocultas.map(k => [k, COSAS[k][0]])) } : state.avatar;
 }
-
-export function renderSkateColorControls() {
-  const wrap = document.getElementById('skate-color-controls');
-  if (!wrap) return;
-  wrap.innerHTML = '';
-  SKATE_COLOR_PARTS.forEach(part => {
-    const row = document.createElement('div');
-    row.className = 'flex items-center justify-between gap-2 pt-1.5 first:pt-0 border-t border-white/5 first:border-t-0';
-
-    const meta = document.createElement('div');
-    meta.className = 'min-w-0 leading-tight shrink-0';
-    const lbl = document.createElement('div');
-    lbl.className = 'text-[9.5px] font-bold uppercase tracking-wider text-slate-300';
-    lbl.textContent = part.label;
-    const hexEl = document.createElement('div');
-    hexEl.dataset.skateHex = part.prop;
-    hexEl.className = 'text-[8.5px] font-mono-tech text-slate-500 uppercase';
-    hexEl.textContent = state.avatar[part.prop] || DEFAULT_SKATE_COLORS[part.prop];
-    meta.appendChild(lbl);
-    meta.appendChild(hexEl);
-    row.appendChild(meta);
-
-    const controls = document.createElement('div');
-    controls.className = 'flex items-center gap-1 shrink-0';
-    part.presets.forEach(hex => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.dataset.skateProp = part.prop;
-      btn.dataset.skateVal = hex;
-      btn.title = `${part.label}: ${SKATE_SWATCH_LABELS[hex] || hex.toUpperCase()}`;
-      btn.style.backgroundColor = hex;
-      btn.className = 'skate-swatch-btn w-[19px] h-[19px] rounded-full border-2 border-white/15 transition';
-      btn.addEventListener('click', () => {
-        state.avatar[part.prop] = hex;
-        applySkateColorChange();
-      });
-      controls.appendChild(btn);
-    });
-
-    const picker = document.createElement('input');
-    picker.type = 'color';
-    picker.dataset.skateInput = part.prop;
-    picker.title = `${part.label}: color personalizado`;
-    picker.setAttribute('aria-label', `Color personalizado para ${part.label}`);
-    picker.value = normalizeHexColor(state.avatar[part.prop], DEFAULT_SKATE_COLORS[part.prop]);
-    picker.className = 'skate-color-input w-[19px] h-[19px] shrink-0 transition';
-    picker.addEventListener('input', e => {
-      state.avatar[part.prop] = normalizeHexColor(e.target.value, DEFAULT_SKATE_COLORS[part.prop]);
-      applySkateColorChange();
-    });
-    picker.addEventListener('change', e => {
-      state.avatar[part.prop] = normalizeHexColor(e.target.value, DEFAULT_SKATE_COLORS[part.prop]);
-      applySkateColorChange();
-    });
-    controls.appendChild(picker);
-
-    row.appendChild(controls);
-    wrap.appendChild(row);
-  });
+// Ejecuta fn como si el personaje fuera el de la vista previa
+export function conVistaPrevia(fn) {
+  const real = state.avatar;
+  state.avatar = vistaPrevia();
+  try { return fn(); } finally { state.avatar = real; }
 }
-
-/* Panel Avatar: se arma desde AVATAR_OPTIONS, repartido en pestañas */
-let avatarTab = 'cuerpo';
-function renderAvatarOptions() {
-  AVATAR_OPTIONS.forEach(({ prop, tab, label, options, colors }) => {
-    const card = document.createElement('div');
-    card.className = 'bg-black/35 border border-white/5 rounded-xl p-2.5 space-y-1.5';
-    const head = document.createElement('div');
-    head.className = 'flex items-center justify-between gap-2';
-    const title = document.createElement('span');
-    title.className = 'text-[9.5px] font-bold uppercase tracking-wider text-slate-400';
-    title.textContent = label;
-    head.appendChild(title);
-    if (prop === 'outerTop') head.appendChild(document.getElementById('btn-avatar-hood'));
-    card.appendChild(head);
-    const grid = document.createElement('div');
-    grid.className = colors ? 'flex flex-wrap items-center gap-2' : 'grid grid-cols-3 gap-1';
-    Object.entries(options || colors).forEach(([val, info]) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.dataset.avatarProp = prop;
-      btn.dataset.avatarVal = val;
-      if (colors) {
-        btn.className = 'avatar-swatch-btn w-7 h-7 rounded-full border-2 border-white/15 transition';
-        btn.style.background = info[1];
-        btn.title = info[0];
-        btn.setAttribute('aria-label', `${label}: ${info[0]}`);
-      } else {
-        btn.className = 'avatar-opt-btn';
-        btn.textContent = info;
-      }
-      grid.appendChild(btn);
-    });
-    card.appendChild(grid);
-    document.getElementById(`avatar-tab-${tab}`).appendChild(card);
-  });
-}
-function setAvatarTab(tab) {
-  avatarTab = tab;
-  document.querySelectorAll('.avatar-tab-btn').forEach(b => {
-    const active = b.dataset.avatarTab === avatarTab;
-    b.setAttribute('aria-selected', String(active));
-    b.className = 'avatar-tab-btn h-8 rounded-lg text-[11px] font-bold transition ' + (active ? 'bg-white/15 text-white' : 'text-slate-400 hover:text-white');
-    document.getElementById(`avatar-tab-${b.dataset.avatarTab}`).classList.toggle('hidden', !active);
-  });
-}
-
-export function syncAvatarUI() {
-  pintarAvatares();
-  const av = state.avatar;
-  document.querySelectorAll('.avatar-opt-btn').forEach(btn => {
-    const prop = btn.dataset.avatarProp;
-    const val = btn.dataset.avatarVal;
-    const active = av[prop] === val;
-    const isGender = prop === 'gender';
-    btn.className = 'avatar-opt-btn ' + (isGender ? 'h-8 rounded-md text-[11px] ' : 'h-7 rounded-lg text-[10px] ') +
-      'transition ' + (active ? 'font-bold bg-amber-500 text-slate-950' : (isGender ? 'font-semibold text-slate-400 hover:text-white' : 'font-semibold bg-white/5 text-slate-300 hover:text-white'));
-  });
-  document.querySelectorAll('.avatar-swatch-btn').forEach(btn => {
-    const active = av[btn.dataset.avatarProp] === btn.dataset.avatarVal;
-    btn.classList.toggle('border-amber-400', active);
-    btn.classList.toggle('scale-110', active);
-    btn.classList.toggle('border-white/15', !active);
-  });
-  SKATE_COLOR_PARTS.forEach(({ prop }) => {
-    const cur = normalizeHexColor(av[prop], DEFAULT_SKATE_COLORS[prop]);
-    const hexEl = document.querySelector(`[data-skate-hex="${prop}"]`);
-    if (hexEl) hexEl.textContent = cur.toUpperCase();
-    const inputEl = document.querySelector(`[data-skate-input="${prop}"]`);
-    if (inputEl && inputEl.value.toLowerCase() !== cur) inputEl.value = cur;
-  });
-  document.querySelectorAll('.skate-swatch-btn').forEach(btn => {
-    const cur = normalizeHexColor(av[btn.dataset.skateProp], DEFAULT_SKATE_COLORS[btn.dataset.skateProp]);
-    const active = cur === (btn.dataset.skateVal || '').toLowerCase();
-    btn.classList.toggle('border-amber-400', active);
-    btn.classList.toggle('scale-110', active);
-    btn.classList.toggle('border-white/15', !active);
-  });
-  const btnHood = document.getElementById('btn-avatar-hood');
-  if (btnHood) {
-    const supportsHood = av.outerTop === 'parka' || av.outerTop === 'hoodie';
-    btnHood.disabled = !supportsHood;
-    btnHood.textContent = !supportsHood ? 'Sin capucha' : (av.hoodUp ? 'Capucha: ON' : 'Capucha: OFF');
-    btnHood.className = !supportsHood
-      ? 'h-5 px-2 rounded-md bg-white/5 border border-white/10 text-[9px] font-mono-tech text-slate-500 opacity-50 cursor-not-allowed transition'
-      : (av.hoodUp
-        ? 'h-5 px-2 rounded-md bg-amber-500/20 border border-amber-500/35 text-[9px] font-mono-tech text-amber-300 transition'
-        : 'h-5 px-2 rounded-md bg-white/5 hover:bg-white/10 border border-white/10 text-[9px] font-mono-tech text-slate-300 transition');
-  }
-}
-
-function applyAvatarChange() {
-  saveAvatarConfig();
-  rebuildAvatar();
-  syncAvatarUI();
+function rearmar() {
+  const clave = JSON.stringify(vistaPrevia());
+  if (clave === armadoCon) return;
+  conVistaPrevia(rebuildAvatar);
+  armadoCon = clave;
   deporte.dibujar(state.progress);
 }
+
+/* Con cuál parte la página pública: el que dejaste la última vez; si es tu primera visita, el publicado,
+   salvo que tenga la cara tapada: a un personaje sin cara nadie le toma cariño, así que entra el primero del elenco. */
+function personajeInicial() {
+  if (!IS_READ_ONLY || hayAvatarGuardado) return;
+  if (state.avatar.mask !== 'none' && (state.avatar.glasses !== 'none' || conCapucha(state.avatar))) state.avatar = { ...ELENCO[0].avatar };
+}
+
+function cambiar(cambios) {
+  recordar();
+  state.avatar = { ...state.avatar, ...cambios };
+  aplicar();
+}
+function recordar() {
+  historial.push({ ...state.avatar });
+  if (historial.length > 60) historial.shift();
+}
+function aplicar() {
+  saveAvatarConfig();
+  rearmar();
+  syncAvatarUI();
+}
 export function usarAvatar(avatar) {
+  if (abierto) recordar();
   state.avatar = avatar;
-  applyAvatarChange();
+  aplicar();
+}
+
+// --- El elenco: los que guardaste, los ocho listos y el publicado
+let filaHecha = '';
+function pintarElenco() {
+  const fila = document.getElementById('lista-elenco'), donde = fila.scrollLeft, guardados = fichasGuardadas();
+  const publicado = IS_READ_ONLY && BAKED_CONFIG.avatar ? [{ nombre: 'Original', avatar: normalizeAvatarConfig(BAKED_CONFIG.avatar) }] : [];
+  const listos = [...ELENCO, ...publicado].map(e => ({ ...e, usar: () => usarAvatar({ ...e.avatar }) }));
+  const todos = [...guardados, ...listos], clave = JSON.stringify(guardados);
+  const marcar = () => fila.querySelectorAll('.ficha').forEach((b, i) => b.setAttribute('aria-pressed', String(mismoAvatar(todos[i].avatar, state.avatar))));
+  if (clave === filaHecha) { marcar(); return; } // no se rehace: así el foco del teclado no se pierde
+  filaHecha = clave;
+  fila.replaceChildren(...todos.map(e => {
+    const b = crearBoton('ficha'), i = ELENCO.findIndex(x => x.id === e.id), nombre = document.createElement('span');
+    nombre.textContent = e.nombre; // puede ser un nombre escrito por la persona
+    b.append(miniatura(i >= 0 ? 'elenco' : 'elenco-propio', '', i, ELENCO.length, e.avatar), nombre);
+    b.addEventListener('click', e.usar);
+    return b;
+  }));
+  marcar();
+  fila.scrollLeft = donde;
+}
+// Cambia entre el elenco y las partes; el botón "Elenco" ocupa el lugar del título
+function verElenco(ver) {
+  enElenco = ver;
+  const $ = id => document.getElementById(id);
+  $('vista-elenco').classList.toggle('hidden', !ver);
+  $('vista-partes').classList.toggle('hidden', ver);
+  $('btn-volver-elenco').classList.toggle('hidden', ver);
+  $('sheet-title').classList.toggle('sr-only', !ver);
+  $('side-panel-scroll').scrollTop = 0;
+}
+function irAlElenco() {
+  if (enElenco) return;
+  verElenco(true);
+  rearmar();
+  vestidor.enfocar(null);
+}
+
+// --- Pestañas, características y carrusel
+function pintarPartes() {
+  document.querySelectorAll('.avatar-tab-btn').forEach(b => {
+    const activa = b.dataset.avatarTab === pestana;
+    b.setAttribute('aria-selected', String(activa));
+    b.tabIndex = activa ? 0 : -1;
+    if (activa) mostrarEnTira(b.parentElement, b);
+  });
+  const caja = document.getElementById('avatar-partes');
+  document.getElementById('avatar-caracteristica').setAttribute('aria-labelledby', `avatar-tab-${pestana}`);
+  caja.scrollLeft = 0;
+  caja.replaceChildren(...VESTIDOR[pestana].map(([prop, nombre]) => {
+    const b = crearBoton('parte', nombre);
+    b.dataset.parte = prop;
+    b.addEventListener('click', () => { parte[pestana] = prop; pintarCarrusel(); rearmar(); vestidor.enfocar(pestana); });
+    return b;
+  }));
+  pintarCarrusel();
+}
+function pintarCarrusel() {
+  const prop = parte[pestana], caja = document.getElementById('avatar-carrusel'), lista = LISTAS[prop];
+  document.querySelectorAll('#avatar-partes .parte').forEach(b => {
+    const activa = b.dataset.parte === prop;
+    b.setAttribute('aria-pressed', String(activa));
+    if (activa) mostrarEnTira(b.parentElement, b);
+  });
+  caja.setAttribute('aria-label', VESTIDOR[pestana].find(([p]) => p === prop)[1]);
+  caja.scrollLeft = 0;
+  // "No llevar nada" va primero, para quitárselo sin buscar; cada una conserva su lugar en la tira de miniaturas
+  const orden = lista.map(([val, nombre], i) => [val, nombre, i]).sort((a, b) => (b[0] === 'none') - (a[0] === 'none'));
+  caja.replaceChildren(...orden.map(([val, nombre, i]) => {
+    const b = crearBoton('ficha');
+    b.dataset.avatarProp = prop;
+    b.dataset.avatarVal = val;
+    const t = document.createElement('span');
+    t.textContent = nombre;
+    b.append(miniatura(prop, val, i, lista.length, state.avatar), t);
+    b.addEventListener('click', () => { if (state.avatar[prop] !== val) cambiar({ [prop]: val }); });
+    return b;
+  }));
+  marcarElegida();
+  mostrarEnTira(caja, caja.querySelector('[aria-pressed="true"]'));
+}
+function marcarElegida() {
+  const av = state.avatar, prop = parte[pestana];
+  document.querySelectorAll('#avatar-carrusel .ficha').forEach(b => b.setAttribute('aria-pressed', String(String(av[prop]).toLowerCase() === b.dataset.avatarVal)));
+  // Lo que se escondió para que veas
+  const ocultas = tapando(), aviso = document.getElementById('avatar-tapado');
+  aviso.classList.toggle('hidden', !ocultas.length);
+  if (ocultas.length) aviso.firstElementChild.textContent = `Escondimos ${ocultas.map(k => COSAS[k][1]).join(' y ').replace(/ y (?=.* y )/g, ', ')} para que veas bien.`;
+  // Extras de cada característica
+  const capucha = document.getElementById('btn-avatar-hood'), conCapa = prop === 'outerTop' && ['parka', 'hoodie'].includes(av.outerTop);
+  capucha.classList.toggle('hidden', !conCapa);
+  capucha.setAttribute('aria-pressed', String(av.hoodUp));
+  capucha.textContent = av.hoodUp ? 'Bajar la capucha' : 'Subir la capucha';
+  const libre = document.getElementById('color-libre');
+  libre.classList.toggle('hidden', !esPatin(prop));
+  if (esPatin(prop)) libre.querySelector('input').value = normalizeHexColor(av[prop], DEFAULT_SKATE_COLORS[prop]);
+  ['btn-skate-random', 'btn-skate-reset'].forEach(id => document.getElementById(id).classList.toggle('hidden', pestana !== 'patines'));
+  // Muchas opciones y nada más que mostrar: dos filas, para verlas casi todas sin deslizar
+  document.getElementById('avatar-carrusel').classList.toggle('dos-filas', LISTAS[prop].length > 5 && !ocultas.length && !conCapa && pestana !== 'patines');
+}
+function abrirPestana(tab, foco = false) {
+  pestana = tab;
+  verElenco(false);
+  pintarPartes();
+  rearmar();
+  vestidor.enfocar(tab);
+  if (foco) document.getElementById(`avatar-tab-${tab}`).focus({ preventScroll: true });
+}
+
+// Lo llama el armazón al abrir y al cerrar la hoja
+export function mostrarVestidor(ver) {
+  abierto = ver;
+  if (ver) {
+    historial = [];
+    armadoCon = JSON.stringify(state.avatar); // al abrir se ve tal cual lo que ya estaba armado
+    verElenco(true);
+    syncAvatarUI();
+    const fila = document.getElementById('lista-elenco');
+    mostrarEnTira(fila, fila.querySelector('[aria-pressed="true"]'));
+    return;
+  }
+  abrirFormulario(false);
+  verElenco(true);
+  rearmar(); // vuelve lo que estaba escondido
+}
+
+// Pone la hoja al día. Si está cerrada no gasta: se dibuja al abrirla
+export function syncAvatarUI() {
+  if (!abierto) { armadoCon = ''; return; }
+  pintarElenco();
+  pintarAvatares();
+  if (!enElenco) marcarElegida();
+  document.getElementById('btn-avatar-deshacer').disabled = !historial.length;
 }
 
 export function conectarPanelAvatar() {
-  renderAvatarOptions();
-  setAvatarTab(avatarTab);
-  conectarMisAvatares(usarAvatar);
-  document.querySelectorAll('.avatar-tab-btn').forEach(b => b.addEventListener('click', () => setAvatarTab(b.dataset.avatarTab)));
-  document.getElementById('btn-avatar-face').addEventListener('click', () => applyCameraPreset('face'));
-
-  document.querySelectorAll('.avatar-opt-btn, .avatar-swatch-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const prop = btn.dataset.avatarProp;
-      const val = btn.dataset.avatarVal;
-      if (!prop || !val) return;
-      state.avatar[prop] = val;
-      // Al elegir un peinado con capucha puesta, baja la capucha automáticamente para lucir el peinado
-      if ((prop === 'hair' || prop === 'headwear') && state.avatar.hoodUp) {
-        state.avatar.hoodUp = false;
-      }
-      applyAvatarChange();
+  personajeInicial();
+  conectarMisAvatares(usarAvatar, syncAvatarUI);
+  const pestanas = [...document.querySelectorAll('.avatar-tab-btn')];
+  pestanas.forEach((b, i) => {
+    b.addEventListener('click', () => abrirPestana(b.dataset.avatarTab));
+    b.addEventListener('keydown', e => {
+      const paso = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!paso) return;
+      e.preventDefault(); e.stopPropagation();
+      abrirPestana(pestanas[(i + paso + pestanas.length) % pestanas.length].dataset.avatarTab, true);
     });
   });
-
-  document.getElementById('btn-avatar-hood').addEventListener('click', () => {
-    if (state.avatar.outerTop !== 'parka' && state.avatar.outerTop !== 'hoodie') return;
-    state.avatar.hoodUp = !state.avatar.hoodUp;
-    applyAvatarChange();
+  document.getElementById('btn-avatar-deshacer').addEventListener('click', () => {
+    if (!historial.length) return;
+    state.avatar = historial.pop();
+    aplicar();
+    if (!enElenco) pintarCarrusel();
   });
+  document.getElementById('btn-avatar-random').addEventListener('click', () => usarAvatar(personajeAlAzar()));
+  document.getElementById('btn-a-mi-gusto').addEventListener('click', e => abrirPestana(pestana, e.detail === 0));
+  document.getElementById('btn-volver-elenco').addEventListener('click', e => { irAlElenco(); if (e.detail === 0) document.getElementById('btn-a-mi-gusto').focus({ preventScroll: true }); });
+  document.querySelector('#avatar-tapado button').addEventListener('click', () => cambiar(Object.fromEntries(tapando().map(k => [k, COSAS[k][0]]))));
+  document.getElementById('btn-avatar-hood').addEventListener('click', () => cambiar({ hoodUp: !state.avatar.hoodUp }));
+  document.getElementById('btn-avatar-reset').addEventListener('click', () => cambiar({ ...DEFAULT_AVATAR, gender: state.avatar.gender }));
 
-  document.getElementById('btn-skate-focus').addEventListener('click', e => {
-    e.preventDefault(); e.stopPropagation();
-    applyCameraPreset('feet');
+  // Color libre: arrastrar por la paleta cuenta como un solo cambio
+  const libre = document.querySelector('#color-libre input');
+  let eligiendo = false;
+  const color = () => {
+    if (!eligiendo) recordar();
+    eligiendo = true;
+    const prop = parte[pestana];
+    state.avatar = { ...state.avatar, [prop]: normalizeHexColor(libre.value, DEFAULT_SKATE_COLORS[prop]) };
+    applyAvatarThemeMaterials();
+  };
+  libre.addEventListener('input', color);
+  libre.addEventListener('change', () => { color(); eligiendo = false; aplicar(); });
+
+  document.getElementById('btn-skate-random').addEventListener('click', () => {
+    cambiar(Object.fromEntries(SKATE_COLOR_PARTS.map(p => [p.prop, p.presets[Math.floor(Math.random() * p.presets.length)]])));
+    pintarCarrusel();
   });
-
-  document.getElementById('btn-skate-random').addEventListener('click', e => {
-    e.preventDefault(); e.stopPropagation();
-    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-    SKATE_COLOR_PARTS.forEach(part => {
-      state.avatar[part.prop] = pick(part.presets);
-    });
-    applySkateColorChange();
-    showToast('Colores de patines aleatorios aplicados');
-  });
-
-  document.getElementById('btn-skate-reset').addEventListener('click', e => {
-    e.preventDefault(); e.stopPropagation();
-    Object.assign(state.avatar, DEFAULT_SKATE_COLORS);
-    applySkateColorChange();
-    showToast('Patines restablecidos a base');
-  });
-
-  document.getElementById('btn-avatar-random').addEventListener('click', () => {
-    state.avatar = avatarAlAzar(state.avatar.gender); // mantiene el género seleccionado
-    applyAvatarChange();
-    showToast('Estilo de avatar aleatorio aplicado');
-  });
-
-  document.getElementById('btn-avatar-reset').addEventListener('click', () => {
-    const curGender = state.avatar.gender;
-    state.avatar = { ...DEFAULT_AVATAR, gender: curGender };
-    applyAvatarChange();
-    showToast('Avatar restablecido a base');
+  document.getElementById('btn-skate-reset').addEventListener('click', () => {
+    cambiar(DEFAULT_SKATE_COLORS);
+    pintarCarrusel();
+    showToast('Patines como venían');
   });
 }

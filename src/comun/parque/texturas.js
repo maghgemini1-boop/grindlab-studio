@@ -134,13 +134,16 @@ export function createLedgePBRTextures() {
 
 // Registro de texturas <canvas> que usan tipografías web para redibujarlas al cargar Barlow Condensed
 const fontDependentRedraws = [];
-let fontsRedrawScheduled = false;
+let fontsRedrawScheduled = false, letrasListas = false;
 export function registerFontTextureRedraw(redrawFn) {
+  if (letrasListas) return; // ya se pintó con ellas
   fontDependentRedraws.push(redrawFn);
   if (!fontsRedrawScheduled && document.fonts && document.fonts.ready) {
     fontsRedrawScheduled = true;
     document.fonts.ready.then(() => {
-      fontDependentRedraws.forEach(fn => { try { fn(); } catch (_) {} });
+      letrasListas = true;
+      // Se vacía: cada función retiene el parque de su letrero, y así no se podría soltar
+      fontDependentRedraws.splice(0).forEach(fn => { try { fn(); } catch (_) {} });
     }).catch(() => {});
   }
 }

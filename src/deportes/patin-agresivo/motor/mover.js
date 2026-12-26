@@ -6,9 +6,11 @@ import { state } from '../../../comun/estado/estado.js';
 import { LEDGE_TOP_Y } from '../../../comun/parque/medidas.js';
 import { ubicarParque } from '../../../comun/parque/parques.js';
 import { pelvisGroup } from '../../../comun/avatar/esqueleto.js';
-import { dodgeTrial, findDodge, getDodgeSegment, measureLegGap, NO_DODGE } from './esquive.js';
+import { apagarVida, empezarVida, terminarVida } from '../../../comun/avatar/vida.js';
+import { dodgeTrial, findDodge, getDodgeSegment, giroRodillasEnTruco, measureLegGap, NO_DODGE } from './esquive.js';
 import { computeFrame, fr } from './cuadro.js';
 import { dibujarDescanso } from './descanso.js';
+import { buscarMirada } from './mirada.js';
 import {
   applyDodge, blendSkatingArms, computeGrindArms, finishArms, placePelvis, placeSkates, placeSpotGuides,
   poseApproach, poseEntryJump, poseExit, poseGrind, poseTorso, rollBeforeTrick, solveLegs, syncGrindEffects,
@@ -31,8 +33,13 @@ function updateSceneFocus() {
   isCurrentlyGrinding = fr.isGrinding && !state.studyPose && state.playing;
 }
 
-// Dibuja el momento p. Con dodgeTrial activo solo calcula piernas y mide distancias.
-export function updateSceneForProgress(p) {
+// Si cambia algo de esto, el cuerpo parte de nuevo desde la pose, sin arrastrar el movimiento anterior
+const queSeVe = () => `${state.activeTrickId}|${state.variation}|${state.obstacle}|${state.ledgeSide}|${state.switchUpActive}|${fr.suItems ? fr.suItems.map(i => i.key).join() : ''}`;
+
+/* Dibuja el momento p. Con dodgeTrial activo solo calcula piernas y mide distancias.
+   dt: segundos desde el cuadro anterior, solo al reproducir; suma la vida del cuerpo. Sin él sale la pose exacta,
+   salvo que se redibuje el mismo momento recién pausado: ahí la vida termina de apagarse (ver bucle.js). */
+export function updateSceneForProgress(p, dt = 0) {
   if (state.descanso && !dodgeTrial) { isCurrentlyGrinding = false; dibujarDescanso(); return; }
   // El desvío se busca primero: la búsqueda llama a esta misma función y reutiliza los mismos datos.
   let dodge = dodgeTrial;
@@ -40,14 +47,20 @@ export function updateSceneForProgress(p) {
     const seg = getDodgeSegment(p);
     dodge = seg ? findDodge(seg[0], seg[1], seg[2]) : NO_DODGE;
   }
+  const rodillas = dodge.track ? null : giroRodillasEnTruco(p);
   if (!dodgeTrial) ubicarParque(state.obstacle);
   computeFrame(p, dodge);
+  fr.rodillas = rodillas;
   placeSpotGuides();
   if (!dodgeTrial) {
     syncTimePercent();
     if (fr.suFrame) alMover.switchUp(fr.suItems, fr.suFrame);
   }
 
+  if (!dodgeTrial) {
+    if (state.studyPose) apagarVida();
+    else empezarVida(dt, p, queSeVe());
+  }
   fr.turnedYaw = 0;
   if (p < 0.44) {
     rollBeforeTrick();
@@ -57,6 +70,7 @@ export function updateSceneForProgress(p) {
   else poseExit();
 
   applyDodge();
+  buscarMirada();
   placePelvis();
   poseTorso();
   placeSkates();
@@ -67,6 +81,7 @@ export function updateSceneForProgress(p) {
   computeGrindArms();
   blendSkatingArms();
   finishArms();
+  terminarVida();
   syncGrindEffects();
   updateSceneFocus();
 }

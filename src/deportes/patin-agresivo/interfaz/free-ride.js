@@ -1,11 +1,10 @@
-// Botón y reproducción del Free ride (las líneas se arman en motor/free-ride.js)
+// Botón y reproducción de "Sorpréndeme", el Free ride (las líneas se arman en motor/free-ride.js)
 import { state } from '../../../comun/estado/estado.js';
-import { cam, encuadrar, setCameraFixed } from '../../../comun/camara/camara.js';
-import { getActiveCopingX, getObstacleCopingY, getSideSign } from '../../../comun/parque/medidas.js';
-import { showToast } from '../../../comun/interfaz/avisos.js';
-import { armarLinea, datosToma, elegirToma, revisarLinea } from '../motor/free-ride.js';
+import { copiarCamara, setCameraFixed, syncCameraModeUI, volverCamara } from '../../../comun/camara/camara.js';
+import { armarLinea, revisarLinea } from '../motor/free-ride.js';
 import { updateSceneForProgress } from '../motor/mover.js';
 import { updatePlayUI } from './calibrador.js';
+import { cortarA, pasoCine } from './cine.js';
 import { setSheet, updatePanelVisibility } from './paneles.js';
 import { MOTION_KEYS, withTemporaryState } from './revision.js';
 import { syncUI } from './sincronizar.js';
@@ -17,11 +16,11 @@ const MS_POR_CUADRO = 4, MS_APURADO = 9;
 
 let antes = null;      // lo que había en pantalla, para devolverlo igual al salir
 let proxima = null;    // { linea, pasos, lista }
-let toma = '', corteHecho = false;
+let corteHecho = false;
 
-function ponerCamara(nombre) {
-  toma = nombre;
-  encuadrar(datosToma(nombre), { x: getActiveCopingX(state.obstacle, getSideSign()), y: getObstacleCopingY(state.obstacle, 0) + 0.7, z: 0 });
+// La cámara va en Cine; si mientras tanto eliges otra toma, se respeta
+function cortar(momento) {
+  if (state.camPreset === 'cine' && !state.camFixed) cortarA(momento);
 }
 function ponerLinea(linea) {
   Object.assign(state, linea, { progress: INICIO });
@@ -30,7 +29,7 @@ function ponerLinea(linea) {
   cambiarAvatarDeLinea();
   syncUI();
   updateSceneForProgress(state.progress);
-  ponerCamara(elegirToma('inicio', toma));
+  cortar('inicio');
 }
 // Avanza el cálculo de la próxima línea durante unos milisegundos, sin tocar la que se está viendo
 function prepararProxima(ms) {
@@ -47,11 +46,11 @@ function prepararProxima(ms) {
 
 export function iniciarFreeRide() {
   if (state.freeRide) return;
-  if (state.sheet === 'estudio' || state.sheet === 'switchup') setSheet(state.sheet);
-  antes = { estado: {}, camara: { ...cam } };
+  if (state.sheet) setSheet(state.sheet);
+  antes = { estado: {}, camara: copiarCamara() };
   [...MOTION_KEYS, 'progress', 'playing', 'camPreset', 'camFixed'].forEach(k => { antes.estado[k] = state[k]; });
   setCameraFixed(false);
-  Object.assign(state, { freeRide: true, playing: true, studyPose: false });
+  Object.assign(state, { freeRide: true, playing: true, studyPose: false, camPreset: 'cine' });
   proxima = null;
   // La primera es corta, para partir al tiro
   let linea, limpia = false;
@@ -62,7 +61,7 @@ export function iniciarFreeRide() {
   mostrarEstado();
   ponerLinea(linea);
   updatePlayUI();
-  showToast('Free ride: líneas al azar por todo el parque');
+  syncCameraModeUI();
 }
 export function pararFreeRide() {
   if (!state.freeRide) return;
@@ -74,21 +73,23 @@ export function pararFreeRide() {
   fichaSU.clave = '';
   syncUI();
   updateSceneForProgress(state.progress);
-  const { theta, phi, radius, yOffset } = antes.camara;
-  encuadrar({ theta, phi, radius, yOffset });
+  volverCamara(antes.camara);
   updatePlayUI();
   antes = null;
 }
 function mostrarEstado() {
   document.body.classList.toggle('free-ride', state.freeRide);
-  document.getElementById('btn-free-ride').setAttribute('aria-pressed', String(state.freeRide));
+  const btn = document.getElementById('btn-free-ride');
+  btn.setAttribute('aria-pressed', String(state.freeRide));
+  btn.querySelector('use').setAttribute('href', state.freeRide ? '#i-parar' : '#i-dado');
+  document.getElementById('texto-sorpresa').textContent = state.freeRide ? 'Parar' : 'Sorpréndeme';
   mostrarModo();
   updatePanelVisibility(); // la barra de abajo cambia de alto
 }
 
 // Lo llama el bucle en cada cuadro que avanza
 export function pasoFreeRide() {
-  if (!state.freeRide) return;
+  if (!state.freeRide) { pasoCine(); return; }
   // Más rápido = menos tiempo para calcular la próxima línea
   prepararProxima((state.progress > 0.8 ? MS_APURADO : MS_POR_CUADRO) * Math.max(1, state.speed));
   if (state.progress >= FIN) {
@@ -97,18 +98,17 @@ export function pasoFreeRide() {
     else ponerLinea({});
   } else if (!corteHecho && state.progress > CORTE_TRUCO) {
     corteHecho = true;
-    ponerCamara(elegirToma('truco', toma));
+    cortar('truco');
   }
 }
 
+// Botones que piden un truco u obstáculo propio (también terminan el descanso)
+export const DE_TRUCOS = '#spot-opciones button, #lista-trucos button, #combos-listos button, #btn-step-prev, #btn-step-next, [data-vista="este"], [data-sheet="estudio"], [data-sheet="switchup"]';
 export function conectarFreeRide() {
   conectarFreeRideAvatar();
-  document.getElementById('btn-free-ride').addEventListener('click', e => {
-    if (state.freeRide) pararFreeRide(); else iniciarFreeRide();
-    e.currentTarget.blur();
-  });
-  // Elegir un spot o abrir Estudio o Switch-Up termina el Free ride antes de hacer lo pedido
+  document.getElementById('btn-free-ride').addEventListener('click', () => { if (state.freeRide) pararFreeRide(); else iniciarFreeRide(); });
+  // Elegir un truco, un combo u obstáculo, o abrir Estudio, lo termina antes de hacer lo pedido
   document.addEventListener('click', e => {
-    if (state.freeRide && e.target.closest && e.target.closest('#spot-opciones button, [data-sheet="estudio"], [data-sheet="switchup"]')) pararFreeRide();
+    if (state.freeRide && e.target.closest && e.target.closest(DE_TRUCOS)) pararFreeRide();
   }, true);
 }

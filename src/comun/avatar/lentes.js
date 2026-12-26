@@ -1,34 +1,36 @@
 // Lentes y visor
 import * as THREE from 'three';
 import { state } from '../estado/estado.js';
-import {
-  clearLensMat, darkAccentMat, darkLensMat, hardwareMetalMat, neonAccentMat, parkaTrimMat, visorGlassMat
-} from './materiales.js';
-import { lerpN } from '../util/matematica.js';
+import { clearLensMat, darkAccentMat, hardwareMetalMat, neonAccentMat } from './materiales.js';
+import { bell, lerpN } from '../util/matematica.js';
 import { bezier, clearDynamicGroup, createSurface, tubeFn } from '../util/superficies.js';
 import { eyesGroup } from './esqueleto.js';
-import { EYE_Y } from './rostro-pintura.js';
+import { EYE_Y } from './rostro-lienzo.js';
+
+const vidrio = (color, opacity, emissiveIntensity) => new THREE.MeshStandardMaterial({ color, emissive: 0x3a4a78, emissiveIntensity, roughness: 0.12, metalness: 0.6, transparent: true, opacity, side: THREE.DoubleSide });
+const visorMat = vidrio(0x082032, 0.30, 0.45), sportMat = vidrio(0x0b0d18, 0.72, 0.12);
 
 // Lentes. Los ojos van pintados en el rostro.
 export function rebuildEyes(spec) {
   clearDynamicGroup(eyesGroup);
   const kind = state.avatar.glasses;
   if (kind === 'none') return;
+  // Patillas: de la bisagra pasan por encima de la oreja y bajan por detrás
   const temples = (y, z, mat, r = 0.0021, x0 = spec.headRx * 0.98) => [-1, 1].forEach(s => {
-    const arm = bezier([new THREE.Vector3(s * x0, y, z), new THREE.Vector3(s * (spec.headRx + 0.008), y + 0.002, 0.02), new THREE.Vector3(s * (spec.headRx + 0.006), y, -0.012), new THREE.Vector3(s * (spec.headRx + 0.001), y - 0.018, -0.026)]);
-    eyesGroup.add(createSurface(6, 18, mat, tubeFn(arm, () => r, new THREE.Vector3(0, 1, 0)), true));
+    const X = spec.headRx, arm = new THREE.CatmullRomCurve3([[x0, y, z], [Math.max(x0, X + 0.004), y + 0.004, z * 0.55], [X + 0.0065, 0.1475, 0.006], [X + 0.0060, 0.1500, -0.010], [X + 0.0010, 0.1370, -0.034]].map(([a, b, c]) => new THREE.Vector3(s * a, b, c)), false, 'catmullrom', 0.5);
+    eyesGroup.add(createSurface(6, 20, mat, tubeFn((v, o) => arm.getPoint(v, o || new THREE.Vector3()), () => r, new THREE.Vector3(0, 1, 0)), true));
   });
-  const wrap = (nu, nv, mat, half, y0, y1, grow, drop, bulge = 0) => eyesGroup.add(createSurface(nu, nv, mat, (u, v) => {
-    const t = -half + u * half * 2;
-    return new THREE.Vector3(Math.sin(t) * spec.headRx * grow, lerpN(y0, y1, v) - Math.pow(Math.abs(t) / half, 2) * drop, Math.cos(t) * spec.headRz * (grow + 0.05) + Math.sin(v * Math.PI) * bulge);
-  }));
   if (kind === 'visor' || kind === 'sport') {
-    const sport = kind === 'sport';
-    wrap(30, 8, sport ? darkLensMat : visorGlassMat, sport ? 1.12 : 1.32, EYE_Y - 0.019, EYE_Y + 0.021, 1.15, sport ? 0.012 : 0.006, 0.004);
-    const half = sport ? 1.14 : 1.34, rimY = EYE_Y + (sport ? 0.0225 : 0.0232);
-    const rim = v => { const t = -half + v * half * 2; return new THREE.Vector3(Math.sin(t) * spec.headRx * 1.17, rimY - Math.pow(Math.abs(t) / half, 2) * (sport ? 0.012 : 0.006), Math.cos(t) * spec.headRz * 1.21); };
-    eyesGroup.add(createSurface(7, 34, sport ? parkaTrimMat : neonAccentMat, tubeFn(rim, () => sport ? 0.0036 : 0.0028, new THREE.Vector3(0, 1, 0)), true));
-    temples(EYE_Y + 0.010, 0.034, sport ? parkaTrimMat : hardwareMetalMat, 0.0032);
+    // Pantalla de una pieza: calce para la nariz, puntas que suben y vidrio que deja ver los ojos
+    const sport = kind === 'sport', half = sport ? 1.10 : 1.28, caida = sport ? 0.007 : 0.003;
+    visorMat.emissive.copy(neonAccentMat.color);
+    const arriba = t => EYE_Y + (sport ? 0.0165 : 0.0180) - Math.pow(Math.abs(t) / half, 2) * caida;
+    const abajo = t => EYE_Y - (sport ? 0.0185 : 0.0140) + 0.0110 * bell(t, 0, 0.15) + Math.pow(Math.abs(t) / half, 3) * (sport ? 0.0190 : 0.0090);
+    const punto = (t, v, g) => new THREE.Vector3(Math.sin(t) * spec.headRx * (1.09 + g), lerpN(abajo(t), arriba(t), v), Math.cos(t) * spec.headRz * (1.15 + g) + Math.sin(v * Math.PI) * 0.004);
+    eyesGroup.add(createSurface(36, 6, sport ? sportMat : visorMat, (u, v) => punto(lerpN(-half, half, u), v, 0)));
+    const canto = (v0, mat, r) => eyesGroup.add(createSurface(7, 36, mat, tubeFn(v => punto(lerpN(-half, half, v), v0, 0.006), () => r, new THREE.Vector3(0, 1, 0)), true));
+    canto(1, sport ? darkAccentMat : neonAccentMat, sport ? 0.0032 : 0.0026); if (sport) canto(0, darkAccentMat, 0.0014);
+    temples(arriba(half) - 0.002, Math.cos(half) * spec.headRz * 1.15, sport ? darkAccentMat : hardwareMetalMat, 0.0028, Math.sin(half) * spec.headRx * 1.10);
     return;
   }
   // Redondos o cuadrados: un marco por ojo + puente

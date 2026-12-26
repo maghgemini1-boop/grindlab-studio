@@ -3,15 +3,15 @@
    dice dónde está cada spot y hacia dónde corre; al elegir uno, se mueve el parque completo hasta que ese
    spot queda bajo el patinador. Así ningún movimiento, choque ni toma tiene que saber en qué parque está. */
 import * as THREE from 'three';
-import { applyQuality } from '../base/calidad.js';
+import { alBajarCalidad, applyQuality, calidadBaja } from '../base/calidad.js';
 import { seguirParque } from '../camara/camara.js';
 import { vapor } from '../efectos/clima.js';
 import { state } from '../estado/estado.js';
 import { armarAzotea } from './azotea/index.js';
 import { armarSubterraneo } from './subterraneo/index.js';
-import { ambiente, ponerAmbiente } from './ambientes.js';
+import { ambiente, olvidarReflejos, ponerAmbiente } from './ambientes.js';
 import { BANCA } from './banca.js';
-import { camera, domo } from './escena.js';
+import { camera, domo, scene } from './escena.js';
 import { arrowGroup } from './flechas.js';
 import { botella } from '../avatar/objetos.js';
 import { DECK_EDGE_X, getFloorY, OBSTACLE_META, suelo } from './medidas.js';
@@ -55,10 +55,51 @@ export function ubicarParque(lugar) {
 
 const pisoPropio = (x, z) => { _p.set(x, 0, z).applyMatrix4(_inversa); return actual.piso(_p.x, _p.z) + actual.grupo.position.y; };
 
+/* En teléfonos no caben tres parques a la vez: en calidad baja solo queda el que se ve. Los que se arman a pedido se desarman
+   por completo y se arman de nuevo si alguien vuelve; el primero, que nace con la página, solo se baja de la
+   tarjeta gráfica y vuelve a subir solo. */
+function texturasDe(raiz, saltar) {
+  const vistas = new Set();
+  const mirar = o => {
+    if (o === saltar) return;
+    [].concat(o.material || []).forEach(m => Object.values(m).forEach(v => { if (v && v.isTexture) vistas.add(v); }));
+    o.children.forEach(mirar);
+  };
+  mirar(raiz);
+  return vistas;
+}
+function soltarParque(grupo, id) {
+  const ajenas = texturasDe(scene, grupo); // las que también usa otra cosa se quedan
+  const propias = [...texturasDe(grupo)].filter(t => !ajenas.has(t) && t !== scene.environment);
+  propias.forEach(t => t.dispose());
+  grupo.traverse(o => {
+    if (o.geometry) o.geometry.dispose();
+    if (o.isInstancedMesh) o.dispose();
+    // Los materiales del primero se conservan: casi no pesan, y prepararlos de nuevo trabaría la vuelta
+    if (armados[id]) [].concat(o.material || []).forEach(m => m.dispose());
+  });
+  if (!armados[id]) return;
+  propias.forEach(t => { if (t.image && t.image.getContext) t.image.width = t.image.height = 0; }); // los lienzos también pesan
+  scene.remove(grupo);
+  delete armados[id];
+  olvidarReflejos(id);
+}
+
+// Suelta todos menos el que se va a ver, también los que quedaron armados de cuando la calidad era alta
+function soltarOcultos(visible = parque.id) {
+  Object.keys(armados).forEach(id => { if (id !== visible) soltarParque(armados[id].grupo, id); });
+  if (visible !== 'neon') soltarParque(oasis, 'neon');
+}
+alBajarCalidad(() => soltarOcultos());
+
 export function cambiarParque(id) {
   if (!PARQUES[id] || id === parque.id) return;
   const { armar } = PARQUES[id];
   if (actual) actual.grupo.visible = false;
+  if (calidadBaja()) { // antes de armar el nuevo, para no tener los dos en memoria
+    actual = null;
+    soltarOcultos(id);
+  }
   actual = armar ? (armados[id] ||= armar()) : null;
   if (actual) actual.grupo.visible = true;
   parque.id = id;

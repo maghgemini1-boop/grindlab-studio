@@ -1,5 +1,5 @@
 // Leer y escribir en el navegador (sirve para cualquier deporte)
-import { IS_READ_ONLY } from '../base/arranque.js';
+import { BAKED_CONFIG, IS_READ_ONLY } from '../base/arranque.js';
 import { showToast } from '../interfaz/avisos.js';
 
 export const FORBIDDEN_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
@@ -37,10 +37,18 @@ export function readStorageRecord(key, label) {
 }
 function reportStorageFailure(label, error) {
   console.warn(`[GrindLab] No se pudo guardar ${label}:`, error);
-  showToast(`No se pudo guardar ${label}. Exporta una copia JSON.`, true);
+  showToast(IS_READ_ONLY ? `No se pudo guardar ${label}: tu navegador no tiene espacio` : `No se pudo guardar ${label}. Exporta una copia JSON.`, true);
 }
+// En la página pública los trucos no se editan: nada de lo suyo se escribe
 export function writeStorageRecord(key, value, label) {
-  if (IS_READ_ONLY) return true;
+  return IS_READ_ONLY ? true : escribir(key, value, label);
+}
+/* Lo que sí es de cada visitante (su avatar, su Switch-Up). La página pública y Estudio comparten navegador,
+   así que cada una usa su propia clave: ninguna pisa a la otra. Las páginas exportadas que se abren con doble clic
+   comparten todas el mismo espacio: cada archivo recuerda lo suyo, para que muestre lo que se exportó en él. */
+const DE_ARCHIVO = window.location && window.location.protocol === 'file:' && BAKED_CONFIG && BAKED_CONFIG.exportedAt ? `:${BAKED_CONFIG.exportedAt}` : '';
+export const clavePropia = (estudio, publica) => (IS_READ_ONLY ? publica + DE_ARCHIVO : estudio);
+export function escribir(key, value, label) {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
     return true;

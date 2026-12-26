@@ -1,10 +1,10 @@
-// Avatares guardados con nombre, y generador al azar
+// Avatares guardados con nombre
 import { BAKED_CONFIG, IS_READ_ONLY } from '../base/arranque.js';
-import { AVATAR_VALID, normalizeAvatarConfig, SKATE_COLOR_PARTS } from './opciones.js';
+import { normalizeAvatarConfig } from './opciones.js';
 
-const CLAVE = 'grindlab_avatares_v1';
+// La página pública y Estudio comparten navegador, pero cada una guarda su propia lista
+const CLAVE_ESTUDIO = 'grindlab_avatares_v1', CLAVE = IS_READ_ONLY ? 'grindlab_avatares_publico_v1' : CLAVE_ESTUDIO;
 export const MAX_AVATARES = 40, MAX_NOMBRE = 24;
-const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 
 // Acepta solo elementos con forma correcta; ignora el resto
 export function limpiarLista(raw) {
@@ -16,7 +16,9 @@ export function limpiarLista(raw) {
 }
 function leer() {
   try {
-    const raw = window.localStorage.getItem(CLAVE);
+    let raw = window.localStorage.getItem(CLAVE);
+    // Antes la lista era una sola: la primera vez, la pública parte con una copia de la que ya existía
+    if (raw === null && IS_READ_ONLY && (raw = window.localStorage.getItem(CLAVE_ESTUDIO)) !== null) window.localStorage.setItem(CLAVE, raw);
     return raw === null ? null : limpiarLista(JSON.parse(raw));
   } catch (_) { return null; }
 }
@@ -65,17 +67,3 @@ export function sumarAvatares(raw) {
 export const exportarAvatares = () => listaAvatares().map(({ id, nombre, avatar }) => ({ id, nombre, avatar }));
 
 export const mismoAvatar = (a, b) => Object.keys(normalizeAvatarConfig(a)).every(k => a[k] === b[k]);
-
-export function avatarAlAzar(gender = pick(AVATAR_VALID.gender)) {
-  const av = { gender };
-  Object.keys(AVATAR_VALID).forEach(k => {
-    if (k === 'gender') return;
-    av[k] = pick(AVATAR_VALID[k]);
-    // Accesorios: que no salgan todos a la vez y se alcance a ver la cara
-    if (['mask', 'glasses', 'headwear', 'faceDetail'].includes(k) && Math.random() < 0.55) av[k] = 'none';
-  });
-  SKATE_COLOR_PARTS.forEach(part => { av[part.prop] = pick(part.presets); });
-  if (gender === 'female') av.facialHair = 'none';
-  av.hoodUp = ['parka', 'hoodie'].includes(av.outerTop) && Math.random() < 0.35;
-  return av;
-}

@@ -4,6 +4,7 @@ import { saveSwitchUpConfig } from '../estado/estado-patin.js';
 import { TRICKS } from '../datos/trucos.js';
 import { SWITCHUP_MAX_ITEMS } from '../datos/constantes.js';
 import { showToast } from '../../../comun/interfaz/avisos.js';
+import { icono } from '../../../comun/interfaz/iconos.js';
 import { guardado } from '../estado/guardado.js';
 import { getTrickById } from '../estado/lista-trucos.js';
 import { state } from '../../../comun/estado/estado.js';
@@ -54,7 +55,7 @@ function moveSwitchUpItem(fromIdx, toIdx) {
 
 export function addTrickToSwitchUp(trickId, variation = 'normal') {
   if (state.switchUpQueue.length >= SWITCHUP_MAX_ITEMS) {
-    showToast(`Máximo ${SWITCHUP_MAX_ITEMS} trucos en la secuencia`, true);
+    showToast(`Caben hasta ${SWITCHUP_MAX_ITEMS} trucos`, true);
     return;
   }
   const t = getTrickById(trickId);
@@ -76,7 +77,7 @@ export function addTrickToSwitchUp(trickId, variation = 'normal') {
     elScrubber.value = Math.round(state.progress * 1000);
   }
   updateSceneForProgress(state.progress);
-  showToast(`+ ${t.name} (${state.switchUpQueue.length} en secuencia)`);
+  showToast(`${t.name} sumado al combo`);
 }
 
 function removeSwitchUpItem(idx) {
@@ -102,7 +103,7 @@ export function renderSwitchUpQueue() {
 
   const resolved = getResolvedSwitchUpItems();
   if (resolved.length === 0) {
-    list.innerHTML = '<div class="py-4 px-2 text-center text-[10.5px] text-slate-500">Agrega 2 o más trucos abajo para encadenarlos en una sola grindeada.</div>';
+    list.innerHTML = '<p class="vacio">Suma dos o más trucos de la lista de abajo.</p>';
     return;
   }
   resolved.forEach((item, idx) => {
@@ -116,7 +117,7 @@ function buildSwitchUpRow(item, idx, count, list) {
   const row = document.createElement('div');
   row.dataset.suIdx = String(idx);
   row.draggable = true;
-  row.className = 'flex items-center gap-1 rounded-lg border border-white/5 bg-black/35 px-1.5 py-1 transition cursor-pointer hover:bg-white/5';
+  row.className = 'su-fila';
   attachSwitchUpRowDrag(row, idx, list);
   row.addEventListener('click', () => {
     state.switchUpActive = true;
@@ -133,13 +134,13 @@ function buildSwitchUpRow(item, idx, count, list) {
   });
 
   const grip = document.createElement('span');
-  grip.className = 'text-slate-600 hover:text-slate-300 shrink-0 cursor-grab';
+  grip.className = 'su-agarre';
   grip.innerHTML = '<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="currentColor">' + GRIP_CIRCLES + '</svg>';
   row.appendChild(grip);
 
   const num = document.createElement('span');
   num.dataset.suNum = '1';
-  num.className = 'w-4 h-4 rounded-full text-[9px] font-mono-tech font-bold flex items-center justify-center shrink-0 bg-white/10 text-slate-400';
+  num.className = 'su-numero';
   num.textContent = String(idx + 1);
   row.appendChild(num);
 
@@ -162,20 +163,21 @@ function buildSwitchUpRow(item, idx, count, list) {
     b.type = 'button';
     b.disabled = disabled;
     b.title = title;
-    b.className = 'w-5 h-5 rounded text-[9px] font-bold border border-white/10 flex items-center justify-center shrink-0 transition ' +
-      (disabled ? 'bg-white/5 text-slate-600 opacity-35 cursor-not-allowed' : 'bg-white/5 hover:bg-white/15 text-slate-200');
-    b.textContent = label;
+    b.className = `su-boton ${label}`;
+    b.setAttribute('aria-label', `${title} ${item.trick.name}`);
+    b.innerHTML = icono('abajo');
     b.addEventListener('click', e => { e.stopPropagation(); moveSwitchUpItem(idx, toIdx); });
     row.appendChild(b);
   };
-  addStep('↑', 'Subir', idx - 1, idx === 0);
-  addStep('↓', 'Bajar', idx + 1, idx === count - 1);
+  addStep('sube', 'Subir', idx - 1, idx === 0);
+  addStep('baja', 'Bajar', idx + 1, idx === count - 1);
 
   const delBtn = document.createElement('button');
   delBtn.type = 'button';
-  delBtn.title = 'Quitar de la secuencia';
-  delBtn.className = 'w-5 h-5 rounded bg-white/5 hover:bg-rose-500/25 border border-white/10 hover:border-rose-500/40 text-[10px] font-bold text-slate-400 hover:text-rose-200 flex items-center justify-center shrink-0 transition';
-  delBtn.textContent = '×';
+  delBtn.title = 'Quitar del combo';
+  delBtn.className = 'su-boton';
+  delBtn.setAttribute('aria-label', `Quitar ${item.trick.name}`);
+  delBtn.innerHTML = icono('cerrar');
   delBtn.addEventListener('click', e => { e.stopPropagation(); removeSwitchUpItem(idx); });
   row.appendChild(delBtn);
   return row;
@@ -249,23 +251,20 @@ function buildSwitchUpConnector(item, nextItem, idx, count) {
   const curDir = item.dirOut === -1 ? -1 : 1;
 
   const conn = document.createElement('div');
-  conn.className = 'ml-3 mr-0.5 flex items-center gap-1 rounded-md bg-white/[0.03] border border-white/5 px-1.5 py-0.5';
+  conn.className = 'su-union';
   conn.addEventListener('click', e => e.stopPropagation());
 
   const lbl = document.createElement('span');
-  lbl.className = 'text-[8px] font-mono-tech uppercase text-slate-500 shrink-0';
   lbl.textContent = 'Giro';
   conn.appendChild(lbl);
 
   const grp = document.createElement('div');
-  grp.className = 'flex-1 grid grid-cols-4 gap-0.5';
+  grp.className = 'segmentos';
   validTrans.forEach(deg => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.textContent = deg === 0 ? 'Directo' : `${deg}°`;
-    const act = curSpin === deg;
-    b.className = 'h-4 rounded text-[8.5px] leading-none transition ' +
-      (act ? 'font-bold bg-amber-500 text-slate-950' : 'font-semibold text-slate-400 hover:text-white hover:bg-white/10');
+    b.textContent = deg === 0 ? 'No' : `${deg}°`;
+    b.setAttribute('aria-pressed', String(curSpin === deg));
     b.addEventListener('click', e => {
       e.stopPropagation();
       state.switchUpQueue[idx].spinOut = deg;
@@ -280,12 +279,9 @@ function buildSwitchUpConnector(item, nextItem, idx, count) {
   const dirBtn = document.createElement('button');
   dirBtn.type = 'button';
   dirBtn.disabled = curSpin === 0;
-  dirBtn.title = curSpin === 0 ? 'Elige un ángulo para cambiar el sentido' : 'Cambiar sentido del giro entre trucos';
-  dirBtn.textContent = curDir === 1 ? '↻' : '↺';
-  dirBtn.className = 'w-5 h-4 rounded text-[9.5px] font-bold border leading-none flex items-center justify-center shrink-0 transition ' +
-    (curSpin === 0
-      ? 'bg-white/5 border-white/5 text-slate-600 opacity-40 cursor-not-allowed'
-      : 'bg-white/10 hover:bg-white/20 border-white/15 text-amber-300');
+  dirBtn.title = curSpin === 0 ? 'Elige primero cuánto gira' : 'Cambiar hacia dónde gira';
+  dirBtn.textContent = curDir === 1 ? 'Der.' : 'Izq.';
+  dirBtn.className = 'su-sentido';
   dirBtn.addEventListener('click', e => {
     e.stopPropagation();
     if (curSpin === 0) return;
@@ -305,7 +301,7 @@ export function syncSwitchUpCategoryButtons() {
   if (grRow) grRow.classList.toggle('hidden', state.switchUpFilter !== 'groove');
   document.querySelectorAll('.su-groove-filter-btn').forEach(b => {
     const act = b.dataset.suGrooveFilter === state.switchUpGrooveFilter;
-    b.className = 'su-groove-filter-btn h-5 rounded-md transition ' + (act ? 'bg-amber-500/20 text-amber-300 font-bold' : 'text-slate-400 hover:text-white font-semibold');
+    b.setAttribute('aria-pressed', String(act));
   });
 }
 
@@ -315,7 +311,7 @@ export function renderSwitchUpPickerList() {
   const items = collectTricksFor(state.switchUpFilter, state.switchUpGrooveFilter);
   list.innerHTML = '';
   if (items.length === 0) {
-    list.innerHTML = '<div class="py-3 text-center text-[10.5px] text-slate-500">Sin trucos en esta categoría</div>';
+    list.innerHTML = '<div class="py-3 text-center text-[10.5px] text-slate-500">No hay trucos en este grupo</div>';
     return;
   }
 

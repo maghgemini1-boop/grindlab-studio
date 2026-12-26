@@ -1,0 +1,26 @@
+// Las palabras del patín, dichas simple: el glosario de Ajustes y la línea bajo cada grupo de "Variar"
+export const GLOSARIO = [
+  ['Grindear', 'Deslizarse con los patines sobre un borde o una baranda.'],
+  ['Soul', 'La suela: la parte plana que sobresale al costado de la bota.'],
+  ['H-Block', 'El bloque del centro del patín, entre las ruedas.'],
+  ['Groove', 'Trucos que se apoyan en el centro o en los bordes del patín, sin la suela.'],
+  ['Frontside y Backside', 'Entrar de frente o de espaldas al obstáculo.'],
+  ['Topside', 'El pie pasa por encima y se apoya desde el otro lado.'],
+  ['Negative', 'Apoyar la suela de adentro en vez de la de afuera.'],
+  ['Fakie', 'Llegar rodando hacia atrás.'],
+  ['Alley-Oop', 'Saltar girando hacia el obstáculo.'],
+  ['Truespin', 'Saltar girando a ciegas, dándole la espalda.'],
+  ['Combo', 'Cambiar de truco sin bajarse. También se dice switch-up.']
+];
+// Lo que pasa con cada opción elegida, contado como se ve en pantalla
+const EXPLICA = {
+  postura: {
+    normal: 'El truco tal como es.', topside: 'El pie pasa por encima y se apoya desde el otro lado.', negative: 'Apoya la suela de adentro en vez de la de afuera.',
+    fs: 'Entra de frente al obstáculo.', bs: 'Entra de espaldas al obstáculo.'
+  },
+  llega: { regular: 'Llega rodando hacia adelante.', fakie: 'Llega rodando hacia atrás.' },
+  entra: { direct: 'Salta derecho al obstáculo.', alleyoop: 'Salta girando hacia el obstáculo.', truespin: 'Salta girando a ciegas, dándole la espalda.' }
+};
+export function explicar(elegido) {
+  document.querySelectorAll('.que-es').forEach(p => { p.textContent = EXPLICA[p.dataset.explica][elegido[p.dataset.explica]] || ''; });
+}

@@ -1,0 +1,23 @@
+// Los seis obstáculos de la hoja Parque, cada uno con su dibujo visto de lado
+import { getObstacleInfo } from '../../../comun/parque/medidas.js';
+
+// La línea "borde" es por donde se grindea
+const PISO = '<path class="linea" d="M2 60h92"/>';
+const DIBUJOS = {
+  ledge: '<path d="M8 36h80v24H8z"/><path class="linea" d="M34 36v24M62 36v24"/><path class="borde" d="M8 36h80"/>',
+  down_ledge: '<path d="M6 18h18l50 28h16v14H6z"/><path class="linea" d="M24 60V18M42 60V28M60 60V38"/><path class="borde" d="M6 18h18l50 28h16"/>',
+  kink_ledge: '<path d="M4 12h12l20 16h16l22 18h18v14H4z"/><path class="linea" d="M36 60V28M52 60V28"/><path class="borde" d="M4 12h12l20 16h16l22 18h18"/>',
+  rail: '<path class="linea" d="M20 36v24M48 36v24M76 36v24"/><path class="borde" d="M8 36h80"/>',
+  down_rail: '<path d="M4 34h16v9h16v9h16v8H4z"/><path class="linea" d="M20 18v16M52 34v18M80 48v12"/><path class="borde" d="M6 18h14l60 30h10"/>',
+  kink_rail: '<path d="M4 32h12v7h12v7h24v7h12v7H4z"/><path class="linea" d="M16 14v18M42 30v16M80 50v10"/><path class="borde" d="M4 14h12l20 16h16l22 20h16"/>'
+};
+const NOMBRES = { ledge: 'Cajón', down_ledge: 'Cajón en bajada', kink_ledge: 'Cajón con quiebre', rail: 'Baranda', down_rail: 'Baranda en bajada', kink_rail: 'Baranda con quiebre' };
+
+export function conectarObstaculos() {
+  document.querySelectorAll('#spot-opciones .mod-btn').forEach(b => {
+    const id = b.dataset.val, nombre = document.createElement('span');
+    b.innerHTML = `<svg viewBox="0 0 96 64" aria-hidden="true" focusable="false">${DIBUJOS[id]}${PISO}</svg>`;
+    nombre.textContent = NOMBRES[id] || getObstacleInfo(id).label;
+    b.append(nombre);
+  });
+}

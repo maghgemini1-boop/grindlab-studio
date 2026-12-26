@@ -10,14 +10,8 @@ export function table(rows, t) {
   const k = THREE.MathUtils.clamp((t - A[0]) / (B[0] - A[0]), 0, 1);
   return A.map((v, j) => lerpN(v, B[j], k));
 }
-export function valueAt(rows, t) {
-  let i = 0;
-  while (i < rows.length - 2 && t > rows[i + 1][0]) i++;
-  const A = rows[i], B = rows[i + 1];
-  return lerpN(A[1], B[1], THREE.MathUtils.clamp((t - A[0]) / (B[0] - A[0]), 0, 1));
-}
 
-// Como valueAt, pero con curva suave entre puntos (para formas del cuerpo sin aristas)
+// Segunda columna de la tabla en t, con curva suave entre puntos (para formas del cuerpo sin aristas)
 export function smoothAt(rows, t) {
   let i = 0;
   while (i < rows.length - 2 && t > rows[i + 1][0]) i++;
@@ -40,3 +34,30 @@ export function cushion(x, a, len) {
   if (u <= 0 || u >= 1) return 0;
   return u < 0.3 ? smoothstep(0, 0.3, u) : 1 - smoothstep(0.3, 1, u);
 }
+
+// Curva con pendiente cero en cada punto [x, valor]: para ir de un extremo a otro y detenerse un instante en cada uno
+export function porClaves(rows, t) {
+  let i = 0;
+  while (i < rows.length - 2 && t > rows[i + 1][0]) i++;
+  return lerpN(rows[i][1], rows[i + 1][1], smoothstep(rows[i][0], rows[i + 1][0], t));
+}
+// Curva que pasa por cada punto [x, valor, pendiente] sin cambiar de golpe la velocidad
+export function porPendientes(rows, t) {
+  let i = 0;
+  while (i < rows.length - 2 && t > rows[i + 1][0]) i++;
+  const [x0, y0, m0] = rows[i], [x1, y1, m1] = rows[i + 1], d = x1 - x0;
+  const k = THREE.MathUtils.clamp((t - x0) / d, 0, 1), k2 = k * k, k3 = k2 * k;
+  return y0 + (y1 - y0) * (3 * k2 - 2 * k3) + m0 * d * (k3 - 2 * k2 + k) + m1 * d * (k3 - k2);
+}
+// Loma de 0 a 1 y de vuelta a 0: parte y termina sin velocidad (u de 0 a 1)
+export function loma(u) {
+  const x = 4 * u * (1 - u);
+  return u <= 0 || u >= 1 ? 0 : x * x;
+}
+// Como Math.max(0, x), con la esquina redondeada en un ancho s (s = 0 la deja tal cual)
+export function sobrante(x, s) {
+  if (x <= -s) return 0;
+  return x >= s ? x : (x + s) * (x + s) / (4 * s);
+}
+// Se acerca a un tope sin chocar con él
+export const topeSuave = (x, tope) => tope * Math.tanh(x / tope);

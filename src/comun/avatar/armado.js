@@ -3,9 +3,11 @@ import * as THREE from 'three';
 import { DEFAULT_SKATE_COLORS, normalizeHexColor } from './opciones.js';
 import { state } from '../estado/estado.js';
 import { mergeDirectMeshes } from '../util/mallas.js';
+import { contornear, contornearGrupo } from './cel.js';
+import { torsoParts } from './torso.js';
 import {
-  darkAccentMat, fingerMat, hairMat, hatMat, helmetMat, innerAccentMat, neonAccentMat, OUTFIT_THEMES,
-  paleSkinMat, palmMat, pantsMat, parkaCuffMat, parkaMat, parkaPlainMat, parkaSleeveMat, parkaTrimMat,
+  darkAccentMat, fingerMat, hatMat, helmetMat, innerAccentMat, neonAccentMat, OUTFIT_THEMES,
+  legible, paleSkinMat, palmMat, pantsMat, parkaCuffMat, parkaMat, parkaPlainMat, parkaSleeveMat, parkaTrimMat,
   seatMat, skateBootMat, skateBuckleMat, skateCuffMat, skateFrameMat, skateLacesMat, skateWheelMat, sockMat,
   teeMat, teeStrapMat, visorGlassMat
 } from './materiales.js';
@@ -21,9 +23,9 @@ import { implantNeonMat } from './implantes.js';
 import { rebuildHeadBase } from './cabeza.js';
 import { rebuildEyes } from './lentes.js';
 import { rebuildMask } from './cubrebocas.js';
-import { HAIR_FABRIC } from './pelo.js';
+import { vestirPelo } from './pelo-tela.js';
 import { rebuildHairAndHood } from './gorros.js';
-import { armL, armR, LEG_CUFFS, LEG_REACH, legL, legR, PANTS_FABRIC } from './extremidades.js';
+import { armL, armR, calzarManga, LEG_CUFFS, LEG_REACH, legL, legR, PANTS_FABRIC } from './extremidades.js';
 
 const OUTER_FABRIC = { parka: 'nylon', hoodie: 'fleece', bomber: 'nylon', vest: 'wind', trench: 'cotton', denim: 'denimTop', windbreaker: 'wind' };
 const DENIM_BLUE = 0x2d4263;
@@ -38,7 +40,7 @@ export function applyAvatarThemeMaterials() {
   parkaTrimMat.color.setHex(th.trim);
   dress(parkaCuffMat, 'rib', th.trim);
   dress(teeMat, av.innerTop === 'turtleneck' ? 'ribWide' : 'cotton', th.inner);
-  teeStrapMat.color.setHex(th.inner);
+  dress(teeStrapMat, 'cotton', th.inner);
   dress(innerAccentMat, 'cotton', th.trim);
   const pants = DENIM_PANTS.includes(av.pants) ? denim : new THREE.Color(th.pants);
   dress(pantsMat, PANTS_FABRIC[av.pants], pants);
@@ -50,15 +52,15 @@ export function applyAvatarThemeMaterials() {
   neonAccentMat.color.setHex(th.accent);
   neonAccentMat.emissive.setHex(th.accent);
   visorGlassMat.emissive.setHex(th.accent);
-  dress(hairMat, HAIR_FABRIC[av.hair] || 'hair', optionColor('hairColor', av.hairColor), 0.35);
+  vestirPelo();
   const skin = optionColor('skin', av.skin);
   const neon = optionColor('implantColor', av.implantColor);
   implantNeonMat.color.set(neon).multiplyScalar(0.25); implantNeonMat.emissive.set(neon);
   paintSkin(paleSkinMat, skin);
   paintSkin(palmMat, av.gloves === 'none' ? skin : '#1b1e28', av.gloves === 'none');
   paintSkin(fingerMat, av.gloves === 'full' ? '#1b1e28' : skin, av.gloves !== 'full');
-  skateBootMat.color.set(normalizeHexColor(state.avatar.skateBoot, DEFAULT_SKATE_COLORS.skateBoot));
-  skateCuffMat.color.set(normalizeHexColor(state.avatar.skateCuff, DEFAULT_SKATE_COLORS.skateCuff));
+  skateBootMat.color.set(normalizeHexColor(state.avatar.skateBoot, DEFAULT_SKATE_COLORS.skateBoot)); legible(skateBootMat.color, 0.14);
+  skateCuffMat.color.set(normalizeHexColor(state.avatar.skateCuff, DEFAULT_SKATE_COLORS.skateCuff)); legible(skateCuffMat.color, 0.28);
   skateBuckleMat.color.set(normalizeHexColor(state.avatar.skateBuckle, DEFAULT_SKATE_COLORS.skateBuckle));
   skateLacesMat.color.set(normalizeHexColor(state.avatar.skateLaces, DEFAULT_SKATE_COLORS.skateLaces));
   skateFrameMat.color.set(normalizeHexColor(state.avatar.skateFrame, DEFAULT_SKATE_COLORS.skateFrame));
@@ -86,6 +88,7 @@ export function rebuildAvatar() {
     arm.cuff.material = cuerpoActivo.mangas.cuffMat;
     arm.skinMesh.visible = cuerpoActivo.mangas.mode !== 'long';
     arm.hand.scale.setScalar(spec.hand);
+    arm.hand.userData.guante.visible = state.avatar.gloves !== 'none';
   });
 
   // Configurar visibilidad de sub-mallas de piernas según pantalón activo
@@ -101,9 +104,16 @@ export function rebuildAvatar() {
   });
 
   rebuildTorsoAndSeat(spec);
+  [armL, armR].forEach(calzarManga);
   rebuildHeadBase(spec);
   rebuildEyes(spec);
   rebuildMask(spec);
   rebuildHairAndHood(spec);
   [seatGroup, headBaseGroup, eyesGroup, maskGroup, hairGroup, hoodGroup].forEach(group => mergeDirectMeshes(group));
+
+  // Contorno de tinta: solo las piezas grandes, para no ensuciar los detalles
+  [seatGroup, headBaseGroup, hairGroup, hoodGroup].forEach(g => contornearGrupo(g));
+  torsoParts.forEach(({ m }) => { if (m.geometry.attributes.position.count > 700) contornear(m); });
+  [armL, armR].forEach(a => { contornear(a.mesh); contornear(a.skinMesh); });
+  [legL, legR].forEach(l => { contornear(l.mesh); contornear(l.skinMesh); });
 }

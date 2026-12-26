@@ -1,153 +1,174 @@
-// Paneles y pestañas
+/* Armazón: la barra de abajo y la hoja. Hay una sola hoja, y muestra una sección a la vez:
+   Trucos (lista, variar y combos), Patinador, Cámara, Parque, Ajustes y, en /estudio, Estudio. */
 import { deporte } from '../../../comun/base/deporte.js';
 import { IS_READ_ONLY } from '../../../comun/base/arranque.js';
 import { state } from '../../../comun/estado/estado.js';
 import { encuadre } from '../../../comun/camara/camara.js';
+import { camera } from '../../../comun/parque/escena.js';
 import { updatePickerOpenState } from './selector.js';
 import { syncSwitchUpHeaderAndBtn } from './switchup-ficha.js';
 import { refreshSwitchUpPanel } from './switchup-cola.js';
+import { pintarCombos } from './combos.js';
+import { abrirVestidor, cerrarVestidor, encuadrarVestidor } from './vestidor.js';
+import { mostrarListaTrucos } from './hoja-trucos.js';
+import { despertar } from './mirando.js';
 
 export const elSidePanel = document.getElementById('side-panel');
+const $ = id => document.getElementById(id);
+
+// Celular (misma condición que en estilos/): de pie la hoja sube desde abajo; en lo demás va a la derecha
+export const PANTALLA_CHICA = '(max-width: 767px), (pointer: coarse) and (max-height: 500px)';
+const HOJA_ABAJO = window.matchMedia('(max-width: 559px), (max-width: 767px) and (orientation: portrait)');
+
+const HOJAS = {
+  trucos: ['Trucos', 'panel-trucos-content'], switchup: ['Trucos', 'panel-switchup-content'], avatar: ['Patinador', 'panel-avatar-content'],
+  camara: ['Cámara', 'panel-camara-content'], parque: ['Parque', 'panel-parque-content'], ajustes: ['Ajustes', 'panel-ajustes-content'],
+  estudio: ['Estudio', 'panel-studio-content']
+};
+const seccion = hoja => (hoja === 'switchup' ? 'trucos' : hoja); // los combos son parte de Trucos
+let vista = 'lista'; // qué se ve en Trucos: la lista o el truco en pantalla
+
 export function updatePanelVisibility() {
-  const isDesktop = window.innerWidth >= 1024;
-  elSidePanel.classList.remove('panel-collapsed-desktop', 'panel-collapsed-mobile');
   document.body.classList.toggle('panel-open', state.panelOpen);
   document.body.classList.toggle('panel-closed', !state.panelOpen);
-  if (!state.panelOpen) {
-    elSidePanel.classList.add(isDesktop ? 'panel-collapsed-desktop' : 'panel-collapsed-mobile');
-  }
-  // En móvil el panel se apoya sobre el dock, sea cual sea su altura
-  const dockH = document.getElementById('playback-dock').offsetHeight;
-  elSidePanel.style.bottom = isDesktop ? '' : `${dockH + 20}px`;
-  elSidePanel.style.maxHeight = isDesktop ? '' : `${Math.max(160, Math.min(window.innerHeight * 0.56, window.innerHeight - dockH - 180))}px`;
-  if (IS_READ_ONLY) {
-    const compactReadOnly = state.sheet === 'estudio';
-    elSidePanel.classList.toggle('lg:bottom-auto', compactReadOnly);
-    elSidePanel.classList.toggle('lg:bottom-3', !compactReadOnly);
-  }
-  const quickObsBar = document.getElementById('quick-obstacle-bar');
-  if (quickObsBar) quickObsBar.style.bottom = window.innerWidth >= 768 ? '' : `${dockH + 20}px`;
-  ajustarEncuadre(dockH);
+  elSidePanel.inert = !state.panelOpen;
+  document.body.style.setProperty('--dock-h', `${$('playback-dock').offsetHeight}px`);
+  if (state.sheet === 'avatar') encuadrarVestidor(false);
+  else ajustarEncuadre();
 }
 
-// En celular la cámara se aleja y centra al patinador en la parte libre de la pantalla
-function ajustarEncuadre(dockH) {
-  const w = window.innerWidth, h = window.innerHeight;
-  const chica = window.matchMedia(PANTALLA_CHICA).matches;
-  const vertical = Math.min(1, Math.max(0, (0.9 - w / h) / 0.4)); // 0 = cuadrada, 1 = celular de pie
-  const sinControles = document.body.classList.contains('hud-oculto');
-  const panelAbajo = state.panelOpen && w < 640 ? elSidePanel.offsetHeight + 8 : 0;
-  encuadre.lejos = !chica ? 1 : 1 + 0.42 * vertical + (panelAbajo ? 1.1 : 0) + (w > h && !sinControles ? 0.28 : 0);
-  encuadre.sube = chica && !sinControles ? Math.round((dockH + 12 + panelAbajo - 56) / 2) : 0;
+/* La cámara se aleja y corre la imagen para que el patinador quede al centro de lo que no está tapado.
+   Con una hoja abajo queda poca escena: ahí tiene que entrar completo, de la cabeza a las ruedas, sin tocar el borde rasgado. */
+const CUERPO = 2.12, AIRE_ABAJO = 16, AIRE_ARRIBA = 26; // metros que ocupa de alto en toda la vuelta, y píxeles libres
+function ajustarEncuadre() {
+  const w = window.innerWidth, h = window.innerHeight, chica = window.matchMedia(PANTALLA_CHICA).matches;
+  const depie = Math.min(1, Math.max(0, (0.9 - w / h) / 0.4)); // 0 = cuadrada, 1 = celular de pie
+  const limpio = document.body.classList.contains('hud-oculto'), abajo = HOJA_ABAJO.matches;
+  const dock = limpio ? 0 : h - $('dock-barra').getBoundingClientRect().top + 20, hoja = state.panelOpen && abajo ? elSidePanel.offsetHeight : 0;
+  const tapado = hoja ? hoja + $('dock-barra').offsetHeight : dock;
+  // Sin hoja, abajo ya hay aire (56) y arriba está el nombre del truco
+  const libre = h - tapado - (hoja ? AIRE_ABAJO + AIRE_ARRIBA : chica && w > h ? 34 : chica ? 130 : 80);
+  encuadre.lejos = !chica ? 1.22 : 1 + 0.42 * depie + (w > h ? 0.12 : 0);
+  encuadre.cabe = CUERPO * h / (2 * Math.tan(camera.fov * Math.PI / 360) * Math.max(120, libre));
+  encuadre.escala = hoja ? Math.max(0.34, libre / (h * 0.72)) : 1;
+  encuadre.sube = limpio ? 0 : Math.round((tapado + (hoja ? AIRE_ABAJO - AIRE_ARRIBA : -56)) / 2);
+  encuadre.corre = state.panelOpen && !abajo ? Math.round(elSidePanel.offsetWidth / 2) : 0;
 }
 
-/* Oculta o muestra los controles. Queda solo la ficha del truco, con el botón para volver. */
+/* Oculta o muestra los controles. Queda solo el nombre del truco; un toque los trae de vuelta. */
+export const controlesOcultos = () => document.body.classList.contains('hud-oculto');
 export function mostrarControles(ver) {
-  if (!ver && state.panelOpen) setSheet(state.sheet);
+  if (!ver && state.sheet) setSheet(state.sheet);
   document.body.classList.toggle('hud-oculto', !ver);
-  const btn = document.getElementById('btn-hud');
-  btn.setAttribute('aria-pressed', String(!ver));
-  btn.title = ver ? 'Ocultar controles (H)' : 'Mostrar controles (H)';
-  btn.setAttribute('aria-label', btn.title);
+  $('btn-hud').setAttribute('aria-pressed', String(!ver));
+  despertar();
   updatePanelVisibility();
 }
-export const controlesOcultos = () => document.body.classList.contains('hud-oculto');
 
-// Menús: solo uno abierto a la vez (Cámara, Avatar, Estudio o Switch-Up)
+// Pestañas de Estudio
 function syncStudioTabs() {
   const inStudio = state.sheet === 'estudio';
-  document.getElementById('studio-tabs').classList.toggle('hidden', !inStudio || IS_READ_ONLY);
-  document.getElementById('sheet-title').classList.toggle('hidden', inStudio && !IS_READ_ONLY);
-  document.getElementById('pose-actions').classList.toggle('hidden', !inStudio || state.studioTab !== 'pose');
-  document.getElementById('panel-trick-selector').classList.toggle('hidden', state.studioTab === 'mas');
-  ['truco', 'pose', 'mas'].forEach(t => {
-    document.getElementById(`studio-tab-${t}`).classList.toggle('hidden', state.studioTab !== t);
-  });
-  document.querySelectorAll('.studio-tab-btn').forEach(b => {
-    const active = b.dataset.studioTab === state.studioTab;
-    b.setAttribute('aria-selected', String(active));
-    b.className = 'studio-tab-btn h-8 rounded-lg text-[11px] font-bold transition ' +
-      (active ? 'bg-amber-500 text-slate-950' : 'bg-white/5 text-slate-300 hover:text-white');
-  });
+  $('studio-tabs').classList.toggle('hidden', !inStudio);
+  $('sheet-title').classList.toggle('sr-only', inStudio);
+  $('pose-actions').classList.toggle('hidden', !inStudio || state.studioTab !== 'pose');
+  $('panel-trick-selector').classList.toggle('hidden', state.studioTab === 'mas');
+  ['truco', 'pose', 'mas'].forEach(t => $(`studio-tab-${t}`).classList.toggle('hidden', state.studioTab !== t));
+  document.querySelectorAll('.studio-tab-btn').forEach(b => b.setAttribute('aria-selected', String(b.dataset.studioTab === state.studioTab)));
+}
+function cerrarSelector() {
+  if (!state.pickerOpen) return;
+  state.pickerOpen = false;
+  updatePickerOpenState();
 }
 export function setStudioTab(tab) {
   if (state.studioTab === tab) return;
   state.studioTab = tab;
-  if (state.pickerOpen) {
-    state.pickerOpen = false;
-    updatePickerOpenState();
-  }
+  cerrarSelector();
   syncStudioTabs();
-  document.getElementById('side-panel-scroll').scrollTop = 0;
+  $('side-panel-scroll').scrollTop = 0;
 }
 
+// Dentro de Trucos: la lista o "Variar". Las variaciones son las mismas de Estudio, que se mudan a esta hoja.
+export function verTrucos(cual) {
+  vista = cual;
+  if (state.sheet === 'trucos') ponerSeccion(); else setSheet('trucos');
+  $('side-panel-scroll').scrollTop = 0;
+}
+
+function ponerSeccion() {
+  const hoja = state.sheet;
+  Object.entries(HOJAS).forEach(([n, [, panel]]) => $(panel).classList.toggle('hidden', n !== hoja));
+  if (!hoja) return;
+  $('sheet-title').textContent = HOJAS[hoja][0];
+  $('trucos-vistas').classList.toggle('hidden', seccion(hoja) !== 'trucos');
+  $('vestidor-acciones').classList.toggle('hidden', hoja !== 'avatar');
+  $('trucos-lista').classList.toggle('hidden', vista !== 'lista');
+  $('trucos-este').classList.toggle('hidden', vista !== 'este');
+  const activa = hoja === 'switchup' ? 'combos' : vista;
+  document.querySelectorAll('[data-vista]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vista === activa)));
+  $(hoja === 'estudio' ? 'studio-tab-truco' : 'lugar-variaciones').prepend($('opciones-truco'));
+  if (hoja === 'trucos' && vista === 'lista') mostrarListaTrucos();
+  if (hoja === 'switchup') { pintarCombos(); refreshSwitchUpPanel(); }
+}
+
+/* Abre una hoja, o la cierra si ya estaba abierta. En la página pública no hay Estudio: ese atajo lleva a "Variar". */
 export function setSheet(name) {
-  if (controlesOcultos() && state.sheet !== name) mostrarControles(true); // abrir un panel trae de vuelta los controles
-  state.sheet = state.sheet === name ? null : name;
-  state.panelOpen = state.sheet === 'estudio' || state.sheet === 'avatar' || state.sheet === 'switchup';
-  if (state.sheet !== 'estudio' && state.pickerOpen) {
-    state.pickerOpen = false;
-    updatePickerOpenState();
-  }
+  if (name === 'estudio' && IS_READ_ONLY) { name = 'trucos'; if (state.sheet !== 'trucos') vista = 'este'; }
+  const antes = state.sheet, cerrar = antes === name, volverFoco = cerrar && elSidePanel.contains(document.activeElement);
+  if (controlesOcultos() && !cerrar) mostrarControles(true);
+  if (antes === 'avatar') cerrarVestidor();
+  state.sheet = cerrar ? null : name;
+  state.panelOpen = Boolean(state.sheet);
+  if (state.sheet !== 'estudio') cerrarSelector();
   if (state.sheet) document.body.dataset.sheet = state.sheet;
   else delete document.body.dataset.sheet;
-  document.getElementById('panel-avatar-content').classList.toggle('hidden', state.sheet !== 'avatar');
-  document.getElementById('panel-switchup-content').classList.toggle('hidden', state.sheet !== 'switchup');
-  document.getElementById('panel-studio-content').classList.toggle('hidden', state.sheet !== 'estudio');
-  document.getElementById('sheet-title').textContent = state.sheet === 'avatar'
-    ? 'Avatar'
-    : (state.sheet === 'switchup' ? 'Switch-Up' : (IS_READ_ONLY ? 'Opciones' : 'Estudio'));
-  document.querySelectorAll('.sheet-btn').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.sheet === state.sheet)));
-  if (state.sheet === 'switchup') refreshSwitchUpPanel();
+  ponerSeccion();
+  document.querySelectorAll('.sheet-btn').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.sheet === seccion(state.sheet))));
+  if (!cerrar) $('side-panel-scroll').scrollTop = 0;
   syncStudioTabs();
   syncSwitchUpHeaderAndBtn();
+  if (state.sheet === 'avatar') abrirVestidor();
   updatePanelVisibility();
+  despertar();
+  if (volverFoco) document.querySelector(`.sheet-btn[data-sheet="${seccion(antes)}"]`).focus({ preventScroll: true });
 }
-
-// Celular: la ficha y el spot parten contraídos (misma condición que en estilos/app.css)
-export const PANTALLA_CHICA = '(max-width: 767px), (pointer: coarse) and (max-height: 500px)';
-
-function abrirSpot(abrir) {
-  document.getElementById('quick-obstacle-bar').classList.toggle('abierto', abrir);
-  document.getElementById('btn-spot').setAttribute('aria-expanded', String(abrir));
-}
+// El botón de una sección la cierra también si se está viendo una de sus partes
+export const alternarSeccion = name => setSheet(name === seccion(state.sheet) ? state.sheet : name);
 
 export function conectarPaneles() {
   deporte.alCambiarTamano = updatePanelVisibility;
-  const barraSpot = document.getElementById('quick-obstacle-bar');
-  document.getElementById('btn-spot').addEventListener('click', () => abrirSpot(!barraSpot.classList.contains('abierto')));
-  document.getElementById('btn-hud').addEventListener('click', e => { mostrarControles(controlesOcultos()); e.currentTarget.blur(); });
-  // Se cierra al elegir un spot o al tocar cualquier otra parte
-  ['spot-opciones', 'parque-opciones'].forEach(id => document.getElementById(id).addEventListener('click', () => abrirSpot(false)));
-  document.addEventListener('pointerdown', e => { if (!barraSpot.contains(e.target)) abrirSpot(false); });
-  // En celular también se abre la ficha tocando el nombre
-  document.getElementById('hud-trick-title').addEventListener('click', () => {
-    if (window.matchMedia(PANTALLA_CHICA).matches && !state.panelOpen) document.getElementById('btn-toggle-hud-info').click();
+  $('btn-hud').addEventListener('click', () => mostrarControles(controlesOcultos()));
+  $('btn-nombre-truco').addEventListener('click', () => {
+    if (controlesOcultos()) { mostrarControles(true); return; }
+    if (state.sheet === 'trucos' && vista === 'lista') setSheet('trucos'); else verTrucos('lista');
   });
+  document.querySelectorAll('.sheet-btn').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.sheet === 'trucos' && !state.sheet) vista = 'lista';
+    alternarSeccion(b.dataset.sheet);
+  }));
+  document.querySelectorAll('[data-vista]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.vista !== 'combos') verTrucos(b.dataset.vista);
+    else if (state.sheet !== 'switchup') setSheet('switchup');
+  }));
+  $('btn-close-sheet').addEventListener('click', () => { if (state.sheet) setSheet(state.sheet); });
+  document.querySelectorAll('.studio-tab-btn').forEach(b => b.addEventListener('click', () => setStudioTab(b.dataset.studioTab)));
 
-  document.querySelectorAll('.studio-tab-btn').forEach(b => {
-    b.addEventListener('click', () => setStudioTab(b.dataset.studioTab));
+  // Detalle de qué toca cada patín
+  $('btn-toggle-hud-info').addEventListener('click', e => {
+    const cerrado = $('hud-details-body').classList.toggle('hidden');
+    e.currentTarget.setAttribute('aria-expanded', String(!cerrado));
   });
-
-  // Colapsar / expandir detalles de la ficha informativa superior izquierda
-  document.getElementById('btn-toggle-hud-info').addEventListener('click', () => {
-    const body = document.getElementById('hud-details-body');
-    const btn = document.getElementById('btn-toggle-hud-info');
-    const chev = document.getElementById('hud-info-chevron');
-    const willHide = !body.classList.contains('hidden');
-    body.classList.toggle('hidden', willHide);
-    btn.setAttribute('aria-expanded', String(!willHide));
-    chev.style.transform = willHide ? 'rotate(0deg)' : 'rotate(180deg)';
+  // En las filas que se deslizan, las flechas pasan de una ficha a otra en vez de mover la cámara
+  elSidePanel.addEventListener('keydown', e => {
+    const paso = { ArrowRight: 1, ArrowLeft: -1 }[e.key], tira = paso && e.target.closest('.tira, .segmentos');
+    if (!tira) return;
+    const todos = [...tira.querySelectorAll('button:not(:disabled)')], otro = todos[todos.indexOf(e.target) + paso];
+    e.preventDefault(); e.stopPropagation();
+    if (otro) otro.focus();
   });
-  document.querySelectorAll('.sheet-btn').forEach(b => b.addEventListener('click', () => setSheet(b.dataset.sheet)));
-  document.getElementById('btn-close-sheet').addEventListener('click', () => setSheet(state.sheet));
   document.addEventListener('pointerdown', e => {
     if (!state.pickerOpen) return;
-    const pop = document.getElementById('trick-picker-popover');
-    const trigger = document.getElementById('btn-open-trick-picker');
-    if (pop && trigger && !pop.contains(e.target) && !trigger.contains(e.target)) {
-      state.pickerOpen = false;
-      updatePickerOpenState();
-    }
+    const pop = $('trick-picker-popover'), trigger = $('btn-open-trick-picker');
+    if (!pop.contains(e.target) && !trigger.contains(e.target)) cerrarSelector();
   });
 }

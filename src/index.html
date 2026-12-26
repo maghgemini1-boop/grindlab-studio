@@ -4,10 +4,37 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GrindLab v2 — Estudio 3D (Plaza & Bajadas)</title>
-  <!-- construir.mjs reemplaza las marcas {{...}} por los estilos y el código -->
+  <!-- construir.mjs reemplaza las marcas {{...}} por los estilos y el código, y pone la portada de carga al partir la página.
+       Lo que solo lleva la página pública (iconos, Open Graph, manifest) está en src/publico/plantillas/cabeza.html -->
   <style data-grindlab>{{estilos}}</style>
 </head>
-<body class="w-screen h-screen relative overflow-hidden bg-[#090b10] select-none panel-closed">
+<body class="relative overflow-hidden select-none panel-closed">
+
+  <!-- ========================================================= -->
+  <!-- ÍCONOS: trazo grueso y puntas redondas, como el contorno del personaje -->
+  <!-- ========================================================= -->
+  <svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-trucos" viewBox="0 0 32 32"><path d="M3 25.5h26" /><path d="M6 25.5v3M26 25.5v3" /><path class="relleno" d="M8 5.5h7.5v7.2l8.6 2.6c1.5.5 2.4 1.8 2.4 3.4H8z" /><path d="M15.5 9H12" /><circle cx="11" cy="21.6" r="1.7" /><circle cx="16.8" cy="21.6" r="1.7" /><circle cx="22.6" cy="21.6" r="1.7" /></symbol>
+      <symbol id="i-patinador" viewBox="0 0 32 32"><path class="relleno" d="M7.5 14.5c0 8 3.4 13 8.5 13s8.5-5 8.5-13z" /><path d="M5 14.5h22.5" /><path class="relleno" d="M6.7 14.5C6.2 8 10 4.2 16 4.2s9.8 3.8 9.3 10.3z" /><path d="M16 4.2v3.6M12.6 19h.1M19.4 19h.1M13.4 23.4c1.6 1 3.6 1 5.2 0" /></symbol>
+      <symbol id="i-camara" viewBox="0 0 32 32"><path class="relleno" d="M3.5 12h17.5v13H3.5z" /><path d="m21 17 7.5-4v11L21 20" /><circle cx="12.2" cy="18.5" r="3.4" /><path d="M7 12V7.5h9" /></symbol>
+      <symbol id="i-parque" viewBox="0 0 32 32"><path class="relleno" d="M3 27V13.5c6.5 0 10 5.5 11 13.5z" /><path d="M14 27h15M18 27V17.5h10.5M25.5 27v-9.5" /><path d="M20 10.5 24 5l4 5.5" /></symbol>
+      <symbol id="i-estudio" viewBox="0 0 32 32"><path d="M5 9h12M23 9h4M5 16h3M14 16h13M5 23h13M24 23h3" /><circle class="relleno" cx="20" cy="9" r="3" /><circle class="relleno" cx="11" cy="16" r="3" /><circle class="relleno" cx="21" cy="23" r="3" /></symbol>
+      <symbol id="i-ojo" viewBox="0 0 32 32"><path d="M3 16s4.8-8.5 13-8.5S29 16 29 16s-4.8 8.5-13 8.5S3 16 3 16Z" /><circle class="relleno" cx="16" cy="16" r="4" /></symbol>
+      <symbol id="i-engranaje" viewBox="0 0 32 32"><path d="M16 3.5v4M16 24.5v4M3.5 16h4M24.5 16h4M7.2 7.2 10 10M22 22l2.8 2.8M7.2 24.8 10 22M22 10l2.8-2.8" /><circle class="relleno" cx="16" cy="16" r="7" /><circle cx="16" cy="16" r="1.6" /></symbol>
+      <symbol id="i-izq" viewBox="0 0 32 32"><path d="M20 5.5 9.5 16 20 26.5" /></symbol>
+      <symbol id="i-der" viewBox="0 0 32 32"><path d="M12 5.5 22.5 16 12 26.5" /></symbol>
+      <symbol id="i-abajo" viewBox="0 0 32 32"><path d="m7 12 9 9 9-9" /></symbol>
+      <symbol id="i-cerrar" viewBox="0 0 32 32"><path d="m7 7 18 18M25 7 7 25" /></symbol>
+      <symbol id="i-lupa" viewBox="0 0 32 32"><circle cx="13.5" cy="13.5" r="8.5" /><path d="m20 20 8 8" /></symbol>
+      <symbol id="i-dado" viewBox="0 0 32 32"><path class="relleno" d="m16 3.5 11 6v13l-11 6-11-6v-13z" /><path d="m5 9.5 11 6 11-6M16 15.5v13" /><path d="M10.3 19.5v.1M21.7 17.5v.1M21.7 22.5v.1M16 9.4v.1" /></symbol>
+      <symbol id="i-parar" viewBox="0 0 32 32"><path class="relleno" d="M8 8h16v16H8z" /></symbol>
+      <symbol id="i-deshacer" viewBox="0 0 32 32"><path d="M11 5 5 11l6 6" /><path d="M5.5 11H19a7.5 7.5 0 0 1 0 15h-7" /></symbol>
+      <symbol id="i-guardar" viewBox="0 0 32 32"><path class="relleno" d="M8 4.5h16v23l-8-6-8 6z" /></symbol>
+      <symbol id="i-lapiz" viewBox="0 0 32 32"><path class="relleno" d="m6 26 1.5-6L21 6.5l4.5 4.5L12 24.5z" /></symbol>
+      <symbol id="i-basura" viewBox="0 0 32 32"><path d="M5 9h22M12 9V5h8v4" /><path class="relleno" d="m8 9 1.5 18h13L24 9" /></symbol>
+    </defs>
+  </svg>
 
   <!-- ========================================================= -->
   <!-- VISOR 3D A PANTALLA COMPLETA                              -->
@@ -17,154 +44,36 @@
   </main>
 
   <!-- ========================================================= -->
-  <!-- HUD SUPERIOR IZQUIERDO: FICHA INFORMATIVA DEL TRUCO       -->
+  <!-- ARRIBA: ANTERIOR, NOMBRE DEL TRUCO, SIGUIENTE, OJO Y AJUSTES -->
   <!-- ========================================================= -->
-  <section id="trick-info-hud" class="fixed top-3 left-3 z-30 w-[320px] max-w-[calc(100vw-24px)] pointer-events-none">
-    <div class="urban-glass rounded-2xl px-4 py-3 pointer-events-auto">
-      <!-- Fila superior: Familia, Dificultad, Estado y colapsar ficha -->
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <span id="hud-brand-badge" class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-200 mr-1">
-          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b]"></span>
-          GrindLab
-        </span>
-        <span id="hud-family-badge" class="text-[10px] font-semibold uppercase tracking-wider text-amber-300/90">
-          Familia Soul
-        </span>
-        <span id="hud-diff-badge" class="text-[9.5px] font-mono-tech uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-          Básico
-        </span>
-        <span id="hud-calib-badge" class="ml-auto text-[9px] font-mono-tech uppercase text-slate-400">
-          Calibrado
-        </span>
-        <span id="hud-botones" class="flex items-center gap-1 ml-auto">
-        <button type="button" id="btn-toggle-hud-info" title="Mostrar u ocultar detalles del truco" aria-expanded="true"
-          class="w-6 h-6 rounded-lg bg-white/5 hover:bg-white/15 text-slate-400 hover:text-white flex items-center justify-center transition">
-          <svg id="hud-info-chevron" class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+  <header id="barra-arriba">
+    <span id="hud-brand-badge">GrindLab</span>
+    <section id="trick-info-hud" aria-label="Truco en pantalla">
+      <button type="button" id="btn-step-prev" class="boton-tinta" title="Truco anterior" aria-label="Truco anterior"><svg class="icono" aria-hidden="true"><use href="#i-izq" /></svg></button>
+      <h1>
+        <button type="button" id="btn-nombre-truco" title="Ver todos los trucos">
+          <span id="hud-trick-title">Soul</span>
+          <span id="hud-diff-badge" class="nivel" data-nivel="basico">Básico</span>
         </button>
-        <!-- Lluvia y luces del parque -->
-        <button type="button" id="btn-parque" title="Lluvia, luces y vista" aria-label="Lluvia, luces y vista" aria-expanded="false" aria-controls="menu-parque"
-          class="w-6 h-6 rounded-lg bg-white/5 hover:bg-white/15 text-slate-400 hover:text-white flex items-center justify-center transition">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 15a4.5 4.5 0 0 0 .3-9A6.5 6.5 0 0 0 5.4 7.7 3.8 3.8 0 0 0 6 15h11.5"/><path d="M8 18.5 7 21M12.5 18.5l-1 2.5M17 18.5 16 21"/></svg>
-        </button>
-        <!-- Deja solo esta ficha en pantalla -->
-        <button type="button" id="btn-hud" title="Ocultar controles (H)" aria-label="Ocultar controles (H)" aria-pressed="false"
-          class="w-6 h-6 rounded-lg bg-white/5 hover:bg-white/15 text-slate-400 hover:text-white flex items-center justify-center transition">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="raya" d="M4 4l16 16"/></svg>
-        </button>
-        </span>
-      </div>
-
-      <!-- Nombre del truco y subtítulo -->
-      <h1 id="hud-trick-title" class="font-display text-3xl sm:text-[34px] font-extrabold uppercase tracking-wide text-white leading-none mt-1.5">
-        Soul
       </h1>
-      <p id="hud-trick-subtitle" class="text-[11px] text-slate-400 mt-1 hidden"></p>
-
-      <!-- Detalles: Características, Superficies de contacto y Notas/Comentarios -->
-      <div id="hud-details-body" class="mt-2.5 pt-2.5 border-t border-white/10 space-y-2.5">
-        <!-- Características activas -->
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <span id="hud-side-badge" class="text-[9.5px] font-mono-tech uppercase px-1.5 py-0.5 rounded bg-white/5 text-slate-300 border border-white/10">
-            Cajón Izq
-          </span>
-          <span id="hud-mod-badge" class="hidden text-[9.5px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
-            Topside
-          </span>
-          <span id="hud-entry-badge" class="text-[9.5px] font-mono-tech uppercase px-1.5 py-0.5 rounded bg-white/5 text-slate-300 border border-white/10">
-            De Frente · Directo
-          </span>
-          <span id="hud-exit-badge" class="hidden text-[9.5px] font-mono-tech uppercase px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-            180° Out
-          </span>
-        </div>
-
-        <!-- Superficies de contacto L / R -->
-        <div id="hud-telemetry" class="space-y-1">
-          <div class="text-[9px] font-bold uppercase tracking-wider text-slate-500">Superficies de contacto</div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <div class="bg-black/35 border border-white/10 rounded-xl px-2.5 py-1.5 min-w-0">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span id="hud-dot-left" class="w-2 h-2 rounded-full bg-[#ff2e4c] shrink-0"></span>
-                <span class="text-[9.5px] font-mono-tech text-slate-500 font-bold">L</span>
-                <span id="hud-support-left" class="text-[10.5px] font-mono-tech text-slate-200 font-semibold truncate">Soul · Atrás</span>
-              </div>
-              <div id="hud-angle-left" class="text-[9px] font-mono-tech text-slate-400 mt-0.5 pl-3.5 truncate">Plano</div>
-            </div>
-            <div class="bg-black/35 border border-white/10 rounded-xl px-2.5 py-1.5 min-w-0">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span id="hud-dot-right" class="w-2 h-2 rounded-full bg-[#ffe600] shrink-0"></span>
-                <span class="text-[9.5px] font-mono-tech text-slate-500 font-bold">R</span>
-                <span id="hud-support-right" class="text-[10.5px] font-mono-tech text-slate-200 font-semibold truncate">H-Block · Adel.</span>
-              </div>
-              <div id="hud-angle-right" class="text-[9px] font-mono-tech text-slate-400 mt-0.5 pl-3.5 truncate">Toe-Up</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Notas técnicas y comentarios -->
-        <div class="bg-black/30 border border-white/5 rounded-xl px-3 py-2 space-y-1.5 max-h-36 overflow-y-auto dark-scroll">
-          <p id="trick-note" class="text-[11px] text-slate-300 leading-relaxed">
-            Pie trasero plano en Soul cargando peso bajo la cadera; pierna delantera en H-Block con puntera elevada (Toe-Up).
-          </p>
-          <p id="trick-description" class="hidden text-[10.5px] text-slate-400 leading-relaxed pt-1.5 border-t border-white/10 whitespace-pre-line"></p>
-        </div>
-      </div>
+      <button type="button" id="btn-step-next" class="boton-tinta" title="Truco siguiente" aria-label="Truco siguiente"><svg class="icono" aria-hidden="true"><use href="#i-der" /></svg></button>
+      <p id="hud-trick-subtitle" class="hidden"></p>
+    </section>
+    <div id="hud-botones">
+      <button type="button" id="btn-hud" class="boton-tinta" title="Ver sin botones (H)" aria-label="Ver sin botones" aria-pressed="false"><svg class="icono" aria-hidden="true"><use href="#i-ojo" /></svg></button>
+      <button type="button" id="btn-sheet-ajustes" data-sheet="ajustes" class="sheet-btn boton-tinta" aria-expanded="false" title="Ajustes y ayuda" aria-label="Ajustes y ayuda"><svg class="icono" aria-hidden="true"><use href="#i-engranaje" /></svg></button>
     </div>
-  </section>
-
-  <!-- ========================================================= -->
-  <!-- SELECTOR RÁPIDO DE OBSTÁCULOS (VISIBLE AL INICIO)         -->
-  <!-- ========================================================= -->
-  <!-- Menú de lluvia, luces y vista (lo abre el botón junto al ojo) -->
-  <div id="menu-parque" class="hidden fixed z-40 w-[264px] max-w-[calc(100vw-24px)] urban-glass rounded-2xl p-3 space-y-3">
-    <button type="button" id="btn-lluvia" role="switch" aria-checked="true" class="w-full h-10 flex items-center justify-between text-[12px] font-semibold text-slate-100">
-      <span>Lluvia</span>
-      <span class="interruptor" aria-hidden="true"></span>
-    </button>
-    <button type="button" id="btn-vista-ciudad" role="switch" aria-checked="false" title="Cámara baja, con la ciudad detrás (5)" class="w-full h-10 flex items-center justify-between text-[12px] font-semibold text-slate-100 border-t border-white/10 pt-3 box-content">
-      <span>Vista ciudad</span>
-      <span class="interruptor" aria-hidden="true"></span>
-    </button>
-    <div class="pt-3 border-t border-white/10">
-      <p class="text-[12px] font-semibold text-slate-100 mb-2">Luces</p>
-      <div id="opciones-luces" class="grid grid-cols-2 gap-1.5" role="group" aria-label="Luces del parque"></div>
-    </div>
-  </div>
-
-  <nav id="quick-obstacle-bar" aria-label="Selector rápido de obstáculos"
-    class="fixed z-30 top-3 right-3 flex flex-col items-end gap-1.5 pointer-events-none">
-    <!-- Solo en celular: muestra el spot actual y abre el menú -->
-    <button type="button" id="btn-spot" aria-expanded="false" aria-controls="spot-menu" title="Cambiar de spot"
-      class="hidden urban-glass rounded-xl h-10 px-3 pointer-events-auto items-center gap-1.5 text-[11px] font-bold text-slate-100 whitespace-nowrap">
-      <span id="spot-actual">Cajón</span>
-      <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-    </button>
-    <div id="spot-menu" class="urban-glass rounded-2xl px-2 py-1.5 pointer-events-auto flex flex-col gap-1 max-w-full">
-      <div id="parque-opciones" class="flex items-center gap-0.5" role="group" aria-label="Skatepark">
-        <button type="button" data-parque="neon" aria-pressed="true" title="Cambiar de skatepark (P)" class="parque-btn"><span class="parque-muestra" style="background:linear-gradient(135deg,#00e5ff,#e838ff)" aria-hidden="true"></span>Neon Concrete Oasis</button>
-        <button type="button" data-parque="azotea" aria-pressed="false" title="Cambiar de skatepark (P)" class="parque-btn"><span class="parque-muestra" style="background:linear-gradient(135deg,#f3f5fa,#e2c08c)" aria-hidden="true"></span>Wireless Skyhood</button>
-        <button type="button" data-parque="subterraneo" aria-pressed="false" title="Cambiar de skatepark (P)" class="parque-btn"><span class="parque-muestra" style="background:linear-gradient(135deg,#7dff5e,#ff9a3c)" aria-hidden="true"></span>Underground Wiredville</button>
-      </div>
-      <div id="spot-opciones" class="flex items-center gap-0.5 bg-white/5 rounded-xl p-0.5">
-        <button type="button" data-mod="obstacle" data-val="ledge" class="mod-btn h-7 px-2 rounded-lg text-[10px] font-bold bg-amber-500 text-slate-950 transition whitespace-nowrap">Cajón</button>
-        <button type="button" data-mod="obstacle" data-val="rail" class="mod-btn h-7 px-2 rounded-lg text-[10px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">Baranda</button>
-        <button type="button" data-mod="obstacle" data-val="down_ledge" class="mod-btn h-7 px-2 rounded-lg text-[10px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">Cajón ↓</button>
-        <button type="button" data-mod="obstacle" data-val="down_rail" class="mod-btn h-7 px-2 rounded-lg text-[10px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">Baranda ↓</button>
-        <button type="button" data-mod="obstacle" data-val="kink_ledge" class="mod-btn h-7 px-2 rounded-lg text-[10px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">Cajón Kink</button>
-        <button type="button" data-mod="obstacle" data-val="kink_rail" class="mod-btn h-7 px-2 rounded-lg text-[10px] font-semibold text-slate-300 hover:text-white transition whitespace-nowrap">Baranda Kink</button>
-      </div>
-    </div>
-  </nav>
+  </header>
 
   <!-- Fundido y nombre del lugar al cambiar de skatepark -->
   <div id="telon" aria-hidden="true"></div>
   <div id="cartel-parque" role="status" aria-live="polite"><p id="cartel-nombre"></p><p id="cartel-lema"></p></div>
 
-  <!-- Toast discreto de notificaciones (sin alert()) -->
-  <div id="toast-msg"
-    class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold shadow-2xl opacity-0 pointer-events-none transition duration-300">
-    Acción completada
-  </div>
+  <!-- Primera visita: qué es esto, por unos segundos -->
+  <div id="bienvenida" role="status"><b>GrindLab</b><span>Trucos de patín en 3D: elige uno o toca Sorpréndeme</span></div>
+
+  <!-- Aviso breve -->
+  <div id="toast-msg" role="status" aria-live="polite"></div>
 
   <!-- ========================================================= -->
   <!-- MODAL: IMPORTAR JSON                                      -->
@@ -260,304 +169,292 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- BOTÓN FLOTANTE PARA COLAPSAR / EXPANDIR EL MENÚ (M)       -->
-  <!-- ========================================================= -->
-  
-
-  <!-- ========================================================= -->
-  <!-- DOCK INFERIOR DE REPRODUCCIÓN Y CÁMARA (SIN OVERLAP)      -->
+  <!-- ABAJO: SORPRÉNDEME, TIEMPO Y LAS CUATRO SECCIONES          -->
   <!-- ========================================================= -->
   <div id="playback-dock">
-    <div class="w-full max-w-[690px] flex flex-col items-end gap-2">
-      <div class="urban-glass rounded-2xl px-3 py-2.5 w-full flex flex-col gap-2 pointer-events-auto">
-        <div id="dock-tiempo" class="flex items-center gap-2.5">
-          <button id="btn-play-pause" title="Reproducir / Pausar (Espacio)" class="h-8 px-3 rounded-lg bg-slate-100 text-slate-950 hover:bg-white text-xs font-bold flex items-center gap-1.5 transition">
-            <svg id="svg-icon-pause" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
-            <svg id="svg-icon-play" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
-            <span id="label-play-pause" class="hidden sm:inline">Pausar</span>
-          </button>
-          <div class="flex-1 min-w-0 relative flex items-center gap-2.5">
-        <div class="relative flex-1 flex items-center">
-          <input id="time-scrubber" type="range" min="0" max="1000" value="600" class="scrubber w-full z-10" aria-label="Línea de tiempo" />
-          <span class="pointer-events-none absolute left-[32%] w-0.5 h-2 bg-white/20 rounded-full"></span>
-          <span class="pointer-events-none absolute left-[44%] w-0.5 h-2 bg-white/20 rounded-full"></span>
-          <span class="pointer-events-none absolute left-[80%] w-0.5 h-2 bg-white/20 rounded-full"></span>
-          <div id="switchup-scrubber-ticks" class="absolute inset-0 hidden z-20 pointer-events-none"></div>
-        </div>
-        <span id="hud-time-pct" class="font-mono-tech text-[10px] text-slate-400 w-8 text-right">60%</span>
+    <div id="fila-sorpresa">
+      <!-- Solo durante el Free ride: quién patina en cada línea -->
+      <div id="free-ride-avatar" role="group" aria-label="Quién patina">
+        <button type="button" data-fr-avatar="mismo" title="Siempre el que tienes puesto" class="fr-avatar-btn">El mío</button>
+        <button type="button" data-fr-avatar="lista" title="Uno de tus personajes guardados en cada línea" class="fr-avatar-btn">Guardados</button>
+        <button type="button" data-fr-avatar="azar" title="Un personaje nuevo en cada línea" class="fr-avatar-btn">Al azar</button>
+        <button type="button" id="btn-fr-guardar" title="Guardar este personaje" class="hidden">Guardar</button>
+        <button type="button" id="btn-ajustar-truco" title="Abrir este truco en Estudio para corregir su pose">Ajustar este truco</button>
       </div>
+      <button type="button" id="btn-free-ride" aria-pressed="false" title="Trucos y combos al azar por todo el parque (F)">
+        <svg class="icono" aria-hidden="true"><use href="#i-dado" /></svg><span id="texto-sorpresa">Sorpréndeme</span>
+      </button>
+    </div>
+    <div id="dock-barra">
+      <div id="dock-tiempo">
+        <button type="button" id="btn-play-pause" title="Reproducir o pausar (Espacio)">
+          <svg id="svg-icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h5v16H5zM14 4h5v16h-5z" /></svg>
+          <svg id="svg-icon-play" class="hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.500 21 12 6 20.500z" /></svg>
+          <span id="label-play-pause" class="sr-only">Pausar</span>
+        </button>
+        <!-- El tramo de color es el truco: antes llega, después sale -->
+        <div id="linea-tiempo">
+          <input id="time-scrubber" type="range" min="0" max="1000" value="600" class="scrubber" aria-label="Momento del truco" />
+          <div id="switchup-scrubber-ticks" class="hidden"></div>
         </div>
-        <!-- Solo durante el Free ride: quién patina en cada línea -->
-        <div id="free-ride-avatar" class="items-center gap-2" role="group" aria-label="Avatar en el Free ride">
-          <span class="text-[11px] font-semibold text-slate-300 shrink-0">Avatar</span>
-          <div class="flex items-center gap-0.5 bg-black/45 p-0.5 rounded-lg border border-white/5">
-            <button type="button" data-fr-avatar="mismo" title="Siempre el que tienes puesto" class="fr-avatar-btn h-7 px-2.5 rounded-md text-[11px] transition">El mío</button>
-            <button type="button" data-fr-avatar="lista" title="Uno de tus avatares guardados en cada línea" class="fr-avatar-btn h-7 px-2.5 rounded-md text-[11px] transition">Mi lista</button>
-            <button type="button" data-fr-avatar="azar" title="Un avatar nuevo al azar en cada línea" class="fr-avatar-btn h-7 px-2.5 rounded-md text-[11px] transition">Al azar</button>
-          </div>
-          <button type="button" id="btn-fr-guardar" title="Guardar este avatar en Mis avatares" class="hidden ml-auto h-8 px-2.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-bold text-amber-300 transition">Guardar</button>
-          <button type="button" id="btn-ajustar-truco" title="Abrir este truco en Estudio para corregir su pose" class="ml-auto h-8 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold transition">Ajustar este truco</button>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div id="dock-view-controls" class="flex flex-wrap items-center gap-2">
-          <div id="control-velocidad" class="flex items-center gap-2 bg-black/45 px-2 h-8 rounded-lg border border-white/5">
-            <input id="sl-velocidad" type="range" min="0.25" max="2" step="0.25" value="1" class="scrubber" aria-label="Velocidad de reproducción" aria-valuetext="1x" title="Velocidad de reproducción" />
-            <button type="button" id="btn-velocidad" title="Volver a 1x" class="w-9 text-right font-mono-tech text-[11px] font-bold text-white">1x</button>
-          </div>
-          <div class="flex items-center gap-0.5 bg-black/45 p-0.5 rounded-lg border border-white/5" role="group" aria-label="Cámara">
-            <svg class="w-3.5 h-3.5 mx-1 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
-            <button type="button" data-cam-mode="follow" title="La cámara sigue al patinador (C). Toca otra vez para recentrar" class="cam-mode-btn h-7 px-2 rounded-md text-[10.5px] transition">Seguir</button>
-            <button type="button" data-cam-mode="fixed" title="La cámara se queda donde está; puedes moverla por el parque (C)" class="cam-mode-btn h-7 px-2 rounded-md text-[10.5px] transition">Fija</button>
-          </div>
-          <button type="button" id="btn-quality" class="h-8 px-2 rounded-lg border text-[10.5px] font-bold transition">HD</button>
-          </div>
-          <div id="dock-tabs" class="flex items-center gap-1 ml-auto">
-            <button type="button" id="btn-free-ride" aria-pressed="false" title="Líneas al azar por todo el parque (F)" class="h-8 px-2 sm:px-2.5 rounded-lg text-[11px] font-bold transition whitespace-nowrap">Free ride</button>
-            <button type="button" id="btn-descanso" aria-pressed="false" title="Sentarse en la banca (B)" class="h-8 px-2 sm:px-2.5 rounded-lg text-[11px] font-bold transition whitespace-nowrap">Descanso</button>
-            <button type="button" id="btn-sheet-avatar" data-sheet="avatar" aria-expanded="false" class="sheet-btn h-8 px-2 sm:px-2.5 rounded-lg text-[11px] font-bold transition whitespace-nowrap">Avatar</button>
-            <button type="button" id="btn-sheet-studio" data-sheet="estudio" aria-expanded="false" class="sheet-btn h-8 px-2 sm:px-2.5 rounded-lg text-[11px] font-bold transition whitespace-nowrap">Estudio</button>
-            <button type="button" id="btn-sheet-switchup" data-sheet="switchup" aria-expanded="false" title="Encadenar trucos en una sola grindeada (U)" class="sheet-btn h-8 px-2 sm:px-2.5 rounded-lg text-[11px] font-bold transition whitespace-nowrap inline-flex items-center gap-1"><span>Switch-Up</span><span id="switchup-btn-dot" class="hidden w-1.5 h-1.5 rounded-full bg-cyan-400"></span></button>
-          </div>
+        <span id="hud-time-pct" class="hidden">60%</span>
+        <div id="control-velocidad">
+          <input id="sl-velocidad" type="range" min="0.25" max="2" step="0.25" value="1" class="scrubber" aria-label="Velocidad" aria-valuetext="1x" title="Velocidad" />
+          <button type="button" id="btn-velocidad" title="Cambiar la velocidad" aria-label="Velocidad 1x">1x</button>
         </div>
       </div>
+      <nav id="dock-tabs" aria-label="Secciones">
+        <button type="button" id="btn-sheet-trucos" data-sheet="trucos" aria-expanded="false" class="sheet-btn"><svg class="icono" aria-hidden="true"><use href="#i-trucos" /></svg><span>Trucos</span><span id="switchup-btn-dot" class="hidden" title="Hay un combo en marcha"></span></button>
+        <button type="button" id="btn-sheet-avatar" data-sheet="avatar" aria-expanded="false" class="sheet-btn" title="Cambia a tu personaje (V)"><svg class="icono" aria-hidden="true"><use href="#i-patinador" /></svg><span>Patinador</span></button>
+        <button type="button" id="btn-sheet-camara" data-sheet="camara" aria-expanded="false" class="sheet-btn"><svg class="icono" aria-hidden="true"><use href="#i-camara" /></svg><span>Cámara</span></button>
+        <button type="button" id="btn-parque" data-sheet="parque" aria-expanded="false" class="sheet-btn"><svg class="icono" aria-hidden="true"><use href="#i-parque" /></svg><span>Parque</span></button>
+        <!-- Solo en /estudio -->
+        <button type="button" id="btn-sheet-studio" data-sheet="estudio" aria-expanded="false" class="sheet-btn" title="Poses, notas, respaldos y exportar (M)"><svg class="icono" aria-hidden="true"><use href="#i-estudio" /></svg><span>Estudio</span></button>
+      </nav>
     </div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- PANEL LATERAL DERECHO (360px EN DESKTOP)                  -->
+  <!-- HOJA: UNA SOLA A LA VEZ (ABAJO EN TELÉFONO, A LA DERECHA EN COMPUTADOR) -->
   <!-- ========================================================= -->
-  <aside id="side-panel"
-    class="fixed z-20 bottom-[114px] left-3 right-3 max-h-[52vh] lg:top-3 lg:bottom-3 lg:left-auto lg:right-3 lg:w-[360px] lg:max-h-[calc(100vh-24px)] urban-glass rounded-2xl flex flex-col overflow-hidden">
-    <div class="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-white/10">
-      <div class="flex items-center gap-2">
-        <span id="sheet-title" class="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-200">Estudio</span>
-        <span id="panel-custom-tag" class="hidden text-[9.5px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">Manual</span>
+  <aside id="side-panel" aria-labelledby="sheet-title">
+    <div id="hoja-cabeza">
+      <h2 id="sheet-title">Trucos</h2>
+      <button type="button" id="btn-volver-elenco" class="hidden" title="Volver al elenco"><svg class="icono" aria-hidden="true"><use href="#i-izq" /></svg><span>Elenco</span></button>
+      <span id="panel-custom-tag" class="hidden">Manual</span>
+      <!-- Trucos: la lista, y como segundo nivel las variaciones y los combos -->
+      <div id="trucos-vistas" class="segmentos hidden" role="group" aria-label="Trucos">
+        <button type="button" data-vista="lista" aria-pressed="true">Lista</button>
+        <button type="button" data-vista="este" aria-pressed="false">Variar</button>
+        <button type="button" id="btn-sheet-switchup" data-sheet="switchup" data-vista="combos" aria-pressed="false" title="Varios trucos sin bajarte (U)">Combos</button>
       </div>
-      <div id="studio-tabs" role="tablist" aria-label="Secciones de Estudio" class="hidden flex-1 grid grid-cols-3 gap-1">
-      <button type="button" role="tab" data-studio-tab="truco" aria-controls="studio-tab-truco" class="studio-tab-btn">Truco</button>
-      <button type="button" role="tab" data-studio-tab="pose" aria-controls="studio-tab-pose" class="studio-tab-btn">Pose</button>
-      <button type="button" role="tab" data-studio-tab="mas" aria-controls="studio-tab-mas" class="studio-tab-btn">Más</button>
+      <div id="studio-tabs" role="tablist" aria-label="Secciones de Estudio" class="segmentos hidden">
+        <button type="button" role="tab" data-studio-tab="truco" aria-controls="studio-tab-truco" class="studio-tab-btn">Truco</button>
+        <button type="button" role="tab" data-studio-tab="pose" aria-controls="studio-tab-pose" class="studio-tab-btn">Pose</button>
+        <button type="button" role="tab" data-studio-tab="mas" aria-controls="studio-tab-mas" class="studio-tab-btn">Más</button>
       </div>
-      <button type="button" id="btn-close-sheet" aria-label="Cerrar" class="h-7 w-7 rounded-lg bg-white/5 hover:bg-white/15 text-slate-300 text-sm">✕</button>
+      <div id="vestidor-acciones" class="hidden">
+        <button type="button" id="btn-avatar-deshacer" class="boton-papel" disabled><svg class="icono" aria-hidden="true"><use href="#i-deshacer" /></svg><span>Deshacer</span></button>
+        <button type="button" id="btn-avatar-guardar" class="boton-papel" aria-expanded="false" aria-controls="form-avatar"><svg class="icono" aria-hidden="true"><use href="#i-guardar" /></svg><span>Guardar</span></button>
+      </div>
+      <button type="button" id="btn-close-sheet" aria-label="Cerrar"><svg class="icono" aria-hidden="true"><use href="#i-cerrar" /></svg></button>
     </div>
 
-    <div id="side-panel-scroll" class="flex-1 min-h-0 overflow-y-auto dark-scroll p-3.5">
+    <div id="side-panel-scroll">
 
-      <!-- ======================================================= -->
-      <!-- PANEL PERSONALIZADOR DE AVATAR (100% PROCEDURAL)        -->
-      <!-- ======================================================= -->
-      <div id="panel-avatar-content" class="hidden space-y-3">
-        <!-- Selector Masculino / Femenino + Acciones rápidas -->
-        <div class="bg-black/35 border border-white/5 rounded-xl p-2.5 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-[9.5px] font-bold uppercase tracking-wider text-slate-400">Modelo Base</span>
-            <div class="flex items-center gap-1">
-              <button type="button" id="btn-avatar-face" title="Acercar cámara a la cara"
-                class="h-6 px-2 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[9.5px] font-semibold text-slate-300 transition">Rostro</button>
-              <button type="button" id="btn-avatar-random" title="Generar estilo aleatorio"
-                class="h-6 px-2 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[9.5px] font-semibold text-amber-300 transition">Aleatorio</button>
-              <button type="button" id="btn-avatar-reset" title="Restablecer estilo base"
-                class="h-6 px-2 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[9.5px] font-semibold text-slate-300 transition">Base</button>
+      <!-- TRUCOS -->
+      <div id="panel-trucos-content" class="hidden">
+        <div id="trucos-lista">
+          <div id="trucos-buscar">
+            <label class="buscador"><svg class="icono" aria-hidden="true"><use href="#i-lupa" /></svg><input id="buscar-truco" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Busca un truco" aria-label="Busca un truco" /></label>
+            <div id="filtros-truco" class="tira" role="group" aria-label="Filtrar trucos"></div>
+          </div>
+          <div id="lista-trucos"></div>
+          <p id="sin-trucos" class="vacio hidden">No hay trucos con ese nombre.</p>
+        </div>
+        <div id="trucos-este" class="hidden">
+          <!-- Ficha del truco en pantalla -->
+          <div id="ficha-truco">
+            <p id="trick-note"></p>
+            <p id="trick-description" class="hidden"></p>
+            <button type="button" id="btn-toggle-hud-info" aria-expanded="true" aria-controls="hud-details-body"><span>Qué toca cada patín</span><svg id="hud-info-chevron" class="icono" aria-hidden="true"><use href="#i-abajo" /></svg></button>
+            <div id="hud-details-body">
+              <p id="nota-tecnica" class="hidden"></p>
+              <div id="hud-telemetry">
+                <div><b>Izquierdo</b><span><i id="hud-dot-left"></i><span id="hud-support-left">Soul</span></span><small id="hud-angle-left">Plano</small></div>
+                <div><b>Derecho</b><span><i id="hud-dot-right"></i><span id="hud-support-right">H-Block</span></span><small id="hud-angle-right">Plano</small></div>
+              </div>
+              <div id="hud-etiquetas">
+                <span id="hud-family-badge">Soul</span>
+                <span id="hud-mod-badge" class="hidden">Topside</span>
+                <span id="hud-side-badge">Cajón</span>
+                <span id="hud-entry-badge">De frente</span>
+                <span id="hud-exit-badge" class="hidden">180°</span>
+                <span id="hud-calib-badge">Calibrado</span>
+              </div>
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-1 bg-white/5 rounded-lg p-0.5">
-            <button type="button" data-avatar-prop="gender" data-avatar-val="male" class="avatar-opt-btn h-8 rounded-md text-[11px] font-bold bg-amber-500 text-slate-950 transition">Masculino</button>
-            <button type="button" data-avatar-prop="gender" data-avatar-val="female" class="avatar-opt-btn h-8 rounded-md text-[11px] font-semibold text-slate-400 hover:text-white transition">Femenino</button>
-          </div>
-        </div>
-
-        <!-- Avatares guardados con nombre -->
-        <div class="bg-black/35 border border-white/5 rounded-xl p-2.5 space-y-2">
-          <span class="block text-[9.5px] font-bold uppercase tracking-wider text-slate-400">Mis avatares</span>
-          <div id="lista-avatares" class="space-y-1 max-h-44 overflow-y-auto dark-scroll"></div>
-          <p id="sin-avatares" class="text-[11px] text-slate-400">Arma uno que te guste, ponle nombre y guárdalo aquí.</p>
-          <button type="button" id="btn-actualizar-avatar" class="hidden w-full h-8 px-2 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-semibold text-amber-300 truncate transition"></button>
-          <form id="form-avatar" class="flex items-center gap-1.5">
-            <input id="nombre-avatar" type="text" maxlength="24" autocomplete="off" aria-label="Nombre del avatar" class="flex-1 min-w-0 h-8 rounded-lg bg-white/5 border border-white/10 px-2.5 text-[11px] text-white placeholder:text-slate-500 outline-none focus:border-amber-400" />
-            <button type="submit" class="h-8 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold transition">Guardar</button>
-          </form>
-        </div>
-
-        <div id="avatar-tabs" role="tablist" aria-label="Secciones de Avatar" class="grid grid-cols-5 gap-1 bg-black/35 border border-white/5 rounded-xl p-1">
-          <button type="button" role="tab" data-avatar-tab="cuerpo" aria-controls="avatar-tab-cuerpo" class="avatar-tab-btn">Cuerpo</button>
-          <button type="button" role="tab" data-avatar-tab="cara" aria-controls="avatar-tab-cara" class="avatar-tab-btn">Cara</button>
-          <button type="button" role="tab" data-avatar-tab="pelo" aria-controls="avatar-tab-pelo" class="avatar-tab-btn">Pelo</button>
-          <button type="button" role="tab" data-avatar-tab="ropa" aria-controls="avatar-tab-ropa" class="avatar-tab-btn">Ropa</button>
-          <button type="button" role="tab" data-avatar-tab="patines" aria-controls="avatar-tab-patines" class="avatar-tab-btn">Patines</button>
-        </div>
-        <div id="avatar-tab-cuerpo" class="space-y-2.5"></div>
-        <div id="avatar-tab-cara" class="hidden space-y-2.5"></div>
-        <div id="avatar-tab-pelo" class="hidden space-y-2.5"></div>
-        <div id="avatar-tab-ropa" class="hidden space-y-2.5">
-          <button type="button" id="btn-avatar-hood" class="h-5 px-2 rounded-md bg-amber-500/20 border border-amber-500/35 text-[9px] font-mono-tech text-amber-300 transition">Capucha: ON</button>
-        </div>
-        <div id="avatar-tab-patines" class="hidden">
-        <!-- Personalizador de colores de patines (6 partes) -->
-        <details id="avatar-skates-section" class="calib-accordion bg-black/35 border border-white/5 rounded-xl p-2.5" open>
-          <summary class="flex items-center justify-between gap-2">
-            <span class="text-[9.5px] font-bold uppercase tracking-wider text-slate-300">Patines</span>
-            <div class="flex items-center gap-1">
-              <button type="button" id="btn-skate-focus" title="Acercar cámara a los patines"
-                class="h-5 px-1.5 rounded-md bg-white/5 hover:bg-white/15 border border-white/10 text-[9px] font-semibold text-slate-300 transition">Pies</button>
-              <button type="button" id="btn-skate-random" title="Colores aleatorios para patines"
-                class="h-5 px-1.5 rounded-md bg-white/5 hover:bg-white/15 border border-white/10 text-[9px] font-semibold text-amber-300 transition">Aleatorio</button>
-              <button type="button" id="btn-skate-reset" title="Restablecer colores base de patines"
-                class="h-5 px-1.5 rounded-md bg-white/5 hover:bg-white/15 border border-white/10 text-[9px] font-semibold text-slate-300 transition">Base</button>
-              <svg class="acc-chevron w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-            </div>
-          </summary>
-          <div id="skate-color-controls" class="space-y-2 mt-2.5 pt-2 border-t border-white/10"></div>
-        </details>
-
+          <div id="lugar-variaciones"></div>
         </div>
       </div>
 
+      <!-- PATINADOR: el vestidor -->
+      <div id="panel-avatar-content" class="hidden">
+        <form id="form-avatar" class="hidden">
+          <label for="nombre-avatar">Nombre de tu personaje</label>
+          <div>
+            <input id="nombre-avatar" type="text" maxlength="24" autocomplete="off" enterkeyhint="done" />
+            <button type="submit" class="boton-spray">Guardar</button>
+          </div>
+          <button type="button" id="btn-actualizar-avatar" class="boton-papel hidden"></button>
+        </form>
+        <!-- Primero solo el elenco; las partes aparecen al pedir "Cambiar a mi gusto" -->
+        <section id="vista-elenco" aria-labelledby="titulo-elenco">
+          <h3 id="titulo-elenco" class="sr-only">Elenco: elige un personaje</h3>
+          <div id="lista-elenco" class="tira fichas dos-filas"></div>
+          <div id="lista-avatares" class="hidden"></div>
+          <div id="elenco-acciones">
+            <button type="button" id="btn-a-mi-gusto" class="boton-spray"><svg class="icono" aria-hidden="true"><use href="#i-lapiz" /></svg><span>Cambiar a mi gusto</span></button>
+            <button type="button" id="btn-avatar-random" class="boton-papel"><svg class="icono" aria-hidden="true"><use href="#i-dado" /></svg><span>Al azar</span></button>
+            <button type="button" id="btn-avatar-reset" class="enlace">Volver al básico</button>
+          </div>
+        </section>
+        <div id="vista-partes" class="hidden">
+        <div id="avatar-tabs" role="tablist" aria-label="Partes del personaje" class="tira">
+          <button type="button" role="tab" id="avatar-tab-cara" data-avatar-tab="cara" aria-controls="avatar-caracteristica" class="avatar-tab-btn">Cara</button>
+          <button type="button" role="tab" id="avatar-tab-pelo" data-avatar-tab="pelo" aria-controls="avatar-caracteristica" class="avatar-tab-btn">Pelo</button>
+          <button type="button" role="tab" id="avatar-tab-ropa" data-avatar-tab="ropa" aria-controls="avatar-caracteristica" class="avatar-tab-btn">Ropa</button>
+          <button type="button" role="tab" id="avatar-tab-patines" data-avatar-tab="patines" aria-controls="avatar-caracteristica" class="avatar-tab-btn">Patines</button>
+          <button type="button" role="tab" id="avatar-tab-cuerpo" data-avatar-tab="cuerpo" aria-controls="avatar-caracteristica" class="avatar-tab-btn">Cuerpo</button>
+          <button type="button" role="tab" id="avatar-tab-cyber" data-avatar-tab="cyber" aria-controls="avatar-caracteristica" class="avatar-tab-btn">Cyber</button>
+        </div>
+        <div id="avatar-caracteristica" role="tabpanel">
+          <div id="avatar-partes" class="tira" role="group" aria-label="Qué cambiar"></div>
+          <p id="avatar-tapado" class="hidden" role="status"><span></span><button type="button">Quitar</button></p>
+          <div id="avatar-carrusel" class="tira fichas" role="group"></div>
+          <div id="avatar-extra">
+            <button type="button" id="btn-avatar-hood" class="boton-papel hidden" aria-pressed="false">Capucha</button>
+            <label id="color-libre" class="boton-papel hidden"><input type="color" aria-label="Otro color" /><span>Otro color</span></label>
+            <button type="button" id="btn-skate-random" class="boton-papel hidden">Colores al azar</button>
+            <button type="button" id="btn-skate-reset" class="boton-papel hidden">Colores de fábrica</button>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <!-- CÁMARA -->
+      <div id="panel-camara-content" class="hidden">
+        <div id="tomas-camara" role="group" aria-label="Desde dónde mirar"></div>
+        <p class="ayuda">Arrastra la escena para girar. Pellizca o usa la rueda para acercarte.</p>
+      </div>
+
+      <!-- PARQUE -->
+      <div id="panel-parque-content" class="hidden">
+        <h3>Lugar</h3>
+        <div id="parque-opciones" role="group" aria-label="Lugar">
+          <button type="button" data-parque="neon" aria-pressed="true" class="parque-btn"></button>
+          <button type="button" data-parque="azotea" aria-pressed="false" class="parque-btn"></button>
+          <button type="button" data-parque="subterraneo" aria-pressed="false" class="parque-btn"></button>
+        </div>
+        <h3>Dónde grindear <span id="spot-actual" class="sr-only">Cajón</span></h3>
+        <div id="spot-opciones" role="group" aria-label="Obstáculo">
+          <button type="button" data-mod="obstacle" data-val="ledge" class="mod-btn"></button>
+          <button type="button" data-mod="obstacle" data-val="down_ledge" class="mod-btn"></button>
+          <button type="button" data-mod="obstacle" data-val="kink_ledge" class="mod-btn"></button>
+          <button type="button" data-mod="obstacle" data-val="rail" class="mod-btn"></button>
+          <button type="button" data-mod="obstacle" data-val="down_rail" class="mod-btn"></button>
+          <button type="button" data-mod="obstacle" data-val="kink_rail" class="mod-btn"></button>
+        </div>
+        <h3>Luces</h3>
+        <div id="opciones-luces" role="group" aria-label="Luces"></div>
+        <button type="button" id="btn-lluvia" role="switch" aria-checked="true" class="fila-interruptor"><span>Lluvia</span><span class="interruptor" aria-hidden="true"></span></button>
+        <button type="button" id="btn-descanso" role="switch" aria-checked="false" class="fila-interruptor" title="Sentarse en la banca (B)"><span>Descansar en la banca</span><span class="interruptor" aria-hidden="true"></span></button>
+      </div>
+
+      <!-- AJUSTES Y AYUDA -->
+      <div id="panel-ajustes-content" class="hidden">
+        <div id="fila-calidad"><button type="button" id="btn-quality"><span>Gráficos en alta</span><span class="interruptor" aria-hidden="true"></span></button><p class="ayuda">Si se ve a tirones, apágalo.</p></div>
+        <h3>Palabras del patín</h3>
+        <dl id="glosario"></dl>
+        <div id="atajos"><h3>Teclado</h3><dl></dl></div>
+      </div>
+
       <!-- ======================================================= -->
-      <!-- PANEL MODO SWITCH-UP (CADENA EN UNA SOLA GRINDEADA)     -->
+      <!-- COMBOS: VARIOS TRUCOS EN UNA SOLA GRINDEADA (SWITCH-UP) -->
       <!-- ======================================================= -->
-      <div id="panel-switchup-content" class="hidden space-y-3">
-        <!-- Estado y acciones principales -->
-        <div class="bg-black/35 border border-white/5 rounded-xl p-2.5 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <div class="min-w-0 flex items-center gap-2">
-              <span class="text-[9.5px] font-bold uppercase tracking-wider text-slate-300">Secuencia</span>
-              <span id="switchup-count-badge" class="text-[9px] font-mono-tech px-1.5 py-0.5 rounded bg-white/10 text-slate-300">0 trucos</span>
-            </div>
-            <button type="button" id="btn-switchup-toggle" title="Activar o desactivar la reproducción en Switch-Up"
-              class="h-6 px-2 rounded-md bg-white/5 border border-white/10 text-[9.5px] font-bold text-slate-400 hover:text-white transition">
-              Inactivo
-            </button>
+      <div id="panel-switchup-content" class="hidden">
+        <section aria-labelledby="titulo-combos">
+          <h3 id="titulo-combos">Combos listos</h3>
+          <div id="combos-listos"></div>
+        </section>
+        <section aria-labelledby="titulo-armar">
+          <div class="titulo-fila">
+            <h3 id="titulo-armar">Arma el tuyo</h3>
+            <span id="switchup-count-badge">0 trucos</span>
+            <button type="button" id="btn-switchup-toggle" class="enlace hidden" title="Volver al truco suelto">Parar</button>
           </div>
-
-          <div class="grid grid-cols-3 gap-1">
-            <button type="button" id="btn-switchup-play" title="Reproducir secuencia desde la entrada"
-              class="h-7 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[10px] font-bold inline-flex items-center justify-center gap-1 transition">
-              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
-              <span>Ver</span>
-            </button>
-            <button type="button" id="btn-switchup-add-current" title="Agregar el truco actual de Estudio"
-              class="h-7 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] font-semibold text-slate-200 transition">
-              + Actual
-            </button>
-            <button type="button" id="btn-switchup-clear" title="Vaciar secuencia Switch-Up"
-              class="h-7 rounded-lg bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-500/40 text-[10px] font-semibold text-slate-300 hover:text-rose-200 transition">
-              Limpiar
-            </button>
+          <div id="switchup-queue-list"></div>
+          <button type="button" id="btn-su-reset-cuts" onclick="window.__grindlabResetSuCuts && window.__grindlabResetSuCuts()" title="Vuelve a repartir los cambios en la línea de tiempo" class="enlace hidden">Ordenar las marcas de la línea de tiempo</button>
+          <div id="su-acciones">
+            <button type="button" id="btn-switchup-play" class="boton-spray" title="Ver el combo desde el principio">Ver combo</button>
+            <button type="button" id="btn-switchup-add-current" class="boton-papel" title="Agrega el truco que se está viendo">Sumar el de ahora</button>
+            <button type="button" id="btn-switchup-clear" class="boton-papel" title="Vaciar el combo">Vaciar</button>
           </div>
-
-          <div class="space-y-1 pt-1 border-t border-white/5">
-            <div class="text-[9px] font-bold uppercase tracking-wider text-slate-500 px-0.5">Transición entre trucos</div>
-            <div class="grid grid-cols-2 gap-1 bg-white/5 rounded-lg p-0.5">
-              <button type="button" data-su-style="pop" class="su-style-btn h-6 rounded-md text-[10px] font-bold bg-amber-500 text-slate-950 transition">Salto (Pop)</button>
-              <button type="button" data-su-style="smooth" class="su-style-btn h-6 rounded-md text-[10px] font-semibold text-slate-400 hover:text-white transition">Directo</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Giro de entrada y salida (Switch-Up) -->
-        <div class="bg-black/35 border border-white/5 rounded-xl p-2.5 space-y-2">
-          <!-- Entrada -->
-          <div class="space-y-1">
-            <div class="flex items-center justify-between gap-2 px-0.5">
-              <span class="text-[9.5px] font-bold uppercase tracking-wider text-slate-300">Giro de entrada</span>
-              <span id="su-first-trick-hint" class="text-[8.5px] font-mono-tech text-slate-500 truncate max-w-[140px]">—</span>
-            </div>
-            <div class="grid grid-cols-2 gap-0.5 bg-white/5 rounded-lg p-0.5">
-              <button type="button" data-su-start="regular" class="su-start-btn h-6 rounded-md text-[10px] font-bold bg-white/15 text-white transition">De Frente</button>
-              <button type="button" data-su-start="fakie" class="su-start-btn h-6 rounded-md text-[10px] font-semibold text-slate-400 hover:text-white transition">Fakie</button>
-            </div>
-            <div class="grid grid-cols-3 gap-0.5 bg-white/5 rounded-lg p-0.5">
-              <button type="button" data-su-entry="direct" class="su-entry-btn h-6 rounded-md text-[10px] font-bold bg-white/15 text-white transition">Directo</button>
-              <button type="button" data-su-entry="alleyoop" class="su-entry-btn h-6 rounded-md text-[10px] font-semibold text-slate-400 hover:text-white transition">Alley-Oop</button>
-              <button type="button" data-su-entry="truespin" class="su-entry-btn h-6 rounded-md text-[10px] font-semibold text-slate-400 hover:text-white transition">Truespin</button>
-            </div>
-            <div id="su-entry-spin-row" class="hidden space-y-1 pt-0.5">
-              <div class="flex items-center justify-between text-[8.5px] font-bold uppercase tracking-wider text-slate-500 px-0.5">
-                <span>Ángulo de entrada</span>
-                <span id="su-entry-spin-hint" class="font-mono-tech text-amber-300/80">Hacia spot</span>
-              </div>
-              <div id="su-entry-spin-buttons" class="grid grid-cols-4 gap-0.5 bg-white/5 rounded-lg p-0.5"></div>
-            </div>
-          </div>
-
-          <!-- Salida -->
-          <div class="space-y-1 pt-2 border-t border-white/5">
-            <div class="flex items-center justify-between gap-2 px-0.5">
-              <div class="min-w-0 flex items-center gap-1.5">
-                <span class="text-[9.5px] font-bold uppercase tracking-wider text-slate-300">Giro de salida</span>
-                <span id="su-last-trick-hint" class="text-[8.5px] font-mono-tech text-slate-500 truncate max-w-[92px]">—</span>
-              </div>
-              <button type="button" id="btn-su-exit-dir" title="Cambiar sentido del giro de salida en Switch-Up"
-                class="h-4 px-1.5 rounded bg-white/5 hover:bg-white/15 text-[9px] font-mono-tech text-slate-300 shrink-0 transition">
-                Sentido ↻
-              </button>
-            </div>
-            <div id="su-exit-spin-buttons" class="grid grid-cols-4 gap-0.5 bg-white/5 rounded-lg p-0.5"></div>
-          </div>
-        </div>
-
-        <!-- Cola de trucos encadenados -->
-        <div class="bg-[#111520] border border-white/10 rounded-xl p-2.5 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[9.5px] font-bold uppercase tracking-wider text-slate-300">Orden en el grind</span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" id="btn-su-reset-cuts" onclick="window.__grindlabResetSuCuts && window.__grindlabResetSuCuts()" title="Restablecer posiciones de las marcas en la línea" class="hidden h-4 px-1.5 rounded bg-white/5 hover:bg-white/15 text-[8.5px] font-mono-tech text-amber-300 transition">Marcas base</button>
-              <span class="text-[8.5px] font-mono-tech text-slate-500">Giro entre trucos · ↑↓</span>
-            </div>
-          </div>
-          <div id="switchup-queue-list" class="max-h-72 overflow-y-auto dark-scroll space-y-1 pr-0.5"></div>
-        </div>
-
-        <!-- Spot y Lado rápidos sin salir de Switch-Up -->
-        <details class="calib-accordion bg-black/35 border border-white/5 rounded-xl px-2.5 py-2">
-          <summary class="flex items-center justify-between text-[9.5px] font-bold uppercase tracking-wider text-slate-300">
-            <span>Spot y Lado</span>
-            <svg class="acc-chevron w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-          </summary>
-          <div class="space-y-1.5 mt-2 pt-2 border-t border-white/10">
-            <div class="grid grid-cols-2 gap-0.5 bg-white/5 rounded-lg p-0.5">
-              <button type="button" data-mod="obstacle" data-val="ledge" class="mod-btn h-7 rounded-md text-[10px] font-bold bg-white/15 text-white transition">Cajón</button>
-              <button type="button" data-mod="obstacle" data-val="rail" class="mod-btn h-7 rounded-md text-[10px] font-semibold text-slate-400 hover:text-white transition">Baranda</button>
-              <button type="button" data-mod="obstacle" data-val="down_ledge" class="mod-btn h-7 rounded-md text-[10px] font-semibold text-slate-400 hover:text-white transition">Cajón Bajada ↓</button>
-              <button type="button" data-mod="obstacle" data-val="down_rail" class="mod-btn h-7 rounded-md text-[10px] font-semibold text-slate-400 hover:text-white transition">Baranda Bajada ↓</button>
-              <button type="button" data-mod="obstacle" data-val="kink_ledge" class="mod-btn h-7 rounded-md text-[10px] font-semibold text-slate-400 hover:text-white transition">Cajón Kink ↘</button>
-              <button type="button" data-mod="obstacle" data-val="kink_rail" class="mod-btn h-7 rounded-md text-[10px] font-semibold text-slate-400 hover:text-white transition">Baranda Kink ↘</button>
-            </div>
-            <div class="flex items-center gap-0.5 bg-white/5 rounded-lg p-0.5">
-              <button type="button" data-mod="ledge" data-val="left" class="mod-btn flex-1 h-7 rounded-md text-[10px] font-bold bg-white/15 text-white transition">Izq</button>
-              <button type="button" data-mod="ledge" data-val="right" class="mod-btn flex-1 h-7 rounded-md text-[10px] font-semibold text-slate-400 hover:text-white transition">Der</button>
-            </div>
-          </div>
-        </details>
-
-        <!-- Selector para ir agregando trucos existentes -->
-        <div class="bg-[#0b0e15] border border-white/15 rounded-xl p-2 space-y-2">
-          <div class="flex items-center justify-between px-0.5">
-            <span class="text-[9.5px] font-bold uppercase tracking-wider text-slate-300">Agregar truco</span>
-            <span class="text-[8.5px] font-mono-tech text-slate-500">Toca para encadenar</span>
-          </div>
+        </section>
+        <section aria-labelledby="titulo-sumar">
+          <h3 id="titulo-sumar">Toca un truco para sumarlo</h3>
           <div id="switchup-cat-grid" class="grid grid-cols-3 gap-1 text-[10px] font-semibold"></div>
-            <div class="cat-hint flex items-center justify-between gap-2 text-[10px] text-slate-500">
-              <span class="cat-hint-text"></span>
-              <button type="button" id="btn-su-reset-categories" title="Restablecer nombres y posiciones de las categorías" class="hidden shrink-0 h-6 px-1.5 rounded-md bg-white/5 hover:bg-white/10 border border-white/10 font-semibold text-amber-300 transition">Cat. base</button>
-            </div>
-          <div id="switchup-groove-filter-row" class="hidden grid grid-cols-3 gap-1 text-[9.5px] font-semibold bg-white/[0.03] p-0.5 rounded-lg border border-white/5">
-            <button type="button" data-su-groove-filter="all" class="su-groove-filter-btn h-5 rounded-md bg-amber-500/20 text-amber-300 transition">Todos</button>
-            <button type="button" data-su-groove-filter="fs" class="su-groove-filter-btn h-5 rounded-md text-slate-400 hover:text-white transition">FS</button>
-            <button type="button" data-su-groove-filter="bs" class="su-groove-filter-btn h-5 rounded-md text-slate-400 hover:text-white transition">BS</button>
+          <div class="cat-hint">
+            <span class="cat-hint-text"></span>
+            <button type="button" id="btn-su-reset-categories" title="Restablecer nombres y posiciones de las categorías" class="enlace hidden">Categorías de fábrica</button>
           </div>
-          <div id="switchup-picker-list" class="max-h-64 overflow-y-auto dark-scroll space-y-1 pr-0.5"></div>
-        </div>
+          <div id="switchup-groove-filter-row" class="segmentos hidden">
+            <button type="button" data-su-groove-filter="all" class="su-groove-filter-btn">Todos</button>
+            <button type="button" data-su-groove-filter="fs" class="su-groove-filter-btn">Frontside</button>
+            <button type="button" data-su-groove-filter="bs" class="su-groove-filter-btn">Backside</button>
+          </div>
+          <div id="switchup-picker-list"></div>
+        </section>
+        <!-- Lo que casi nunca se cambia, junto y plegado -->
+        <details class="calib-accordion">
+          <summary><span>Entrada, salida y obstáculo</span><svg class="icono acc-chevron" aria-hidden="true"><use href="#i-abajo" /></svg></summary>
+          <div class="opcion">
+            <h3>Cómo cambia de truco</h3>
+            <div class="segmentos">
+              <button type="button" data-su-style="pop" class="su-style-btn">Con salto</button>
+              <button type="button" data-su-style="smooth" class="su-style-btn">Deslizando</button>
+            </div>
+          </div>
+          <div class="opcion">
+            <h3>Cómo llega <span id="su-first-trick-hint"></span></h3>
+            <div class="segmentos">
+              <button type="button" data-su-start="regular" class="su-start-btn">De frente</button>
+              <button type="button" data-su-start="fakie" class="su-start-btn">Fakie</button>
+            </div>
+          </div>
+          <div class="opcion">
+            <h3>Giro al entrar</h3>
+            <div class="segmentos">
+              <button type="button" data-su-entry="direct" class="su-entry-btn">Sin giro</button>
+              <button type="button" data-su-entry="alleyoop" class="su-entry-btn">Alley-Oop</button>
+              <button type="button" data-su-entry="truespin" class="su-entry-btn">Truespin</button>
+            </div>
+            <div id="su-entry-spin-row" class="hidden">
+              <p id="su-entry-spin-hint" class="ayuda">Gira hacia el obstáculo</p>
+              <div id="su-entry-spin-buttons" class="segmentos"></div>
+            </div>
+          </div>
+          <div class="opcion">
+            <h3>Giro al salir <span id="su-last-trick-hint"></span> <button type="button" id="btn-su-exit-dir" class="enlace" title="Cambia hacia dónde gira al salir">Hacia la derecha</button></h3>
+            <div id="su-exit-spin-buttons" class="segmentos"></div>
+          </div>
+          <div class="opcion">
+            <h3>Obstáculo</h3>
+            <div class="segmentos de-dos">
+              <button type="button" data-mod="obstacle" data-val="ledge" class="mod-btn">Cajón</button>
+              <button type="button" data-mod="obstacle" data-val="rail" class="mod-btn">Baranda</button>
+              <button type="button" data-mod="obstacle" data-val="down_ledge" class="mod-btn">Cajón en bajada</button>
+              <button type="button" data-mod="obstacle" data-val="down_rail" class="mod-btn">Baranda en bajada</button>
+              <button type="button" data-mod="obstacle" data-val="kink_ledge" class="mod-btn">Cajón con quiebre</button>
+              <button type="button" data-mod="obstacle" data-val="kink_rail" class="mod-btn">Baranda con quiebre</button>
+            </div>
+          </div>
+          <div class="opcion">
+            <h3>Lado del obstáculo</h3>
+            <div class="segmentos">
+              <button type="button" data-mod="ledge" data-val="left" class="mod-btn">Izquierdo</button>
+              <button type="button" data-mod="ledge" data-val="right" class="mod-btn">Derecho</button>
+            </div>
+          </div>
+        </details>
       </div>
 
-      <div id="panel-studio-content" class="space-y-3">
+      <!-- ESTUDIO: EDITAR TRUCOS Y POSES (solo en /estudio) -->
+      <div id="panel-studio-content" class="hidden space-y-3">
       <!-- Selector de truco: común a las pestañas Truco y Pose -->
       <div id="panel-trick-selector" class="space-y-1.5">
         <div class="relative space-y-1.5">
           <div class="flex items-center gap-1.5">
-            <button id="btn-step-prev" title="Truco anterior" class="h-10 w-9 shrink-0 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-300 transition">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-            </button>
             <button id="btn-open-trick-picker" type="button"
               class="flex-1 h-10 px-3 rounded-xl bg-[#121722] hover:bg-[#171d2b] border border-white/10 flex items-center justify-between gap-2 text-left transition min-w-0">
               <div class="min-w-0 flex items-center gap-2">
@@ -565,9 +462,6 @@
                 <span id="picker-trigger-saved" class="hidden w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" title="Pose base guardada"></span>
               </div>
               <svg id="picker-chevron" class="w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-            </button>
-            <button id="btn-step-next" title="Siguiente truco" class="h-10 w-9 shrink-0 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-300 transition">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
             </button>
           </div>
           <div id="trick-picker-popover" class="hidden rounded-xl bg-[#0b0e15] border border-white/15 p-2 space-y-2 shadow-2xl">
@@ -577,14 +471,14 @@
             </div>
             <div id="groove-stance-filter-row" class="hidden grid grid-cols-3 gap-1 text-[9.5px] font-semibold bg-white/[0.03] p-0.5 rounded-lg border border-white/5">
               <button type="button" data-groove-filter="all" class="groove-filter-btn h-5 rounded-md bg-amber-500/20 text-amber-300 transition">Todos</button>
-              <button type="button" data-groove-filter="fs" class="groove-filter-btn h-5 rounded-md text-slate-400 hover:text-white transition">FS</button>
-              <button type="button" data-groove-filter="bs" class="groove-filter-btn h-5 rounded-md text-slate-400 hover:text-white transition">BS</button>
+              <button type="button" data-groove-filter="fs" class="groove-filter-btn h-5 rounded-md text-slate-400 hover:text-white transition">Frontside</button>
+              <button type="button" data-groove-filter="bs" class="groove-filter-btn h-5 rounded-md text-slate-400 hover:text-white transition">Backside</button>
             </div>
             <div id="trick-picker-list" class="max-h-72 overflow-y-auto dark-scroll space-y-1 pr-0.5"></div>
             <div id="trick-picker-footer" class="hidden pt-1.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-1.5 text-[9.5px]">
               <span class="text-slate-500 truncate">Trucos: arrastra o ↑↓</span>
               <div class="flex items-center gap-1 shrink-0 ml-auto">
-                <button type="button" id="btn-reset-categories" title="Restablecer nombres y posiciones de las categorías" class="hidden h-6 px-1.5 rounded-md bg-white/5 hover:bg-white/10 border border-white/10 font-semibold text-amber-300 transition">Cat. base</button>
+                <button type="button" id="btn-reset-categories" title="Restablecer nombres y posiciones de las categorías" class="hidden h-6 px-1.5 rounded-md bg-white/5 hover:bg-white/10 border border-white/10 font-semibold text-amber-300 transition">Categorías de fábrica</button>
                 <button type="button" id="btn-reset-trick-order" class="hidden h-6 px-1.5 rounded-md bg-white/5 hover:bg-white/10 border border-white/10 font-semibold text-slate-300 transition">Orden base</button>
                 <button type="button" id="btn-restore-hidden-tricks" class="hidden h-6 px-1.5 rounded-md bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 font-semibold text-amber-300 transition">Restaurar (0)</button>
               </div>
@@ -593,69 +487,64 @@
         </div>
       </div>
 
-      <!-- PESTAÑA TRUCO: cómo entra, cómo se agarra y cómo sale -->
-      <div id="studio-tab-truco" class="space-y-2.5">
-        <div class="space-y-2.5 bg-black/35 border border-white/5 rounded-xl p-2.5">
-          <div id="studio-obstacle"><div class="space-y-1">
-              <div class="text-[9px] font-bold uppercase tracking-wider text-slate-500 px-0.5">Obstáculo</div>
-              <div class="grid grid-cols-2 gap-0.5 bg-white/5 rounded-lg p-0.5">
-                <button type="button" data-mod="obstacle" data-val="ledge" class="mod-btn h-7 rounded-md text-[10px] font-bold bg-white/15 text-white transition">Cajón</button>
-                <button type="button" data-mod="obstacle" data-val="rail" class="mod-btn h-7 rounded-md text-[10px] font-semibold text-slate-400 hover:text-white transition">Baranda</button>
-                <button type="button" data-mod="obstacle" data-val="down_ledge" class="mod-btn h-7 rounded-md text-[10px] font-semibold text-slate-400 hover:text-white transition">Cajón Bajada ↓</button>
-                <button type="button" data-mod="obstacle" data-val="down_rail" class="mod-btn h-7 rounded-md text-[10px] font-semibold text-slate-400 hover:text-white transition">Baranda Bajada ↓</button>
-                <button type="button" data-mod="obstacle" data-val="kink_ledge" class="mod-btn h-7 rounded-md text-[10px] font-semibold text-slate-400 hover:text-white transition">Cajón Kink ↘</button>
-                <button type="button" data-mod="obstacle" data-val="kink_rail" class="mod-btn h-7 rounded-md text-[10px] font-semibold text-slate-400 hover:text-white transition">Baranda Kink ↘</button>
-              </div>
-            </div></div>
-          <div class="space-y-1">
-              <div class="text-[9px] font-bold uppercase tracking-wider text-slate-500 px-0.5">Lado</div>
-              <div class="flex items-center gap-0.5 bg-white/5 rounded-lg p-0.5">
-                <button type="button" data-mod="ledge" data-val="left" class="mod-btn flex-1 h-7 rounded-md text-[10px] font-bold bg-white/15 text-white transition">Izq</button>
-                <button type="button" data-mod="ledge" data-val="right" class="mod-btn flex-1 h-7 rounded-md text-[10px] font-semibold text-slate-400 hover:text-white transition">Der</button>
-              </div>
-            </div>
-          <div id="posture-row" class="space-y-1">
-            <div class="text-[9px] font-bold uppercase tracking-wider text-slate-500 px-0.5">Postura</div>
-            <div id="posture-soul-group" class="grid grid-cols-3 gap-0.5 bg-white/5 rounded-lg p-0.5">
-              <button type="button" data-mod="variation" data-val="normal" class="mod-btn h-7 rounded-md text-[10px] font-bold bg-amber-500 text-slate-950 transition">Regular</button>
-              <button type="button" data-mod="variation" data-val="topside" class="mod-btn h-7 rounded-md text-[10px] font-semibold text-slate-400 hover:text-white transition">Topside</button>
-              <button type="button" data-mod="variation" data-val="negative" class="mod-btn h-7 rounded-md text-[10px] font-semibold text-slate-400 hover:text-white transition">Negative</button>
-            </div>
-            <div id="posture-groove-group" class="hidden grid grid-cols-2 gap-0.5 bg-white/5 rounded-lg p-0.5">
-              <button type="button" data-mod="grooveStance" data-val="fs" class="mod-btn h-7 rounded-md text-[10px] font-bold bg-amber-500 text-slate-950 transition">Frontside</button>
-              <button type="button" data-mod="grooveStance" data-val="bs" class="mod-btn h-7 rounded-md text-[10px] font-semibold text-slate-400 hover:text-white transition">Backside</button>
+      <!-- PESTAÑA TRUCO: cómo entra, cómo se agarra y cómo sale. En la hoja Trucos, #opciones-truco pasa a "Variar" -->
+      <div id="studio-tab-truco">
+        <div id="opciones-truco">
+          <div id="studio-obstacle" class="opcion">
+            <h3>Obstáculo</h3>
+            <div class="segmentos de-dos">
+              <button type="button" data-mod="obstacle" data-val="ledge" class="mod-btn">Cajón</button>
+              <button type="button" data-mod="obstacle" data-val="rail" class="mod-btn">Baranda</button>
+              <button type="button" data-mod="obstacle" data-val="down_ledge" class="mod-btn">Cajón en bajada</button>
+              <button type="button" data-mod="obstacle" data-val="down_rail" class="mod-btn">Baranda en bajada</button>
+              <button type="button" data-mod="obstacle" data-val="kink_ledge" class="mod-btn">Cajón con quiebre</button>
+              <button type="button" data-mod="obstacle" data-val="kink_rail" class="mod-btn">Baranda con quiebre</button>
             </div>
           </div>
-          <div class="space-y-1">
-            <div class="text-[9px] font-bold uppercase tracking-wider text-slate-500 px-0.5">Prefijo / Entrada</div>
-            <div class="space-y-1">
-              <div class="flex items-center gap-0.5 bg-white/5 rounded-lg p-0.5">
-                <button data-mod="start" data-val="regular" class="mod-btn flex-1 h-7 rounded-md text-[10px] font-bold bg-white/15 text-white transition">De Frente</button>
-                <button data-mod="start" data-val="fakie" class="mod-btn flex-1 h-7 rounded-md text-[10px] font-semibold text-slate-400 hover:text-white transition">Fakie</button>
-              </div>
-              <div class="grid grid-cols-3 gap-0.5 bg-white/5 rounded-lg p-0.5">
-                <button data-mod="entry" data-val="direct" class="mod-btn h-7 rounded-md text-[10px] font-semibold bg-white/15 text-white transition">Directo</button>
-                <button data-mod="entry" data-val="alleyoop" class="mod-btn h-7 rounded-md text-[10px] font-semibold text-slate-400 hover:text-white transition">Alley-Oop</button>
-                <button data-mod="entry" data-val="truespin" class="mod-btn h-7 rounded-md text-[10px] font-semibold text-slate-400 hover:text-white transition">Truespin</button>
-              </div>
-              <div id="entry-spin-row" class="hidden space-y-1 pt-0.5">
-                <div class="flex items-center justify-between text-[8.5px] font-bold uppercase tracking-wider text-slate-500 px-0.5">
-                  <span>Giro de entrada</span>
-                  <span id="entry-spin-hint" class="font-mono-tech text-amber-300/80">Hacia spot</span>
-                </div>
-                <div id="entry-spin-buttons" class="grid grid-cols-4 gap-0.5 bg-white/5 rounded-lg p-0.5"></div>
-              </div>
+          <div id="posture-row" class="opcion">
+            <h3>Postura</h3>
+            <div id="posture-soul-group" class="segmentos">
+              <button type="button" data-mod="variation" data-val="normal" class="mod-btn">Regular</button>
+              <button type="button" data-mod="variation" data-val="topside" class="mod-btn">Topside</button>
+              <button type="button" data-mod="variation" data-val="negative" class="mod-btn">Negative</button>
+            </div>
+            <div id="posture-groove-group" class="segmentos hidden">
+              <button type="button" data-mod="grooveStance" data-val="fs" class="mod-btn">Frontside</button>
+              <button type="button" data-mod="grooveStance" data-val="bs" class="mod-btn">Backside</button>
+            </div>
+            <p class="que-es" data-explica="postura"></p>
+          </div>
+          <div class="opcion">
+            <h3>Cómo llega</h3>
+            <div class="segmentos">
+              <button type="button" data-mod="start" data-val="regular" class="mod-btn">De frente</button>
+              <button type="button" data-mod="start" data-val="fakie" class="mod-btn">Fakie</button>
+            </div>
+            <p class="que-es" data-explica="llega"></p>
+          </div>
+          <div class="opcion">
+            <h3>Giro al entrar</h3>
+            <div class="segmentos">
+              <button type="button" data-mod="entry" data-val="direct" class="mod-btn">Sin giro</button>
+              <button type="button" data-mod="entry" data-val="alleyoop" class="mod-btn">Alley-Oop</button>
+              <button type="button" data-mod="entry" data-val="truespin" class="mod-btn">Truespin</button>
+            </div>
+            <p class="que-es" data-explica="entra"></p>
+            <div id="entry-spin-row" class="hidden">
+              <p id="entry-spin-hint" class="ayuda">Gira hacia el obstáculo</p>
+              <div id="entry-spin-buttons" class="segmentos"></div>
             </div>
           </div>
-          <div id="exit-spin-row" class="space-y-1">
-            <div class="flex items-center justify-between text-[9px] font-bold uppercase tracking-wider text-slate-500 px-0.5">
-              <span>Salida (Giro Out)</span>
-              <button id="btn-exit-spin-dir" type="button" title="Cambiar sentido del giro de salida"
-                class="h-4 px-1.5 rounded bg-white/5 hover:bg-white/15 text-[9px] font-mono-tech text-slate-300 transition">
-                Sentido ↻
-              </button>
+          <div id="exit-spin-row" class="opcion">
+            <h3>Giro al salir <button type="button" id="btn-exit-spin-dir" class="enlace" title="Cambia hacia dónde gira al salir">Hacia la derecha</button></h3>
+            <div id="exit-spin-buttons" class="segmentos"></div>
+          </div>
+          <div class="opcion">
+            <h3>Lado del obstáculo</h3>
+            <div class="segmentos">
+              <button type="button" data-mod="ledge" data-val="left" class="mod-btn">Izquierdo</button>
+              <button type="button" data-mod="ledge" data-val="right" class="mod-btn">Derecho</button>
             </div>
-            <div id="exit-spin-buttons" class="grid grid-cols-4 gap-0.5 bg-white/5 rounded-lg p-0.5"></div>
           </div>
         </div>
         <div id="studio-trick-meta" class="space-y-2.5 bg-black/35 border border-white/5 rounded-xl p-2.5">
@@ -666,8 +555,8 @@
               </div>
               <div class="grid grid-cols-4 gap-1 bg-black/35 p-0.5 rounded-lg border border-white/5">
                 <button type="button" data-set-diff="basico" class="diff-pill-btn h-6 rounded-md text-[9.5px] font-semibold text-slate-400 hover:text-white transition">Básico</button>
-                <button type="button" data-set-diff="intermedio" class="diff-pill-btn h-6 rounded-md text-[9.5px] font-semibold text-slate-400 hover:text-white transition">Interm.</button>
-                <button type="button" data-set-diff="avanzado" class="diff-pill-btn h-6 rounded-md text-[9.5px] font-semibold text-slate-400 hover:text-white transition">Avanz.</button>
+                <button type="button" data-set-diff="intermedio" class="diff-pill-btn h-6 rounded-md text-[9.5px] font-semibold text-slate-400 hover:text-white transition">Intermedio</button>
+                <button type="button" data-set-diff="avanzado" class="diff-pill-btn h-6 rounded-md text-[9.5px] font-semibold text-slate-400 hover:text-white transition">Avanzado</button>
                 <button type="button" data-set-diff="pro" class="diff-pill-btn h-6 rounded-md text-[9.5px] font-semibold text-slate-400 hover:text-white transition">Pro</button>
               </div>
             </div>
@@ -689,15 +578,15 @@
       <!-- PESTAÑA POSE: calibrador completo -->
       <div id="studio-tab-pose" class="hidden space-y-2.5">
           <div class="grid grid-cols-4 gap-1 bg-black/40 p-1 rounded-xl border border-white/5">
-            <button data-calib-sec="leftFoot" class="calib-sec-btn h-7 rounded-lg text-[10px] font-bold bg-amber-500 text-slate-950 transition">Pie L</button>
-            <button data-calib-sec="rightFoot" class="calib-sec-btn h-7 rounded-lg text-[10px] font-semibold text-slate-400 hover:text-white transition">Pie R</button>
+            <button data-calib-sec="leftFoot" class="calib-sec-btn h-7 rounded-lg text-[10px] font-bold bg-amber-500 text-slate-950 transition">Pie izquierdo</button>
+            <button data-calib-sec="rightFoot" class="calib-sec-btn h-7 rounded-lg text-[10px] font-semibold text-slate-400 hover:text-white transition">Pie derecho</button>
             <button data-calib-sec="knees" class="calib-sec-btn h-7 rounded-lg text-[10px] font-semibold text-slate-400 hover:text-white transition">Piernas</button>
             <button data-calib-sec="body" class="calib-sec-btn h-7 rounded-lg text-[10px] font-semibold text-slate-400 hover:text-white transition">Cuerpo</button>
           </div>
           <div id="calib-foot-controls" class="bg-[#111520] border border-white/10 rounded-xl p-2.5 space-y-2.5">
             <div class="flex items-center justify-between">
-              <span id="calib-foot-title" class="text-[11px] font-bold text-white">Pie Izquierdo (L)</span>
-              <span class="text-[9px] font-mono-tech text-slate-500">Doble clic: reset</span>
+              <span id="calib-foot-title" class="text-[11px] font-bold text-white">Pie izquierdo</span>
+              <span class="text-[9px] font-mono-tech text-slate-500">Doble clic: valor de fábrica</span>
             </div>
 
             <div class="flex items-center gap-3">
@@ -731,27 +620,27 @@
 
             <div class="space-y-1.5 pt-1 border-t border-white/10">
               <div>
-                <div class="flex justify-between text-[10px] font-medium mb-0.5"><span class="text-slate-300">Atrás / Adelante (Z)</span><span id="val-foot-z" class="text-amber-300 font-mono-tech">-0.07m</span></div>
+                <div class="flex justify-between text-[10px] font-medium mb-0.5"><span class="text-slate-300">Atrás o adelante</span><span id="val-foot-z" class="text-amber-300 font-mono-tech">-0.07m</span></div>
                 <input id="sl-foot-z" type="range" min="-1.40" max="1.40" step="0.01" class="scrubber w-full" />
               </div>
               <div>
-                <div class="flex justify-between text-[10px] font-medium mb-0.5"><span class="text-slate-300">Lateral (X)</span><span id="val-foot-x" class="text-amber-300 font-mono-tech">0.01m</span></div>
+                <div class="flex justify-between text-[10px] font-medium mb-0.5"><span class="text-slate-300">Hacia los lados</span><span id="val-foot-x" class="text-amber-300 font-mono-tech">0.01m</span></div>
                 <input id="sl-foot-x" type="range" min="-1.30" max="1.10" step="0.01" class="scrubber w-full" />
               </div>
               <div>
-                <div class="flex justify-between text-[10px] font-medium mb-0.5"><span class="text-slate-300">Altura coping (Y)</span><span id="val-foot-y" class="text-amber-300 font-mono-tech">0.00m</span></div>
+                <div class="flex justify-between text-[10px] font-medium mb-0.5"><span class="text-slate-300">Altura sobre el borde</span><span id="val-foot-y" class="text-amber-300 font-mono-tech">0.00m</span></div>
                 <input id="sl-foot-y" type="range" min="-0.60" max="1.50" step="0.01" class="scrubber w-full" />
               </div>
               <div>
-                <div class="flex justify-between text-[10px] font-medium mb-0.5"><span class="text-slate-300">Rotación puntera (Yaw)</span><span id="val-foot-yaw" class="text-amber-300 font-mono-tech">0°</span></div>
+                <div class="flex justify-between text-[10px] font-medium mb-0.5"><span class="text-slate-300">Giro de la punta</span><span id="val-foot-yaw" class="text-amber-300 font-mono-tech">0°</span></div>
                 <input id="sl-foot-yaw" type="range" min="-180" max="180" step="1" class="scrubber w-full" />
               </div>
               <div>
-                <div class="flex justify-between text-[10px] font-medium mb-0.5"><span class="text-slate-300">Toe-Up / Toe-Down (Pitch)</span><span id="val-foot-pitch" class="text-amber-300 font-mono-tech">0°</span></div>
+                <div class="flex justify-between text-[10px] font-medium mb-0.5"><span class="text-slate-300">Punta arriba o abajo</span><span id="val-foot-pitch" class="text-amber-300 font-mono-tech">0°</span></div>
                 <input id="sl-foot-pitch" type="range" min="-90" max="90" step="1" class="scrubber w-full" />
               </div>
               <div>
-                <div class="flex justify-between text-[10px] font-medium mb-0.5"><span class="text-slate-300">Inclinación bota (Roll)</span><span id="val-foot-roll" class="text-amber-300 font-mono-tech">0°</span></div>
+                <div class="flex justify-between text-[10px] font-medium mb-0.5"><span class="text-slate-300">Inclinación de la bota</span><span id="val-foot-roll" class="text-amber-300 font-mono-tech">0°</span></div>
                 <input id="sl-foot-roll" type="range" min="-110" max="110" step="1" class="scrubber w-full" />
               </div>
             </div>
@@ -759,94 +648,94 @@
           <div id="calib-knees-controls" class="hidden space-y-2">
             <div class="bg-[#111520] border border-white/10 rounded-xl p-2.5 space-y-2">
               <div class="flex items-center justify-between gap-1.5">
-                <span class="text-[11px] font-bold text-white">Apertura General</span>
+                <span class="text-[11px] font-bold text-white">Apertura</span>
                 <div class="flex items-center gap-1">
-                  <button id="btn-toggle-leg-collision" class="h-6 px-2 rounded-lg bg-amber-500/15 border border-amber-500/35 text-[9.5px] font-mono-tech text-amber-300 transition">Colisión: ON</button>
+                  <button id="btn-toggle-leg-collision" class="h-6 px-2 rounded-lg bg-amber-500/15 border border-amber-500/35 text-[9.5px] font-mono-tech text-amber-300 transition">Evitar choques: sí</button>
                   <button id="btn-reset-knees" class="h-6 px-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[9.5px] font-semibold text-slate-300 transition">Centrar</button>
                 </div>
               </div>
               <div>
-                <div class="flex justify-between text-[10px] font-medium mb-0.5"><span class="text-slate-300">Separación piernas</span><span id="val-body-legspread" class="text-amber-300 font-mono-tech">+0.00m</span></div>
+                <div class="flex justify-between text-[10px] font-medium mb-0.5"><span class="text-slate-300">Separación de las piernas</span><span id="val-body-legspread" class="text-amber-300 font-mono-tech">+0.00m</span></div>
                 <input id="sl-body-legspread" type="range" min="-0.60" max="1.00" step="0.01" class="scrubber w-full" />
               </div>
               <div>
-                <div class="flex justify-between text-[10px] font-medium mb-0.5"><span class="text-slate-300">Apertura simétrica rodillas</span><span id="val-body-knee" class="text-amber-300 font-mono-tech">0.16</span></div>
+                <div class="flex justify-between text-[10px] font-medium mb-0.5"><span class="text-slate-300">Apertura de las dos rodillas</span><span id="val-body-knee" class="text-amber-300 font-mono-tech">0.16</span></div>
                 <input id="sl-body-knee" type="range" min="-0.65" max="0.95" step="0.02" class="scrubber w-full" />
               </div>
             </div>
 
             <details class="calib-accordion bg-[#111520] border border-white/10 rounded-xl p-2.5" open>
               <summary class="flex items-center justify-between text-[10.5px] font-bold text-slate-200">
-                <span>Rodilla Izquierda (L)</span>
+                <span>Rodilla izquierda</span>
                 <svg class="acc-chevron w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
               </summary>
               <div class="space-y-1.5 mt-2 pt-2 border-t border-white/10">
-                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Extensión</span><span id="val-lknee-ext" class="text-amber-300 font-mono-tech">0%</span></div><input id="sl-lknee-ext" type="range" min="-1" max="1" step="0.02" class="scrubber w-full" /></div>
-                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Lateral (X)</span><span id="val-lknee-x" class="text-amber-300 font-mono-tech">0.00</span></div><input id="sl-lknee-x" type="range" min="-1.40" max="1.40" step="0.02" class="scrubber w-full" /></div>
-                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Dirección (Z)</span><span id="val-lknee-z" class="text-amber-300 font-mono-tech">0.00</span></div><input id="sl-lknee-z" type="range" min="-1.40" max="1.40" step="0.02" class="scrubber w-full" /></div>
-                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Altura (Y)</span><span id="val-lknee-y" class="text-amber-300 font-mono-tech">0.00</span></div><input id="sl-lknee-y" type="range" min="-1.00" max="1.00" step="0.02" class="scrubber w-full" /></div>
+                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Estirar o doblar</span><span id="val-lknee-ext" class="text-amber-300 font-mono-tech">0%</span></div><input id="sl-lknee-ext" type="range" min="-1" max="1" step="0.02" class="scrubber w-full" /></div>
+                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Hacia los lados</span><span id="val-lknee-x" class="text-amber-300 font-mono-tech">0.00</span></div><input id="sl-lknee-x" type="range" min="-1.40" max="1.40" step="0.02" class="scrubber w-full" /></div>
+                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Atrás o adelante</span><span id="val-lknee-z" class="text-amber-300 font-mono-tech">0.00</span></div><input id="sl-lknee-z" type="range" min="-1.40" max="1.40" step="0.02" class="scrubber w-full" /></div>
+                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Altura</span><span id="val-lknee-y" class="text-amber-300 font-mono-tech">0.00</span></div><input id="sl-lknee-y" type="range" min="-1.00" max="1.00" step="0.02" class="scrubber w-full" /></div>
               </div>
             </details>
 
             <details class="calib-accordion bg-[#111520] border border-white/10 rounded-xl p-2.5" open>
               <summary class="flex items-center justify-between text-[10.5px] font-bold text-slate-200">
-                <span>Rodilla Derecha (R)</span>
+                <span>Rodilla derecha</span>
                 <svg class="acc-chevron w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
               </summary>
               <div class="space-y-1.5 mt-2 pt-2 border-t border-white/10">
-                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Extensión</span><span id="val-oknee-ext" class="text-amber-300 font-mono-tech">0%</span></div><input id="sl-oknee-ext" type="range" min="-1" max="1" step="0.02" class="scrubber w-full" /></div>
-                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Lateral (X)</span><span id="val-oknee-x" class="text-amber-300 font-mono-tech">0.00</span></div><input id="sl-oknee-x" type="range" min="-1.40" max="1.40" step="0.02" class="scrubber w-full" /></div>
-                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Dirección (Z)</span><span id="val-oknee-z" class="text-amber-300 font-mono-tech">0.00</span></div><input id="sl-oknee-z" type="range" min="-1.40" max="1.40" step="0.02" class="scrubber w-full" /></div>
-                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Altura (Y)</span><span id="val-oknee-y" class="text-amber-300 font-mono-tech">0.00</span></div><input id="sl-oknee-y" type="range" min="-1.00" max="1.00" step="0.02" class="scrubber w-full" /></div>
+                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Estirar o doblar</span><span id="val-oknee-ext" class="text-amber-300 font-mono-tech">0%</span></div><input id="sl-oknee-ext" type="range" min="-1" max="1" step="0.02" class="scrubber w-full" /></div>
+                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Hacia los lados</span><span id="val-oknee-x" class="text-amber-300 font-mono-tech">0.00</span></div><input id="sl-oknee-x" type="range" min="-1.40" max="1.40" step="0.02" class="scrubber w-full" /></div>
+                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Atrás o adelante</span><span id="val-oknee-z" class="text-amber-300 font-mono-tech">0.00</span></div><input id="sl-oknee-z" type="range" min="-1.40" max="1.40" step="0.02" class="scrubber w-full" /></div>
+                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Altura</span><span id="val-oknee-y" class="text-amber-300 font-mono-tech">0.00</span></div><input id="sl-oknee-y" type="range" min="-1.00" max="1.00" step="0.02" class="scrubber w-full" /></div>
               </div>
             </details>
           </div>
           <div id="calib-body-controls" class="hidden space-y-2">
             <details class="calib-accordion bg-[#111520] border border-white/10 rounded-xl p-2.5" open>
               <summary class="flex items-center justify-between text-[10.5px] font-bold text-slate-200">
-                <span>Torso y Espalda</span>
+                <span>Torso y espalda</span>
                 <div class="flex items-center gap-2">
                   <button id="btn-reset-torso-lean" type="button" class="h-5 px-2 rounded bg-white/5 hover:bg-white/10 text-[9px] font-semibold text-slate-300">Enderezar</button>
                   <svg class="acc-chevron w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
                 </div>
               </summary>
               <div class="space-y-1.5 mt-2 pt-2 border-t border-white/10">
-                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Inclinación Pitch</span><span id="val-body-lean" class="text-amber-300 font-mono-tech">24°</span></div><input id="sl-body-lean" type="range" min="-50" max="85" step="1" class="scrubber w-full" /></div>
-                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Inclinación Lateral</span><span id="val-body-sidelean" class="text-amber-300 font-mono-tech">0°</span></div><input id="sl-body-sidelean" type="range" min="-60" max="60" step="1" class="scrubber w-full" /></div>
-                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Curvatura espalda</span><span id="val-body-curve" class="text-amber-300 font-mono-tech">0°</span></div><input id="sl-body-curve" type="range" min="-40" max="50" step="1" class="scrubber w-full" /></div>
-                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Giro cuerpo (Yaw)</span><span id="val-body-yaw" class="text-amber-300 font-mono-tech">0°</span></div><input id="sl-body-yaw" type="range" min="-135" max="135" step="1" class="scrubber w-full" /></div>
-                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Torsión hombros</span><span id="val-body-ctwist" class="text-amber-300 font-mono-tech">0°</span></div><input id="sl-body-ctwist" type="range" min="-75" max="75" step="1" class="scrubber w-full" /></div>
-                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Offset Torso Y / X / Z</span><span id="val-body-ty" class="text-amber-300 font-mono-tech">0.00m</span></div><input id="sl-body-ty" type="range" min="-0.22" max="0.40" step="0.01" class="scrubber w-full" /></div>
+                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Inclinación adelante</span><span id="val-body-lean" class="text-amber-300 font-mono-tech">24°</span></div><input id="sl-body-lean" type="range" min="-50" max="85" step="1" class="scrubber w-full" /></div>
+                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Inclinación al lado</span><span id="val-body-sidelean" class="text-amber-300 font-mono-tech">0°</span></div><input id="sl-body-sidelean" type="range" min="-60" max="60" step="1" class="scrubber w-full" /></div>
+                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Curva de la espalda</span><span id="val-body-curve" class="text-amber-300 font-mono-tech">0°</span></div><input id="sl-body-curve" type="range" min="-40" max="50" step="1" class="scrubber w-full" /></div>
+                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Giro del cuerpo</span><span id="val-body-yaw" class="text-amber-300 font-mono-tech">0°</span></div><input id="sl-body-yaw" type="range" min="-135" max="135" step="1" class="scrubber w-full" /></div>
+                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Giro de los hombros</span><span id="val-body-ctwist" class="text-amber-300 font-mono-tech">0°</span></div><input id="sl-body-ctwist" type="range" min="-75" max="75" step="1" class="scrubber w-full" /></div>
+                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Subir o bajar el torso</span><span id="val-body-ty" class="text-amber-300 font-mono-tech">0.00m</span></div><input id="sl-body-ty" type="range" min="-0.22" max="0.40" step="0.01" class="scrubber w-full" /></div>
                 <div class="grid grid-cols-2 gap-2">
-                  <div><div class="flex justify-between text-[9.5px] mb-0.5"><span class="text-slate-500">Torso X</span><span id="val-body-tx" class="text-amber-300 font-mono-tech">0.00</span></div><input id="sl-body-tx" type="range" min="-0.35" max="0.35" step="0.01" class="scrubber w-full" /></div>
-                  <div><div class="flex justify-between text-[9.5px] mb-0.5"><span class="text-slate-500">Torso Z</span><span id="val-body-tz" class="text-amber-300 font-mono-tech">0.00</span></div><input id="sl-body-tz" type="range" min="-0.35" max="0.35" step="0.01" class="scrubber w-full" /></div>
+                  <div><div class="flex justify-between text-[9.5px] mb-0.5"><span class="text-slate-500">Al lado</span><span id="val-body-tx" class="text-amber-300 font-mono-tech">0.00</span></div><input id="sl-body-tx" type="range" min="-0.35" max="0.35" step="0.01" class="scrubber w-full" /></div>
+                  <div><div class="flex justify-between text-[9.5px] mb-0.5"><span class="text-slate-500">Adelante</span><span id="val-body-tz" class="text-amber-300 font-mono-tech">0.00</span></div><input id="sl-body-tz" type="range" min="-0.35" max="0.35" step="0.01" class="scrubber w-full" /></div>
                 </div>
               </div>
             </details>
 
             <details class="calib-accordion bg-[#111520] border border-white/10 rounded-xl p-2.5" open>
               <summary class="flex items-center justify-between text-[10.5px] font-bold text-slate-200">
-                <span>Cadera y Pelvis</span>
+                <span>Cadera</span>
                 <svg class="acc-chevron w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
               </summary>
               <div class="space-y-1.5 mt-2 pt-2 border-t border-white/10">
-                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Altura cadera (Y)</span><span id="val-body-py" class="text-amber-300 font-mono-tech">1.21m</span></div><input id="sl-body-py" type="range" min="0.50" max="1.80" step="0.01" class="scrubber w-full" /></div>
-                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Lateral cadera (X)</span><span id="val-body-px" class="text-amber-300 font-mono-tech">-0.08m</span></div><input id="sl-body-px" type="range" min="-0.65" max="0.55" step="0.01" class="scrubber w-full" /></div>
-                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Peso Z</span><span id="val-body-pz" class="text-amber-300 font-mono-tech">0.00m</span></div><input id="sl-body-pz" type="range" min="-0.55" max="0.55" step="0.01" class="scrubber w-full" /></div>
-                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Pitch pelvis</span><span id="val-body-ppitch" class="text-amber-300 font-mono-tech">7°</span></div><input id="sl-body-ppitch" type="range" min="-35" max="45" step="1" class="scrubber w-full" /></div>
-                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Roll pelvis</span><span id="val-body-proll" class="text-amber-300 font-mono-tech">0°</span></div><input id="sl-body-proll" type="range" min="-35" max="35" step="1" class="scrubber w-full" /></div>
+                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Altura</span><span id="val-body-py" class="text-amber-300 font-mono-tech">1.21m</span></div><input id="sl-body-py" type="range" min="0.50" max="1.80" step="0.01" class="scrubber w-full" /></div>
+                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Hacia los lados</span><span id="val-body-px" class="text-amber-300 font-mono-tech">-0.08m</span></div><input id="sl-body-px" type="range" min="-0.65" max="0.55" step="0.01" class="scrubber w-full" /></div>
+                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Peso atrás o adelante</span><span id="val-body-pz" class="text-amber-300 font-mono-tech">0.00m</span></div><input id="sl-body-pz" type="range" min="-0.55" max="0.55" step="0.01" class="scrubber w-full" /></div>
+                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Inclinación adelante</span><span id="val-body-ppitch" class="text-amber-300 font-mono-tech">7°</span></div><input id="sl-body-ppitch" type="range" min="-35" max="45" step="1" class="scrubber w-full" /></div>
+                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Inclinación al lado</span><span id="val-body-proll" class="text-amber-300 font-mono-tech">0°</span></div><input id="sl-body-proll" type="range" min="-35" max="35" step="1" class="scrubber w-full" /></div>
               </div>
             </details>
 
             <details class="calib-accordion bg-[#111520] border border-white/10 rounded-xl p-2.5" open>
               <summary class="flex items-center justify-between text-[10.5px] font-bold text-slate-200">
-                <span>Cabeza y Brazos</span>
+                <span>Cabeza y brazos</span>
                 <svg class="acc-chevron w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
               </summary>
               <div class="space-y-1.5 mt-2 pt-2 border-t border-white/10">
-                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Mirada (Yaw)</span><span id="val-body-head" class="text-amber-300 font-mono-tech">0°</span></div><input id="sl-body-head" type="range" min="-85" max="85" step="1" class="scrubber w-full" /></div>
-                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Cabeza (Pitch)</span><span id="val-body-headpitch" class="text-amber-300 font-mono-tech">0°</span></div><input id="sl-body-headpitch" type="range" min="-45" max="45" step="1" class="scrubber w-full" /></div>
-                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Altura brazos</span><span id="val-body-army" class="text-amber-300 font-mono-tech">0.00m</span></div><input id="sl-body-army" type="range" min="-0.55" max="0.65" step="0.01" class="scrubber w-full" /></div>
+                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Mirar a los lados</span><span id="val-body-head" class="text-amber-300 font-mono-tech">0°</span></div><input id="sl-body-head" type="range" min="-85" max="85" step="1" class="scrubber w-full" /></div>
+                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Mirar arriba o abajo</span><span id="val-body-headpitch" class="text-amber-300 font-mono-tech">0°</span></div><input id="sl-body-headpitch" type="range" min="-45" max="45" step="1" class="scrubber w-full" /></div>
+                <div><div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">Altura de los brazos</span><span id="val-body-army" class="text-amber-300 font-mono-tech">0.00m</span></div><input id="sl-body-army" type="range" min="-0.55" max="0.65" step="0.01" class="scrubber w-full" /></div>
                 <div class="grid grid-cols-4 gap-1 pt-1">
                   <button data-arm="balance" class="arm-style-btn h-7 rounded-lg text-[9.5px] font-semibold border transition">Equilibrio</button>
                   <button data-arm="soul" class="arm-style-btn h-7 rounded-lg text-[9.5px] font-semibold border transition">Adelante</button>
@@ -860,17 +749,17 @@
             <div class="flex items-center gap-1.5">
               <select id="copy-pose-select"
                 class="flex-1 h-7 px-2 rounded-lg bg-[#090b10] border border-white/10 text-[10px] font-medium text-slate-300 focus:outline-none focus:border-amber-500/60">
-                <option value="">Clonar pose desde...</option>
+                <option value="">Copiar la pose de...</option>
               </select>
-              <button id="btn-swap-feet-pose" title="Intercambiar Pie Izquierdo (L) y Pie Derecho (R)"
+              <button id="btn-swap-feet-pose" title="Intercambiar el pie izquierdo y el derecho"
                 class="h-7 px-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-semibold text-slate-300 shrink-0 inline-flex items-center gap-1 transition">
                 <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
-                <span>L / R</span>
+                <span>Cambiar pies</span>
               </button>
             </div>
             <div class="grid"><button id="btn-reset-pose" class="h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-semibold text-slate-300 inline-flex items-center justify-center gap-1.5 transition">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
-              <span>Base fábrica</span>
+              <span>Volver a la pose de fábrica</span>
             </button></div>
           </div>
       </div>
@@ -879,7 +768,7 @@
       <div id="studio-tab-mas" class="hidden space-y-2.5">
         <details id="studio-speed-controls" class="calib-accordion bg-black/30 border border-white/5 rounded-xl px-2.5 py-2" open>
           <summary class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-300">
-            <span>Velocidad Impulso / Grind</span>
+            <span>Velocidad</span>
             <div class="flex items-center gap-2">
               <button id="btn-reset-speeds" type="button" class="h-5 px-1.5 rounded bg-white/5 hover:bg-white/10 text-[9px] font-mono-tech text-slate-400 hover:text-white">1.0x</button>
               <svg class="acc-chevron w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
@@ -888,14 +777,14 @@
           <div class="space-y-2 mt-2 pt-2 border-t border-white/10">
             <div>
               <div class="flex justify-between text-[10px] font-medium mb-0.5">
-                <span class="text-slate-300">Velocidad al tomar impulso</span>
+                <span class="text-slate-300">Al tomar impulso</span>
                 <span id="val-speed-approach" class="text-amber-300 font-mono-tech">1.00x</span>
               </div>
               <input id="sl-speed-approach" type="range" min="0.40" max="2.20" step="0.05" value="1.00" class="scrubber w-full" title="Doble clic para restablecer a 1.0x" />
             </div>
             <div>
               <div class="flex justify-between text-[10px] font-medium mb-0.5">
-                <span class="text-slate-300">Velocidad al deslizar (Grind)</span>
+                <span class="text-slate-300">Al grindear</span>
                 <span id="val-speed-grind" class="text-amber-300 font-mono-tech">1.00x</span>
               </div>
               <input id="sl-speed-grind" type="range" min="0.40" max="2.20" step="0.05" value="1.00" class="scrubber w-full" title="Doble clic para restablecer a 1.0x" />
@@ -944,11 +833,11 @@
             </button>
             <button id="btn-open-import" class="col-span-2 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-semibold text-slate-200 inline-flex items-center justify-center gap-1.5 transition">
               <svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              <span>Importar Base / Poses (.json)</span>
+              <span>Importar trucos y poses (.json)</span>
             </button>
             <button id="btn-export-readonly" class="col-span-2 h-8 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-[10.5px] font-bold text-amber-200 inline-flex items-center justify-center gap-1.5 transition">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              <span>Exportar HTML Solo Lectura</span>
+              <span>Exportar la página pública (.html)</span>
             </button>
           </div>
         </div>

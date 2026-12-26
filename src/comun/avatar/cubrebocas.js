@@ -1,95 +1,76 @@
 // Cubrebocas
 import * as THREE from 'three';
 import { state } from '../estado/estado.js';
-import { bandanaMat, darkAccentMat, hardwareMetalMat, maskMat, neonAccentMat, neonMaskMat } from './materiales.js';
+import { bandanaMat, charMat, darkAccentMat, hardwareMetalMat, neonAccentMat, neonMaskMat } from './materiales.js';
 import { bell, ease, lerpN } from '../util/matematica.js';
 import { bezier, clearDynamicGroup, createSurface, ellipsoid, tubeFn } from '../util/superficies.js';
 import { maskGroup } from './esqueleto.js';
 import { evalHeadPoint } from './cuerpos.js';
 
+// Tela oscura, pero no negra: así se leen los planos de sombra; el ribete va un tono más claro
+const telaMat = charMat(0x474e68, 0.88, 0.02, { side: THREE.DoubleSide, emissive: 0x474e68, emissiveIntensity: 0.40 }), ribeteMat = charMat(0x6a7390, 0.80, 0.02);
+// La bandana lleva la misma luz propia que la tela: sin ella el frente queda como un hueco negro
+Object.assign(bandanaMat, { emissive: new THREE.Color(0xffffff), emissiveMap: bandanaMat.map, emissiveIntensity: 0.40 });
 export function rebuildMask(spec) {
   clearDynamicGroup(maskGroup);
   const mStyle = state.avatar.mask;
   if (mStyle === 'none') return;
 
+  const add = m => maskGroup.add(m), cinta = (fn, r, mat = ribeteMat, n = 32) => add(createSurface(6, n, mat, tubeFn(fn, () => r, new THREE.Vector3(0, 0, 1)), true));
   if (mStyle === 'cloth' || mStyle === 'neon') {
-    const mat = mStyle === 'neon' ? neonMaskMat : maskMat;
-    maskGroup.add(createSurface(28, 14, mat, (u, v) => {
-      const t = -1.55 + u * 3.1;
-      const center = Math.exp(-Math.pow(t / 0.30, 2));
-      const top = -0.225 + 0.075 * center - 0.05 * Math.pow(t / 1.55, 2);
-      const ny = lerpN(-0.985, top, v);
-      const p = evalHeadPoint(t, ny, 1.055, spec);
-      p.z += center * (0.004 + spec.noseH) * ease(-0.80, -0.32, ny);
-      p.z += Math.sin(v * 17) * 0.0009;
+    const mat = mStyle === 'neon' ? neonMaskMat : telaMat, ancho = 1.50;
+    const tela = (t, v, lift = 0) => {
+      const center = Math.exp(-Math.pow(t / 0.30, 2)), a = Math.abs(t) / ancho;
+      const ny = lerpN(lerpN(-0.985, -0.62, Math.pow(a, 3)), -0.200 + 0.075 * center - 0.05 * a * a, v), p = evalHeadPoint(t, ny, 1.055 + lift, spec);
+      p.z += center * (0.004 + spec.noseH * 0.92) * ease(-0.95, -0.36, ny);
       return p;
+    };
+    add(createSurface(32, 14, mat, (u, v) => tela(lerpN(-ancho, ancho, u), v)));
+    [0, 1].forEach(v => cinta(q => tela(lerpN(-ancho, ancho, q), v, 0.006), 0.0018));
+    if (mStyle === 'cloth') cinta(q => tela(0, lerpN(0.02, 0.98, q), 0.004), 0.0011, ribeteMat, 16);
+    // Elásticos: rodean la oreja por arriba y por abajo
+    [-1, 1].forEach(s => [[0.98, 0.30], [0.04, -0.52]].forEach(([v, ny]) => {
+      const strap = bezier([tela(s * ancho, v), evalHeadPoint(s * 1.68, ny, 1.10, spec), evalHeadPoint(s * 2.02, lerpN(ny, -0.1, 0.5), 1.05, spec)]);
+      add(createSurface(5, 14, ribeteMat, tubeFn(strap, () => 0.0017, new THREE.Vector3(0, 1, 0)), true));
     }));
-    [-1, 1].forEach(s => {
-      const strap = bezier([
-        evalHeadPoint(s * 1.5, -0.14, 1.07, spec),
-        evalHeadPoint(s * 1.9, 0.04, 1.09, spec),
-        evalHeadPoint(s * 2.2, 0.08, 1.02, spec)
-      ]);
-      maskGroup.add(createSurface(5, 20, maskMat, tubeFn(strap, () => 0.0034, new THREE.Vector3(0, 1, 0)), true));
-    });
   } else if (mStyle === 'bandana') {
-    // Bandana urbana con punta triangular V bajo el mentón
-    maskGroup.add(createSurface(28, 16, bandanaMat, (u, v) => {
-      const t = -1.75 + u * 3.5;
-      const center = Math.exp(-Math.pow(t / 0.48, 2));
-      const topNy = -0.215 + 0.085 * center - 0.08 * Math.pow(t / 1.75, 2);
-      const botNy = -0.82 - 0.56 * center;
-      const ny = lerpN(botNy, topNy, v);
-      const clNy = THREE.MathUtils.clamp(ny, -0.96, 0.25);
-      const p = evalHeadPoint(t, clNy, 1.08, spec);
-      if (ny < -0.96) {
-        p.y = 0.140 + ny * spec.headRy * 1.05;
-        p.z = Math.cos(t) * spec.headRz * 0.88 + center * 0.024;
-        p.x *= 0.85;
-      } else {
-        p.z += center * 0.022 * (1 - v * 0.3);
-      }
+    // Pañuelo doblado en triángulo: tapa la nariz y la punta cae suelta bajo el mentón
+    const ancho = 1.72, corte = 0.140 - 0.66 * spec.headRy;
+    const tela = (t, v, lift = 0) => {
+      const center = Math.exp(-Math.pow(t / 0.40, 2)), a = Math.abs(t) / ancho, yTop = 0.140 + (-0.190 + 0.080 * center - 0.06 * a * a) * spec.headRy, yBot = lerpN(0.050, -0.040, Math.pow(Math.max(0, 1 - a * 1.5), 1.15));
+      const y = lerpN(yBot, yTop, v), p = evalHeadPoint(t, (Math.max(y, corte) - 0.14) / spec.headRy, 1.075 + lift, spec), cae = Math.max(0, corte - y);
+      p.y = y; p.x *= 1 - cae * 1.6; p.z += center * (0.004 + spec.noseH * 0.9) * ease(0.030, 0.095, y) - cae * 0.10;
+      p.z += Math.sin(t * 9 + y * 60) * 0.0016 * ease(0.10, 0.03, y);
       return p;
-    }));
-    // Nudo trasero de la bandana
-    const knot = ellipsoid(maskMat, 0.018, 0.014, 0.015, 0, 0.125, -spec.headRz * 1.06, 8);
-    maskGroup.add(knot);
+    };
+    add(createSurface(40, 18, bandanaMat, (u, v) => tela(lerpN(-ancho, ancho, u), v)));
+    [0, 1].forEach(v => cinta(q => tela(lerpN(-ancho, ancho, q), v, 0.004), 0.0015, ribeteMat, 40));
+    // Vuelta y nudo atrás
+    [-1, 1].forEach(s => add(createSurface(6, 18, telaMat, tubeFn(v => evalHeadPoint(s * lerpN(1.66, Math.PI, v), lerpN(-0.42, -0.30, v), 1.07, spec), () => 0.0095, new THREE.Vector3(0, 1, 0)), true)));
+    add(ellipsoid(telaMat, 0.017, 0.013, 0.013, 0, 0.105, -spec.headRz * 1.04, 10));
   } else if (mStyle === 'respirator') {
-    // Respirador cyber estructurado + dos filtros metálicos laterales con anillo neón
-    maskGroup.add(createSurface(24, 12, darkAccentMat, (u, v) => {
-      const t = -1.35 + u * 2.7;
-      const center = Math.exp(-Math.pow(t / 0.36, 2));
-      const top = -0.215 + 0.075 * center;
-      const ny = lerpN(-0.92, top, v);
-      const p = evalHeadPoint(t, ny, 1.09, spec);
-      p.z += center * 0.032 * Math.sin(v * Math.PI * 0.85);
+    // Media máscara rígida, válvula al frente y un filtro a cada lado
+    const ancho = 1.18, casco = (t, v, lift = 0) => {
+      const center = Math.exp(-Math.pow(t / 0.40, 2)), a = Math.abs(t) / ancho, ny = lerpN(lerpN(-0.94, -0.66, Math.pow(a, 2.5)), -0.200 + 0.080 * center - 0.10 * a * a, v), p = evalHeadPoint(t, ny, 1.075 + lift, spec);
+      p.z += center * (0.006 + spec.noseH * 0.85) * Math.sin(Math.min(1, v * 1.15 + 0.12) * Math.PI * 0.62);
       return p;
-    }));
-    // Boquilla frontal metálica
-    const frontPod = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.021, 0.024, 12), hardwareMetalMat);
-    frontPod.rotation.x = Math.PI / 2 + 0.18;
-    frontPod.position.set(0, 0.088, spec.headRz * 1.24);
-    maskGroup.add(frontPod);
-    // Filtros laterales cilíndricos + aro neón
+    };
+    add(createSurface(30, 14, telaMat, (u, v) => casco(lerpN(-ancho, ancho, u), v)));
+    [0, 1].forEach(v => cinta(q => casco(lerpN(-ancho, ancho, q), v, 0.004), 0.0026, darkAccentMat));
+    const disco = (p, n, r, alto, mat, off, lados = 20) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.92, r, alto, lados), mat); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n); m.position.copy(p).addScaledVector(n, off); add(m); };
+    const frente = casco(0, 0.42), nf = new THREE.Vector3(0, -0.14, 1).normalize();
+    disco(frente, nf, 0.0150, 0.008, darkAccentMat, 0.003); disco(frente, nf, 0.0105, 0.004, hardwareMetalMat, 0.0075);
     [-1, 1].forEach(s => {
-      const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.022, 0.028, 14), hardwareMetalMat);
-      pod.position.set(s * 0.056, 0.084, spec.headRz * 0.96);
-      pod.rotation.set(0.32, s * 0.65, -s * 0.95);
-      maskGroup.add(pod);
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.017, 0.0028, 8, 16), neonAccentMat);
-      ring.position.set(s * 0.066, 0.081, spec.headRz * 1.05);
-      ring.rotation.set(0.25, s * 0.65, 0);
-      maskGroup.add(ring);
-      const strap = bezier([
-        new THREE.Vector3(s * 0.056, 0.090, spec.headRz * 0.90),
-        new THREE.Vector3(s * spec.headRx * 1.08, 0.105, 0.0),
-        new THREE.Vector3(0, 0.105, -spec.headRz * 1.06)
-      ]);
-      maskGroup.add(createSurface(5, 18, maskMat, tubeFn(strap, () => 0.0042, new THREE.Vector3(0, 1, 0)), true));
+      const p = casco(s * 0.74, 0.46), n = new THREE.Vector3(s * 0.74, -0.16, 0.64).normalize();
+      disco(p, n, 0.0205, 0.014, darkAccentMat, 0.005); disco(p, n, 0.0178, 0.004, neonAccentMat, 0.0125); disco(p, n, 0.0150, 0.006, hardwareMetalMat, 0.0130);
+      [[0.94, 0.30], [0.10, -0.50]].forEach(([v, ny]) => {
+        const strap = new THREE.CatmullRomCurve3([casco(s * ancho * 0.98, v), evalHeadPoint(s * 1.66, ny, 1.09, spec), evalHeadPoint(s * 2.4, ny * 0.8, 1.07, spec), evalHeadPoint(s * Math.PI, ny * 0.8, 1.07, spec)]);
+        add(createSurface(5, 20, ribeteMat, tubeFn((q, o) => strap.getPoint(q, o || new THREE.Vector3()), () => 0.0030, new THREE.Vector3(0, 1, 0)), true));
+      });
     });
   } else if (mStyle === 'gaiter') {
     // Braga táctica tubular 360° desde base del cuello hasta puente nasal
-    maskGroup.add(createSurface(30, 16, maskMat, (u, v) => {
+    maskGroup.add(createSurface(30, 16, telaMat, (u, v) => {
       const t = u * Math.PI * 2;
       const front = Math.max(0, Math.cos(t));
       const hTop = 0.075 + front * 0.050;

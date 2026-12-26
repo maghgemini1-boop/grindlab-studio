@@ -1,0 +1,4 @@
+Miniaturas del vestidor.
+Un archivo por característica: <prop>.webp (hair.webp, mouth.webp, outerTop.webp...), más elenco.webp para los personajes listos.
+Cada archivo es una tira horizontal con un cuadro de 96x96 por opción, en el orden de src/comun/avatar/opciones.js
+(o de src/comun/avatar/elenco.js). Las que falten se dibujan solas (src/comun/interfaz/dibujos.js).

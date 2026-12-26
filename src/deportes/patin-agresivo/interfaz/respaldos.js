@@ -1,5 +1,5 @@
 // Respaldos automáticos
-import { saveCustomPoses, saveSwitchUpConfig, serializeSwitchUpConfig } from '../estado/estado-patin.js';
+import { comboPropio, saveCustomPoses, saveSwitchUpConfig } from '../estado/estado-patin.js';
 import { isPlainRecord, normalizeIdArray } from '../../../comun/estado/almacen.js';
 import { IS_READ_ONLY } from '../../../comun/base/arranque.js';
 import { TRICKS } from '../datos/trucos.js';
@@ -28,7 +28,7 @@ let backups = [];
 function collectBackupData() {
   return JSON.parse(JSON.stringify({
     customPoses: guardado.customPoses, customTricks: guardado.customTricks, trickMeta: guardado.trickMeta, trickOrder: guardado.trickOrder, hiddenTricks: guardado.hiddenTricks,
-    categories: guardado.categoryConfig, avatar: state.avatar, switchUp: serializeSwitchUpConfig(),
+    categories: guardado.categoryConfig, avatar: state.avatar, switchUp: comboPropio(),
     draft: state.poseDirty ? { trickId: state.activeTrickId, variation: state.variation, pose: clonePose(state.activePose) } : null
   }));
 }

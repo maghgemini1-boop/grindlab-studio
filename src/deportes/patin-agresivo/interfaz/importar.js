@@ -9,6 +9,7 @@ import { showToast } from '../../../comun/interfaz/avisos.js';
 import {
   guardado, normalizeSwitchUpConfig, saveCategoryConfig, saveCustomTricksAndMeta, saveTrickLayout
 } from '../estado/guardado.js';
+import { leerPaquete } from '../estado/paquete.js';
 import { clonePose, getTrickById, getTrickIds } from '../estado/lista-trucos.js';
 import { saveAvatarConfig, state } from '../../../comun/estado/estado.js';
 import { commitCurrentPoseToStorage, loadPoseForCurrentTrick, trickSupportsVariation } from '../estado/pose-activa.js';
@@ -128,7 +129,7 @@ export function conectarImportar() {
       const raw = elImportInput.value.trim();
       if (!raw) throw new Error('El contenido está vacío.');
       if (raw.length > 5 * 1024 * 1024) throw new Error('El JSON supera el límite de 5 MB.');
-      const parsed = JSON.parse(raw);
+      const parsed = leerPaquete(raw);
       if (!isPlainRecord(parsed) || !(parsed.customPoses || parsed.customTricks || parsed.trickMeta || parsed.activePose || parsed.ledgeFoot || parsed.avatar || parsed.avatares || parsed.trickOrder || parsed.hiddenTricks || parsed.categories || parsed.switchUp)) throw new Error('No se reconocieron datos de GrindLab.');
 
       // Validar todo antes de modificar el estado: una importación fallida no aplica cambios parciales.

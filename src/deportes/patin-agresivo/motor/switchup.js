@@ -3,12 +3,13 @@ import * as THREE from 'three';
 import { state } from '../../../comun/estado/estado.js';
 import { getEntrySpinContext, wrapAngleRad } from '../estado/giros.js';
 import { getActiveCopingX, getActiveGroundY } from '../../../comun/parque/medidas.js';
-import { cushion, smoothstep } from '../../../comun/util/matematica.js';
+import { cushion, loma, smoothstep } from '../../../comun/util/matematica.js';
 import { _upAxis } from '../equipo/patines.js';
+import { acercarCadera, SUAVE } from './alcance.js';
 import {
   _animSpinQuat, _grindTargets, _suBodyBlend, _suBodyNums, _suFromVec, _suKneeA, _suKneeB, _suKneeOff,
   _suLegKneeProps, _suLocalQA, _suLocalQB, _suQuatInvA, _suQuatInvB, _suResult, _suSidedProps, _suTargetsA,
-  _suTargetsB, _suTargetsBlend, _suToVec, _suYawQuat, solveGrindFootInto
+  _suTargetsB, _suTargetsBlend, _suToVec, _suYawQuat, alturaSpot, pisoSuave, solveGrindFootInto
 } from './comunes.js';
 import {
   getSwitchUpTransHalfFrac, isPoseCrossed, makeCtxForFlip, normalizeTransitionSpin, ultimoGiroSU
@@ -105,6 +106,7 @@ export function fillArmStyleOffsets(armStyle, armY, outHandL, outHandR, outPoleL
   }
 }
 
+const VAIVEN_EN_POSE = Math.abs(Math.sin(0.60 * 4 * Math.PI * 2) * 0.014);
 function buildGrindWorldTargetsInto(pose, travelZ, sideSign, microT, entryCtx, outTargets, yawOverride = null) {
   const body = pose.body;
   const copingX = getActiveCopingX(state.obstacle, sideSign);
@@ -121,11 +123,13 @@ function buildGrindWorldTargetsInto(pose, travelZ, sideSign, microT, entryCtx, o
   solveGrindFootInto(leftIsLedge ? pose.outerFoot : pose.ledgeFoot, !leftIsLedge, -1, travelZ, sideSign, copingX, legSpread, effSide, zDir, flipPose, outTargets.right);
 
   const pelvisZ = travelZ + zDir * (body.pelvisZ || 0);
-  const basePelvisGroundY = getActiveGroundY(pelvisZ);
+  const basePelvisGroundY = pisoSuave(pelvisZ);
   const microSway = state.studyPose ? 0 : Math.sin(microT * Math.PI * 2) * 0.014;
+  // Sube un poco al irse hacia un lado, sin quiebre al pasar por el centro (mismo valor de siempre en 0.60)
+  const alza = microSway * microSway / VAIVEN_EN_POSE * 0.4;
   outTargets.pelvisPos.set(
     copingX + sideSign * (body.pelvisX || 0) + microSway,
-    basePelvisGroundY + (body.pelvisY || 1.12) + Math.abs(microSway) * 0.4,
+    basePelvisGroundY + (body.pelvisY || 1.12) + alza,
     pelvisZ
   );
   outTargets.pelvisYaw = yawOverride !== null ? yawOverride : (-effSide * THREE.MathUtils.degToRad(body.torsoYaw || 0) + spinOffset);
@@ -137,6 +141,28 @@ function buildGrindWorldTargetsInto(pose, travelZ, sideSign, microT, entryCtx, o
   return outTargets;
 }
 
+// Deja la cadera del truco donde las piernas alcanzan. cuanto: 0 = tal como está en la pose
+const _cadera = new THREE.Vector3();
+export function caderaAlAlcance(t, cuanto = 1) {
+  if (cuanto <= 0) return;
+  acercarCadera(_cadera.copy(t.pelvisPos), t.pelvisPitch, t.pelvisYaw, t.pelvisRoll, t.left.anklePos, t.right.anklePos, SUAVE);
+  t.pelvisPos.lerp(_cadera, cuanto);
+}
+
+// Lleva el truco dz metros más allá (o más acá) siguiendo derecho la pendiente que tiene en ese punto del spot
+const pendienteEn = (altura, z, e) => (altura(z + e) - altura(z)) / e;
+export function prolongarTruco(t, dz) {
+  if (!dz) return;
+  const e = dz > 0 ? -1e-3 : 1e-3;
+  for (const pie of [t.left, t.right]) {
+    const sube = pendienteEn(alturaSpot, pie.contactPos.z, e) * dz;
+    pie.anklePos.y += sube; pie.anklePos.z += dz;
+    pie.contactPos.y += sube; pie.contactPos.z += dz;
+  }
+  t.pelvisPos.y += pendienteEn(pisoSuave, t.pelvisPos.z, e) * dz;
+  t.pelvisPos.z += dz;
+}
+
 export function buildGrindWorldTargets(travelZ, sideSign, microT) {
   return buildGrindWorldTargetsInto(state.activePose, travelZ, sideSign, microT, getEntrySpinContext(), _grindTargets);
 }
@@ -145,7 +171,7 @@ function blendGrindTargetsForSwitch(tA, tB, su, st, out, explicitDeltaYaw = null
   const isPop = state.switchUpStyle === 'pop';
   const hasSpin = spinDeg > 0;
   const spinFrac = hasSpin ? THREE.MathUtils.clamp(spinDeg / 540, 0, 1) : 0;
-  const swAir = 4 * su * (1 - su);
+  const swAir = loma(su);
   // Cambio de cruce (p. ej. Savannah <-> Unity): el pie cruzado rodea al otro, que queda apoyado.
   const moverSide = tA.effSide === 1 ? 1 : -1; // 1 = pie L, -1 = pie R (el pie del lado del cajón)
   const relToPivot = t => {
@@ -270,7 +296,7 @@ function blendGrindTargetsForSwitch(tA, tB, su, st, out, explicitDeltaYaw = null
     _suKneeOff[side].lerpVectors(kneeOffsetFor(tA, bA, side, _suKneeA), kneeOffsetFor(tB, bB, side, _suKneeB), st);
   }
   out.kneeOff = _suKneeOff;
-  return { swAir, switchDetached: !isSwing && ((isPop && swAir > 0.26) || (hasSpin && swAir > 0.20)) };
+  return { swAir, vuela: !isSwing && (isPop || hasSpin), switchDetached: !isSwing && ((isPop && swAir > 0.07) || (hasSpin && swAir > 0.04)) };
 }
 
 export const SU_GRIND_START = 0.44;
@@ -337,6 +363,33 @@ export function getSwitchUpTrickCenterProgress(N, idx) {
   return (a + b) * 0.5;
 }
 
+// Medio ancho de la ventana de cambio alrededor del corte k
+function mitadDeCambio(centers, k, tr) {
+  const N = centers.length - 1;
+  const maxHalf = Math.min(centers[k] - centers[k - 1], centers[k + 1] - centers[k]) * 0.48;
+  // En una secuencia larga cada cambio conserva un tiempo mínimo para cargar, volar y caer
+  const minimo = tr.spinDeg >= 360 ? 0.036 : tr.spinDeg ? 0.032 : 0.028;
+  return Math.min(maxHalf, Math.max(minimo, tr.halfFrac * (SU_GRIND_SPAN / N)));
+}
+/* Carga antes de cada cambio y amortiguación después. Se suman todas las de la secuencia: así, aunque dos
+   cambios queden muy juntos, ninguna se corta a la mitad. */
+function sumarCargasDeCambio(p, centers, plan) {
+  for (let k = 1; k < centers.length - 1; k++) {
+    const tr = plan.transitions[k - 1];
+    if (state.switchUpStyle !== 'pop' && !tr.spinDeg) continue;
+    const half = mitadDeCambio(centers, k, tr), inicio = centers[k] - half, fin = centers[k] + half;
+    const antes = Math.min(inicio - centers[k - 1], Math.max(0.03, (centers[k] - centers[k - 1]) * 0.35));
+    const fuerza = tr.spinDeg ? THREE.MathUtils.clamp(tr.spinDeg / 360, 0.55, 1) : 0.5;
+    const carga = fuerza * smoothstep(inicio - antes, inicio, p) * (1 - smoothstep(inicio, inicio + half * 0.7, p));
+    _suResult.swWindup += carga;
+    if (tr.spinDeg && Math.abs(tr.deltaYaw) > 0.35) {
+      _suResult.swCargaGiro += carga * Math.sign(tr.deltaYaw) * THREE.MathUtils.clamp(Math.abs(tr.deltaYaw) / (Math.PI * 3), 0, 1);
+    }
+    const toca = fin - half * 0.12, largo = Math.min(SU_GRIND_END - toca, Math.max(0.05, (centers[k + 1] - centers[k]) * 0.5));
+    _suResult.swLockCushion += cushion(p, toca, largo);
+  }
+}
+
 export function evaluateSwitchUpFrame(p, travelZ, sideSign, microT, resolved) {
   const N = resolved.length;
   const plan = computeSwitchUpSequencePlan(resolved, sideSign);
@@ -348,6 +401,7 @@ export function evaluateSwitchUpFrame(p, travelZ, sideSign, microT, resolved) {
   _suResult.swAir = 0;
   _suResult.swLockCushion = 0;
   _suResult.swWindup = 0;
+  _suResult.swCargaGiro = 0;
   _suResult.swSpinDir = 0;
   _suResult.swSpinPower = 0;
   _suResult.swSpinDeg = 0;
@@ -355,6 +409,8 @@ export function evaluateSwitchUpFrame(p, travelZ, sideSign, microT, resolved) {
   _suResult.switchDetached = false;
   _suResult.isTransitioning = false;
   _suResult.su = 0;
+  _suResult.enPose = 0;
+  _suResult.vuela = false;
   _suResult.armBlend = 0;
   _suResult.kneeTurnOffset = 0;
   _suResult.endFlip = plan.steps[N - 1].flip;
@@ -379,15 +435,13 @@ export function evaluateSwitchUpFrame(p, travelZ, sideSign, microT, resolved) {
   }
 
   const centers = getSwitchUpCutCenters(N);
+  sumarCargasDeCambio(p, centers, plan);
 
   // Revisar si p está dentro de la ventana de transición centrada en algún corte k (1..N-1)
   for (let k = 1; k <= N - 1; k++) {
     const ck = centers[k];
     const tr = plan.transitions[k - 1];
-    const leftSpan = ck - centers[k - 1];
-    const rightSpan = centers[k + 1] - ck;
-    const maxHalf = Math.min(leftSpan, rightSpan) * 0.48;
-    const halfP = Math.min(maxHalf, tr.halfFrac * (SU_GRIND_SPAN / N));
+    const halfP = mitadDeCambio(centers, k, tr);
     if (halfP > 1e-4 && Math.abs(p - ck) <= halfP) {
       const idxA = k - 1;
       const idxB = k;
@@ -397,6 +451,8 @@ export function evaluateSwitchUpFrame(p, travelZ, sideSign, microT, resolved) {
       const stepB = plan.steps[idxB];
       buildGrindWorldTargetsInto(itemA.pose, travelZ, sideSign, microT, stepA.ctx, _suTargetsA, stepA.yaw);
       buildGrindWorldTargetsInto(itemB.pose, travelZ, sideSign, microT, stepB.ctx, _suTargetsB, stepB.yaw);
+      caderaAlAlcance(_suTargetsA);
+      caderaAlAlcance(_suTargetsB);
 
       const su = THREE.MathUtils.clamp((p - (ck - halfP)) / (halfP * 2), 0, 1);
       const st = smoothstep(0, 1, su);
@@ -410,6 +466,7 @@ export function evaluateSwitchUpFrame(p, travelZ, sideSign, microT, resolved) {
       _suResult.swAir = blendMeta.swAir;
       _suResult.switchDetached = blendMeta.switchDetached;
       _suResult.isTransitioning = true;
+      _suResult.vuela = blendMeta.vuela;
       _suResult.pStart = ck - halfP;
       _suResult.pEnd = ck + halfP;
       _suResult.isSwing = _suTargetsBlend.swingSide !== 0;
@@ -437,32 +494,13 @@ export function evaluateSwitchUpFrame(p, travelZ, sideSign, microT, resolved) {
   _suResult.grind = buildGrindWorldTargetsInto(item.pose, travelZ, sideSign, microT, step.ctx, _suTargetsA, step.yaw);
   _suResult.activeIdx = idx;
   _suResult.nextIdx = idx;
+  // Cuánto falta para la pose del truco: 1 en el centro del tramo, 0 al empezar y terminar los cambios
+  const desde = idx > 0 ? centers[idx] + mitadDeCambio(centers, idx, plan.transitions[idx - 1]) : SU_GRIND_START;
+  const hasta = idx < N - 1 ? centers[idx + 1] - mitadDeCambio(centers, idx + 1, plan.transitions[idx]) : SU_GRIND_END;
+  const centro = (centers[idx] + centers[idx + 1]) / 2;
+  _suResult.enPose = smoothstep(desde, centro, p) * (1 - smoothstep(centro, hasta, p)) * smoothstep(0.01, 0.045, hasta - desde);
   _suResult.armStyleA = item.pose.body.armStyle || 'balance';
   _suResult.armStyleB = _suResult.armStyleA;
 
-  // Amortiguación al bloquear después de una transición (Pop o giro)
-  if (idx > 0) {
-    const prevTr = plan.transitions[idx - 1];
-    const prevC = centers[idx];
-    const prevHalf = Math.min(Math.min(prevC - centers[idx - 1], centers[idx + 1] - prevC) * 0.48, prevTr.halfFrac * (SU_GRIND_SPAN / N));
-    const cushionLen = Math.max(0.025, (centers[idx + 1] - prevC) * 0.35);
-    const distAfter = p - (prevC + prevHalf);
-    if ((state.switchUpStyle === 'pop' || prevTr.spinDeg > 0) && distAfter >= 0 && distAfter < cushionLen) {
-      _suResult.swLockCushion = cushion(distAfter, 0, cushionLen);
-    }
-  }
-  // Anticipación (windup) justo antes de saltar hacia un giro entre trucos
-  if (idx < N - 1) {
-    const nextTr = plan.transitions[idx];
-    const nextC = centers[idx + 1];
-    const nextHalf = Math.min(Math.min(nextC - centers[idx], centers[idx + 2] - nextC) * 0.48, nextTr.halfFrac * (SU_GRIND_SPAN / N));
-    const windLen = Math.max(0.02, (nextC - centers[idx]) * 0.25);
-    const distBefore = (nextC - nextHalf) - p;
-    if (nextTr.spinDeg > 0 && distBefore >= 0 && distBefore < windLen) {
-      _suResult.swWindup = smoothstep(windLen, 0, distBefore) * THREE.MathUtils.clamp(nextTr.spinDeg / 360, 0.45, 1);
-      _suResult.swSpinDir = Math.abs(nextTr.deltaYaw) > 0.35 ? Math.sign(nextTr.deltaYaw) : 0;
-      _suResult.swSpinPower = THREE.MathUtils.clamp(Math.abs(nextTr.deltaYaw) / (Math.PI * 3), 0, 1);
-    }
-  }
   return _suResult;
 }

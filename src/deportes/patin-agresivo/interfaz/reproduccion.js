@@ -1,14 +1,15 @@
-// Reproducir, velocidad y modo de cámara
+// Reproducir, línea de tiempo y velocidad
+import { IS_READ_ONLY } from '../../../comun/base/arranque.js';
 import { state } from '../../../comun/estado/estado.js';
 import { updateSceneForProgress } from '../motor/mover.js';
-import { resetCameraPan, setCameraFixed, syncCameraModeUI } from '../../../comun/camara/camara.js';
+import { syncCameraModeUI } from '../../../comun/camara/camara.js';
 import { elScrubber } from './elementos.js';
 import { syncExitSpinControls, syncSpeedSliders, updatePlayUI } from './calibrador.js';
 
-
+// El botón pasa por estas, siempre más lento, y vuelve a 1x. En Estudio, además, 2x; ahí la barra permite las del medio
+const VELOCIDADES = IS_READ_ONLY ? [1, 0.5, 0.25] : [1, 0.5, 0.25, 2];
 
 export function conectarReproduccion() {
-  // Dock de reproducción y cámara
   document.getElementById('btn-play-pause').addEventListener('click', () => {
     if (state.studyPose) { state.studyPose = false; state.playing = true; }
     else state.playing = !state.playing;
@@ -20,28 +21,22 @@ export function conectarReproduccion() {
     updatePlayUI();
     updateSceneForProgress(state.progress);
   });
-  // Velocidad: de 0.25x a 2x; el número vuelve a 1x
   const velocidad = document.getElementById('sl-velocidad'), numero = document.getElementById('btn-velocidad');
   const ponerVelocidad = v => {
     state.speed = v;
     velocidad.value = v;
     numero.textContent = `${v}x`;
+    numero.setAttribute('aria-label', `Velocidad ${v}x`);
+    numero.classList.toggle('cambiada', v !== 1);
     velocidad.setAttribute('aria-valuetext', `${v}x`);
   };
   velocidad.addEventListener('input', () => ponerVelocidad(parseFloat(velocidad.value)));
-  numero.addEventListener('click', () => { ponerVelocidad(1); numero.blur(); });
+  numero.addEventListener('click', () => ponerVelocidad(VELOCIDADES[(VELOCIDADES.indexOf(state.speed) + 1) % VELOCIDADES.length]));
   // Suelta el foco al terminar, para que las flechas vuelvan a mover la cámara
-  velocidad.addEventListener('pointerup', () => velocidad.blur());
-  document.querySelectorAll('.cam-mode-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const fixed = btn.dataset.camMode === 'fixed';
-      if (!fixed && !state.camFixed) resetCameraPan(true); // ya seguía: recentra
-      else setCameraFixed(fixed);
-    });
-  });
+  [velocidad, elScrubber].forEach(b => b.addEventListener('pointerup', () => b.blur()));
   syncCameraModeUI();
 
-  // Giro de salida y velocidades
+  // Giro de salida y velocidades por tramo
   document.getElementById('btn-exit-spin-dir').addEventListener('click', () => {
     state.exitSpinDir *= -1;
     syncExitSpinControls();

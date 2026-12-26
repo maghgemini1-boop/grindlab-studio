@@ -4,7 +4,7 @@ import { state } from '../estado/estado.js';
 import { charMat, darkLensMat, hardwareMetalMat } from './materiales.js';
 import { lerpN } from '../util/matematica.js';
 import { createSurface, ellipsoid, tubeFn } from '../util/superficies.js';
-import { EYE_Y, NOSE_Y } from './rostro-pintura.js';
+import { EYE_Y, NOSE_Y } from './rostro-lienzo.js';
 import { faceSurface } from './rostro-forma.js';
 
 /* IMPLANTES. Todo se apoya en faceSurface: la misma superficie del rostro, así calzan aunque cambie la cara. */
@@ -66,15 +66,16 @@ export function buildImplants(spec, add) {
     [0, 1, 2].forEach(i => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.0085, 0.012), implantMat); m.position.set(0, 0.030 - i * 0.013, -spec.neck - 0.014); add(m); const l = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.0016, 0.0130), implantNeonMat); l.position.copy(m.position); l.position.z -= 0.0002; add(l); });
   }
   if (on('jaw') && !covered) {
-    // Mandíbula reforzada: placas a cada lado, bisagra y mentón
+    // Mandíbula reforzada: placas a cada lado, bisagra y mentón. Con barba completa va por encima del pelo
+    const sube = av.facialHair === 'beard' ? 0.007 : 0;
     [-1, 1].forEach(s => {
       if (kind === 'full' && s !== S) return;
-      plate(s, [0.62, 0.064], [1.40, 0.088], [1.40, 0.062], [0.70, 0.038], 0.0036);
-      plate(s, [1.20, 0.112], [1.52, 0.112], [1.52, 0.092], [1.26, 0.092], 0.0040, implantDarkMat, false);
-      neonLine(s, [[0.74, 0.054], [1.00, 0.064], [1.34, 0.077]], 0.0010, 0.0044);
-      const h = faceAt(s * 1.38, 0.101, spec, 0.003), d = new THREE.Vector3(h.x, 0, h.z * 0.5).normalize(); disc(h, d, 0.0068, 0.005, hardwareMetalMat, 0.001, 18); ringAt(h, d, 0.0044, 0.0008, implantNeonMat, 0.0038);
+      plate(s, [0.62, 0.064], [1.40, 0.088], [1.40, 0.062], [0.70, 0.038], 0.0036 + sube);
+      plate(s, [1.20, 0.112], [1.52, 0.112], [1.52, 0.092], [1.26, 0.092], 0.0040 + sube, implantDarkMat, false);
+      neonLine(s, [[0.74, 0.054], [1.00, 0.064], [1.34, 0.077]], 0.0010, 0.0044 + sube);
+      const h = faceAt(s * 1.38, 0.101, spec, 0.003 + sube), d = new THREE.Vector3(h.x, 0, h.z * 0.5).normalize(); disc(h, d, 0.0068, 0.005, hardwareMetalMat, 0.001, 18); ringAt(h, d, 0.0044, 0.0008, implantNeonMat, 0.0038);
     });
-    if (kind === 'jaw') { plate(1, [-0.30, 0.056], [0.30, 0.056], [0.26, 0.034], [-0.26, 0.034], 0.0036); neonLine(1, [[-0.20, 0.0455], [0, 0.0445], [0.20, 0.0455]], 0.0010, 0.0044); }
+    if (kind === 'jaw') { plate(1, [-0.30, 0.056], [0.30, 0.056], [0.26, 0.034], [-0.26, 0.034], 0.0036 + sube * 1.5); neonLine(1, [[-0.20, 0.0455], [0, 0.0445], [0.20, 0.0455]], 0.0010, 0.0044 + sube * 1.5); }
   }
   if (on('tubes') && !covered) {
     // Sondas: salen de la nariz, cruzan la mejilla y entran detrás de la oreja
