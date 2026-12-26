@@ -1,8 +1,9 @@
 // Cámara: seguir, fija y encuadres
 import * as THREE from 'three';
-import { getSideSign } from '../parque/medidas.js';
+import { getFloorY, getSideSign } from '../parque/medidas.js';
 import { showToast } from '../interfaz/avisos.js';
 import { state } from '../estado/estado.js';
+import { smoothstep } from '../util/matematica.js';
 import { camera } from '../parque/escena.js';
 import { headPivot } from '../avatar/esqueleto.js';
 
@@ -21,6 +22,27 @@ function quedarAlFrente() {
   if (frente.giro === null) return;
   const d = THREE.MathUtils.euclideanModulo(cam.theta - frente.giro + Math.PI, Math.PI * 2) - Math.PI;
   cam.theta = frente.giro + THREE.MathUtils.clamp(d, -AL_COSTADO, AL_COSTADO);
+}
+
+// Hasta dónde baja la cámara al arrastrar: mirando el truco desde abajo. Sentado en la banca no hace falta.
+const DESDE_ABAJO = 2.30, SENTADO = 1.50;
+export const maxPhi = () => (frente.giro === null ? DESDE_ABAJO : SENTADO);
+
+/* El piso no se atraviesa: si la cámara fuera a quedar enterrada, se acerca al patinador y conserva el ángulo.
+   Devuelve qué parte de la distancia puede usar (1 = toda). */
+const AIRE = 0.12, TRAMOS = 24;
+let cerca = 1;
+const _mira = new THREE.Vector3();
+function parteLibre(dx, dy, dz) {
+  const t = cam.target, libre = u => t.y + dy * u >= getFloorY(t.x + dx * u, t.z + dz * u) + AIRE;
+  if (dy >= 0 || !libre(0)) return 1;
+  for (let i = 1; i <= TRAMOS; i++) {
+    if (libre(i / TRAMOS)) continue;
+    let a = (i - 1) / TRAMOS, b = i / TRAMOS;
+    for (let k = 0; k < 8; k++) { const m = (a + b) / 2; if (libre(m)) a = m; else b = m; }
+    return a;
+  }
+  return 1;
 }
 
 function clampPan() {
@@ -145,10 +167,12 @@ export function updateCamera(dt = 1 / 60) {
   quedarAlFrente();
   aplicarSubida(dt);
   const sinPhi = Math.sin(cam.phi), radio = distancia();
-  camera.position.set(
-    cam.target.x + radio * sinPhi * Math.sin(cam.theta),
-    Math.max(0.18, cam.target.y + radio * Math.cos(cam.phi)),
-    cam.target.z + radio * sinPhi * Math.cos(cam.theta)
-  );
-  camera.lookAt(cam.target);
+  const dx = radio * sinPhi * Math.sin(cam.theta), dy = radio * Math.cos(cam.phi), dz = radio * sinPhi * Math.cos(cam.theta);
+  cerca += (parteLibre(dx, dy, dz) - cerca) * (1 - Math.pow(0.72, dt * 60));
+  if (cerca > 0.999) cerca = 1;
+  const px = cam.target.x + dx * cerca, pz = cam.target.z + dz * cerca;
+  camera.position.set(px, Math.max(getFloorY(px, pz) + AIRE, cam.target.y + dy * cerca), pz);
+  // Desde abajo apunta más hacia los pies: ahí está el apoyo del truco
+  _mira.copy(cam.target).y -= 0.27 * radio * cerca * smoothstep(1.68, 2.15, cam.phi);
+  camera.lookAt(_mira);
 }
