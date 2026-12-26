@@ -5,6 +5,7 @@ import { state } from '../../../comun/estado/estado.js';
 import { loadPoseForCurrentTrick, trickSupportsVariation } from '../estado/pose-activa.js';
 import { rebuildAvatar } from '../../../comun/avatar/armado.js';
 import { applyCameraPreset } from '../../../comun/camara/camara.js';
+import { parque } from '../../../comun/parque/parques.js';
 import { populateTrickFamilySelect, renderCategoryFilterButtons } from '../interfaz/categorias.js';
 import { populateCopyPoseSelect, updatePlayUI } from '../interfaz/calibrador.js';
 import { syncUI } from '../interfaz/sincronizar.js';
@@ -37,7 +38,7 @@ export function init() {
   loadPoseForCurrentTrick();
   recordPoseStep();
   populateCopyPoseSelect();
-  applyCameraPreset('34');
+  applyCameraPreset(parque.id === 'neon' ? '34' : 'ciudad'); // en los otros parques, que se vea el lugar
   applyQuality();
   resizeRenderer();
   updatePlayUI();

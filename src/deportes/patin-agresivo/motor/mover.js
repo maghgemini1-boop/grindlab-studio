@@ -4,6 +4,7 @@ import { deporte } from '../../../comun/base/deporte.js';
 import { sceneFocus } from '../../../comun/camara/camara.js';
 import { state } from '../../../comun/estado/estado.js';
 import { LEDGE_TOP_Y } from '../../../comun/parque/medidas.js';
+import { ubicarParque } from '../../../comun/parque/parques.js';
 import { pelvisGroup } from '../../../comun/avatar/esqueleto.js';
 import { dodgeTrial, findDodge, getDodgeSegment, measureLegGap, NO_DODGE } from './esquive.js';
 import { computeFrame, fr } from './cuadro.js';
@@ -39,6 +40,7 @@ export function updateSceneForProgress(p) {
     const seg = getDodgeSegment(p);
     dodge = seg ? findDodge(seg[0], seg[1], seg[2]) : NO_DODGE;
   }
+  if (!dodgeTrial) ubicarParque(state.obstacle);
   computeFrame(p, dodge);
   placeSpotGuides();
   if (!dodgeTrial) {

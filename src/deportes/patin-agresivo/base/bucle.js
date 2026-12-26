@@ -6,6 +6,7 @@ import { camera, renderer, scene } from '../../../comun/parque/escena.js';
 import { haloLeft, haloRight } from '../../../comun/efectos/contacto.js';
 import { chispas, updateSparks } from '../../../comun/efectos/chispas.js';
 import { updateDust } from '../../../comun/efectos/clima.js';
+import { animarParque } from '../../../comun/parque/parques.js';
 import { ultimoGiro } from '../motor/comunes.js';
 import { getResolvedSwitchUpItems, normalizeTransitionSpin, ultimoGiroSU } from '../motor/switchup-giros.js';
 import { prepareDodges } from '../motor/esquive.js';
@@ -86,6 +87,7 @@ export function animate(now) {
 
   updateSparks(dt, isCurrentlyGrinding, sparkOrigin, chispas.color);
   updateDust(dt, nowSec);
+  animarParque(nowSec);
   updateCameraFreeMove(dt);
   updateCamera(dt);
   renderer.render(scene, camera);

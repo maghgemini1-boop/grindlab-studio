@@ -6,6 +6,7 @@ import { clearDeleteConfirm } from './acciones-truco.js';
 import { cancelCategoryRename } from './categorias.js';
 import { renderTrickPickerList, updatePickerOpenState } from './selector.js';
 import { controlesOcultos, mostrarControles, setSheet } from './paneles.js';
+import { siguienteParque } from '../../../comun/interfaz/selector-parque.js';
 import { pararFreeRide } from './free-ride.js';
 import { pararDescanso } from './descanso.js';
 import { elTrickModal } from './modal-truco.js';
@@ -53,6 +54,7 @@ export function conectarTeclado() {
     else if (k === 'u') document.getElementById('btn-sheet-switchup').click();
     else if (k === 'f') document.getElementById('btn-free-ride').click();
     else if (k === 'b') document.getElementById('btn-descanso').click();
+    else if (k === 'p') siguienteParque();
     else if (k === 'h') mostrarControles(controlesOcultos());
     else if (k === 'r') resetCameraPan(true);
     else if (k === 'c') setCameraFixed(!state.camFixed);

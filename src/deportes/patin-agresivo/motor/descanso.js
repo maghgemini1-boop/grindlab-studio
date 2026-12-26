@@ -7,6 +7,7 @@ import { state } from '../../../comun/estado/estado.js';
 import { BOTELLA, botella, celular } from '../../../comun/avatar/objetos.js';
 import { chispas } from '../../../comun/efectos/chispas.js';
 import { grindTrailMesh, haloLeft, haloRight } from '../../../comun/efectos/contacto.js';
+import { ubicarParque } from '../../../comun/parque/parques.js';
 import { BANCA } from '../../../comun/parque/banca.js';
 import { contactLight, fillLight, keyLight, neonMagentaLight } from '../../../comun/parque/escena.js';
 import { armL, armR, legL, legR, radioBrazo, radioPierna, updateArm, updateLeg } from '../../../comun/avatar/extremidades.js';
@@ -217,6 +218,7 @@ function dejarBotella() {
 dejarBotella();
 
 export function dibujarDescanso() {
+  ubicarParque('descanso');
   const { x, z } = BANCA;
   const aliento = Math.sin(aire) * 0.8 + Math.sin(aire * 2 - 0.6) * 0.12; // sube más lento de lo que baja
   const vaiven = Math.sin(reloj * 0.31) + Math.sin(reloj * 0.47 + 1.3) * 0.6;

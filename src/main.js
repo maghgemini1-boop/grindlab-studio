@@ -22,6 +22,7 @@ import './comun/util/mallas.js';
 import './comun/parque/union.js';
 import './comun/parque/letreros.js';
 import './comun/parque/ciudad.js';
+import './comun/parque/neon.js';
 import './comun/parque/ambientes.js';
 import './comun/efectos/contacto.js';
 import './comun/efectos/chispas.js';
@@ -46,10 +47,12 @@ import './comun/avatar/extremidades.js';
 import './comun/avatar/armado.js';
 import './comun/avatar/objetos.js';
 import './comun/camara/camara.js';
+import './comun/parque/parques.js';
 import { conectarGestos } from './comun/camara/gestos.js';
 import { conectarPanelAvatar } from './comun/interfaz/panel-avatar.js';
 import { conectarCalidad } from './comun/base/calidad.js';
 import { conectarMenuParque } from './comun/interfaz/menu-parque.js';
+import { conectarSelectorParque } from './comun/interfaz/selector-parque.js';
 
 import { iniciarPatinAgresivo } from './deportes/patin-agresivo/index.js';
 
@@ -58,5 +61,6 @@ conectarGestos();
 conectarPanelAvatar();
 conectarCalidad();
 conectarMenuParque();
+conectarSelectorParque();
 
 iniciarPatinAgresivo();

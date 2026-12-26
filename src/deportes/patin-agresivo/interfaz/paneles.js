@@ -118,7 +118,7 @@ export function conectarPaneles() {
   document.getElementById('btn-spot').addEventListener('click', () => abrirSpot(!barraSpot.classList.contains('abierto')));
   document.getElementById('btn-hud').addEventListener('click', e => { mostrarControles(controlesOcultos()); e.currentTarget.blur(); });
   // Se cierra al elegir un spot o al tocar cualquier otra parte
-  document.getElementById('spot-opciones').addEventListener('click', () => abrirSpot(false));
+  ['spot-opciones', 'parque-opciones'].forEach(id => document.getElementById(id).addEventListener('click', () => abrirSpot(false)));
   document.addEventListener('pointerdown', e => { if (!barraSpot.contains(e.target)) abrirSpot(false); });
   // En celular también se abre la ficha tocando el nombre
   document.getElementById('hud-trick-title').addEventListener('click', () => {

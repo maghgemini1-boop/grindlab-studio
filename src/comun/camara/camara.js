@@ -1,6 +1,6 @@
 // Cámara: seguir, fija y encuadres
 import * as THREE from 'three';
-import { getFloorY, getSideSign } from '../parque/medidas.js';
+import { getSideSign, suelo } from '../parque/medidas.js';
 import { showToast } from '../interfaz/avisos.js';
 import { state } from '../estado/estado.js';
 import { smoothstep } from '../util/matematica.js';
@@ -12,6 +12,7 @@ export const sceneFocus = new THREE.Vector3(0, 0.95, 0);
 export const cam = { theta: -0.95, phi: 1.18, radius: 3.15, target: new THREE.Vector3(0, 0.95, 0), yOffset: 0 };
 const camFollow = new THREE.Vector3(0, 0.95, 0);
 const camPan = new THREE.Vector3();
+const EJE_Y = new THREE.Vector3(0, 1, 0);
 export const activeCamKeys = new Set();
 
 /* Personaje quieto con un muro detrás: `giro` es hacia dónde mira. Los encuadres se cuentan desde su frente
@@ -34,8 +35,8 @@ const AIRE = 0.12, TRAMOS = 24;
 let cerca = 1;
 const _mira = new THREE.Vector3();
 function parteLibre(dx, dy, dz) {
-  const t = cam.target, libre = u => t.y + dy * u >= getFloorY(t.x + dx * u, t.z + dz * u) + AIRE;
-  if (dy >= 0 || !libre(0)) return 1;
+  const t = cam.target, libre = u => t.y + dy * u >= suelo.altura(t.x + dx * u, t.z + dz * u) + AIRE;
+  if ((dy >= 0 && !suelo.muros) || !libre(0)) return 1;
   for (let i = 1; i <= TRAMOS; i++) {
     if (libre(i / TRAMOS)) continue;
     let a = (i - 1) / TRAMOS, b = i / TRAMOS;
@@ -132,6 +133,12 @@ export function volverCamara(copia) {
   state.camPreset = copia.encuadre;
   syncCameraModeUI();
 }
+// Con cámara fija, si el parque se acomoda para otro spot la cámara va con él
+export function seguirParque(movimiento, giro) {
+  camFollow.applyMatrix4(movimiento);
+  camPan.applyAxisAngle(EJE_Y, giro);
+  cam.theta += giro;
+}
 export function syncCameraModeUI() {
   document.querySelectorAll('.cam-mode-btn').forEach(b => {
     const active = (b.dataset.camMode === 'fixed') === state.camFixed;
@@ -168,10 +175,17 @@ export function updateCamera(dt = 1 / 60) {
   aplicarSubida(dt);
   const sinPhi = Math.sin(cam.phi), radio = distancia();
   const dx = radio * sinPhi * Math.sin(cam.theta), dy = radio * Math.cos(cam.phi), dz = radio * sinPhi * Math.cos(cam.theta);
-  cerca += (parteLibre(dx, dy, dz) - cerca) * (1 - Math.pow(0.72, dt * 60));
+  const libre = parteLibre(dx, dy, dz);
+  cerca += (libre - cerca) * (1 - Math.pow(0.72, dt * 60));
   if (cerca > 0.999) cerca = 1;
+  if (suelo.muros) { // jamás dentro de un muro
+    const adentro = () => suelo.altura(cam.target.x + dx * cerca, cam.target.z + dz * cerca) >= 20;
+    if (adentro()) cerca = Math.min(cerca, libre);
+    while (cerca > 0.05 && adentro()) cerca *= 0.96;
+  }
   const px = cam.target.x + dx * cerca, pz = cam.target.z + dz * cerca;
-  camera.position.set(px, Math.max(getFloorY(px, pz) + AIRE, cam.target.y + dy * cerca), pz);
+  const piso = suelo.altura(px, pz);
+  camera.position.set(px, Math.max((piso < 20 ? piso : 0) + AIRE, cam.target.y + dy * cerca), pz); // de los muros se encarga `cerca`
   // Desde abajo apunta más hacia los pies: ahí está el apoyo del truco
   _mira.copy(cam.target).y -= 0.27 * radio * cerca * smoothstep(1.68, 2.15, cam.phi);
   camera.lookAt(_mira);
