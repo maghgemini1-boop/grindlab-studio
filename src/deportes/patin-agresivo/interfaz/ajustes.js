@@ -4,7 +4,7 @@ import { GLOSARIO, NOMBRE_FREE_RIDE } from './palabras.js';
 
 const ATAJOS = [
   ['Espacio', 'Reproducir o pausar'], ['F', NOMBRE_FREE_RIDE], ['V', 'Patinador'], ['U', 'Combos'], ['P', 'Otro lugar'], ['B', 'Descansar en la banca'],
-  ['1 a 5', 'Cambiar la cámara'], ['C', 'Dejar quieta la cámara'], ['R', 'Centrar al patinador'], ['Flechas', 'Mover la cámara'], ['H', 'Ver sin botones']
+  ['1 a 7', 'Cambiar la cámara'], ['C', 'Dejar quieta la cámara'], ['R', 'Centrar al patinador'], ['Flechas', 'Mover la cámara'], ['H', 'Ver sin botones']
 ];
 export function conectarAjustes() {
   const llenar = (dl, pares) => dl.append(...pares.map(([a, b]) => {

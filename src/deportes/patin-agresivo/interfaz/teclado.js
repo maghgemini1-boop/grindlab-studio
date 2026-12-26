@@ -21,7 +21,7 @@ export function isAnyModalOpen() {
   );
 }
 
-const TOMAS = { 1: '34', 2: 'feet', 3: 'front', 4: 'top', 5: 'ciudad', 6: 'cine' };
+const TOMAS = { 1: '34', 2: 'feet', 3: 'front', 4: 'top', 5: 'ciudad', 6: 'cine', 7: 'dron' };
 export function conectarTeclado() {
   // Un botón tocado con mouse o dedo suelta el foco: así Espacio y las flechas vuelven a la escena
   document.addEventListener('click', e => { const b = e.detail > 0 && e.target.closest && e.target.closest('button'); if (b) b.blur(); });

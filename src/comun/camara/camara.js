@@ -62,7 +62,7 @@ export function panCameraByScreenDelta(dx, dy) {
   moveCamera(-dx * k, dy * k, 0);
 }
 export function resetCameraPan() {
-  camPan.set(0, 0, 0);
+  camPan.set(0, 0, 0); _sobra.set(0, 0, 0);
   centerCameraOnSkater();
 }
 export function updateCameraFreeMove(dt) {
@@ -114,7 +114,7 @@ const abertura = () => Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
 export function applyCameraPreset(preset) {
   viaje = null;
   state.camPreset = preset;
-  camPan.set(0, 0, 0);
+  camPan.set(0, 0, 0); _sobra.set(0, 0, 0);
   const sideSign = frente.giro === null ? getSideSign() : -1;
   if (preset === '34') { cam.theta = -sideSign * 0.92; cam.phi = 1.16; cam.radius = 3.15; cam.yOffset = 0.02; }
   // En pantallas angostas mira más de frente: de lado, los dos patines no entran sin alejarse demasiado
@@ -136,7 +136,7 @@ export function encuadrar({ theta, phi, radius, yOffset }, centro = null) {
   viaje = null;
   Object.assign(cam, { theta, phi, radius, yOffset });
   radioToma = radius;
-  camPan.set(0, 0, 0);
+  camPan.set(0, 0, 0); _sobra.set(0, 0, 0);
   if (state.camFixed && centro) camFollow.set(centro.x, centro.y + yOffset, centro.z);
   else camFollow.set(sceneFocus.x, Math.max(0.32, sceneFocus.y + yOffset), sceneFocus.z);
 }
@@ -302,6 +302,34 @@ function medirCuerpo(dt) {
   }
   if (_medio.length() < 1.5) alMedio.lerp(_medio, 1 - Math.pow(0.80, dt * 60));
 }
+/* Piloto: una función que mueve la cámara sola mientras la toma es 'dron' (la pone el deporte). Recibe `cam`, el punto
+   que se sigue y cuánto correrse de él, y devuelve cuánto se ladea la cámara, o null si ahora no vuela. */
+export const piloto = { volar: null };
+let ladeo = 0, vuelve = 0;
+const _sobra = new THREE.Vector3(), VUELTA = 1.8; // segundos que demora en volver a mirar al patinador
+// Tomar el control: la cámara queda donde va y, si no estaba mirando al patinador, vuelve a él de a poco
+export function soltarPiloto() {
+  if (state.camPreset !== 'dron' || state.camFixed) return;
+  state.camPreset = 'libre';
+  _sobra.copy(camPan);
+  vuelve = 0;
+  alEncuadrar.forEach(f => f());
+}
+function pilotar(dt) {
+  let meta = null;
+  if (state.camPreset === 'dron' && !state.camFixed && piloto.volar) {
+    _sobra.set(0, 0, 0);
+    meta = piloto.volar(dt, cam, camFollow, camPan, alejada(cam.radius) / cam.radius);
+    // Con la hoja abierta queda poco alto: ahí se cuenta con holgura. Donde hay poco lugar pasa más cerca, y se abre la imagen
+    radioToma = Math.min(encuadre.escala < 1 ? 2.55 : 3.1, cam.radius + 0.2);
+  } else if (_sobra.lengthSq() > 1e-6) {
+    const antes = smoothstep(0, 1, vuelve);
+    vuelve = Math.min(1, vuelve + dt / VUELTA);
+    camPan.addScaledVector(_sobra, antes - smoothstep(0, 1, vuelve));
+    if (vuelve === 1) _sobra.set(0, 0, 0);
+  }
+  ladeo = meta === null ? ladeo * Math.exp(-dt / 0.25) : meta;
+}
 const _camDesired = new THREE.Vector3(), _focoAntes = new THREE.Vector3(), _avance = new THREE.Vector3();
 const SALTO = 1; // si el patinador se mueve más que esto en un cuadro es un corte, no un avance
 export function updateCamera(dt = 1 / 60) {
@@ -323,6 +351,7 @@ export function updateCamera(dt = 1 / 60) {
   else if (state.camPreset === 'feet' && pies.leer) seguirPies(dt);
   else if (camFollow.distanceTo(_camDesired) > 5.5) camFollow.copy(_camDesired);
   else camFollow.lerp(_camDesired, 1 - Math.pow(0.80, dt * 60)); // misma velocidad a 60 y 120 Hz
+  pilotar(dt);
   cam.target.copy(camFollow).add(camPan);
   quedarAlFrente();
   aplicarSubida(dt);
@@ -342,4 +371,5 @@ export function updateCamera(dt = 1 / 60) {
   // Desde abajo apunta más hacia los pies: ahí está el apoyo del truco
   _mira.copy(cam.target).y -= 0.27 * radio * cerca * smoothstep(1.68, 2.15, cam.phi);
   camera.lookAt(_mira);
+  if (Math.abs(ladeo) > 1e-4) camera.rotateZ(ladeo);
 }
