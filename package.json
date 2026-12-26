@@ -8,7 +8,7 @@
   "scripts": {
     "construir": "node construir.mjs",
     "trabajar": "node construir.mjs --vigilar",
-    "probar": "node --test \"pruebas/*.test.mjs\""
+    "probar": "cd pruebas && node --test"
   },
   "devDependencies": {
     "esbuild": "0.25.0",

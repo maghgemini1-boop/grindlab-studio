@@ -31,6 +31,8 @@ const TOMAS = {
 };
 export const tomasDelParque = () => TOMAS[parque.id];
 export const parque = { id: 'neon', lugar: '' };
+// Dónde está cada spot en las coordenadas del parque; sin valor = en las de medidas.js
+export const lugaresDelParque = () => (actual ? actual.lugares : undefined);
 const armados = {}; // cada uno se arma la primera vez que alguien lo visita
 let actual = null;  // el que se está viendo; null = el primero, que siempre está listo
 
@@ -51,6 +53,16 @@ export function ubicarParque(lugar) {
   parque.lugar = lugar;
   botella.visible = lugar === 'descanso'; // espera en la banca, que solo está en su lugar al sentarse
   if (antes) seguirParque(antes.premultiply(grupo.matrix), giro - giroAntes); // la cámara fija se queda donde estaba
+}
+
+// Lo mismo, y devuelve cuánto giró; en `movimiento` queda cómo se corrió todo
+export function mudarParque(lugar, movimiento) {
+  if (!actual) { movimiento.identity(); return 0; }
+  const { grupo } = actual, antes = grupo.rotation.y;
+  movimiento.copy(grupo.matrix).invert();
+  ubicarParque(lugar);
+  movimiento.premultiply(grupo.matrix);
+  return grupo.rotation.y - antes;
 }
 
 const pisoPropio = (x, z) => { _p.set(x, 0, z).applyMatrix4(_inversa); return actual.piso(_p.x, _p.z) + actual.grupo.position.y; };

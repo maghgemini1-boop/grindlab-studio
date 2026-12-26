@@ -1,8 +1,8 @@
 /* --- La hoja: papel rasgado sobre un borde de tinta --- */
 #side-panel { position: fixed; z-index: 28; display: flex; flex-direction: column; color: var(--tinta); transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1), visibility 0s; }
-#side-panel::before, #side-panel::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--tinta); }
+:is(#side-panel, #grabadora-hoja)::before, :is(#side-panel, #grabadora-hoja)::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--tinta); }
 /* Los puntos de imprenta solo en una esquina: el resto se tapa con papel liso */
-#side-panel::after { background: linear-gradient(215deg, transparent 60px, var(--papel) 200px), radial-gradient(circle, rgba(11, 8, 19, 0.22) 1.4px, transparent 1.9px) 0 0 / 9px 9px, var(--papel); }
+:is(#side-panel, #grabadora-hoja)::after { background: linear-gradient(215deg, transparent 60px, var(--papel) 200px), radial-gradient(circle, rgba(11, 8, 19, 0.22) 1.4px, transparent 1.9px) 0 0 / 9px 9px, var(--papel); }
 body.panel-closed #side-panel { visibility: hidden; transition: transform 0.2s ease-in, visibility 0s 0.2s; }
 
 #hoja-cabeza { flex: none; display: flex; align-items: center; gap: 8px; min-height: 58px; padding: 10px 8px 4px 18px; }
@@ -31,21 +31,31 @@ body.panel-closed #side-panel { visibility: hidden; transition: transform 0.2s e
 /* Filas que se deslizan de lado */
 .tira { display: flex; gap: 8px; margin: 0 -18px; padding: 4px 18px; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; scroll-padding: 0 18px; }
 .tira::-webkit-scrollbar { display: none; }
-#grupos-truco { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 4px; border: 2px solid var(--tinta); border-radius: var(--corte-chico); overflow: hidden; }
-#grupos-truco button { min-height: 40px; padding: 2px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--letra); font-weight: 700; font-size: 17px; line-height: 1.05; color: var(--tinta); }
-#grupos-truco button[aria-pressed="true"] { background-color: var(--tinta); color: var(--papel); border-radius: 5px 3px 6px 3px; }
-#grupos-truco button:focus-visible { outline-offset: -5px; outline-color: var(--spray); }
 .chip { flex: none; min-height: 44px; padding: 0 13px; border: 2px solid var(--tinta); border-radius: var(--corte-chico); font-family: var(--letra); font-weight: 700; font-size: 17px; white-space: nowrap; }
 button.chip[aria-pressed="true"] { background-color: var(--tinta); color: var(--papel); }
 
 /* --- Trucos --- */
 #trucos-buscar { position: sticky; top: -4px; z-index: 2; margin: 0 -18px; padding: 4px 18px 6px; background: var(--papel); }
-.buscador { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 12px; margin-bottom: 6px; background: #fff; border: var(--borde); border-radius: var(--corte); }
+#fila-buscar { display: flex; gap: 8px; margin-bottom: 6px; }
+.buscador { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 12px; background: #fff; border: var(--borde); border-radius: var(--corte); }
 .buscador .icono { width: 21px; height: 21px; }
 .buscador input { flex: 1; min-width: 0; height: 100%; font-size: 16px; background: transparent; color: var(--tinta); outline: none; }
 .buscador input::placeholder { color: #6a6379; opacity: 1; }
 .buscador:focus-within { box-shadow: 0 0 0 3px var(--spray); }
+#campo-nivel { position: relative; flex: none; }
+#campo-nivel .icono { position: absolute; top: 14px; right: 8px; width: 18px; height: 18px; pointer-events: none; }
+#side-panel #nivel-truco { height: 46px; padding: 0 30px 0 11px; border: 2px solid var(--tinta); border-radius: var(--corte-chico); background: transparent; font-family: var(--letra); font-weight: 700; font-size: 17px; cursor: pointer; appearance: none; }
+#campo-nivel.puesto .icono { color: var(--papel); }
+#side-panel .puesto #nivel-truco { background-color: var(--tinta); color: var(--papel); }
+#side-panel #nivel-truco option { background-color: #fff; color: var(--tinta); }
+#filtros-truco .chip i { margin-left: 6px; font-style: normal; font-weight: 600; opacity: 0.75; }
+#resumen-trucos { display: flex; align-items: center; gap: 12px; min-height: 28px; font-size: 13px; line-height: 1.35; color: var(--tinta-media); }
+#resumen-trucos p { flex: 1; padding: 3px 0; }
+#resumen-trucos b { color: var(--tinta); }
+#resumen-trucos button { flex: none; min-width: 44px; text-align: right; }
+#sin-trucos p { margin-bottom: 10px; }
 button.truco { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 8px 6px 8px 4px; text-align: left; border-bottom: 2px solid rgba(11, 8, 19, 0.14); }
+#lista-trucos .truco { scroll-margin-top: 112px; } /* lo que tapa #trucos-buscar */
 .truco > span:not(.nivel) { flex: 1 1 auto; min-width: 0; }
 .truco b { display: block; font-family: var(--letra); font-weight: 800; font-size: 22px; line-height: 1.05; }
 .truco small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.3; color: var(--tinta-media); }
@@ -157,12 +167,11 @@ button.fila-interruptor, #side-panel button#btn-quality { display: flex; align-i
 
 /* --- Celular de pie: la hoja sube desde abajo --- */
 @media (max-width: 559px), (max-width: 767px) and (orientation: portrait) {
-  #trucos-buscar { position: static; } /* en el celular los filtros se van al bajar, para que quepan más trucos */
   #side-panel { left: 0; right: 0; bottom: calc(var(--dock-h, 66px) - 1px); max-height: 56dvh; }
   body[data-sheet="trucos"] #side-panel, body[data-sheet="switchup"] #side-panel { height: 58dvh; max-height: calc(100dvh - var(--dock-h, 66px) - 96px); }
   body.panel-closed #side-panel { transform: translateY(100%); }
-  #side-panel::before { clip-path: polygon(0 6px, 5% 1px, 11% 5px, 18% 0, 27% 4px, 34% 1px, 43% 6px, 52% 2px, 60% 5px, 69% 0, 77% 4px, 86% 1px, 93% 6px, 100% 2px, 100% 100%, 0 100%); }
-  #side-panel::after { clip-path: polygon(0 11px, 5% 6px, 11% 10px, 18% 5px, 27% 9px, 34% 6px, 43% 11px, 52% 7px, 60% 10px, 69% 5px, 77% 9px, 86% 6px, 93% 11px, 100% 7px, 100% 100%, 0 100%); }
+  :is(#side-panel, #grabadora-hoja)::before { clip-path: polygon(0 6px, 5% 1px, 11% 5px, 18% 0, 27% 4px, 34% 1px, 43% 6px, 52% 2px, 60% 5px, 69% 0, 77% 4px, 86% 1px, 93% 6px, 100% 2px, 100% 100%, 0 100%); }
+  :is(#side-panel, #grabadora-hoja)::after { clip-path: polygon(0 11px, 5% 6px, 11% 10px, 18% 5px, 27% 9px, 34% 6px, 43% 11px, 52% 7px, 60% 10px, 69% 5px, 77% 9px, 86% 6px, 93% 11px, 100% 7px, 100% 100%, 0 100%); }
   #hoja-cabeza { padding-top: 14px; }
   .toma, #spot-opciones button { font-size: 15px; }
 }
@@ -174,15 +183,17 @@ button.fila-interruptor, #side-panel button#btn-quality { display: flex; align-i
 @media (min-width: 768px), (min-width: 560px) and (orientation: landscape) {
   #side-panel { top: 0; right: 0; bottom: 0; width: var(--hoja-lado); padding: var(--arriba) var(--der) 0 6px; }
   body.panel-closed #side-panel { transform: translateX(100%); }
-  #side-panel::before { clip-path: polygon(4px 0, 0 6%, 5px 13%, 1px 22%, 6px 30%, 2px 39%, 5px 48%, 0 57%, 4px 66%, 1px 74%, 6px 83%, 2px 92%, 5px 100%, 100% 100%, 100% 0); }
-  #side-panel::after { clip-path: polygon(9px 0, 5px 6%, 10px 13%, 6px 22%, 11px 30%, 7px 39%, 10px 48%, 5px 57%, 9px 66%, 6px 74%, 11px 83%, 7px 92%, 10px 100%, 100% 100%, 100% 0); }
+  :is(#side-panel, #grabadora-hoja)::before { clip-path: polygon(4px 0, 0 6%, 5px 13%, 1px 22%, 6px 30%, 2px 39%, 5px 48%, 0 57%, 4px 66%, 1px 74%, 6px 83%, 2px 92%, 5px 100%, 100% 100%, 100% 0); }
+  :is(#side-panel, #grabadora-hoja)::after { clip-path: polygon(9px 0, 5px 6%, 10px 13%, 6px 22%, 11px 30%, 7px 39%, 10px 48%, 5px 57%, 9px 66%, 6px 74%, 11px 83%, 7px 92%, 10px 100%, 100% 100%, 100% 0); }
   #side-panel-scroll { --pie: var(--abajo); --alto-vestidor: calc(100dvh - 6px); }
 }
 @media (max-height: 500px) and (min-width: 560px) {
-  #trucos-buscar { position: static; }
   :root { --hoja-lado: min(348px, 46vw); }
   #hoja-cabeza { min-height: 50px; padding-top: 4px; padding-bottom: 0; }
   #sheet-title { font-size: 26px; }
+  #trucos-buscar { padding-bottom: 2px; }
+  #resumen-trucos { min-height: 0; }
+  #resumen-trucos p { padding: 0; }
 }
 @media (max-width: 767px), (pointer: coarse) {
   #avatar-partes button { min-width: 44px; }

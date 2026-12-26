@@ -2,6 +2,7 @@
    Una línea es un Switch-Up de 1 a 4 trucos en uno de los seis spots. Antes de mostrarla
    se calcula completa, por partes, y se descarta si alguna pierna o patín choca. */
 import { encuadre } from '../../../comun/camara/camara.js';
+import { camera } from '../../../comun/parque/escena.js';
 import { tomasDelParque } from '../../../comun/parque/parques.js';
 import { getSideSign, OBSTACLE_META } from '../../../comun/parque/medidas.js';
 import { state } from '../../../comun/estado/estado.js';
@@ -37,8 +38,8 @@ function siguienteSpot() {
   }
   return (ultimoSpot = porVisitar.shift());
 }
-function elegirTrucos(cuantos) {
-  const clave = x => `${x.t.id}:${x.variacion}`, visto = x => recientes.includes(clave(x)), todos = trucosParaElegir();
+function elegirTrucos(cuantos, todos) {
+  const clave = x => `${x.t.id}:${x.variacion}`, visto = x => recientes.includes(clave(x));
   const elegidos = [...mezclar(todos.filter(x => !visto(x))), ...mezclar(todos.filter(visto))].slice(0, cuantos);
   recientes = [...elegidos.map(clave), ...recientes].slice(0, Math.floor(todos.length / 2));
   return elegidos;
@@ -46,12 +47,14 @@ function elegirTrucos(cuantos) {
 // Los giros chicos salen más seguido que los grandes
 const giro = valores => conPeso(valores.slice(0, 2).map((v, i) => [v, i ? 1 : 3]));
 
-export function armarLinea({ simple = false } = {}) {
-  const elegidos = elegirTrucos(simple ? 1 : conPeso(CUANTOS)), trucos = elegidos.map(x => x.t);
+/* simple: un solo truco, sin adornos. solo: un solo truco. spot: dónde (vacío = el que toque).
+   filas: de cuáles elegir, [{ t, variacion }]; vacío = de todos los de la lista */
+export function armarLinea({ simple = false, solo = false, spot = '', filas = [] } = {}) {
+  const elegidos = elegirTrucos(simple || solo ? 1 : conPeso(CUANTOS), filas.length ? filas : trucosParaElegir()), trucos = elegidos.map(x => x.t);
   const entrada = simple ? 'direct' : conPeso([['direct', 62], ['alleyoop', 21], ['truespin', 17]]);
   const ultimo = trucos[trucos.length - 1];
   return {
-    obstacle: siguienteSpot(),
+    obstacle: spot || siguienteSpot(),
     ledgeSide: azar(['left', 'right']),
     studyPose: false,
     legCollision: true,
@@ -93,7 +96,7 @@ const TOMAS = {
 const PESOS = { inicio: [['ciudad', 4], ['lejos', 3], ['frente', 2], ['atras', 3]], truco: [['ciudad', 3], ['piso', 3], ['costado', 3], ['frente', 2]] };
 export function elegirToma(momento, distintaDe = '') {
   // De pie en el celular la pantalla es angosta: al llegar rodando, esas dos dejan al patinador en la orilla
-  const angosta = momento === 'inicio' && window.innerHeight > window.innerWidth ? ['atras', 'frente'] : [];
+  const angosta = momento === 'inicio' && camera.aspect < 1 ? ['atras', 'frente'] : [];
   return conPeso(PESOS[momento].filter(([t]) => t !== distintaDe && !angosta.includes(t)));
 }
 export function datosToma(nombre) {

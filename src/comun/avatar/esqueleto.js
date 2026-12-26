@@ -38,7 +38,26 @@ export const hipAnchorR = new THREE.Object3D(); hipAnchorR.position.set(-0.115, 
 export const shAnchorL = new THREE.Object3D(); shAnchorL.position.set(0.21, 0.25, 0); chestPivot.add(shAnchorL);
 export const shAnchorR = new THREE.Object3D(); shAnchorR.position.set(-0.21, 0.25, 0); chestPivot.add(shAnchorR);
 
+/* Largos de siempre: con ellos se calculan los trucos. El cuerpo que se ve los multiplica por su `talla`. */
 export const THIGH_LEN = 0.44;
 export const SHIN_LEN = 0.44;
 export const UARM_LEN = 0.29;
 export const FARM_LEN = 0.27;
+/* Talla del personaje puesto, contra el cuerpo de siempre (1): largo de pierna, tamaño del tronco, largo de brazo y tamaño de la cabeza.
+   Las piernas y los brazos cambian de largo; el tronco y la cabeza crecen parejo, sin estirarse. */
+export const talla = { pierna: 1, tronco: 1, brazo: 1, cabeza: 1 };
+export function ponerTalla({ pierna, tronco, brazo, cabeza }) {
+  Object.assign(talla, { pierna, tronco, brazo, cabeza });
+  pelvisGroup.scale.setScalar(tronco);
+  headPivot.scale.setScalar(cabeza / tronco);
+}
+/* Altura de la cadera para esta talla: las rodillas quedan igual de dobladas que en el cuerpo de siempre.
+   y = la altura con los largos de siempre; pie = la altura del tobillo. */
+export const alturaCadera = (y, pie) => pie + (y - 0.05 - pie) * talla.pierna + 0.05 * talla.tronco;
+// Cuánto más alto es que el de siempre, de los patines al pelo
+export const altoDeTalla = () => 0.11 + 0.40 * talla.pierna + 0.35 * talla.tronco + 0.14 * talla.cabeza;
+/* Metros que sobresale por arriba del cuerpo de siempre con pelo corto. Cuenta lo que lleva en la cabeza: una cresta sube
+   más que la talla. cima.y = lo más alto de la cabeza, con pelo o gorro, sobre su articulación; la mide rebuildAvatar(). */
+const CIMA = 0.325;
+export const cima = { y: 0.29 };
+export const loQueSobresale = () => Math.max(0, 0.70 * (talla.pierna - 1) + 0.61 * (talla.tronco - 1) + cima.y * talla.cabeza - CIMA);

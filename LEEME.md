@@ -56,6 +56,9 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 |---|---|
 | Poses y textos de los trucos base | `deportes/patin-agresivo/datos/trucos.js` |
 | Trucos que ve el público | `deportes/patin-agresivo/datos/mis-trucos.json` |
+| Filtros de la lista: qué trucos van en cada tipo y nivel | `deportes/patin-agresivo/estado/tipos.js` |
+| Lo que explica cada tipo, y el glosario | `deportes/patin-agresivo/interfaz/palabras.js` |
+| Nombre de un truco en Topside o Negative | `deportes/patin-agresivo/estado/nombres.js` |
 | Patines: armado y colores | `deportes/patin-agresivo/equipo/patines.js` |
 | Patines: la bota, y el chasis con sus ruedas | `deportes/patin-agresivo/equipo/bota.js` y `chasis.js` |
 | Movimiento de cada fase | `deportes/patin-agresivo/motor/pasos.js` |
@@ -68,6 +71,12 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Combos listos | `deportes/patin-agresivo/interfaz/combos.js` |
 | Desvío para que las piernas no choquen | `deportes/patin-agresivo/motor/esquive.js` |
 | Free ride: líneas al azar y tomas de cámara | `deportes/patin-agresivo/motor/free-ride.js` |
+| "Al terminar": repetir o seguir patinando; cómo elige el truco que viene | `deportes/patin-agresivo/interfaz/seguir.js` |
+| Recorrido entre trucos: cuerpo, luces y empalmes | `deportes/patin-agresivo/motor/recorrido.js` |
+| Recorrido: zancadas, curvas, pasos en la escalera, vueltas y 360 | `deportes/patin-agresivo/motor/recorrido-guion.js` |
+| Recorrido: cámara | `deportes/patin-agresivo/motor/recorrido-camara.js` |
+| Recorrido: por dónde va, cuánto dura, a qué velocidad | `comun/parque/rutas.js` |
+| Recorrido: qué estorba en cada parque | `comun/parque/mapa.js` |
 | Botón "Ajustar este truco" del Free ride | `deportes/patin-agresivo/interfaz/ajustar-truco.js` |
 | Modo descanso: posturas y acciones (patines, celular, agua) | `deportes/patin-agresivo/motor/descanso-posturas.js` |
 | Modo descanso: movimiento, respiración y miradas | `deportes/patin-agresivo/motor/descanso.js` |
@@ -77,10 +86,14 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Personajes listos (elenco) y personaje al azar | `comun/avatar/elenco.js` |
 | Personajes guardados | `comun/avatar/guardados.js` |
 | Hoja Patinador: elenco y pestañas | `comun/interfaz/panel-avatar.js` |
+| Selector Mujer / Hombre y controles de medidas | `comun/interfaz/medidas-avatar.js` |
 | Vestidor: dónde se para y desde dónde se mira | `deportes/patin-agresivo/interfaz/vestidor.js` |
 | Miniaturas de las fichas | `comun/interfaz/miniaturas.js` |
 | Parpadeo | `comun/avatar/rostro-vivo.js` |
-| Cuerpos, rostro, pelo, ropa | `comun/avatar/` |
+| Cuánto cambian el cuerpo Estatura, Contextura y Cabeza | `comun/avatar/proporciones.js` |
+| Cuerpo de cada género en su punto normal | `comun/avatar/cuerpos.js` |
+| El cuerpo en vivo mientras se arrastra un control | `comun/avatar/amoldar.js` |
+| Rostro, pelo, ropa | `comun/avatar/` |
 | Obstáculos, piso, luces base | `comun/parque/` |
 | Publicidad de neón (textos y dibujos) | `comun/parque/letreros.js` |
 | Banca del modo descanso, mochila y stickers | `comun/parque/banca.js` |
@@ -104,6 +117,10 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Cámara | `comun/camara/` |
 | Cámara Cine: tomas y cuándo cambian | `deportes/patin-agresivo/interfaz/cine.js` |
 | Cuándo se esconden los botones | `deportes/patin-agresivo/interfaz/mirando.js` |
+| Botón Grabar y pantalla "Tu video" | `deportes/patin-agresivo/interfaz/grabar.js` y `estilos/grabar.css` |
+| Video: qué parte de la vuelta se graba, encuadre y cámara lenta | `deportes/patin-agresivo/interfaz/toma-video.js` |
+| Video: nombre, marca, formatos y zonas libres | `comun/video/rotulo.js` |
+| Video: codificar (tamaño, calidad) y armar el MP4 | `comun/video/grabador.js` y `mp4.js` |
 | Portada de carga (logo, barra y frases) | `publico/plantillas/portada.html` y `estilos/portada.css` |
 | Título y texto para buscadores y para compartir | `publico/plantillas/cabeza.html` |
 | Luces y sombras del botón HD | `comun/base/calidad.js` |
@@ -123,11 +140,31 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 - La página pública guarda el avatar, la lista de avatares y el Switch-Up de cada visita con claves propias (terminan en `_publico_v1`), sin tocar lo de Estudio.
 - Tus poses y trucos creados en la app viven en el navegador hasta que los exportas a `mis-trucos.json`. Respáldalos seguido con Exportar.
 
+## Los tipos de truco
+
+- El nombre y el orden de cada tipo son los de Estudio (se guardan en `categories`). Al público le llegan por `mis-trucos.json`; ahí `groove` se llama "Frame".
+- **Antes de volver a exportar:** un navegador que ya había abierto Estudio conserva sus nombres, y en él `groove` sigue siendo "Groove". Lo exportado desde ahí le devuelve ese nombre al público. Cámbialo una vez a "Frame" en Estudio (el lápiz junto al nombre) y recién entonces exporta.
+- Qué trucos y qué versiones se pueden elegir lo decide un solo lugar: `trucosParaElegir()`, en `estado/lista-trucos.js`. De ahí salen la lista, sus filtros, Seguir patinando y Sorpréndeme.
+- Un truco Soul aparece además en Topside o en Negative solo si esa versión tiene su pose guardada y no se quitó de ese tipo en Estudio. La versión tiene su nombre y su nivel; lo que no tenga propio lo toma de su truco Soul.
+- Custom son los trucos creados en Estudio, que además salen en su tipo.
+- Con un filtro puesto, los botones anterior y siguiente, y también Seguir patinando, pasan solo por los trucos filtrados. Sin filtro, anterior y siguiente van por los trucos en el orden de Estudio, y mantienen Topside o Negative si el que viene también está ahí. Si el truco en pantalla no es de esa lista, siguiente entra por el primero y anterior por el último.
+- El truco que se marca en la lista es también desde donde parten anterior y siguiente: los dos usan `filaEnPantalla`.
+- El buscador entiende además el nivel y otros nombres de cada tipo ("negativo", "groove"): están en `TAMBIEN`, en `palabras.js`.
+
+## El cuerpo del patinador
+
+- El cuerpo elegido no cambia los trucos: los pies, el desvío y la cadera de cada truco se calculan con los largos de siempre (`THIGH_LEN` y los demás de `esqueleto.js`), y recién al ubicar la cadera (`placePelvis`) entra la `talla` de quien patina. Los patines no crecen. Lo nuevo que mueva piernas o brazos multiplica esos largos por `talla`.
+- Las prendas del torso miden el cuerpo cada vez que se llama a su función. Si una guarda algo ya medido, lo vuelve a medir desde `torsoActivo.alMedir`.
+- Un avatar guarda `estatura`, `contextura` y `cabeza` de -1 a 1. `build` se sigue escribiendo solo para que la versión anterior abra el archivo.
+- La barba que se quita al pasar a Mujer queda en el mismo avatar (`barbaGuardada`), así vuelve al pasar a Hombre y nunca le toca a otro personaje.
+
 ## Los skateparks
 
 - Los trucos siempre ocurren en las mismas coordenadas. Un parque nuevo dice en `LUGARES` dónde está cada spot y hacia dónde se corre, y `parques.js` mueve el parque completo hasta dejar ese spot bajo el patinador.
 - Por eso los cajones, barandas y escaleras de todos los parques tienen las mismas medidas (`medidas.js`), y la banca siempre lleva un muro atrás.
 - Neon Concrete Oasis se arma al abrir la página; los demás, la primera vez que alguien los visita.
+- `mapa.js` es el plano para andar entre trucos (cajas, postes, escaleras y quarters de cada parque) y está escrito a mano. **Si mueves o agregas algo que estorbe, anótalo ahí**, o el patinador lo atravesará al seguir patinando. Un parque nuevo necesita su plano.
+- Al seguir patinando, el parque se acomoda para el spot que viene apenas parte el recorrido, y el patinador se dibuja lejos de ahí hasta que llega. Para bajar de nivel no usa las escaleras: baja haciendo un truco.
 
 ## Para que ande bien en teléfonos
 
@@ -138,6 +175,22 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 - La página pública ocupa la pantalla completa, muesca incluida, solo si los estilos usan `env(safe-area-inset-*)`; si no, `npm run construir` avisa y deja los márgenes del navegador.
 - Si el equipo corta el 3D, la escena vuelve sola; si no vuelve en 3 segundos, aparece un aviso con el botón Recargar.
 
+## Grabar un video
+
+- El botón Grabar (tecla **G**) graba una vuelta de lo que hay en pantalla: truco o combo, patinador, parque, luces y toma. Sale en vertical;
+  desde "Tu video" se graba de nuevo en cuadrado, en horizontal o con cámara lenta.
+- Va cuadro por cuadro, sin apuro: un equipo lento demora más, pero el video sale igual de parejo. Son 30 cuadros por segundo, a 1080 x 1920,
+  o a 720 x 1280 con calidad baja, que es la normal en teléfonos. No lleva sonido.
+- La escena avanza con `pasoEscena()` de `base/bucle.js`, el mismo paso que se usa al mirar. Algo nuevo que se mueva va ahí, no en `animate()`,
+  o no saldrá en el video.
+- Al terminar, cancelar o fallar, `soltar()` de `toma-video.js` deja todo como estaba. Si la cámara suma algo que se suaviza de un cuadro
+  a otro, agrégalo a `copiarCamara()`.
+- En cada cuadro, `crearEncuadre()` de `toma-video.js` mide la cabeza y los dos patines y mueve o achica la imagen para que quepan entre el nombre
+  y la orilla. En el cuadrado el patinador va a la derecha del nombre. Con la cámara quieta se mira la vuelta antes y se elige un solo encuadre;
+  el video se corta apenas el patinador se va.
+- Si el navegador no puede codificar así, se graba en vivo con `MediaRecorder`; si tampoco puede, el botón no aparece.
+- La dirección que sale en el video es la de la página abierta. Con doble clic en el archivo no sale ninguna.
+
 ## Cuando llegue el segundo deporte
 
 1. Crear `src/deportes/<deporte>/` con sus datos, equipo, motor e interfaz, y una función que lo inicie.
@@ -145,6 +198,8 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 3. `main.js` elige qué deporte arrancar.
 
 La tecla **P** cambia de skatepark.
+
+La tecla **T** elige qué pasa al terminar el truco: repetirlo, o seguir patinando hasta otro spot y hacer uno al azar. Con Variar, Estudio o Combos abiertos el truco se repite igual, porque se está trabajando en él; y en pleno camino la barra de tiempo solo muestra cuánto falta.
 
 La tecla **B** sienta al personaje en la banca (Descanso) y lo devuelve al truco.
 

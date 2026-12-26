@@ -140,7 +140,7 @@ export function cuelloCapucha(spec, o, mat, matBorde, gap = 0.62) {
     const lomo = 0.006 * Math.sin(v * Math.PI);
     p.x += s * lomo; p.z += c * lomo;
     // En reposo la cabeza está 0.65 sobre la cadera
-    const cabeza = new THREE.Vector3(s * (spec.neck + 0.060 + 0.010 * atras), lerpN(0.004, 0.052, atras), c * (spec.neck + 0.052 + 0.014 * atras) - 0.013);
+    const cabeza = new THREE.Vector3(s * (spec.cuello + 0.060 + 0.010 * atras), lerpN(0.004, 0.052, atras), c * (spec.cuello + 0.052 + 0.014 * atras) - 0.013);
     cabeza.w = Math.pow(v, 1.15);
     p.cabeza = cabeza;
     return p;
@@ -200,6 +200,7 @@ export function ponerSisa(spec, o, arriba = 0.588, abajo = 0.440) {
   const lugar = vuelta => [Math.PI / 2 - Math.sin(vuelta) * 0.74, (arriba + abajo) / 2 + (arriba - abajo) / 2 * Math.cos(vuelta)];
   const en = (lado, t, h, out) => telaPunto(spec, lado * t, h, { ...o, pliegues: 0 }, 0, out);
   torsoActivo.sisa = {
+    tela: o,
     altura: vuelta => lugar(vuelta)[1],
     punto: (lado, vuelta, out) => en(lado, ...lugar(vuelta), out),
     normal(lado, vuelta, out) {

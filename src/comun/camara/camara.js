@@ -4,10 +4,11 @@ import { getSideSign, suelo } from '../parque/medidas.js';
 import { state } from '../estado/estado.js';
 import { smoothstep } from '../util/matematica.js';
 import { camera, scene } from '../parque/escena.js';
-import { headPivot, pelvisGroup } from '../avatar/esqueleto.js';
+import { headPivot, loQueSobresale, pelvisGroup } from '../avatar/esqueleto.js';
 
 // Punto que sigue la cámara; el deporte activo lo mueve en cada cuadro
 export const sceneFocus = new THREE.Vector3(0, 0.95, 0);
+export const apunta = { minimo: 0.32 }; // lo más abajo que mira; quien baje del piso del spot lo suelta
 export const cam = { theta: -0.95, phi: 1.18, radius: 3.15, target: new THREE.Vector3(0, 0.95, 0), yOffset: 0 };
 const camFollow = new THREE.Vector3(0, 0.95, 0);
 const camPan = new THREE.Vector3();
@@ -109,7 +110,7 @@ function seguirPies(dt) {
   anchoPies += (separa - anchoPies) * (1 - Math.pow(separa > anchoPies ? 0.80 : 0.97, dt * 60)); // se abre rápido y se cierra lento
 }
 // Qué parte del ancho de la pantalla está libre, contando lo que tapa la hoja
-const anchoLibre = () => camera.aspect * (1 - 2 * Math.min(0.4, correActual / window.innerWidth));
+const anchoLibre = () => camera.aspect * (1 - 2 * Math.min(0.4, correActual / medidaPantalla()[0]));
 const abertura = () => Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
 export function applyCameraPreset(preset) {
   viaje = null;
@@ -131,14 +132,22 @@ export function applyCameraPreset(preset) {
   alEncuadrar.forEach(f => f());
 }
 export const alEncuadrar = []; // funciones que se enteran cuando cambia la toma
+/* Un cuerpo más alto, o con cresta, sobresale solo hacia arriba. En las tomas de cuerpo entero la cámara apunta la mitad de eso
+   más arriba, y la imagen se achica lo justo para que la coronilla quede donde queda la del cuerpo de siempre: bajo el nombre.
+   En un video no hace falta: se acomoda solo en cada cuadro (interfaz/toma-video.js). */
+const HASTA_LA_CIMA = 1.34; // metros de adonde apunta la cámara a la coronilla de siempre, en lo más alto del salto
+const deCuerpoEntero = () => frente.giro === null && !['face', 'feet', 'vestidor'].includes(state.camPreset);
+const apuntaMas = () => (deCuerpoEntero() && !encuadre.video ? loQueSobresale() / 2 : 0);
+let alTiro = false; // hubo un corte: la imagen no se desliza hasta su tamaño, parte en él
 // Corte directo a una toma. Con cámara fija, queda como un trípode apuntando al centro del spot.
 export function encuadrar({ theta, phi, radius, yOffset }, centro = null) {
   viaje = null;
   Object.assign(cam, { theta, phi, radius, yOffset });
   radioToma = radius;
+  alTiro = true;
   camPan.set(0, 0, 0);
   if (state.camFixed && centro) camFollow.set(centro.x, centro.y + yOffset, centro.z);
-  else camFollow.set(sceneFocus.x, Math.max(0.32, sceneFocus.y + yOffset), sceneFocus.z);
+  else camFollow.set(sceneFocus.x, Math.max(apunta.minimo, sceneFocus.y + yOffset + apuntaMas()), sceneFocus.z);
 }
 /* Lleva la cámara a otro encuadre con suavidad, sin cortar. Lo usa el vestidor al cambiar de pestaña.
    Quien pidió menos movimiento en su equipo recibe un corte. */
@@ -164,7 +173,7 @@ export const soltarViaje = () => { viaje = null; }; // si mueves la cámara a ma
 
 // Con cámara fija, los encuadres y el recentrado la llevan al patinador y la dejan ahí.
 function centerCameraOnSkater() {
-  if (state.camFixed) camFollow.set(sceneFocus.x, Math.max(0.32, sceneFocus.y + cam.yOffset), sceneFocus.z);
+  if (state.camFixed) camFollow.set(sceneFocus.x, Math.max(apunta.minimo, sceneFocus.y + cam.yOffset), sceneFocus.z);
 }
 export function setCameraFixed(fixed) {
   if (state.camFixed === fixed) return;
@@ -230,7 +239,11 @@ export function ponerTripode(centro, puntos, visto) {
 // Copia exacta de la cámara, para dejarla tal como estaba después de un modo especial
 export function copiarCamara() {
   const { theta, phi, radius, yOffset } = cam;
-  return { cam: { theta, phi, radius, yOffset }, toma: radioToma, pan: camPan.clone(), sigue: camFollow.clone(), fija: state.camFixed, encuadre: state.camPreset };
+  return {
+    cam: { theta, phi, radius, yOffset }, toma: radioToma, pan: camPan.clone(), sigue: camFollow.clone(), fija: state.camFixed, encuadre: state.camPreset,
+    // Lo que se va suavizando de un cuadro a otro: sin esto, al volver la imagen se deslizaría un poco
+    suave: { medio: alMedio.clone(), foco: _focoAntes.clone(), cerca, anchoPies, giroRostro: rostro.giro }
+  };
 }
 export function volverCamara(copia) {
   viaje = null;
@@ -238,6 +251,10 @@ export function volverCamara(copia) {
   radioToma = copia.toma;
   camPan.copy(copia.pan);
   camFollow.copy(copia.sigue);
+  alMedio.copy(copia.suave.medio);
+  _focoAntes.copy(copia.suave.foco);
+  ({ cerca, anchoPies } = copia.suave);
+  rostro.giro = copia.suave.giroRostro;
   state.camFixed = copia.fija;
   state.camPreset = copia.encuadre;
   syncCameraModeUI();
@@ -248,6 +265,31 @@ export function seguirParque(movimiento, giro) {
   camPan.applyAxisAngle(EJE_Y, giro);
   cam.theta += giro;
 }
+/* El patinador va rodando de un spot a otro y el parque se acomodó para el que viene: todo lo que la cámara recuerda se
+   corre junto, para que en la pantalla no cambie nada. */
+export function trasladarCamara(movimiento, giro) {
+  if (!state.camFixed) seguirParque(movimiento, giro); // si está fija, ya lo hizo ubicarParque()
+  sceneFocus.applyMatrix4(movimiento);
+  _focoAntes.applyMatrix4(movimiento);
+  alMedio.applyAxisAngle(EJE_Y, giro);
+  rostro.giro += giro;
+  if (viaje) viaje.theta += giro;
+}
+// Suma a la toma sin cortar; lo que alguien haya movido con el dedo se conserva
+export function moverToma(theta, phi, radius, yOffset) {
+  cam.theta += theta;
+  cam.phi += phi;
+  cam.radius = Math.max(0.5, cam.radius + radius);
+  cam.yOffset += yOffset;
+  radioToma += radius;
+}
+// Lo que se corrió con dos dedos pasa a ser parte de adonde mira
+export function juntarDesplazamiento() {
+  camFollow.add(camPan);
+  camPan.set(0, 0, 0);
+}
+export const adondeApunta = out => out.copy(camFollow);
+export const apuntarA = punto => { camFollow.copy(punto); };
 export function syncCameraModeUI() {
   document.querySelectorAll('.cam-mode-btn').forEach(b => {
     const active = (b.dataset.camMode === 'fixed') === state.camFixed;
@@ -259,10 +301,12 @@ export function syncCameraModeUI() {
 /* Encuadre según la pantalla (lo calcula interfaz/paneles.js):
    lejos = cuánto se aleja la cámara; sube y corre = píxeles que la imagen se va hacia arriba y hacia la izquierda,
    para que ni los controles ni la hoja tapen al patinador; cabe = a qué distancia entraría completo en lo que queda libre
-   (0 = da igual); escala = cuánto se achica la imagen en las tomas de cerca, que no muestran el cuerpo entero.
+   (0 = da igual); escala = cuánto se achica la imagen en las tomas de cerca, que no muestran el cuerpo entero;
+   achica = lo mismo para cualquier toma, cuando en un video el patinador no cabe (1 = nada).
    Para que quepa, la imagen se achica como si la pantalla fuera más chica; la cámara no retrocede, porque detrás puede
    haber un pilar o un muro. */
-export const encuadre = { lejos: 1, sube: 0, corre: 0, cabe: 0, escala: 1 };
+export const encuadre = { lejos: 1, sube: 0, corre: 0, cabe: 0, escala: 1, achica: 1, video: null }; // video: [ancho, alto] mientras se graba uno
+const medidaPantalla = () => encuadre.video || [window.innerWidth, window.innerHeight];
 let subeActual = null, correActual = 0, zoomActual = 1;
 export const asentarEncuadre = () => { subeActual = null; }; // el próximo cuadro parte ya acomodado, sin deslizarse
 // De cerca (rostro, pies) se aleja menos, para que el acercamiento siga sirviendo
@@ -271,12 +315,14 @@ const alejada = r => r * (1 + (encuadre.lejos - 1) * THREE.MathUtils.clamp((r - 
 function distancia() {
   const normal = alejada(cam.radius);
   if (state.camFixed || state.camPreset !== 'feet') return normal;
-  return Math.max(normal, cam.radius / 1.48 * anchoPies * camera.zoom / (abertura() * anchoLibre()));
+  return Math.max(normal, cam.radius / 1.48 * anchoPies * camera.zoom / encuadre.achica / (abertura() * anchoLibre()));
 }
-const zoomQueCabe = () => (state.camFixed || state.camPreset === 'face' || state.camPreset === 'feet' ? encuadre.escala : Math.min(1, alejada(radioToma) / (encuadre.cabe || 0.01)));
+const zoomQueCabe = () => encuadre.achica * (state.camFixed || state.camPreset === 'face' || state.camPreset === 'feet' ? encuadre.escala : Math.min(1, alejada(radioToma) / (encuadre.cabe || 0.01)) / (1 + apuntaMas() / HASTA_LA_CIMA));
 function aplicarSubida(dt) {
   const zoom = zoomQueCabe();
-  if (subeActual === null) { subeActual = encuadre.sube; correActual = encuadre.corre; zoomActual = zoom; } // el primer cuadro parte en su lugar
+  if (subeActual === null) { subeActual = encuadre.sube; correActual = encuadre.corre; alTiro = true; } // el primer cuadro parte en su lugar
+  if (alTiro) zoomActual = zoom;
+  alTiro = false;
   const u = 1 - Math.pow(0.86, dt * 60), acercar = (v, meta) => (Math.abs(meta - v) < 0.5 ? meta : v + (meta - v) * u);
   zoomActual += (zoom - zoomActual) * u;
   if (Math.abs(zoom - zoomActual) < 0.001) zoomActual = zoom;
@@ -285,7 +331,7 @@ function aplicarSubida(dt) {
   if (!encuadre.sube && !encuadre.corre && !subeActual && !correActual) { if (cambio) camera.updateProjectionMatrix(); return; }
   subeActual = acercar(subeActual, encuadre.sube);
   correActual = acercar(correActual, encuadre.corre);
-  const w = window.innerWidth, h = window.innerHeight;
+  const [w, h] = medidaPantalla();
   if (subeActual || correActual) camera.setViewOffset(w, h, correActual, subeActual, w, h);
   else camera.clearViewOffset();
 }
@@ -310,8 +356,8 @@ export function updateCamera(dt = 1 / 60) {
   medirCuerpo(dt);
   // Manda que se vea el cuerpo completo: ninguna toma apunta más abajo del medio, y con la hoja abierta tampoco más arriba
   let alza = cam.yOffset;
-  if (frente.giro === null && !['face', 'feet', 'vestidor'].includes(state.camPreset)) alza = encuadre.escala < 1 ? alza * 0.2 : Math.max(alza, camera.aspect < 0.9 ? 0.12 : 0);
-  _camDesired.set(sceneFocus.x, Math.max(0.32, sceneFocus.y + alza), sceneFocus.z).add(alMedio);
+  if (deCuerpoEntero()) alza = (encuadre.escala < 1 ? alza * 0.2 : Math.max(alza, camera.aspect < 0.9 ? 0.12 : 0)) + apuntaMas();
+  _camDesired.set(sceneFocus.x, Math.max(apunta.minimo, sceneFocus.y + alza), sceneFocus.z).add(alMedio);
   // Lo que avanzó el patinador lo avanza también la cámara, en el mismo cuadro: así no se queda atrás.
   // Lo que se suaviza es el resto: la altura de los saltos y volver al patinador después de soltar la cámara.
   _avance.subVectors(_camDesired, _focoAntes).setY(0);

@@ -13,9 +13,10 @@ import { contactLight, fillLight, keyLight, neonMagentaLight } from '../../../co
 import { armL, armR, legL, legR, radioBrazo, radioPierna, updateArm, updateLeg } from '../../../comun/avatar/extremidades.js';
 import {
   chestPivot, FARM_LEN, headPivot, hipAnchorL, hipAnchorR, pelvisGroup, shAnchorL, shAnchorR, SHIN_LEN,
-  THIGH_LEN, UARM_LEN, waistPivot
+  talla, THIGH_LEN, UARM_LEN, waistPivot
 } from '../../../comun/avatar/esqueleto.js';
-import { updateOutfit } from '../../../comun/avatar/torso.js';
+import { cuerpoActivo } from '../../../comun/avatar/cuerpos.js';
+import { apartarDelTorso, updateOutfit } from '../../../comun/avatar/torso.js';
 import { highlightSkateSurface, skateL, skateR, updateSkateCuff } from '../equipo/patines.js';
 import { ACCIONES, ADELANTE, ATRAS, LUGAR_BOTELLA } from './descanso-posturas.js';
 import { solveTwoBoneIK } from './rodillas.js';
@@ -67,11 +68,31 @@ function orientar(lado, dedos, palma, out) {
   _ejeZ.crossVectors(_ejeX, _ejeY);
   return out.setFromRotationMatrix(_base.makeBasis(_ejeX, _ejeY, _ejeZ));
 }
+/* Las posturas están escritas para el cuerpo de siempre. Con otra talla la cadera sigue apoyada en la banca, los pies se
+   acercan o se alejan según las piernas, y las manos van con lo que tocan. */
+const _t = [0, 0, 0];
+function aMiTalla(out, pose) {
+  const { pierna, tronco } = talla, [, cy, cz] = pose.tronco, y = BANCA.alto + (cy - BANCA.alto) * tronco;
+  out.tronco[1] = y;
+  const corre = pie => (pie[1] - cz) * (pierna - 1);
+  out.pieI[1] += corre(pose.pieI); out.pieD[1] += corre(pose.pieD);
+  MANOS.forEach(k => {
+    const v = out[k], { sigue } = pose[k];
+    if (sigue === 'banca') return;
+    for (const o of [1, 4]) { // la muñeca y hacia dónde va el codo
+      if (sigue === 'patin') { v[o + 2] += corre(v[1] > 0 ? pose.pieI : pose.pieD); continue; }
+      _t[0] = v[o]; _t[1] = v[o + 1] - cy; _t[2] = v[o + 2] - cz;
+      const g = v[8] ? pierna : tronco;
+      v[o] = _t[0] * (v[8] ? 1 : g); v[o + 1] = y + _t[1] * g; v[o + 2] = cz + _t[2] * g;
+    }
+  });
+}
 // De los datos a números sueltos y un cuaternión por mano (en medidas de la banca)
 const _d1 = new THREE.Vector3(), _d2 = new THREE.Vector3();
 function preparar(pose) {
   const out = {};
   PARTES.forEach(k => { out[k] = MANOS.includes(k) ? [...pose[k].v] : [].concat(pose[k]); });
+  aMiTalla(out, pose);
   out.q = MANOS.map((k, i) => orientar(i ? -1 : 1, _d1.fromArray(pose[k].dedos), _d2.fromArray(pose[k].palma), new THREE.Quaternion()));
   return out;
 }
@@ -192,9 +213,9 @@ function apoyarCodo(l) {
   _alza.set(0, 1, 0).addScaledVector(_dir, -_dir.y).normalize()
     .multiplyScalar(radioPierna(0.36) + radioBrazo(0.5) * 0.85);
   _a.copy(l.cadera).add(_alza).sub(l.hombro);
-  const b = _a.dot(_dir), c = _a.lengthSq() - UARM_LEN * UARM_LEN, disc = b * b - c;
-  const t = THREE.MathUtils.clamp(-b + Math.sqrt(Math.max(0, disc)), 0.12, THIGH_LEN - 0.02);
-  l.codo.copy(_a).addScaledVector(_dir, t).setLength(UARM_LEN).add(l.hombro);
+  const b = _a.dot(_dir), brazo = UARM_LEN * talla.brazo, c = _a.lengthSq() - brazo * brazo, disc = b * b - c;
+  const t = THREE.MathUtils.clamp(-b + Math.sqrt(Math.max(0, disc)), 0.12, THIGH_LEN * talla.pierna - 0.02);
+  l.codo.copy(_a).addScaledVector(_dir, t).setLength(brazo).add(l.hombro);
 }
 
 // Mano suelta: cae un poco más que el antebrazo, con la palma hacia adentro y el pulgar arriba
@@ -227,6 +248,8 @@ export function dibujarDescanso() {
   const giro = rad(gira.valor) * mira;
   const tirando = ahora.tira[0], tiron = tirando * Math.max(0, Math.sin(reloj * 4.2)) ** 2; // apretar los cordones
 
+  const { pierna, brazo } = talla;
+  pelvisGroup.scale.setScalar(talla.tronco);
   enParque(pelvisGroup.position.set(cx + vaiven * 0.003, cy, cz));
   pelvisGroup.rotation.set(rad(inclinaCadera), BANCA.mira, rad(vaiven * 0.35));
   const torso = rad(inclinaTorso - aliento * 1.5 + vaiven * 0.4 - tiron * 1.4), gt = rad(giraTorso), lt = rad(ladeaTorso);
@@ -245,7 +268,7 @@ export function dibujarDescanso() {
     l.anclaCadera.getWorldPosition(l.cadera);
     enParque(l.tobillo.set(lado * px, alturaPie(rad(punta)), pz));
     _polo.lerpVectors(l.cadera, l.tobillo, 0.5).add(girar(_a.set(lado * rodilla, 0.45, 0.40)));
-    solveTwoBoneIK(l.cadera, l.tobillo, _polo, THIGH_LEN, SHIN_LEN, l.rodilla);
+    solveTwoBoneIK(l.cadera, l.tobillo, _polo, THIGH_LEN * pierna, SHIN_LEN * pierna, l.rodilla);
     l.patin.root.position.copy(l.tobillo);
     l.patin.root.quaternion.setFromEuler(_euler.set(-rad(punta), BANCA.mira + lado * rad(abre), 0));
     if (l.z !== null && l.z !== pz) l.patin.wheels.forEach(w => { w.rotation.x += (pz - l.z) / RUEDA; }); // las ruedas giran al mover el pie
@@ -261,14 +284,15 @@ export function dibujarDescanso() {
     apoyarCodo(l);
     const ancho = radioPierna(0.6) - 0.08; // cuánto más grueso que lo normal es el pantalón
     enParque(l.muneca.set(mx + vaiven * 0.004 * apoyo + lado * (afuera * ancho + rodeo[i]), my + arco[i] + Math.sin(reloj * 0.6 + i * 2) * 0.006 * apoyo + muslo * ancho + tiron * 0.035, mz));
-    _apoyado.copy(l.muneca).sub(l.codo).setLength(FARM_LEN).add(l.codo);
+    _apoyado.copy(l.muneca).sub(l.codo).setLength(FARM_LEN * brazo).add(l.codo);
     _q.copy(_giroBanca).multiply(ahora.q[i]);
     if (boca > 0) l.muneca.lerp(_a.copy(_boca).sub(tomaDe(l, BOTELLA.boca).applyQuaternion(_q)), boca);
     l.muneca.lerp(_apoyado, apoyo);
+    apartarDelTorso(l.muneca, cuerpoActivo.spec);
     enParque(_polo.set(ox + lado * (afuera * ancho * 2 + rodeo[i]), oy + arco[i], oz)).lerp(l.codo, apoyo);
-    _a.subVectors(l.muneca, l.hombro).clampLength(0, (UARM_LEN + FARM_LEN) * 0.985);
+    _a.subVectors(l.muneca, l.hombro).clampLength(0, (UARM_LEN + FARM_LEN) * brazo * 0.985);
     l.muneca.copy(l.hombro).add(_a);
-    solveTwoBoneIK(l.hombro, l.muneca, _polo, UARM_LEN, FARM_LEN, l.codo);
+    solveTwoBoneIK(l.hombro, l.muneca, _polo, UARM_LEN * brazo, FARM_LEN * brazo, l.codo);
     updateArm(l.brazo, l.hombro, l.codo, l.muneca, _pecho);
     l.brazo.hand.quaternion.copy(_q);
     if (suelta > 0) l.brazo.hand.quaternion.slerp(manoSuelta(l, _q), suelta);

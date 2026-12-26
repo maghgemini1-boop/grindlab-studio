@@ -1,6 +1,8 @@
 // Opciones del panel Avatar y colores de patines
+import { buildDe, contexturaDe, MEDIDAS, medidaSana } from './proporciones.js';
 // Opciones del avatar: de esta tabla salen los valores válidos y el panel. Primera opción = la de base.
 export const AVATAR_OPTIONS = [
+  // La contextura de antes, en tres pasos. Ya no se elige: sale del control `contextura` (ver proporciones.js)
   { prop: 'build', tab: 'cuerpo', label: 'Contextura', options: { medium: 'Media', slim: 'Delgada', strong: 'Robusta' } },
   { prop: 'skin', tab: 'cuerpo', label: 'Tono de piel', colors: { ash: ['Ceniza', '#cfb4bc'], porcelain: ['Pálida', '#fbd2c0'], light: ['Clara', '#efb795'], medium: ['Media', '#d99a6a'], tan: ['Trigueña', '#bd7a48'], brown: ['Morena', '#9c5a34'], dark: ['Oscura', '#74452c'], synth: ['Sintética', '#6b7da8'] } },
   { prop: 'gloves', tab: 'cuerpo', label: 'Guantes', options: { none: 'Ninguno', fingerless: 'Sin dedos', full: 'Completos' } },
@@ -32,11 +34,11 @@ export const AVATAR_OPTIONS = [
 /* Orden del vestidor: qué va en cada pestaña y con qué nombre corto. Manda sobre el `tab` de la tabla de arriba,
    que solo dice a qué parte del cuerpo pertenece cada cosa. */
 export const VESTIDOR = {
+  cuerpo: [['figura', 'Figura'], ['skin', 'Piel'], ['gloves', 'Guantes']], // figura: género y medidas, no es una lista (ver interfaz/medidas-avatar.js)
   cara: [['eyeShape', 'Ojos'], ['eyes', 'Color de ojos'], ['brows', 'Cejas'], ['mouth', 'Boca'], ['lips', 'Labios'], ['facialHair', 'Barba'], ['faceDetail', 'Detalles'], ['glasses', 'Lentes'], ['mask', 'Cubrebocas'], ['jewelry', 'Aros']],
   pelo: [['hair', 'Peinado'], ['hairColor', 'Color'], ['headwear', 'Gorros']],
   ropa: [['outerTop', 'Chaqueta'], ['innerTop', 'Camiseta'], ['pants', 'Pantalón'], ['outfitTheme', 'Colores']],
   patines: [['skateBoot', 'Bota'], ['skateCuff', 'Caña'], ['skateFrame', 'Chasis'], ['skateWheels', 'Ruedas'], ['skateLaces', 'Cordones'], ['skateBuckle', 'Broche']],
-  cuerpo: [['skin', 'Piel'], ['gender', 'Figura'], ['build', 'Contextura'], ['gloves', 'Guantes']],
   cyber: [['implant', 'Implantes'], ['circuit', 'Neón en la piel'], ['implantColor', 'Color del neón'], ['eyeType', 'Tipo de ojos']]
 };
 export const AVATAR_VALID = { gender: ['male', 'female'] };
@@ -82,10 +84,17 @@ export function normalizeHexColor(raw, fallback) {
 }
 export const DEFAULT_AVATAR = {
   gender: 'male',
+  ...Object.fromEntries(MEDIDAS.map(m => [m, 0])),
   ...Object.fromEntries(AVATAR_OPTIONS.map(o => [o.prop, AVATAR_VALID[o.prop][0]])),
+  barbaGuardada: 'none',
   hoodUp: true,
   ...DEFAULT_SKATE_COLORS
 };
+// Lo que cambia al pasar a otro género: la barba se va al pasar a Mujer y vuelve al pasar a Hombre. En Cara se le puede poner a cualquiera
+export function cambiosDeGenero({ facialHair, barbaGuardada }, gender) {
+  if (gender === 'female') return { gender, facialHair: 'none', barbaGuardada: facialHair };
+  return { gender, facialHair: facialHair === 'none' ? barbaGuardada : facialHair, barbaGuardada: 'none' };
+}
 export function normalizeAvatarConfig(raw) {
   const out = { ...DEFAULT_AVATAR };
   if (!raw || typeof raw !== 'object') return out;
@@ -94,7 +103,12 @@ export function normalizeAvatarConfig(raw) {
   });
   // Archivos anteriores: el visor era un color de ojos; ahora es un par de lentes
   if (raw.eyes === 'visor') { out.eyes = 'cyan'; out.glasses = 'visor'; }
+  // La barba que se quitó al pasar a Mujer, para devolvérsela a este mismo personaje. Si se le puso otra, ya no hace falta
+  if (out.gender === 'female' && out.facialHair === 'none' && AVATAR_VALID.facialHair.includes(raw.barbaGuardada)) out.barbaGuardada = raw.barbaGuardada;
   if (typeof raw.hoodUp === 'boolean') out.hoodUp = raw.hoodUp;
+  // Archivos anteriores: sin estatura ni cabeza, y con la contextura en tres pasos. Se escribe también en tres, para que ellos abran los de ahora
+  MEDIDAS.forEach(m => { out[m] = medidaSana(raw[m], m === 'contextura' ? contexturaDe(out.build) : 0); });
+  out.build = buildDe(out.contextura);
   SKATE_COLOR_PARTS.forEach(({ prop }) => {
     out[prop] = normalizeHexColor(raw[prop], DEFAULT_SKATE_COLORS[prop]);
   });

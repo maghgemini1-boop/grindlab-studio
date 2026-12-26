@@ -1,0 +1,257 @@
+/* Recorrido entre trucos: dibuja al patinador rodando por el parque, desde donde termina un truco hasta donde parte
+   el siguiente. La ruta sale de comun/parque/rutas.js y lo que hace el cuerpo, de recorrido-guion.js.
+   La postura se arma en el mismo lugar en que parte el truco que viene, con las mismas funciones que la rodada, y al
+   final el cuerpo entero se lleva a su sitio en la ruta (llevarCuerpo). Al llegar ese traslado es cero, y el truco sigue
+   sin que se note el cambio. */
+import * as THREE from 'three';
+import { armL, armR, legL, legR } from '../../../comun/avatar/extremidades.js';
+import { chestPivot, headPivot, pelvisGroup } from '../../../comun/avatar/esqueleto.js';
+import { empezarVida, terminarVida } from '../../../comun/avatar/vida.js';
+import { apunta, sceneFocus } from '../../../comun/camara/camara.js';
+import { state } from '../../../comun/estado/estado.js';
+import { fillLight, keyLight, neonMagentaLight, rimLight } from '../../../comun/parque/escena.js';
+import { arrowGroup } from '../../../comun/parque/flechas.js';
+import { COPING_X_ABS, getActiveCopingX, getObstacleInfo, getSideSign } from '../../../comun/parque/medidas.js';
+import { parque } from '../../../comun/parque/parques.js';
+import { leerRuta } from '../../../comun/parque/rutas.js';
+import { smoothstep } from '../../../comun/util/matematica.js';
+import { skateL, skateR } from '../equipo/patines.js';
+import { _animAnkleL, _animAnkleR, _animQuatL, _animQuatR, _rollPose } from './comunes.js';
+import { computeFrame, fr } from './cuadro.js';
+import { quieto } from './equilibrio.js';
+import { NO_DODGE } from './esquive.js';
+import { mirada, repartirMirada } from './mirada.js';
+import { updateSceneForProgress } from './mover.js';
+import {
+  blendSkatingArms, computeGrindArms, finishArms, placePelvis, placeSkates, placeSpotGuides, poseApproach, poseTorso,
+  solveLegs, syncGrindEffects, updateLowerBody
+} from './pasos.js';
+import { girosEn, pieEnEscalera } from './recorrido-guion.js';
+import { CARRIL_INICIO, computeRollPoseInto, girarRodada } from './rodar.js';
+
+const { lerp } = THREE.MathUtils, TOBILLO = 0.22, ARRIBA = new THREE.Vector3(0, 1, 0);
+const AL_SPOT = COPING_X_ABS + CARRIL_INICIO; // del carril en que rueda hasta el coping
+
+/* Lo que se está recorriendo. t: segundos de ruta; ritmo: a qué velocidad avanza ese tiempo (al salir manda el truco
+   de antes, al llegar el que viene). */
+export const paseo = { ruta: null, guion: null, mapa: null, t: 0, ritmoSale: 1, sale: null, llega: null, lugar: null, donde: '', gira: 0, pasando: false, alCortar: null };
+const queViene = () => `${parque.id}|${state.obstacle}|${state.ledgeSide}|${state.switchUpActive}|${state.freeRide}|${state.studyPose}|${state.startMode}|${state.progress}`;
+
+// Cómo está el cuerpo en la punta de un truco que se acaba de dibujar: hacia dónde va, hacia dónde mira y de qué lado
+export function leerPunta() {
+  const alSalir = fr.p > 0.5, frente = alSalir ? fr.landFacing : fr.startFacing;
+  const hombro = frente === 1 ? 0 : alSalir ? -fr.hombro : fr.sideSign; // de espaldas mira por sobre un hombro: -1 o 1
+  const vaiven = _rollPose.pelvisYaw - (frente === 1 ? 0 : Math.PI);    // lo que gira la cadera con la zancada
+  return {
+    frente, hombro, lado: fr.sideSign, rumbo: mirada.gira + vaiven + hombro * Math.PI, baja: mirada.baja,
+    centro: fr.obsInfo.centerX - (fr.copingX - fr.sideSign * AL_SPOT)
+  };
+}
+
+/* La punta por donde llega. Lo primero se sabe sin dibujar; hacia dónde mira se mide poniendo el truco en su primer
+   momento, un cuadro después de partir: hace falta recién al llegar. */
+export function puntaDeLlegada() {
+  const lado = getSideSign(), frente = state.startMode === 'fakie' ? -1 : 1, { centerX } = getObstacleInfo();
+  return { frente, lado, hombro: frente === 1 ? 0 : lado, rumbo: 0, baja: 0.2, centro: centerX - (getActiveCopingX(state.obstacle, lado) - lado * AL_SPOT) };
+}
+export function medirLlegada() {
+  _foco.copy(sceneFocus); // la cámara sigue mirando al patinador, no al spot
+  state.recorrido = false;
+  updateSceneForProgress(0);
+  state.recorrido = true;
+  sceneFocus.copy(_foco);
+  paseo.llega = leerPunta();
+}
+
+/* lugar: dónde queda, en el parque, el spot del truco que viene ({ x, y, z, mira, centro }). gira: cuánto se acaba de
+   girar el parque para dejarlo bajo el patinador; las luces lo deshacen de a poco. */
+export function empezarPaseo(datos) {
+  Object.assign(paseo, datos);
+  state.recorrido = true;
+  apunta.minimo = -Infinity; // si el spot que viene está más arriba, parte por debajo de él
+  _luz.contra.copy(rimLight.position);
+  paseo.donde = queViene();
+}
+export function terminarPaseo(cortado = false) {
+  if (!state.recorrido) return;
+  state.recorrido = false;
+  apunta.minimo = 0.32;
+  rimLight.position.copy(_luz.contra);
+  arrowGroup.rotation.y = 0;
+  soltarCuerpo();
+  if (cortado) paseo.alCortar();
+}
+// Avanza dt segundos. Devuelve lo que sobró al llegar (en partes de vuelta), o -1 si sigue en camino.
+export function avanzarPaseo(dt) {
+  paseo.t += dt * lerp(paseo.ritmoSale, state.approachSpeed, smoothstep(0.1, 1.6, paseo.t));
+  return paseo.t >= paseo.ruta.dura ? (paseo.t - paseo.ruta.dura) * 0.175 * state.approachSpeed : -1;
+}
+export const partePaseo = () => Math.min(1, paseo.t / paseo.ruta.dura);
+
+// --- El cuerpo completo se mueve junto. Piernas y brazos se calculan en el mundo, así que cada pieza lleva el traslado.
+const quietas = [pelvisGroup.parent, ...[legL, legR].flatMap(l => [l.mesh, l.cuff, l.skinMesh, l.sockMesh, l.accentMesh]), ...[armL, armR].flatMap(a => [a.mesh, a.cuff, a.skinMesh])];
+const sueltas = [armL.hand, armR.hand, skateL.root, skateR.root];
+export function soltarCuerpo() {
+  for (const o of quietas) { o.position.set(0, 0, 0); o.quaternion.identity(); }
+  pelvisGroup.parent.updateMatrixWorld(true);
+}
+function llevarCuerpo() {
+  for (const o of quietas) { o.position.copy(_corre); o.quaternion.copy(_gira); }
+  for (const o of sueltas) { o.position.applyQuaternion(_gira).add(_corre); o.quaternion.premultiply(_gira); }
+  pelvisGroup.parent.updateMatrixWorld(true);
+}
+
+const _v = () => new THREE.Vector3(), _q = () => new THREE.Quaternion();
+const _r = {}, _g = {}, _pie = {}, _luz = { contra: _v() };
+const _raiz = _v(), _sitio = _v(), _x = _v(), _y = _v(), _z = _v(), _base = new THREE.Matrix4(), _gira = _q(), _yaw = _q(), _echa = _q(), _menos = _q(), _pecho = _q();
+const _corre = _v(), _p = _v(), _plano = _q(), _nada = _q(), _foco = _v();
+const equilibrio = { ...quieto }; // con el peso que pide la curva o la escalera
+
+// Del parque a las coordenadas en que se dibuja, con el spot que viene ya en su lugar
+function alMundo(x, y, z, out) {
+  const { lugar } = paseo, s = Math.sin(lugar.mira), c = Math.cos(lugar.mira), dx = x - lugar.x, dz = z - lugar.z;
+  return out.set(dx * c - dz * s + lugar.centro, y - lugar.y, dx * s + dz * c);
+}
+function pisoEn(p) {
+  const { lugar, mapa } = paseo, s = Math.sin(lugar.mira), c = Math.cos(lugar.mira), dx = p.x - lugar.centro;
+  return mapa.altura(dx * c + p.z * s + lugar.x, -dx * s + p.z * c + lugar.z) - lugar.y;
+}
+
+/* Dibuja el recorrido en paseo.t. Devuelve false si ya no corresponde (se eligió otro truco, otro spot, otro parque o se
+   movió la línea de tiempo): ahí se suelta y se dibuja el truco. */
+export function dibujarPaseo(dt) {
+  if (!paseo.pasando && queViene() !== paseo.donde) { terminarPaseo(true); return false; }
+  const { ruta, guion, t } = paseo, T = ruta.dura;
+  soltarCuerpo();
+  computeFrame(0, NO_DODGE);
+  fr.rodillas = null;
+  fr.dodgeU = fr.turnedYaw = 0;
+  leerRuta(ruta, t, _r);
+  const lee = v => v[_r.i] + (v[_r.i + 1] - v[_r.i]) * _r.w;
+  girosEn(guion, t, { sale: paseo.sale.hombro, llega: paseo.llega.hombro }, _g);
+  empezarVida(dt, Math.min(0.9999, t / T), 'recorrido');
+
+  // La rodada de siempre, con la zancada y la agachada que tocan
+  const piso = fr.approachGroundY, abre = lee(guion.brazos);
+  fr.roll = computeRollPoseInto(fr.travelZ, fr.sideSign, fr.copingX, piso, lee(guion.fase), _g.frente, lee(guion.zancada), lee(guion.agacha), CARRIL_INICIO, _rollPose);
+  if (_g.u) girarRodada(fr.roll, _g.u, _g.giro);
+  poseApproach();
+  fr.jumpAirFactor = abre * 0.85;
+  _raiz.set(fr.copingX - fr.sideSign * AL_SPOT, piso, fr.travelZ);
+
+  // Hacia arriba y hacia adelante, donde va: de ahí sale cuánto se corre y se inclina todo el cuerpo
+  const { mira } = paseo.lugar, rumbo = _r.h - mira, cos = Math.cos(mira), sen = Math.sin(mira);
+  _y.set(_r.ux * cos - _r.uz * sen, 1, _r.ux * sen + _r.uz * cos).normalize();
+  _z.set(Math.sin(rumbo), 0, Math.cos(rumbo));
+  _x.crossVectors(_y, _z).normalize();
+  _z.crossVectors(_x, _y);
+  _gira.setFromRotationMatrix(_base.makeBasis(_x, _y, _z));
+  _yaw.setFromAxisAngle(ARRIBA, rumbo);
+  alMundo(_r.x, _r.y, _r.z, _sitio);
+  _corre.copy(_raiz).applyQuaternion(_gira).negate().add(_sitio);
+
+  const enPaso = pies();
+  mirarElCamino(t, T, rumbo);
+  equilibrio.ladea = Math.asin(THREE.MathUtils.clamp(_x.y, -1, 1)) * -0.30 * Math.cos(_g.total + (_g.entera ? _g.giro : 0));
+  equilibrio.inclina = enPaso * 0.14;
+  fr.eq = equilibrio;
+
+  placePelvis();
+  poseTorso();
+  // La cabeza no se echa tanto como el cuerpo: busca el horizonte
+  _echa.copy(_yaw).invert().multiply(_gira);
+  _menos.copy(_nada).slerp(_echa.invert(), 0.55);
+  chestPivot.getWorldQuaternion(_pecho);
+  headPivot.quaternion.premultiply(_pecho).premultiply(_menos).premultiply(_pecho.invert());
+  headPivot.updateMatrixWorld(true);
+  placeSkates();
+  [skateL, skateR].forEach(patin => patin.wheels.forEach(w => { w.rotation.x = _r.s * 10.5 * _g.frente; }));
+  solveLegs();
+  updateLowerBody();
+  computeGrindArms();
+  blendSkatingArms();
+  finishArms();
+  terminarVida();
+  syncGrindEffects();
+  enfocar(t, T, rumbo);
+  alumbrar(t, T);
+  llevarCuerpo();
+  return true;
+}
+
+// Los patines tocan el piso de verdad: con el cuerpo inclinado uno queda más alto que el otro, y en la escalera pisan peldaños
+function pies() {
+  let enPaso = 0;
+  const largo = {};
+  for (const [pie, tobillo, quat] of [[1, _animAnkleL, _animQuatL], [-1, _animAnkleR, _animQuatR]]) {
+    const { peso } = pieEnEscalera(paseo.guion, pie, _r.s, _pie);
+    if (peso < 1) {
+      const sobre = tobillo.y - TOBILLO - _raiz.y; // lo que va levantado
+      for (let i = 0; i < 2; i++) {
+        _p.copy(tobillo);
+        _p.y -= TOBILLO + sobre;
+        _p.applyQuaternion(_gira).add(_corre);
+        tobillo.y -= (_p.y - pisoEn(_p)) / _y.y;
+      }
+    }
+    largo[pie] = 0;
+    if (!peso) continue;
+    enPaso = Math.max(enPaso, peso);
+    // El peldaño, visto desde el cuerpo sin mover
+    alMundo(_pie.x, _pie.y, _pie.z, _p).sub(_corre).applyQuaternion(_menos.copy(_gira).invert());
+    _p.x += pie * 0.12 * _g.frente;
+    _p.y += TOBILLO + _pie.alza;
+    tobillo.lerp(_p, peso);
+    tobillo.y += _pie.alza * (1 - peso);
+    largo[pie] = (tobillo.z - _raiz.z) * peso;
+    quat.slerp(_plano.setFromAxisAngle(ARRIBA, pie * 0.10), peso);
+  }
+  if (enPaso) fr.roll.armSwing = lerp(fr.roll.armSwing, THREE.MathUtils.clamp((largo[1] - largo[-1]) * 1.25, -1, 1), enPaso);
+  return enPaso;
+}
+
+// Al salir mira como en el truco, después adonde va, y al llegar busca el spot
+const _lejos = {};
+function mirarElCamino(t, T, rumbo) {
+  const { sale, llega, ruta, lugar } = paseo, falta = T - t;
+  leerRuta(ruta, Math.min(T, t + 0.75), _lejos);
+  const dx = _lejos.x - _r.x, dz = _lejos.z - _r.z, lejos = Math.hypot(dx, dz);
+  const recto = lejos < 0.4 ? 0 : THREE.MathUtils.euclideanModulo(Math.atan2(dx, dz) - lugar.mira - rumbo + Math.PI, Math.PI * 2) - Math.PI;
+  const a = smoothstep(0, 1.1, t), b = 1 - smoothstep(0, 1.3, falta);
+  const gira = lerp(lerp(sale.rumbo, recto * 1.15, a), llega.rumbo, b), baja = lerp(lerp(sale.baja, 0.20, a), llega.baja, b);
+  const vaiven = fr.pelvisYaw - (_g.frente === 1 ? 0 : Math.PI) - _g.giro;
+  mirada.peso = _g.entera ? 1 - Math.min(1, Math.sin(_g.u * Math.PI) * 1.6) : 1; // en el 360 la cabeza va con el cuerpo
+  mirada.gira = gira - _g.total - vaiven;
+  mirada.baja = baja;
+  repartirMirada(1);
+}
+
+// El punto que sigue la cámara: al salir y al llegar queda corrido hacia el spot, como en los trucos
+export const cadera = new THREE.Vector3(); // dónde quedó, sin correrlo
+function enfocar(t, T, rumbo) {
+  const aca = pelvisGroup.position.x, hacia = (punta, cuanto) => 0.45 * (_raiz.x + punta.lado * AL_SPOT - aca) * cuanto;
+  cadera.set(aca, _raiz.y, fr.travelZ).sub(_raiz).applyAxisAngle(ARRIBA, rumbo).add(_sitio);
+  const x = aca + hacia(paseo.sale, 1 - smoothstep(0, 1.8, t)) + hacia(paseo.llega, smoothstep(T - 1.8, T, t));
+  _foco.set(x, _raiz.y + THREE.MathUtils.clamp((pelvisGroup.position.y - _raiz.y) * 0.78, 0.55, 1.55), fr.travelZ);
+  _foco.sub(_raiz).applyAxisAngle(ARRIBA, rumbo).add(_sitio);
+  sceneFocus.copy(_foco);
+}
+
+/* Las luces siguen al patinador. En los parques que se giran para cada spot, la luz también gira: se lleva de un ángulo
+   al otro sin que se note. Las flechas del spot de antes se quedan hasta la mitad del camino. */
+function alumbrar(t, T) {
+  const giro = paseo.gira * (1 - smoothstep(0, T, t));
+  const centro = lerp(paseo.sale.centro * (1 - smoothstep(0, 2, t)), paseo.llega.centro, smoothstep(T - 2, T, t));
+  placeSpotGuides();
+  const poner = (punto, x, y, z) => punto.set(x + centro, y, z).applyAxisAngle(ARRIBA, giro).add(_sitio);
+  poner(keyLight.position, -4.6, 9, 4.4);
+  poner(neonMagentaLight.position, 4.5, 3.6, 2.6);
+  poner(fillLight.position, -4.5, 2.8, 3.4);
+  poner(keyLight.target.position, 0, 0, 0);
+  keyLight.target.updateMatrixWorld();
+  rimLight.position.copy(_luz.contra).applyAxisAngle(ARRIBA, giro);
+  if (t < T * 0.5) {
+    arrowGroup.position.copy(paseo.flechas);
+    arrowGroup.rotation.y = paseo.gira;
+  } else arrowGroup.rotation.y = 0;
+}

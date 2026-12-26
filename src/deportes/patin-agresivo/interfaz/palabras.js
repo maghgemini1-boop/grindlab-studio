@@ -16,6 +16,17 @@ export const GLOSARIO = [
   ['Truespin', 'Saltar girando a ciegas, dándole la espalda.'],
   ['Combo', 'Cambiar de truco sin bajarse. También se dice switch-up.']
 ];
+// Los tipos de truco, bajo los filtros de la lista: con qué parte del patín se apoya cada uno
+export const TIPOS = {
+  all: 'Cada tipo apoya otra parte del patín.',
+  soul: 'Apoyas la suela, la parte plana al costado de la bota.',
+  groove: 'Apoyas el centro o los bordes del patín, sin la suela.',
+  topside: 'El pie pasa por encima y apoya el borde de afuera.',
+  negative: 'Como un Soul, pero sobre la suela de adentro.',
+  custom: 'Creados a mano en GrindLab. Están también en su tipo.'
+};
+// Otros nombres con que se busca un tipo
+export const TAMBIEN = { groove: 'groove frame', topside: 'topside top side', negative: 'negative negativo' };
 // Lo que pasa con cada opción elegida, contado como se ve en pantalla
 const EXPLICA = {
   postura: {

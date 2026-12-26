@@ -21,7 +21,13 @@ const compilar = () => (compilado ||= build({
       export * from './src/comun/avatar/guardados.js';
       export * from './src/deportes/patin-agresivo/estado/guardado.js';
       export * from './src/deportes/patin-agresivo/estado/estado-patin.js';
-      export * from './src/deportes/patin-agresivo/estado/lista-trucos.js';`,
+      export * from './src/deportes/patin-agresivo/estado/lista-trucos.js';
+      export * from './src/deportes/patin-agresivo/estado/tipos.js';
+      export { composeTrickName } from './src/deportes/patin-agresivo/estado/nombres.js';
+      export * from './src/comun/parque/mapa.js';
+      export * from './src/comun/parque/medidas.js';
+      export * from './src/comun/parque/rutas.js';
+      export * from './src/deportes/patin-agresivo/motor/recorrido-guion.js';`,
     resolveDir: raiz
   },
   bundle: true, format: 'iife', globalName: 'app', write: false, logLevel: 'error'

@@ -39,7 +39,24 @@ export function applyQuality() {
   }
 }
 
+/* Grabar un video usa este mismo lienzo, con el tamaño del video. Mientras está prestado, girar el teléfono o cambiar la
+   ventana no lo toca: al devolverlo se acomoda a la pantalla que haya. La nitidez medida se conserva. */
+let prestado = false;
+export function prestarLienzo(w, h) {
+  prestado = true;
+  camera.clearViewOffset();
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setDrawingBufferSize(w, h, 1);
+}
+export function devolverLienzo() {
+  prestado = false;
+  camera.clearViewOffset();
+  resizeRenderer();
+}
+
 export function resizeRenderer() {
+  if (prestado) return;
   const w = container.clientWidth || window.innerWidth;
   const h = container.clientHeight || window.innerHeight;
   camera.aspect = w / h;

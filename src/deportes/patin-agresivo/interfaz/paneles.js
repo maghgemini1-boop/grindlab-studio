@@ -10,7 +10,7 @@ import { syncSwitchUpHeaderAndBtn } from './switchup-ficha.js';
 import { refreshSwitchUpPanel } from './switchup-cola.js';
 import { pintarCombos } from './combos.js';
 import { abrirVestidor, cerrarVestidor, encuadrarVestidor } from './vestidor.js';
-import { mostrarListaTrucos } from './hoja-trucos.js';
+import { mostrarListaTrucos, verMarcado } from './hoja-trucos.js';
 import { despertar } from './mirando.js';
 
 export const elSidePanel = document.getElementById('side-panel');
@@ -39,7 +39,9 @@ export function updatePanelVisibility() {
 
 /* La cámara se aleja y corre la imagen para que el patinador quede al centro de lo que no está tapado.
    Con una hoja abajo queda poca escena: ahí tiene que entrar completo, de la cabeza a las ruedas, sin tocar el borde rasgado. */
-const CUERPO = 2.12, AIRE_ABAJO = 16, AIRE_ARRIBA = 26; // metros que ocupa de alto en toda la vuelta, y píxeles libres
+const CUERPO = 2.153, AIRE_ABAJO = 16, AIRE_ARRIBA = 26; // metros que ocupa de alto en toda la vuelta, y píxeles libres
+// A qué distancia el cuerpo de siempre, entero, ocupa `libre` puntos de una pantalla de `alto`. Lo que otro sobresale lo suma la cámara
+export const distanciaQueCabe = (libre, alto) => CUERPO * alto / (2 * Math.tan(camera.fov * Math.PI / 360) * libre);
 function ajustarEncuadre() {
   const w = window.innerWidth, h = window.innerHeight, chica = window.matchMedia(PANTALLA_CHICA).matches;
   const depie = Math.min(1, Math.max(0, (0.9 - w / h) / 0.4)); // 0 = cuadrada, 1 = celular de pie
@@ -49,7 +51,7 @@ function ajustarEncuadre() {
   // Sin hoja, abajo ya hay aire (56) y arriba está el nombre del truco
   const libre = h - tapado - (hoja ? AIRE_ABAJO + AIRE_ARRIBA : chica && w > h ? 34 : chica ? 130 : 80);
   encuadre.lejos = !chica ? 1.22 : 1 + 0.42 * depie + (w > h ? 0.12 : 0);
-  encuadre.cabe = CUERPO * h / (2 * Math.tan(camera.fov * Math.PI / 360) * Math.max(120, libre));
+  encuadre.cabe = distanciaQueCabe(Math.max(120, libre), h);
   encuadre.escala = hoja ? Math.max(0.34, libre / (h * 0.72)) : 1;
   encuadre.sube = limpio ? 0 : Math.round((tapado + (hoja ? AIRE_ABAJO - AIRE_ARRIBA : -56)) / 2);
   encuadre.corre = state.panelOpen && !abajo ? Math.round(elSidePanel.offsetWidth / 2) : 0;
@@ -93,6 +95,7 @@ export function verTrucos(cual) {
   vista = cual;
   if (state.sheet === 'trucos') ponerSeccion(); else setSheet('trucos');
   $('side-panel-scroll').scrollTop = 0;
+  if (vista === 'lista') verMarcado();
 }
 
 function ponerSeccion() {
@@ -129,6 +132,7 @@ export function setSheet(name) {
   syncSwitchUpHeaderAndBtn();
   if (state.sheet === 'avatar') abrirVestidor();
   updatePanelVisibility();
+  if (!cerrar && name === 'trucos' && vista === 'lista') verMarcado();
   despertar();
   if (volverFoco) document.querySelector(`.sheet-btn[data-sheet="${seccion(antes)}"]`).focus({ preventScroll: true });
 }

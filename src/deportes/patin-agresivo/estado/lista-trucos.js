@@ -113,6 +113,7 @@ export function trucosParaElegir() {
     .map(id => ({ t: getTrickVersion(id, v), variacion: v })));
   return [...getAllTricksList().map(t => ({ t, variacion: 'normal' })), ...versiones];
 }
+export const sePuedeElegir = (id, variacion) => trucosParaElegir().some(x => x.t.id === id && x.variacion === variacion);
 
 // Copia completa y sana: ver normalizarPose
 export const clonePose = p => normalizarPose(p);

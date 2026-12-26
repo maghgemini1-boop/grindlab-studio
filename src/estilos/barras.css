@@ -97,12 +97,12 @@ body.vestidor #barra-arriba, body.vestidor #fila-sorpresa, body.vestidor #dock-t
   body.panel-open button#btn-nombre-truco { padding: 3px 9px 6px; }
   body.panel-open #hud-trick-title { --nombre: 21px; }
   /* La velocidad va en su propia fila, a todo el ancho: así cada marca queda al alcance del dedo */
-  #dock-tiempo { flex-wrap: wrap; gap: 0 12px; }
-  #linea-tiempo { flex-basis: calc(100% - 60px); }
+  #dock-tiempo { flex-wrap: wrap; gap: 4px 12px; }
+  #linea-tiempo { flex-basis: 50%; } /* crece hasta donde la deja "Seguir" */
   #control-velocidad { flex: 1 0 100%; gap: 12px; }
   #texto-velocidad { display: block; }
   #riel-velocidad { flex: 1 1 auto; width: auto; }
-  button#btn-velocidad { height: 36px; min-width: 58px; }
+  :is(#dock-tiempo, #control-velocidad) > :is(#btn-al-terminar, #btn-velocidad) { min-width: 58px; } /* uno sobre el otro, parejos */
 }
 @media (max-width: 379px) {
   #trick-info-hud { gap: 6px; }
@@ -119,7 +119,7 @@ body.vestidor #barra-arriba, body.vestidor #fila-sorpresa, body.vestidor #dock-t
   #hud-botones { flex-direction: row; }
   #dock-barra { display: flex; align-items: center; border-top-width: 2px; }
   #dock-tiempo { flex: 1 1 auto; min-width: 0; padding: 4px 8px 4px 10px; gap: 8px; }
-  #riel-velocidad { width: 118px; }
+  #riel-velocidad { width: clamp(84px, 14vw, 118px); }
   #dock-tabs { flex: none; padding: 3px 6px; }
   #dock-tabs button { min-width: 62px; min-height: 46px; font-size: 14px; }
   #dock-tabs .icono { width: 23px; height: 23px; }
@@ -132,6 +132,12 @@ body.vestidor #barra-arriba, body.vestidor #fila-sorpresa, body.vestidor #dock-t
   body.panel-open #dock-tabs button { min-width: 44px; }
   body.panel-open #dock-tabs button span:not(#switchup-btn-dot) { display: none; }
   body.vestidor #playback-dock { display: none; }
+}
+
+/* Horizontal y angosto: las secciones se juntan para que la línea de tiempo no se quede sin lugar */
+@media (max-height: 500px) and (min-width: 560px) and (max-width: 759px) {
+  #dock-tabs { padding: 3px 4px; gap: 2px; }
+  body.panel-closed #dock-tabs button { min-width: 48px; font-size: 13px; }
 }
 
 /* --- Tableta y computador --- */

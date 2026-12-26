@@ -27,6 +27,10 @@ export const fr = {
   enPose: 0, switchVuela: false, vuelta: 0, dirVuelta: 0, hombro: 0, eq: quieto, dodge: null, rodillas: null, roll: null, suItems: null, swCargaGiro: 0, peso: { mezcla: 0, extra: 0 },
 };
 
+/* Con "Seguir patinando" la vuelta no se repite: sale a recorrer el parque, o viene de recorrerlo. Entonces no se da
+   vuelta rodando para calzar consigo misma; eso lo hace el recorrido (recorrido.js). */
+export const empalme = { sale: false, llega: false };
+
 // Datos generales del cuadro: spot, truco o Switch-Up activo, giros de entrada y salida
 export function computeFrame(p, dodge) {
   fr.p = p;
@@ -84,8 +88,9 @@ export function computeFrame(p, dodge) {
   fr.landFacing = Math.abs(Math.round(fr.endYaw / Math.PI)) % 2 === 1 ? -1 : 1;
   fr.landImpact = fr.exitAbsorb;
   // Media vuelta rodando, para empalmar con la vuelta siguiente. El hombro por el que mira va hacia ese mismo lado.
-  fr.vuelta = fr.landFacing === fr.startFacing ? 0 : mediaVuelta(fr.p, fr.pLand);
-  fr.dirVuelta = fr.landFacing === fr.startFacing ? 0 : fr.startFacing === -1 ? fr.sideSign : (fr.spinDir || -fr.sideSign);
+  const calza = fr.landFacing === fr.startFacing || (p < 0.5 ? empalme.llega : empalme.sale);
+  fr.vuelta = calza ? 0 : mediaVuelta(fr.p, fr.pLand);
+  fr.dirVuelta = calza ? 0 : fr.startFacing === -1 ? fr.sideSign : (fr.spinDir || -fr.sideSign);
   fr.hombro = fr.landFacing === 1 ? 0 : fr.dirVuelta || -fr.sideSign;
 
   // Cálculo de giro de entrada para ritmo, carga de hombros y salto en Alley-Oop / Truespin
