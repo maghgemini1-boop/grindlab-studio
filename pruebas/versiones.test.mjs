@@ -6,7 +6,7 @@ import { abrir, crearNavegador } from './base.mjs';
 
 const publicados = JSON.parse(await readFile(new URL('../src/deportes/patin-agresivo/datos/mis-trucos.json', import.meta.url), 'utf8'));
 const copia = v => JSON.parse(JSON.stringify(v));
-const estudio = (nav = crearNavegador()) => abrir(nav, { ...copia(publicados), hiddenTricks: [] }); // parte sin nada quitado
+const estudio = (nav = crearNavegador()) => abrir(nav, { ...copia(publicados), hiddenTricks: [], trickMeta: { mizou: { name: 'Mizou' } } }); // parte sin nada quitado ni versiones con nombre
 const donde = (app, id) => ['normal', 'topside', 'negative'].filter(v => app.versionDisponible(id, v)).join();
 
 test('quitar un truco de una categoría no lo saca de las otras, y se acuerda al volver', async () => {
@@ -57,4 +57,13 @@ test('ordenar Topside no mueve Soul ni la página pública', async () => {
 test('lo quitado y las versiones viajan al exportar e importar', () => {
   const p = normalizarPaquete({ ...copia(publicados), hiddenTricks: ['mizou:topside', 'acid', 'nada', 'custom_soyal_vmh0:normal'], trickMeta: { 'mizou:topside': { name: 'Sweatstance' } }, trickOrder: ['soul', 'mizou:topside'] });
   assert.deepEqual([p.hiddenTricks, p.trickMeta, p.trickOrder], [['mizou:topside', 'acid', 'custom_soyal_vmh0:normal'], { 'mizou:topside': { name: 'Sweatstance' } }, ['soul', 'mizou:topside']]);
+});
+test('una versión Topside o Negative entra a la lista solo cuando tiene su pose guardada', async () => {
+  const app = await estudio(), claves = () => app.trucosParaElegir().filter(x => x.variacion !== 'normal').map(x => `${x.t.id}:${x.variacion}`);
+  app.guardado.customPoses = { 'mizou:normal': publicados.customPoses['mizou:normal'] };
+  assert.deepEqual(copia(claves()), []);
+  app.guardado.customPoses['mizou:negative'] = publicados.customPoses['mizou:normal'];
+  assert.deepEqual(copia(claves()), ['mizou:negative']);
+  app.quitarVersion('mizou', 'negative');
+  assert.deepEqual(copia(claves()), []);
 });

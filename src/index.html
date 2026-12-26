@@ -199,8 +199,13 @@
         </div>
         <span id="hud-time-pct" class="hidden">60%</span>
         <div id="control-velocidad">
-          <input id="sl-velocidad" type="range" min="0.25" max="2" step="0.25" value="1" class="scrubber" aria-label="Velocidad" aria-valuetext="1x" title="Velocidad" />
-          <button type="button" id="btn-velocidad" title="Cambiar la velocidad" aria-label="Velocidad 1x">1x</button>
+          <span id="texto-velocidad" aria-hidden="true">Velocidad</span>
+          <!-- Una marca por cada paso de 0,25; la alta es la velocidad normal -->
+          <div id="riel-velocidad">
+            <div class="marcas" aria-hidden="true"><i></i><i></i><i></i><i class="normal"></i><i></i><i></i><i></i><i></i></div>
+            <input id="sl-velocidad" type="range" min="0.25" max="2" step="0.25" value="1" class="scrubber" aria-label="Velocidad" aria-valuetext="1x" title="Velocidad, de 0.25x a 2x" />
+          </div>
+          <button type="button" id="btn-velocidad" title="Volver a la velocidad normal" aria-label="Velocidad 1x">1x</button>
         </div>
       </div>
       <nav id="dock-tabs" aria-label="Secciones">
@@ -247,7 +252,8 @@
         <div id="trucos-lista">
           <div id="trucos-buscar">
             <label class="buscador"><svg class="icono" aria-hidden="true"><use href="#i-lupa" /></svg><input id="buscar-truco" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Busca un truco" aria-label="Busca un truco" /></label>
-            <div id="filtros-truco" class="tira" role="group" aria-label="Filtrar trucos"></div>
+            <div id="grupos-truco" role="group" aria-label="Filtrar por grupo"></div>
+            <div id="filtros-truco" class="tira" role="group" aria-label="Filtrar por dificultad"></div>
           </div>
           <div id="lista-trucos"></div>
           <p id="sin-trucos" class="vacio hidden">No hay trucos con ese nombre.</p>

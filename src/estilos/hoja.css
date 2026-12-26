@@ -31,6 +31,10 @@ body.panel-closed #side-panel { visibility: hidden; transition: transform 0.2s e
 /* Filas que se deslizan de lado */
 .tira { display: flex; gap: 8px; margin: 0 -18px; padding: 4px 18px; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; scroll-padding: 0 18px; }
 .tira::-webkit-scrollbar { display: none; }
+#grupos-truco { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 4px; border: 2px solid var(--tinta); border-radius: var(--corte-chico); overflow: hidden; }
+#grupos-truco button { min-height: 40px; padding: 2px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--letra); font-weight: 700; font-size: 17px; line-height: 1.05; color: var(--tinta); }
+#grupos-truco button[aria-pressed="true"] { background-color: var(--tinta); color: var(--papel); border-radius: 5px 3px 6px 3px; }
+#grupos-truco button:focus-visible { outline-offset: -5px; outline-color: var(--spray); }
 .chip { flex: none; min-height: 44px; padding: 0 13px; border: 2px solid var(--tinta); border-radius: var(--corte-chico); font-family: var(--letra); font-weight: 700; font-size: 17px; white-space: nowrap; }
 button.chip[aria-pressed="true"] { background-color: var(--tinta); color: var(--papel); }
 
@@ -153,6 +157,7 @@ button.fila-interruptor, #side-panel button#btn-quality { display: flex; align-i
 
 /* --- Celular de pie: la hoja sube desde abajo --- */
 @media (max-width: 559px), (max-width: 767px) and (orientation: portrait) {
+  #trucos-buscar { position: static; } /* en el celular los filtros se van al bajar, para que quepan más trucos */
   #side-panel { left: 0; right: 0; bottom: calc(var(--dock-h, 66px) - 1px); max-height: 56dvh; }
   body[data-sheet="trucos"] #side-panel, body[data-sheet="switchup"] #side-panel { height: 58dvh; max-height: calc(100dvh - var(--dock-h, 66px) - 96px); }
   body.panel-closed #side-panel { transform: translateY(100%); }
@@ -174,6 +179,7 @@ button.fila-interruptor, #side-panel button#btn-quality { display: flex; align-i
   #side-panel-scroll { --pie: var(--abajo); --alto-vestidor: calc(100dvh - 6px); }
 }
 @media (max-height: 500px) and (min-width: 560px) {
+  #trucos-buscar { position: static; }
   :root { --hoja-lado: min(348px, 46vw); }
   #hoja-cabeza { min-height: 50px; padding-top: 4px; padding-bottom: 0; }
   #sheet-title { font-size: 26px; }

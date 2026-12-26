@@ -45,7 +45,13 @@ button#btn-play-pause { flex: none; width: 48px; height: 44px; display: grid; pl
 #control-velocidad { flex: none; display: flex; align-items: center; gap: 8px; }
 button#btn-velocidad { min-width: 48px; height: 44px; border: 2px solid rgba(244, 240, 228, 0.4); border-radius: var(--corte-chico); color: var(--papel); font-family: var(--letra); font-weight: 700; font-size: 18px; }
 button#btn-velocidad.cambiada { background-color: var(--sol); border-color: var(--sol); color: var(--tinta); }
-#sl-velocidad { display: none; width: 84px; }
+#texto-velocidad { display: none; font-family: var(--letra); font-weight: 700; font-size: 16px; color: var(--papel); }
+#riel-velocidad { position: relative; width: 150px; height: 44px; display: flex; align-items: center; }
+#sl-velocidad { position: relative; width: 100%; height: 44px; }
+/* La perilla mide 24px: las marcas calzan con su centro en cada paso */
+#riel-velocidad .marcas { position: absolute; left: 11px; right: 11px; top: 50%; height: 0; display: flex; justify-content: space-between; align-items: center; }
+#riel-velocidad .marcas i { width: 2px; height: 14px; border-radius: 1px; background: rgba(244, 240, 228, 0.6); }
+#riel-velocidad .marcas i.normal { height: 24px; background: var(--papel); }
 
 /* Barras que se arrastran: riel grueso y una rueda de patín como perilla */
 input[type="range"].scrubber { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; height: 32px; margin: 0; }
@@ -90,6 +96,13 @@ body.vestidor #barra-arriba, body.vestidor #fila-sorpresa, body.vestidor #dock-t
   body.panel-open #trick-info-hud h1 { order: -1; justify-content: flex-start; max-width: calc(50vw - 36px); }
   body.panel-open button#btn-nombre-truco { padding: 3px 9px 6px; }
   body.panel-open #hud-trick-title { --nombre: 21px; }
+  /* La velocidad va en su propia fila, a todo el ancho: así cada marca queda al alcance del dedo */
+  #dock-tiempo { flex-wrap: wrap; gap: 0 12px; }
+  #linea-tiempo { flex-basis: calc(100% - 60px); }
+  #control-velocidad { flex: 1 0 100%; gap: 12px; }
+  #texto-velocidad { display: block; }
+  #riel-velocidad { flex: 1 1 auto; width: auto; }
+  button#btn-velocidad { height: 36px; min-width: 58px; }
 }
 @media (max-width: 379px) {
   #trick-info-hud { gap: 6px; }
@@ -106,6 +119,7 @@ body.vestidor #barra-arriba, body.vestidor #fila-sorpresa, body.vestidor #dock-t
   #hud-botones { flex-direction: row; }
   #dock-barra { display: flex; align-items: center; border-top-width: 2px; }
   #dock-tiempo { flex: 1 1 auto; min-width: 0; padding: 4px 8px 4px 10px; gap: 8px; }
+  #riel-velocidad { width: 118px; }
   #dock-tabs { flex: none; padding: 3px 6px; }
   #dock-tabs button { min-width: 62px; min-height: 46px; font-size: 14px; }
   #dock-tabs .icono { width: 23px; height: 23px; }
@@ -114,6 +128,7 @@ body.vestidor #barra-arriba, body.vestidor #fila-sorpresa, body.vestidor #dock-t
   body.free-ride #free-ride-avatar { position: absolute; top: 56px; right: -104px; }
   body.panel-open #fila-sorpresa, body.panel-open #hud-botones { display: none; }
   body.panel-open #playback-dock { right: var(--hoja-lado); }
+  body.panel-open #control-velocidad { display: none; } /* con la hoja abierta no cabe junto a la línea de tiempo */
   body.panel-open #dock-tabs button { min-width: 44px; }
   body.panel-open #dock-tabs button span:not(#switchup-btn-dot) { display: none; }
   body.vestidor #playback-dock { display: none; }
@@ -132,9 +147,9 @@ body.vestidor #barra-arriba, body.vestidor #fila-sorpresa, body.vestidor #dock-t
   #fila-sorpresa { width: 100%; max-width: 900px; padding: 0 18px 18px; }
   #free-ride-avatar { flex: 0 1 auto; }
   button#btn-free-ride { height: 56px; font-size: 29px; padding-right: 22px; }
-  #dock-barra { width: 100%; max-width: 900px; border: 3px solid var(--papel); border-radius: 18px 7px 20px 8px; }
+  button#btn-velocidad { min-width: 58px; }
+  #dock-barra { width: 100%; max-width: 980px; border: 3px solid var(--papel); border-radius: 18px 7px 20px 8px; }
   #dock-tiempo { padding: 9px 14px 0; }
-  body:not(.is-readonly) #sl-velocidad { display: block; }
   #dock-tabs { padding: 4px 10px 8px; }
   body.vestidor #dock-barra { max-width: 520px; }
 }
