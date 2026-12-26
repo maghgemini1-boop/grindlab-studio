@@ -18,8 +18,8 @@ import { fichaSU } from './switchup-ficha.js';
 export const COMBOS = [
   { nombre: 'El primero', trucos: ['Makio', 'Mizou'] },
   { nombre: 'Va y viene', trucos: ['Soul', 'Mizou', 'Makio'] },
-  { nombre: 'Media vuelta', trucos: ['Soul', 'Backside'], giros: [180], sale: 180 },
-  { nombre: 'De lado a lado', trucos: ['Frontside', 'FS Royale', 'FS Farv'] },
+  { nombre: 'Media vuelta', trucos: ['Soul', 'BS Grind'], giros: [180], sale: 180 },
+  { nombre: 'De lado a lado', trucos: ['FS Grind', 'FS Royale', 'FS Farv'] },
   { nombre: 'Piernas cruzadas', trucos: ['Acid', 'FS Unity', 'FS Savannah'], sale: 270 }
 ];
 const porNombre = () => new Map(getAllTricksList().map(t => [t.name.trim().toLowerCase(), t]));

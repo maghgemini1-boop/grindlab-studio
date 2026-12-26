@@ -6,7 +6,7 @@ import { abrir, crearNavegador } from './base.mjs';
 
 const publicados = JSON.parse(await readFile(new URL('../src/deportes/patin-agresivo/datos/mis-trucos.json', import.meta.url), 'utf8'));
 const copia = v => JSON.parse(JSON.stringify(v));
-const estudio = (nav = crearNavegador()) => abrir(nav, copia(publicados));
+const estudio = (nav = crearNavegador()) => abrir(nav, { ...copia(publicados), hiddenTricks: [] }); // parte sin nada quitado
 const donde = (app, id) => ['normal', 'topside', 'negative'].filter(v => app.versionDisponible(id, v)).join();
 
 test('quitar un truco de una categoría no lo saca de las otras, y se acuerda al volver', async () => {

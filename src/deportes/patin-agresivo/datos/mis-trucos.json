@@ -1,53 +1,53 @@
 {
  "schema": "grindlab-base-v3",
- "exportedAt": "2026-12-25T06:40:14.728Z",
- "activeTrick": "custom_bs_savanah_cr2s:normal",
+ "exportedAt": "2026-12-26T16:31:03.809Z",
+ "activeTrick": "custom_top_makio_fish_fishbrain_y0i7:normal",
  "activePose": {
   "ledgeFoot": {
-   "surface": "soul",
-   "z": -0.53,
-   "x": 0.01,
-   "y": 0.02,
-   "yaw": 117,
-   "pitch": 32,
-   "roll": 43
+   "surface": "grove_int",
+   "z": -0.02,
+   "x": 0.13,
+   "y": 0.27,
+   "yaw": 14,
+   "pitch": -2,
+   "roll": 31
   },
   "outerFoot": {
-   "surface": "air",
-   "z": 0.12,
-   "x": 0.01,
-   "y": -0.01,
-   "yaw": 89,
-   "pitch": 19,
-   "roll": -46
+   "surface": "grove_ext",
+   "z": -0.13,
+   "x": 0.02,
+   "y": 0.0211,
+   "yaw": 2,
+   "pitch": 1,
+   "roll": -47
   },
   "body": {
-   "pelvisZ": -0.33,
+   "pelvisZ": -0.14,
    "pelvisPitch": 7,
    "pelvisRoll": 0,
-   "torsoSideLean": 0,
-   "chestTwist": -51,
+   "torsoSideLean": -7,
+   "chestTwist": 2,
    "spineCurve": 0,
-   "torsoOffsetY": 0,
+   "torsoOffsetY": 0.01,
    "torsoOffsetX": 0,
    "torsoOffsetZ": 0,
    "headPitch": 0,
    "armHeight": 0,
    "legSpread": 0,
-   "ledgeKneeExt": 0,
-   "ledgeKneeX": -0.32,
-   "ledgeKneeZ": -0.2,
-   "ledgeKneeY": 0,
+   "ledgeKneeExt": -0.04,
+   "ledgeKneeX": 0.38,
+   "ledgeKneeZ": 0.56,
+   "ledgeKneeY": 0.02,
    "outerKneeExt": 0,
-   "outerKneeX": -0.36,
-   "outerKneeZ": 0.18,
-   "outerKneeY": -0.1,
-   "pelvisY": 1.16,
-   "pelvisX": 0.06,
-   "torsoYaw": 135,
-   "torsoLean": 18,
+   "outerKneeX": -0.74,
+   "outerKneeZ": -0.5,
+   "outerKneeY": 0,
+   "pelvisY": 1.25,
+   "pelvisX": 0.02,
+   "torsoYaw": 7,
+   "torsoLean": 4,
    "kneeSpread": 0.22,
-   "armStyle": "mizou"
+   "armStyle": "balance"
   }
  },
  "avatar": {
@@ -84,21 +84,22 @@
   "skateFrame": "#ff2e4c",
   "skateWheels": "#e2e8f0"
  },
+ "avatares": [],
  "customPoses": {
   "soul:normal": {
    "version": 2,
    "trickId": "soul",
    "variation": "normal",
-   "savedAt": "2026-12-24T19:18:21.326Z",
+   "savedAt": "2026-12-26T15:28:19.543Z",
    "pose": {
     "ledgeFoot": {
      "surface": "soul",
      "z": -0.07,
-     "x": 0.01,
-     "y": 0,
+     "x": 0.07,
+     "y": 0.12,
      "yaw": 1,
      "pitch": 0,
-     "roll": 0
+     "roll": -50
     },
     "outerFoot": {
      "surface": "hblock",
@@ -113,7 +114,7 @@
      "pelvisZ": 0,
      "pelvisPitch": 7,
      "pelvisRoll": 0,
-     "torsoSideLean": 0,
+     "torsoSideLean": 26,
      "chestTwist": 0,
      "spineCurve": 0,
      "torsoOffsetY": 0.01,
@@ -122,20 +123,20 @@
      "headPitch": 0,
      "armHeight": 0,
      "legSpread": 0,
-     "ledgeKneeExt": 0,
-     "ledgeKneeX": 0,
-     "ledgeKneeZ": 0,
+     "ledgeKneeExt": -0.14,
+     "ledgeKneeX": -0.2,
+     "ledgeKneeZ": -0.14,
      "ledgeKneeY": 0,
      "outerKneeExt": 0,
-     "outerKneeX": 0,
+     "outerKneeX": -0.34,
      "outerKneeZ": 0,
      "outerKneeY": 0,
-     "pelvisY": 1.21,
-     "pelvisX": -0.08,
+     "pelvisY": 1.19,
+     "pelvisX": -0.26,
      "torsoYaw": 0,
-     "torsoLean": 24,
+     "torsoLean": 29,
      "kneeSpread": 0.16,
-     "armStyle": "soul"
+     "armStyle": "balance"
     }
    },
    "params": {
@@ -146,7 +147,7 @@
     "ledgeFoot": {
      "pos": "back",
      "surface": "soul",
-     "angle": "plano"
+     "angle": "fwdlean"
     },
     "outerFoot": {
      "pos": "front",
@@ -159,7 +160,7 @@
    "version": 2,
    "trickId": "mizou",
    "variation": "normal",
-   "savedAt": "2026-12-24T19:18:31.354Z",
+   "savedAt": "2026-12-26T16:13:08.399Z",
    "pose": {
     "ledgeFoot": {
      "surface": "soul",
@@ -509,7 +510,7 @@
    "version": 2,
    "trickId": "frontside",
    "variation": "normal",
-   "savedAt": "2026-12-24T19:19:31.422Z",
+   "savedAt": "2026-12-26T15:31:37.236Z",
    "pose": {
     "ledgeFoot": {
      "surface": "hblock",
@@ -579,7 +580,7 @@
    "version": 2,
    "trickId": "backside",
    "variation": "normal",
-   "savedAt": "2026-12-24T19:19:40.439Z",
+   "savedAt": "2026-12-26T15:31:44.500Z",
    "pose": {
     "ledgeFoot": {
      "surface": "hblock",
@@ -1275,76 +1276,6 @@
     }
    }
   },
-  "custom_soul_tz9r:normal": {
-   "version": 2,
-   "trickId": "custom_soul_tz9r",
-   "variation": "normal",
-   "savedAt": "2026-12-25T06:24:30.964Z",
-   "pose": {
-    "ledgeFoot": {
-     "surface": "soul",
-     "z": -0.26,
-     "x": 0.01,
-     "y": 0,
-     "yaw": 0,
-     "pitch": 0,
-     "roll": 35
-    },
-    "outerFoot": {
-     "surface": "hblock",
-     "z": 0.43,
-     "x": 0,
-     "y": 0,
-     "yaw": -87,
-     "pitch": -20,
-     "roll": 19
-    },
-    "body": {
-     "pelvisZ": -0.27,
-     "pelvisPitch": 7,
-     "pelvisRoll": 0,
-     "torsoSideLean": 0,
-     "chestTwist": 0,
-     "spineCurve": 0,
-     "torsoOffsetY": 0,
-     "torsoOffsetX": 0,
-     "torsoOffsetZ": 0,
-     "headPitch": 0,
-     "armHeight": 0,
-     "legSpread": 0,
-     "ledgeKneeExt": 0,
-     "ledgeKneeX": 0.3,
-     "ledgeKneeZ": 0,
-     "ledgeKneeY": 0,
-     "outerKneeExt": 0,
-     "outerKneeX": 0,
-     "outerKneeZ": 0,
-     "outerKneeY": 0,
-     "pelvisY": 1.52,
-     "pelvisX": -0.1,
-     "torsoYaw": 1,
-     "torsoLean": 20,
-     "kneeSpread": 0.24,
-     "armStyle": "soul"
-    }
-   },
-   "params": {
-    "startMode": "regular",
-    "entryMode": "direct",
-    "entrySpin": 180,
-    "variation": "normal",
-    "ledgeFoot": {
-     "pos": "back",
-     "surface": "soul",
-     "angle": "backlean"
-    },
-    "outerFoot": {
-     "pos": "front",
-     "surface": "hblock",
-     "angle": "toeup"
-    }
-   }
-  },
   "custom_soyal_vmh0:normal": {
    "version": 2,
    "trickId": "custom_soyal_vmh0",
@@ -1624,6 +1555,916 @@
      "angle": "toedown"
     }
    }
+  },
+  "custom_ghicgh_bx06:normal": {
+   "version": 2,
+   "trickId": "custom_ghicgh_bx06",
+   "variation": "normal",
+   "savedAt": "2026-12-25T21:05:17.527Z",
+   "pose": {
+    "ledgeFoot": {
+     "surface": "soul",
+     "z": 0.24,
+     "x": 0.02,
+     "y": 0,
+     "yaw": 2,
+     "pitch": 0,
+     "roll": 33
+    },
+    "outerFoot": {
+     "surface": "grove_int",
+     "z": -0.17,
+     "x": -0.01,
+     "y": 0.06,
+     "yaw": -71,
+     "pitch": -8,
+     "roll": -53
+    },
+    "body": {
+     "pelvisZ": 0,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": 0,
+     "chestTwist": 0,
+     "spineCurve": 0,
+     "torsoOffsetY": 0,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": 0,
+     "ledgeKneeX": 0,
+     "ledgeKneeZ": 0,
+     "ledgeKneeY": 0,
+     "outerKneeExt": 0.24,
+     "outerKneeX": -0.82,
+     "outerKneeZ": 0.88,
+     "outerKneeY": -0.28,
+     "pelvisY": 1.17,
+     "pelvisX": -0.02,
+     "torsoYaw": -10,
+     "torsoLean": 18,
+     "kneeSpread": 0.38,
+     "armStyle": "mizou"
+    }
+   },
+   "params": {
+    "startMode": "regular",
+    "entryMode": "direct",
+    "entrySpin": 180,
+    "variation": "normal",
+    "ledgeFoot": {
+     "pos": "front",
+     "surface": "soul",
+     "angle": "backlean"
+    },
+    "outerFoot": {
+     "pos": "back",
+     "surface": "grove_int",
+     "angle": "fwdlean"
+    }
+   }
+  },
+  "custom_fs_pudslide_yju5:normal": {
+   "version": 2,
+   "trickId": "custom_fs_pudslide_yju5",
+   "variation": "normal",
+   "savedAt": "2026-12-26T15:35:55.117Z",
+   "pose": {
+    "ledgeFoot": {
+     "surface": "grove_ext",
+     "z": -0.42,
+     "x": 0,
+     "y": 0.07,
+     "yaw": -90,
+     "pitch": 0,
+     "roll": -35
+    },
+    "outerFoot": {
+     "surface": "air",
+     "z": 0.22,
+     "x": -0.34,
+     "y": 0.07,
+     "yaw": -37,
+     "pitch": 46,
+     "roll": 20
+    },
+    "body": {
+     "pelvisZ": 0,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": 29,
+     "chestTwist": 0,
+     "spineCurve": 0,
+     "torsoOffsetY": 0,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": 0,
+     "ledgeKneeX": 0,
+     "ledgeKneeZ": 0,
+     "ledgeKneeY": 0,
+     "outerKneeExt": 0,
+     "outerKneeX": 0,
+     "outerKneeZ": 0,
+     "outerKneeY": 0,
+     "pelvisY": 1.32,
+     "pelvisX": -0.1,
+     "torsoYaw": -75,
+     "torsoLean": 22,
+     "kneeSpread": 0.2,
+     "armStyle": "balance"
+    }
+   },
+   "params": {
+    "startMode": "regular",
+    "entryMode": "direct",
+    "entrySpin": 270,
+    "variation": "normal",
+    "ledgeFoot": {
+     "pos": "back",
+     "surface": "grove_ext",
+     "angle": "fwdlean"
+    },
+    "outerFoot": {
+     "pos": "air",
+     "surface": "air",
+     "angle": "plano"
+    }
+   }
+  },
+  "custom_fs_cowboy_120h:normal": {
+   "version": 2,
+   "trickId": "custom_fs_cowboy_120h",
+   "variation": "normal",
+   "savedAt": "2026-12-26T15:38:52.791Z",
+   "pose": {
+    "ledgeFoot": {
+     "surface": "grove_ext",
+     "z": -0.19,
+     "x": 0,
+     "y": 0.03,
+     "yaw": -90,
+     "pitch": 0,
+     "roll": 39
+    },
+    "outerFoot": {
+     "surface": "grove_int",
+     "z": 0.01,
+     "x": 0,
+     "y": 0.09,
+     "yaw": -90,
+     "pitch": 0,
+     "roll": -44
+    },
+    "body": {
+     "pelvisZ": -0.07,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": 0,
+     "chestTwist": 0,
+     "spineCurve": 0,
+     "torsoOffsetY": 0,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": 0,
+     "ledgeKneeX": -0.02,
+     "ledgeKneeZ": -0.14,
+     "ledgeKneeY": 0,
+     "outerKneeExt": 0,
+     "outerKneeX": 0,
+     "outerKneeZ": 0.26,
+     "outerKneeY": 0.2,
+     "pelvisY": 1.21,
+     "pelvisX": -0.14,
+     "torsoYaw": -51,
+     "torsoLean": 22,
+     "kneeSpread": -0.1,
+     "armStyle": "balance"
+    }
+   },
+   "params": {
+    "startMode": "regular",
+    "entryMode": "direct",
+    "entrySpin": 270,
+    "variation": "normal",
+    "ledgeFoot": {
+     "pos": "back",
+     "surface": "grove_ext",
+     "angle": "backlean"
+    },
+    "outerFoot": {
+     "pos": "front",
+     "surface": "grove_int",
+     "angle": "fwdlean"
+    }
+   }
+  },
+  "custom_bs_backslide_5338:normal": {
+   "version": 2,
+   "trickId": "custom_bs_backslide_5338",
+   "variation": "normal",
+   "savedAt": "2026-12-26T15:43:09.958Z",
+   "pose": {
+    "ledgeFoot": {
+     "surface": "air",
+     "z": -0.13,
+     "x": -0.31,
+     "y": 0.1,
+     "yaw": 91,
+     "pitch": -3,
+     "roll": -20
+    },
+    "outerFoot": {
+     "surface": "grove_ext",
+     "z": -0.59,
+     "x": 0.0005,
+     "y": 0.0211,
+     "yaw": 89,
+     "pitch": 15,
+     "roll": -37
+    },
+    "body": {
+     "pelvisZ": -0.33,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": 0,
+     "chestTwist": 0,
+     "spineCurve": 0,
+     "torsoOffsetY": 0,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": -0.6,
+     "ledgeKneeX": -0.9,
+     "ledgeKneeZ": -0.24,
+     "ledgeKneeY": -0.46,
+     "outerKneeExt": 0,
+     "outerKneeX": 0,
+     "outerKneeZ": -0.5,
+     "outerKneeY": 0,
+     "pelvisY": 1.21,
+     "pelvisX": 0.11,
+     "torsoYaw": 95,
+     "torsoLean": 18,
+     "kneeSpread": 0.22,
+     "armStyle": "mizou"
+    }
+   },
+   "params": {
+    "startMode": "regular",
+    "entryMode": "direct",
+    "entrySpin": 270,
+    "variation": "normal",
+    "ledgeFoot": {
+     "pos": "air",
+     "surface": "air",
+     "angle": "plano"
+    },
+    "outerFoot": {
+     "pos": "back",
+     "surface": "grove_ext",
+     "angle": "toedown"
+    }
+   }
+  },
+  "custom_bs_pudslide_a8f1:normal": {
+   "version": 2,
+   "trickId": "custom_bs_pudslide_a8f1",
+   "variation": "normal",
+   "savedAt": "2026-12-26T15:45:46.460Z",
+   "pose": {
+    "ledgeFoot": {
+     "surface": "air",
+     "z": -0.13,
+     "x": -0.31,
+     "y": 0.1,
+     "yaw": 91,
+     "pitch": -3,
+     "roll": -24
+    },
+    "outerFoot": {
+     "surface": "grove_ext",
+     "z": -0.81,
+     "x": 0.0005,
+     "y": 0.0211,
+     "yaw": 89,
+     "pitch": 15,
+     "roll": 22
+    },
+    "body": {
+     "pelvisZ": -0.39,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": -15,
+     "chestTwist": 0,
+     "spineCurve": 0,
+     "torsoOffsetY": 0,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": -0.6,
+     "ledgeKneeX": -0.9,
+     "ledgeKneeZ": -0.14,
+     "ledgeKneeY": -0.46,
+     "outerKneeExt": 0,
+     "outerKneeX": 0,
+     "outerKneeZ": 0.08,
+     "outerKneeY": 0,
+     "pelvisY": 1.32,
+     "pelvisX": 0.11,
+     "torsoYaw": 95,
+     "torsoLean": 15,
+     "kneeSpread": 0.22,
+     "armStyle": "mizou"
+    }
+   },
+   "params": {
+    "startMode": "regular",
+    "entryMode": "direct",
+    "entrySpin": 270,
+    "variation": "normal",
+    "ledgeFoot": {
+     "pos": "air",
+     "surface": "air",
+     "angle": "plano"
+    },
+    "outerFoot": {
+     "pos": "back",
+     "surface": "grove_ext",
+     "angle": "toedown"
+    }
+   }
+  },
+  "custom_bs_torque_gd8r:normal": {
+   "version": 2,
+   "trickId": "custom_bs_torque_gd8r",
+   "variation": "normal",
+   "savedAt": "2026-12-26T15:48:29.835Z",
+   "pose": {
+    "ledgeFoot": {
+     "surface": "grove_ext",
+     "z": -0.0223,
+     "x": -0.04,
+     "y": 0.03,
+     "yaw": 76,
+     "pitch": 8,
+     "roll": 32
+    },
+    "outerFoot": {
+     "surface": "air",
+     "z": -0.52,
+     "x": -0.25,
+     "y": 0.08,
+     "yaw": 89,
+     "pitch": -5,
+     "roll": 23
+    },
+    "body": {
+     "pelvisZ": -0.18,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": 0,
+     "chestTwist": 0,
+     "spineCurve": 0,
+     "torsoOffsetY": 0,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": 0,
+     "ledgeKneeX": 0,
+     "ledgeKneeZ": 0,
+     "ledgeKneeY": 0,
+     "outerKneeExt": 0,
+     "outerKneeX": 0,
+     "outerKneeZ": 0,
+     "outerKneeY": 0,
+     "pelvisY": 1.13,
+     "pelvisX": 0.02,
+     "torsoYaw": 95,
+     "torsoLean": 18,
+     "kneeSpread": 0.22,
+     "armStyle": "mizou"
+    }
+   },
+   "params": {
+    "startMode": "regular",
+    "entryMode": "direct",
+    "entrySpin": 270,
+    "variation": "normal",
+    "ledgeFoot": {
+     "pos": "back",
+     "surface": "grove_ext",
+     "angle": "backlean"
+    },
+    "outerFoot": {
+     "pos": "air",
+     "surface": "air",
+     "angle": "plano"
+    }
+   }
+  },
+  "custom_bs_fastslide_h162:normal": {
+   "version": 2,
+   "trickId": "custom_bs_fastslide_h162",
+   "variation": "normal",
+   "savedAt": "2026-12-26T15:50:47.864Z",
+   "pose": {
+    "ledgeFoot": {
+     "surface": "grove_ext",
+     "z": 0.15,
+     "x": 0,
+     "y": 0.06,
+     "yaw": 76,
+     "pitch": 8,
+     "roll": -35
+    },
+    "outerFoot": {
+     "surface": "air",
+     "z": -0.52,
+     "x": -0.25,
+     "y": 0.08,
+     "yaw": 97,
+     "pitch": 18,
+     "roll": 26
+    },
+    "body": {
+     "pelvisZ": -0.18,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": 0,
+     "chestTwist": -22,
+     "spineCurve": 0,
+     "torsoOffsetY": 0,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": 0,
+     "ledgeKneeX": 0,
+     "ledgeKneeZ": 0,
+     "ledgeKneeY": 0,
+     "outerKneeExt": 0,
+     "outerKneeX": 0,
+     "outerKneeZ": 0,
+     "outerKneeY": 0,
+     "pelvisY": 1.31,
+     "pelvisX": 0.02,
+     "torsoYaw": 95,
+     "torsoLean": 18,
+     "kneeSpread": 0.22,
+     "armStyle": "mizou"
+    }
+   },
+   "params": {
+    "startMode": "regular",
+    "entryMode": "direct",
+    "entrySpin": 270,
+    "variation": "normal",
+    "ledgeFoot": {
+     "pos": "front",
+     "surface": "grove_ext",
+     "angle": "fwdlean"
+    },
+    "outerFoot": {
+     "pos": "air",
+     "surface": "air",
+     "angle": "plano"
+    }
+   }
+  },
+  "custom_top_soul_jwaw:normal": {
+   "version": 2,
+   "trickId": "custom_top_soul_jwaw",
+   "variation": "normal",
+   "savedAt": "2026-12-26T15:53:48.312Z",
+   "pose": {
+    "ledgeFoot": {
+     "surface": "grove_int",
+     "z": 0.28,
+     "x": -0.0095,
+     "y": 0.0094,
+     "yaw": 87,
+     "pitch": 19,
+     "roll": -29
+    },
+    "outerFoot": {
+     "surface": "grove_ext",
+     "z": -0.56,
+     "x": 0.02,
+     "y": 0.0211,
+     "yaw": 4,
+     "pitch": 1,
+     "roll": -47
+    },
+    "body": {
+     "pelvisZ": -0.33,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": 0,
+     "chestTwist": -27,
+     "spineCurve": 0,
+     "torsoOffsetY": 0,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": -0.04,
+     "ledgeKneeX": 0,
+     "ledgeKneeZ": 0.04,
+     "ledgeKneeY": 0,
+     "outerKneeExt": 0,
+     "outerKneeX": -0.74,
+     "outerKneeZ": -0.5,
+     "outerKneeY": 0,
+     "pelvisY": 1.26,
+     "pelvisX": 0.11,
+     "torsoYaw": 88,
+     "torsoLean": 18,
+     "kneeSpread": 0.22,
+     "armStyle": "balance"
+    }
+   },
+   "params": {
+    "startMode": "regular",
+    "entryMode": "direct",
+    "entrySpin": 180,
+    "variation": "normal",
+    "ledgeFoot": {
+     "pos": "front",
+     "surface": "grove_int",
+     "angle": "toedown"
+    },
+    "outerFoot": {
+     "pos": "back",
+     "surface": "grove_ext",
+     "angle": "fwdlean"
+    }
+   }
+  },
+  "custom_top_acid_slmm:normal": {
+   "version": 2,
+   "trickId": "custom_top_acid_slmm",
+   "variation": "normal",
+   "savedAt": "2026-12-26T15:59:24.591Z",
+   "pose": {
+    "ledgeFoot": {
+     "surface": "grove_int",
+     "z": 0.3,
+     "x": -0.0095,
+     "y": 0.06,
+     "yaw": -63,
+     "pitch": -8,
+     "roll": 50
+    },
+    "outerFoot": {
+     "surface": "grove_ext",
+     "z": -0.56,
+     "x": 0.02,
+     "y": 0.0211,
+     "yaw": -1,
+     "pitch": 1,
+     "roll": -47
+    },
+    "body": {
+     "pelvisZ": -0.33,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": 0,
+     "chestTwist": -27,
+     "spineCurve": 0,
+     "torsoOffsetY": 0,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": -0.04,
+     "ledgeKneeX": 0,
+     "ledgeKneeZ": 0.04,
+     "ledgeKneeY": 0,
+     "outerKneeExt": 0,
+     "outerKneeX": -0.74,
+     "outerKneeZ": -0.5,
+     "outerKneeY": 0,
+     "pelvisY": 1.19,
+     "pelvisX": 0.02,
+     "torsoYaw": 38,
+     "torsoLean": 18,
+     "kneeSpread": 0.22,
+     "armStyle": "balance"
+    }
+   },
+   "params": {
+    "startMode": "regular",
+    "entryMode": "direct",
+    "entrySpin": 180,
+    "variation": "normal",
+    "ledgeFoot": {
+     "pos": "front",
+     "surface": "grove_int",
+     "angle": "backlean"
+    },
+    "outerFoot": {
+     "pos": "back",
+     "surface": "grove_ext",
+     "angle": "fwdlean"
+    }
+   }
+  },
+  "custom_top_mizou_xahs:normal": {
+   "version": 2,
+   "trickId": "custom_top_mizou_xahs",
+   "variation": "normal",
+   "savedAt": "2026-12-26T16:09:52.277Z",
+   "pose": {
+    "ledgeFoot": {
+     "surface": "grove_int",
+     "z": -0.83,
+     "x": -0.0095,
+     "y": 0.06,
+     "yaw": -134,
+     "pitch": -2,
+     "roll": -55
+    },
+    "outerFoot": {
+     "surface": "grove_ext",
+     "z": 0.09,
+     "x": 0.02,
+     "y": 0.0211,
+     "yaw": -1,
+     "pitch": 1,
+     "roll": -47
+    },
+    "body": {
+     "pelvisZ": -0.31,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": -7,
+     "chestTwist": 32,
+     "spineCurve": 0,
+     "torsoOffsetY": 0,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": -0.04,
+     "ledgeKneeX": 0.6,
+     "ledgeKneeZ": 0.56,
+     "ledgeKneeY": 0,
+     "outerKneeExt": 0,
+     "outerKneeX": -0.74,
+     "outerKneeZ": -0.5,
+     "outerKneeY": 0,
+     "pelvisY": 1.27,
+     "pelvisX": 0.02,
+     "torsoYaw": -33,
+     "torsoLean": 4,
+     "kneeSpread": 0.22,
+     "armStyle": "balance"
+    }
+   },
+   "params": {
+    "startMode": "regular",
+    "entryMode": "direct",
+    "entrySpin": 180,
+    "variation": "normal",
+    "ledgeFoot": {
+     "pos": "back",
+     "surface": "grove_int",
+     "angle": "fwdlean"
+    },
+    "outerFoot": {
+     "pos": "front",
+     "surface": "grove_ext",
+     "angle": "fwdlean"
+    }
+   }
+  },
+  "custom_soul_ifmr:normal": {
+   "version": 2,
+   "trickId": "custom_soul_ifmr",
+   "variation": "normal",
+   "savedAt": "2026-12-26T16:18:37.866Z",
+   "pose": {
+    "ledgeFoot": {
+     "surface": "soul",
+     "z": -0.26,
+     "x": 0.01,
+     "y": 0,
+     "yaw": 0,
+     "pitch": 0,
+     "roll": 50
+    },
+    "outerFoot": {
+     "surface": "hblock",
+     "z": 0.56,
+     "x": 0,
+     "y": 0,
+     "yaw": -80,
+     "pitch": -2,
+     "roll": 31
+    },
+    "body": {
+     "pelvisZ": -0.27,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": 0,
+     "chestTwist": 0,
+     "spineCurve": 0,
+     "torsoOffsetY": 0,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": 0,
+     "ledgeKneeX": 0.3,
+     "ledgeKneeZ": 0,
+     "ledgeKneeY": 0,
+     "outerKneeExt": 0,
+     "outerKneeX": 0,
+     "outerKneeZ": 0,
+     "outerKneeY": 0,
+     "pelvisY": 1.52,
+     "pelvisX": -0.1,
+     "torsoYaw": 1,
+     "torsoLean": 20,
+     "kneeSpread": 0.24,
+     "armStyle": "soul"
+    }
+   },
+   "params": {
+    "startMode": "regular",
+    "entryMode": "direct",
+    "entrySpin": 180,
+    "variation": "normal",
+    "ledgeFoot": {
+     "pos": "back",
+     "surface": "soul",
+     "angle": "backlean"
+    },
+    "outerFoot": {
+     "pos": "front",
+     "surface": "hblock",
+     "angle": "backlean"
+    }
+   }
+  },
+  "custom_top_pornstar_sunnyday_tkwq:normal": {
+   "version": 2,
+   "trickId": "custom_top_pornstar_sunnyday_tkwq",
+   "variation": "normal",
+   "savedAt": "2026-12-26T16:29:10.615Z",
+   "pose": {
+    "ledgeFoot": {
+     "surface": "grove_int",
+     "z": -0.41,
+     "x": -0.0095,
+     "y": 0.08,
+     "yaw": 76,
+     "pitch": -2,
+     "roll": 58
+    },
+    "outerFoot": {
+     "surface": "grove_ext",
+     "z": 0.09,
+     "x": 0.02,
+     "y": 0.0211,
+     "yaw": 2,
+     "pitch": 1,
+     "roll": -47
+    },
+    "body": {
+     "pelvisZ": -0.14,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": -7,
+     "chestTwist": 2,
+     "spineCurve": 0,
+     "torsoOffsetY": 0.01,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": -0.04,
+     "ledgeKneeX": 0.38,
+     "ledgeKneeZ": 0.56,
+     "ledgeKneeY": 0.02,
+     "outerKneeExt": 0,
+     "outerKneeX": -0.74,
+     "outerKneeZ": -0.5,
+     "outerKneeY": 0,
+     "pelvisY": 1.25,
+     "pelvisX": 0.02,
+     "torsoYaw": 7,
+     "torsoLean": 4,
+     "kneeSpread": 0.22,
+     "armStyle": "balance"
+    }
+   },
+   "params": {
+    "startMode": "regular",
+    "entryMode": "direct",
+    "entrySpin": 180,
+    "variation": "normal",
+    "ledgeFoot": {
+     "pos": "back",
+     "surface": "grove_int",
+     "angle": "backlean"
+    },
+    "outerFoot": {
+     "pos": "front",
+     "surface": "grove_ext",
+     "angle": "fwdlean"
+    }
+   }
+  },
+  "custom_top_makio_fish_fishbrain_y0i7:normal": {
+   "version": 2,
+   "trickId": "custom_top_makio_fish_fishbrain_y0i7",
+   "variation": "normal",
+   "savedAt": "2026-12-26T16:30:55.200Z",
+   "pose": {
+    "ledgeFoot": {
+     "surface": "grove_int",
+     "z": -0.02,
+     "x": 0.13,
+     "y": 0.27,
+     "yaw": 14,
+     "pitch": -2,
+     "roll": 31
+    },
+    "outerFoot": {
+     "surface": "grove_ext",
+     "z": -0.13,
+     "x": 0.02,
+     "y": 0.0211,
+     "yaw": 2,
+     "pitch": 1,
+     "roll": -47
+    },
+    "body": {
+     "pelvisZ": -0.14,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": -7,
+     "chestTwist": 2,
+     "spineCurve": 0,
+     "torsoOffsetY": 0.01,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": -0.04,
+     "ledgeKneeX": 0.38,
+     "ledgeKneeZ": 0.56,
+     "ledgeKneeY": 0.02,
+     "outerKneeExt": 0,
+     "outerKneeX": -0.74,
+     "outerKneeZ": -0.5,
+     "outerKneeY": 0,
+     "pelvisY": 1.25,
+     "pelvisX": 0.02,
+     "torsoYaw": 7,
+     "torsoLean": 4,
+     "kneeSpread": 0.22,
+     "armStyle": "balance"
+    }
+   },
+   "params": {
+    "startMode": "regular",
+    "entryMode": "direct",
+    "entrySpin": 180,
+    "variation": "normal",
+    "ledgeFoot": {
+     "pos": "front",
+     "surface": "grove_int",
+     "angle": "backlean"
+    },
+    "outerFoot": {
+     "pos": "back",
+     "surface": "grove_ext",
+     "angle": "fwdlean"
+    }
+   }
   }
  },
  "customTricks": {
@@ -1691,73 +2532,6 @@
      "torsoLean": 18,
      "kneeSpread": 0.22,
      "armStyle": "mizou"
-    }
-   }
-  },
-  "custom_soul_tz9r": {
-   "id": "custom_soul_tz9r",
-   "name": "Soul",
-   "family": "soul",
-   "difficulty": "basico",
-   "facing": "forward",
-   "note": "",
-   "description": "",
-   "ledgeFoot": {
-    "pos": "back",
-    "surface": "soul",
-    "angle": "backlean"
-   },
-   "outerFoot": {
-    "pos": "front",
-    "surface": "hblock",
-    "angle": "toedown"
-   },
-   "pose": {
-    "ledgeFoot": {
-     "surface": "soul",
-     "z": -0.26,
-     "x": 0.01,
-     "y": 0,
-     "yaw": 0,
-     "pitch": 0,
-     "roll": 50
-    },
-    "outerFoot": {
-     "surface": "hblock",
-     "z": 0.43,
-     "x": 0,
-     "y": 0,
-     "yaw": 62,
-     "pitch": 28,
-     "roll": -42
-    },
-    "body": {
-     "pelvisZ": -0.27,
-     "pelvisPitch": 7,
-     "pelvisRoll": 0,
-     "torsoSideLean": 0,
-     "chestTwist": 0,
-     "spineCurve": 0,
-     "torsoOffsetY": 0,
-     "torsoOffsetX": 0,
-     "torsoOffsetZ": 0,
-     "headPitch": 0,
-     "armHeight": 0,
-     "legSpread": 0,
-     "ledgeKneeExt": 0,
-     "ledgeKneeX": 0.3,
-     "ledgeKneeZ": 0,
-     "ledgeKneeY": 0,
-     "outerKneeExt": 0,
-     "outerKneeX": 0,
-     "outerKneeZ": 0,
-     "outerKneeY": 0,
-     "pelvisY": 1.52,
-     "pelvisX": -0.1,
-     "torsoYaw": 1,
-     "torsoLean": 20,
-     "kneeSpread": 0.24,
-     "armStyle": "soul"
     }
    }
   },
@@ -2028,6 +2802,877 @@
      "armStyle": "mizou"
     }
    }
+  },
+  "custom_ghicgh_bx06": {
+   "id": "custom_ghicgh_bx06",
+   "name": "ghicgh",
+   "family": "groove",
+   "difficulty": "pro",
+   "facing": "forward",
+   "note": "",
+   "description": "",
+   "ledgeFoot": {
+    "pos": "front",
+    "surface": "soul",
+    "angle": "backlean"
+   },
+   "outerFoot": {
+    "pos": "back",
+    "surface": "grove_int",
+    "angle": "fwdlean"
+   },
+   "pose": {
+    "ledgeFoot": {
+     "surface": "soul",
+     "z": 0.24,
+     "x": 0.02,
+     "y": 0,
+     "yaw": 2,
+     "pitch": 0,
+     "roll": 33
+    },
+    "outerFoot": {
+     "surface": "grove_int",
+     "z": -0.17,
+     "x": -0.01,
+     "y": 0.06,
+     "yaw": -71,
+     "pitch": -8,
+     "roll": -53
+    },
+    "body": {
+     "pelvisZ": 0,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": 0,
+     "chestTwist": 0,
+     "spineCurve": 0,
+     "torsoOffsetY": 0,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": 0,
+     "ledgeKneeX": 0,
+     "ledgeKneeZ": 0,
+     "ledgeKneeY": 0,
+     "outerKneeExt": 0.24,
+     "outerKneeX": -0.82,
+     "outerKneeZ": 0.88,
+     "outerKneeY": -0.28,
+     "pelvisY": 1.17,
+     "pelvisX": -0.02,
+     "torsoYaw": -10,
+     "torsoLean": 18,
+     "kneeSpread": 0.38,
+     "armStyle": "mizou"
+    }
+   }
+  },
+  "custom_fs_pudslide_yju5": {
+   "id": "custom_fs_pudslide_yju5",
+   "name": "FS Pudslide",
+   "family": "groove",
+   "difficulty": "avanzado",
+   "facing": "forward",
+   "note": "",
+   "description": "",
+   "ledgeFoot": {
+    "pos": "back",
+    "surface": "grove_ext",
+    "angle": "backlean"
+   },
+   "outerFoot": {
+    "pos": "air",
+    "surface": "air",
+    "angle": "plano"
+   },
+   "pose": {
+    "ledgeFoot": {
+     "surface": "grove_ext",
+     "z": -0.12,
+     "x": 0,
+     "y": -0.01,
+     "yaw": -90,
+     "pitch": 0,
+     "roll": 46
+    },
+    "outerFoot": {
+     "surface": "air",
+     "z": 0.22,
+     "x": -0.34,
+     "y": 0.07,
+     "yaw": -37,
+     "pitch": 46,
+     "roll": 20
+    },
+    "body": {
+     "pelvisZ": 0,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": 0,
+     "chestTwist": 0,
+     "spineCurve": 0,
+     "torsoOffsetY": 0,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": 0,
+     "ledgeKneeX": 0,
+     "ledgeKneeZ": 0,
+     "ledgeKneeY": 0,
+     "outerKneeExt": 0,
+     "outerKneeX": 0,
+     "outerKneeZ": 0,
+     "outerKneeY": 0,
+     "pelvisY": 1.32,
+     "pelvisX": -0.1,
+     "torsoYaw": -75,
+     "torsoLean": 22,
+     "kneeSpread": 0.2,
+     "armStyle": "balance"
+    }
+   }
+  },
+  "custom_fs_cowboy_120h": {
+   "id": "custom_fs_cowboy_120h",
+   "name": "FS Cowboy",
+   "family": "groove",
+   "difficulty": "pro",
+   "facing": "forward",
+   "note": "",
+   "description": "",
+   "ledgeFoot": {
+    "pos": "front",
+    "surface": "grove_ext",
+    "angle": "backlean"
+   },
+   "outerFoot": {
+    "pos": "back",
+    "surface": "grove_int",
+    "angle": "fwdlean"
+   },
+   "pose": {
+    "ledgeFoot": {
+     "surface": "grove_ext",
+     "z": 0.14,
+     "x": 0,
+     "y": 0,
+     "yaw": -90,
+     "pitch": 0,
+     "roll": 42
+    },
+    "outerFoot": {
+     "surface": "grove_int",
+     "z": -0.37,
+     "x": 0,
+     "y": 0,
+     "yaw": -90,
+     "pitch": 0,
+     "roll": -24
+    },
+    "body": {
+     "pelvisZ": -0.07,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": 0,
+     "chestTwist": 0,
+     "spineCurve": 0,
+     "torsoOffsetY": 0,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": 0,
+     "ledgeKneeX": 0,
+     "ledgeKneeZ": 0,
+     "ledgeKneeY": 0,
+     "outerKneeExt": 0,
+     "outerKneeX": 0,
+     "outerKneeZ": 0,
+     "outerKneeY": 0,
+     "pelvisY": 1.21,
+     "pelvisX": -0.14,
+     "torsoYaw": -51,
+     "torsoLean": 22,
+     "kneeSpread": -0.1,
+     "armStyle": "compact"
+    }
+   }
+  },
+  "custom_bs_backslide_5338": {
+   "id": "custom_bs_backslide_5338",
+   "name": "BS Backslide",
+   "family": "groove",
+   "difficulty": "avanzado",
+   "facing": "forward",
+   "note": "",
+   "description": "",
+   "ledgeFoot": {
+    "pos": "front",
+    "surface": "grove_int",
+    "angle": "toedown"
+   },
+   "outerFoot": {
+    "pos": "back",
+    "surface": "grove_ext",
+    "angle": "toedown"
+   },
+   "pose": {
+    "ledgeFoot": {
+     "surface": "grove_int",
+     "z": -0.0141,
+     "x": -0.0095,
+     "y": 0.0094,
+     "yaw": 87,
+     "pitch": 19,
+     "roll": -29
+    },
+    "outerFoot": {
+     "surface": "grove_ext",
+     "z": -0.5767,
+     "x": 0.0005,
+     "y": 0.0211,
+     "yaw": 89,
+     "pitch": 15,
+     "roll": -37
+    },
+    "body": {
+     "pelvisZ": -0.33,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": 0,
+     "chestTwist": 0,
+     "spineCurve": 0,
+     "torsoOffsetY": 0,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": 0,
+     "ledgeKneeX": 0,
+     "ledgeKneeZ": 0.04,
+     "ledgeKneeY": 0,
+     "outerKneeExt": 0,
+     "outerKneeX": 0,
+     "outerKneeZ": -0.5,
+     "outerKneeY": 0,
+     "pelvisY": 1.09,
+     "pelvisX": 0.11,
+     "torsoYaw": 95,
+     "torsoLean": 18,
+     "kneeSpread": 0.22,
+     "armStyle": "mizou"
+    }
+   }
+  },
+  "custom_bs_pudslide_a8f1": {
+   "id": "custom_bs_pudslide_a8f1",
+   "name": "BS Pudslide",
+   "family": "groove",
+   "difficulty": "pro",
+   "facing": "forward",
+   "note": "",
+   "description": "",
+   "ledgeFoot": {
+    "pos": "air",
+    "surface": "air",
+    "angle": "plano"
+   },
+   "outerFoot": {
+    "pos": "back",
+    "surface": "grove_ext",
+    "angle": "toedown"
+   },
+   "pose": {
+    "ledgeFoot": {
+     "surface": "air",
+     "z": -0.13,
+     "x": -0.31,
+     "y": 0.1,
+     "yaw": 91,
+     "pitch": -3,
+     "roll": -20
+    },
+    "outerFoot": {
+     "surface": "grove_ext",
+     "z": -0.59,
+     "x": 0.0005,
+     "y": 0.0211,
+     "yaw": 89,
+     "pitch": 15,
+     "roll": -37
+    },
+    "body": {
+     "pelvisZ": -0.33,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": 0,
+     "chestTwist": 0,
+     "spineCurve": 0,
+     "torsoOffsetY": 0,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": -0.6,
+     "ledgeKneeX": -0.9,
+     "ledgeKneeZ": -0.24,
+     "ledgeKneeY": -0.46,
+     "outerKneeExt": 0,
+     "outerKneeX": 0,
+     "outerKneeZ": -0.5,
+     "outerKneeY": 0,
+     "pelvisY": 1.21,
+     "pelvisX": 0.11,
+     "torsoYaw": 95,
+     "torsoLean": 18,
+     "kneeSpread": 0.22,
+     "armStyle": "mizou"
+    }
+   }
+  },
+  "custom_bs_torque_gd8r": {
+   "id": "custom_bs_torque_gd8r",
+   "name": "BS Torque",
+   "family": "groove",
+   "difficulty": "avanzado",
+   "facing": "forward",
+   "note": "",
+   "description": "",
+   "ledgeFoot": {
+    "pos": "back",
+    "surface": "grove_ext",
+    "angle": "backlean"
+   },
+   "outerFoot": {
+    "pos": "air",
+    "surface": "air",
+    "angle": "plano"
+   },
+   "pose": {
+    "ledgeFoot": {
+     "surface": "grove_ext",
+     "z": -0.0223,
+     "x": -0.04,
+     "y": 0.03,
+     "yaw": 76,
+     "pitch": 8,
+     "roll": 32
+    },
+    "outerFoot": {
+     "surface": "air",
+     "z": -0.52,
+     "x": -0.25,
+     "y": 0.08,
+     "yaw": 89,
+     "pitch": -5,
+     "roll": 23
+    },
+    "body": {
+     "pelvisZ": -0.18,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": 0,
+     "chestTwist": 0,
+     "spineCurve": 0,
+     "torsoOffsetY": 0,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": 0,
+     "ledgeKneeX": 0,
+     "ledgeKneeZ": 0,
+     "ledgeKneeY": 0,
+     "outerKneeExt": 0,
+     "outerKneeX": 0,
+     "outerKneeZ": 0,
+     "outerKneeY": 0,
+     "pelvisY": 1.13,
+     "pelvisX": 0.02,
+     "torsoYaw": 95,
+     "torsoLean": 18,
+     "kneeSpread": 0.22,
+     "armStyle": "mizou"
+    }
+   }
+  },
+  "custom_bs_fastslide_h162": {
+   "id": "custom_bs_fastslide_h162",
+   "name": "BS FastSlide",
+   "family": "groove",
+   "difficulty": "pro",
+   "facing": "forward",
+   "note": "",
+   "description": "",
+   "ledgeFoot": {
+    "pos": "back",
+    "surface": "grove_ext",
+    "angle": "backlean"
+   },
+   "outerFoot": {
+    "pos": "air",
+    "surface": "air",
+    "angle": "plano"
+   },
+   "pose": {
+    "ledgeFoot": {
+     "surface": "grove_ext",
+     "z": -0.0223,
+     "x": -0.04,
+     "y": 0.03,
+     "yaw": 76,
+     "pitch": 8,
+     "roll": 32
+    },
+    "outerFoot": {
+     "surface": "air",
+     "z": -0.52,
+     "x": -0.25,
+     "y": 0.08,
+     "yaw": 89,
+     "pitch": -5,
+     "roll": 23
+    },
+    "body": {
+     "pelvisZ": -0.18,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": 0,
+     "chestTwist": 0,
+     "spineCurve": 0,
+     "torsoOffsetY": 0,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": 0,
+     "ledgeKneeX": 0,
+     "ledgeKneeZ": 0,
+     "ledgeKneeY": 0,
+     "outerKneeExt": 0,
+     "outerKneeX": 0,
+     "outerKneeZ": 0,
+     "outerKneeY": 0,
+     "pelvisY": 1.13,
+     "pelvisX": 0.02,
+     "torsoYaw": 95,
+     "torsoLean": 18,
+     "kneeSpread": 0.22,
+     "armStyle": "mizou"
+    }
+   }
+  },
+  "custom_top_soul_jwaw": {
+   "id": "custom_top_soul_jwaw",
+   "name": "Top Soul",
+   "family": "topside",
+   "difficulty": "avanzado",
+   "facing": "forward",
+   "note": "",
+   "description": "",
+   "ledgeFoot": {
+    "pos": "front",
+    "surface": "grove_int",
+    "angle": "toedown"
+   },
+   "outerFoot": {
+    "pos": "back",
+    "surface": "grove_ext",
+    "angle": "toedown"
+   },
+   "pose": {
+    "ledgeFoot": {
+     "surface": "grove_int",
+     "z": -0.0141,
+     "x": -0.0095,
+     "y": 0.0094,
+     "yaw": 87,
+     "pitch": 19,
+     "roll": -29
+    },
+    "outerFoot": {
+     "surface": "grove_ext",
+     "z": -0.5767,
+     "x": 0.0005,
+     "y": 0.0211,
+     "yaw": 89,
+     "pitch": 15,
+     "roll": -37
+    },
+    "body": {
+     "pelvisZ": -0.33,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": 0,
+     "chestTwist": 0,
+     "spineCurve": 0,
+     "torsoOffsetY": 0,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": 0,
+     "ledgeKneeX": 0,
+     "ledgeKneeZ": 0.04,
+     "ledgeKneeY": 0,
+     "outerKneeExt": 0,
+     "outerKneeX": 0,
+     "outerKneeZ": -0.5,
+     "outerKneeY": 0,
+     "pelvisY": 1.09,
+     "pelvisX": 0.11,
+     "torsoYaw": 95,
+     "torsoLean": 18,
+     "kneeSpread": 0.22,
+     "armStyle": "mizou"
+    }
+   }
+  },
+  "custom_top_acid_slmm": {
+   "id": "custom_top_acid_slmm",
+   "name": "Top Acid",
+   "family": "topside",
+   "difficulty": "avanzado",
+   "facing": "forward",
+   "note": "",
+   "description": "",
+   "ledgeFoot": {
+    "pos": "front",
+    "surface": "grove_int",
+    "angle": "toedown"
+   },
+   "outerFoot": {
+    "pos": "back",
+    "surface": "grove_ext",
+    "angle": "fwdlean"
+   },
+   "pose": {
+    "ledgeFoot": {
+     "surface": "grove_int",
+     "z": 0.28,
+     "x": -0.0095,
+     "y": 0.0094,
+     "yaw": 87,
+     "pitch": 19,
+     "roll": -29
+    },
+    "outerFoot": {
+     "surface": "grove_ext",
+     "z": -0.56,
+     "x": 0.02,
+     "y": 0.0211,
+     "yaw": 4,
+     "pitch": 1,
+     "roll": -47
+    },
+    "body": {
+     "pelvisZ": -0.33,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": 0,
+     "chestTwist": -27,
+     "spineCurve": 0,
+     "torsoOffsetY": 0,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": -0.04,
+     "ledgeKneeX": 0,
+     "ledgeKneeZ": 0.04,
+     "ledgeKneeY": 0,
+     "outerKneeExt": 0,
+     "outerKneeX": -0.74,
+     "outerKneeZ": -0.5,
+     "outerKneeY": 0,
+     "pelvisY": 1.26,
+     "pelvisX": 0.11,
+     "torsoYaw": 88,
+     "torsoLean": 18,
+     "kneeSpread": 0.22,
+     "armStyle": "balance"
+    }
+   }
+  },
+  "custom_top_mizou_xahs": {
+   "id": "custom_top_mizou_xahs",
+   "name": "Top Mizou (SweatStance)",
+   "family": "topside",
+   "difficulty": "avanzado",
+   "facing": "forward",
+   "note": "",
+   "description": "",
+   "ledgeFoot": {
+    "pos": "front",
+    "surface": "grove_int",
+    "angle": "backlean"
+   },
+   "outerFoot": {
+    "pos": "back",
+    "surface": "grove_ext",
+    "angle": "fwdlean"
+   },
+   "pose": {
+    "ledgeFoot": {
+     "surface": "grove_int",
+     "z": 0.3,
+     "x": -0.0095,
+     "y": 0.06,
+     "yaw": -63,
+     "pitch": -8,
+     "roll": 50
+    },
+    "outerFoot": {
+     "surface": "grove_ext",
+     "z": -0.56,
+     "x": 0.02,
+     "y": 0.0211,
+     "yaw": -1,
+     "pitch": 1,
+     "roll": -47
+    },
+    "body": {
+     "pelvisZ": -0.33,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": 0,
+     "chestTwist": -27,
+     "spineCurve": 0,
+     "torsoOffsetY": 0,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": -0.04,
+     "ledgeKneeX": 0,
+     "ledgeKneeZ": 0.04,
+     "ledgeKneeY": 0,
+     "outerKneeExt": 0,
+     "outerKneeX": -0.74,
+     "outerKneeZ": -0.5,
+     "outerKneeY": 0,
+     "pelvisY": 1.19,
+     "pelvisX": 0.02,
+     "torsoYaw": 38,
+     "torsoLean": 18,
+     "kneeSpread": 0.22,
+     "armStyle": "balance"
+    }
+   }
+  },
+  "custom_soul_ifmr": {
+   "id": "custom_soul_ifmr",
+   "name": "Soul",
+   "family": "soul",
+   "difficulty": "basico",
+   "facing": "forward",
+   "note": "",
+   "description": "",
+   "ledgeFoot": {
+    "pos": "back",
+    "surface": "soul",
+    "angle": "backlean"
+   },
+   "outerFoot": {
+    "pos": "front",
+    "surface": "hblock",
+    "angle": "toedown"
+   },
+   "pose": {
+    "ledgeFoot": {
+     "surface": "soul",
+     "z": -0.26,
+     "x": 0.01,
+     "y": 0,
+     "yaw": 0,
+     "pitch": 0,
+     "roll": 50
+    },
+    "outerFoot": {
+     "surface": "hblock",
+     "z": 0.43,
+     "x": 0,
+     "y": 0,
+     "yaw": 62,
+     "pitch": 28,
+     "roll": -42
+    },
+    "body": {
+     "pelvisZ": -0.27,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": 0,
+     "chestTwist": 0,
+     "spineCurve": 0,
+     "torsoOffsetY": 0,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": 0,
+     "ledgeKneeX": 0.3,
+     "ledgeKneeZ": 0,
+     "ledgeKneeY": 0,
+     "outerKneeExt": 0,
+     "outerKneeX": 0,
+     "outerKneeZ": 0,
+     "outerKneeY": 0,
+     "pelvisY": 1.52,
+     "pelvisX": -0.1,
+     "torsoYaw": 1,
+     "torsoLean": 20,
+     "kneeSpread": 0.24,
+     "armStyle": "soul"
+    }
+   }
+  },
+  "custom_top_pornstar_sunnyday_tkwq": {
+   "id": "custom_top_pornstar_sunnyday_tkwq",
+   "name": "Top Pornstar (SunnyDay)",
+   "family": "topside",
+   "difficulty": "avanzado",
+   "facing": "forward",
+   "note": "",
+   "description": "",
+   "ledgeFoot": {
+    "pos": "back",
+    "surface": "grove_int",
+    "angle": "fwdlean"
+   },
+   "outerFoot": {
+    "pos": "front",
+    "surface": "grove_ext",
+    "angle": "fwdlean"
+   },
+   "pose": {
+    "ledgeFoot": {
+     "surface": "grove_int",
+     "z": -0.83,
+     "x": -0.0095,
+     "y": 0.06,
+     "yaw": -134,
+     "pitch": -2,
+     "roll": -55
+    },
+    "outerFoot": {
+     "surface": "grove_ext",
+     "z": 0.09,
+     "x": 0.02,
+     "y": 0.0211,
+     "yaw": -1,
+     "pitch": 1,
+     "roll": -47
+    },
+    "body": {
+     "pelvisZ": -0.31,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": -7,
+     "chestTwist": 32,
+     "spineCurve": 0,
+     "torsoOffsetY": 0,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": -0.04,
+     "ledgeKneeX": 0.6,
+     "ledgeKneeZ": 0.56,
+     "ledgeKneeY": 0,
+     "outerKneeExt": 0,
+     "outerKneeX": -0.74,
+     "outerKneeZ": -0.5,
+     "outerKneeY": 0,
+     "pelvisY": 1.27,
+     "pelvisX": 0.02,
+     "torsoYaw": -33,
+     "torsoLean": 4,
+     "kneeSpread": 0.22,
+     "armStyle": "balance"
+    }
+   }
+  },
+  "custom_top_makio_fish_fishbrain_y0i7": {
+   "id": "custom_top_makio_fish_fishbrain_y0i7",
+   "name": "Top Makio (Fish/Fishbrain)",
+   "family": "topside",
+   "difficulty": "avanzado",
+   "facing": "forward",
+   "note": "",
+   "description": "",
+   "ledgeFoot": {
+    "pos": "back",
+    "surface": "grove_int",
+    "angle": "backlean"
+   },
+   "outerFoot": {
+    "pos": "front",
+    "surface": "grove_ext",
+    "angle": "fwdlean"
+   },
+   "pose": {
+    "ledgeFoot": {
+     "surface": "grove_int",
+     "z": -0.41,
+     "x": -0.0095,
+     "y": 0.08,
+     "yaw": 76,
+     "pitch": -2,
+     "roll": 58
+    },
+    "outerFoot": {
+     "surface": "grove_ext",
+     "z": 0.09,
+     "x": 0.02,
+     "y": 0.0211,
+     "yaw": 2,
+     "pitch": 1,
+     "roll": -47
+    },
+    "body": {
+     "pelvisZ": -0.14,
+     "pelvisPitch": 7,
+     "pelvisRoll": 0,
+     "torsoSideLean": -7,
+     "chestTwist": 2,
+     "spineCurve": 0,
+     "torsoOffsetY": 0.01,
+     "torsoOffsetX": 0,
+     "torsoOffsetZ": 0,
+     "headPitch": 0,
+     "armHeight": 0,
+     "legSpread": 0,
+     "ledgeKneeExt": -0.04,
+     "ledgeKneeX": 0.38,
+     "ledgeKneeZ": 0.56,
+     "ledgeKneeY": 0.02,
+     "outerKneeExt": 0,
+     "outerKneeX": -0.74,
+     "outerKneeZ": -0.5,
+     "outerKneeY": 0,
+     "pelvisY": 1.25,
+     "pelvisX": 0.02,
+     "torsoYaw": 7,
+     "torsoLean": 4,
+     "kneeSpread": 0.22,
+     "armStyle": "balance"
+    }
+   }
   }
  },
  "trickMeta": {
@@ -2050,12 +3695,20 @@
    "difficulty": "basico",
    "note": "Pie delantero plano en Soul con rodilla flectada ~90°; pie trasero atrás en H-Block abierto hacia afuera, pecho abierto y brazos en equilibrio.",
    "description": ""
+  },
+  "frontside": {
+   "name": "FS Grind",
+   "family": "groove",
+   "difficulty": "basico"
+  },
+  "backside": {
+   "name": "BS Grind"
   }
  },
  "trickOrder": [
   "soul",
-  "custom_soul_tz9r",
   "mizou",
+  "custom_soul_ifmr",
   "acid",
   "pornstar",
   "makio",
@@ -2074,9 +3727,24 @@
   "custom_soyal_vmh0",
   "custom_bs_royale_yzms",
   "custom_bs_unity_3g9w",
-  "custom_bs_savanah_cr2s"
+  "custom_bs_savanah_cr2s",
+  "custom_ghicgh_bx06",
+  "custom_fs_pudslide_yju5",
+  "custom_fs_cowboy_120h",
+  "custom_bs_backslide_5338",
+  "custom_bs_pudslide_a8f1",
+  "custom_bs_torque_gd8r",
+  "custom_bs_fastslide_h162",
+  "custom_top_soul_jwaw",
+  "custom_top_acid_slmm",
+  "custom_top_mizou_xahs",
+  "custom_top_pornstar_sunnyday_tkwq",
+  "custom_top_makio_fish_fishbrain_y0i7"
  ],
- "hiddenTricks": [],
+ "hiddenTricks": [
+  "mizou:topside",
+  "custom_ghicgh_bx06:normal"
+ ],
  "categories": {
   "order": [
    "soul",
@@ -2101,7 +3769,7 @@
   "entryMode": "direct",
   "entrySpin": 180,
   "exitSpin": 0,
-  "exitSpinDir": -1,
+  "exitSpinDir": 1,
   "queue": [],
   "cuts": []
  }
