@@ -63,6 +63,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Ritmo de cada fase | `deportes/patin-agresivo/motor/ritmo.js` |
 | Vida al reproducir: rebote y respiración | `comun/avatar/vida.js` |
 | Equilibrio sobre el spot, y hacia dónde mira | `deportes/patin-agresivo/motor/equilibrio.js` y `mirada.js` |
+| Versiones Topside y Negative: quitar, ordenar y ficha propia | `deportes/patin-agresivo/estado/lista-trucos.js` |
 | Cambios entre trucos (Switch-Up) | `deportes/patin-agresivo/motor/switchup.js` |
 | Combos listos | `deportes/patin-agresivo/interfaz/combos.js` |
 | Desvío para que las piernas no choquen | `deportes/patin-agresivo/motor/esquive.js` |

@@ -3,19 +3,35 @@ import { saveCustomPoses } from '../estado/estado-patin.js';
 import { IS_READ_ONLY } from '../../../comun/base/arranque.js';
 import { TRICKS } from '../datos/trucos.js';
 import { showToast } from '../../../comun/interfaz/avisos.js';
-import { guardado, isCategoryConfigCustom, saveCustomTricksAndMeta, saveTrickLayout } from '../estado/guardado.js';
-import { ensureFullTrickOrder, getTrickById, getTrickIds, isTrickOrderCustom } from '../estado/lista-trucos.js';
+import { getCategoryLabel, guardado, isCategoryConfigCustom, saveCustomTricksAndMeta, saveTrickLayout } from '../estado/guardado.js';
+import {
+  esCategoriaDeVersion, esVersion, getTrickById, getTrickIds, getTrickVersion, guardarOrden, idsEnOrden, isTrickOrderCustom,
+  quitadosDe, quitarVersion, restaurarDe, versionDisponible
+} from '../estado/lista-trucos.js';
 import { state } from '../../../comun/estado/estado.js';
 import { loadPoseForCurrentTrick, trickSupportsVariation } from '../estado/pose-activa.js';
-import { renderTrickPickerList } from './selector.js';
+import { collectTricksFor, renderTrickPickerList } from './selector.js';
 import { populateCopyPoseSelect } from './calibrador.js';
 import { syncUI } from './sincronizar.js';
 import { pruneSwitchUpQueue, refreshSwitchUpPanel } from './switchup-cola.js';
 import { createBackup } from './respaldos.js';
 
-export function updateTrickMetaFields(id, updates) {
+// Lo que se le cambia a una versión Topside o Negative queda solo en ella; el grupo es del truco original
+function cambiarVersion(id, variacion, updates) {
+  const original = getTrickById(id), clave = `${id}:${variacion}`, ficha = { ...guardado.trickMeta[clave] };
+  ['name', 'difficulty', 'note', 'description'].forEach(k => {
+    if (updates[k] === undefined) return;
+    if (updates[k] === original[k]) delete ficha[k]; // igual al original: lo vuelve a seguir
+    else ficha[k] = updates[k];
+  });
+  if (Object.keys(ficha).length) guardado.trickMeta[clave] = ficha;
+  else delete guardado.trickMeta[clave];
+}
+export function updateTrickMetaFields(id, updates, variacion = 'normal') {
   if (IS_READ_ONLY || !id || id === 'custom') return false;
-  if (guardado.customTricks[id]) {
+  if (esVersion(getTrickById(id), variacion)) {
+    cambiarVersion(id, variacion, updates);
+  } else if (guardado.customTricks[id]) {
     if (updates.name !== undefined) guardado.customTricks[id].name = updates.name;
     if (updates.family !== undefined) guardado.customTricks[id].family = updates.family;
     if (updates.difficulty !== undefined) guardado.customTricks[id].difficulty = updates.difficulty;
@@ -49,80 +65,72 @@ export function clearDeleteConfirm(reRender = false) {
   }
 }
 
-export function moveTrickStep(id, delta, filteredIds) {
-  if (IS_READ_ONLY || !id) return false;
-  const curIdx = filteredIds.indexOf(id);
-  const targetIdx = curIdx + delta;
-  if (curIdx === -1 || targetIdx < 0 || targetIdx >= filteredIds.length) return false;
-  const neighborId = filteredIds[targetIdx];
-  const full = ensureFullTrickOrder();
-  const posA = full.indexOf(id);
-  const posB = full.indexOf(neighborId);
-  if (posA === -1 || posB === -1) return false;
-  full[posA] = neighborId;
-  full[posB] = id;
-  guardado.trickOrder = full;
+function ponerOrden(categoria, ids) {
+  guardarOrden(categoria, ids);
   saveTrickLayout();
   populateCopyPoseSelect();
   syncUI();
   return true;
+}
+// En Topside y Negative el orden es propio: no mueve los trucos de Soul
+export function moveTrickStep(id, delta, filteredIds) {
+  if (IS_READ_ONLY || !id) return false;
+  const curIdx = filteredIds.indexOf(id), vecino = filteredIds[curIdx + delta];
+  if (curIdx === -1 || !vecino) return false;
+  const categoria = state.pickerFilter, ids = idsEnOrden(categoria), a = ids.indexOf(id), b = ids.indexOf(vecino);
+  if (a === -1 || b === -1) return false;
+  ids[a] = vecino;
+  ids[b] = id;
+  return ponerOrden(categoria, ids);
 }
 
 export function moveTrickRelative(dragId, targetId, placeAfter) {
   if (IS_READ_ONLY || !dragId || !targetId || dragId === targetId) return false;
-  const full = ensureFullTrickOrder();
-  const fromIdx = full.indexOf(dragId);
-  const toIdxOrig = full.indexOf(targetId);
-  if (fromIdx === -1 || toIdxOrig === -1) return false;
-  full.splice(fromIdx, 1);
-  const toIdx = full.indexOf(targetId);
-  full.splice(placeAfter ? toIdx + 1 : toIdx, 0, dragId);
-  guardado.trickOrder = full;
-  saveTrickLayout();
-  populateCopyPoseSelect();
-  syncUI();
-  return true;
+  const categoria = state.pickerFilter, todos = idsEnOrden(categoria), ids = todos.filter(id => id !== dragId), a = ids.indexOf(targetId);
+  if (a === -1 || ids.length === todos.length) return false;
+  ids.splice(placeAfter ? a + 1 : a, 0, dragId);
+  return ponerOrden(categoria, ids);
 }
 
-export function deleteTrickById(id) {
+// ¿En qué otras categorías sigue ese truco?
+const sigueEn = (id, menos) => ['normal', 'topside', 'negative'].filter(v => v !== menos && versionDisponible(id, v)).map(v => getCategoryLabel(v === 'normal' ? 'soul' : v));
+// Un truco de Soul se quita solo de esa categoría y se puede restaurar; los demás creados por ti se eliminan de verdad
+export const seElimina = t => t.isCustom && t.family !== 'soul';
+export function deleteTrickById(id, variacion = 'normal') {
   if (IS_READ_ONLY || !id) return false;
+  const base = getTrickById(id);
+  if (!base) return false;
+  const version = esVersion(base, variacion), target = getTrickVersion(id, variacion);
+  if (!version) variacion = 'normal';
   const visibleIds = getTrickIds();
-  if (visibleIds.length <= 1) {
+  if (!version && visibleIds.length <= 1) {
     showToast('Debe quedar al menos un truco visible', true);
     clearDeleteConfirm(true);
     return false;
   }
-  const target = getTrickById(id);
-  if (!target) return false;
-  const wasCustom = Boolean(guardado.customTricks[id]);
-  const removedName = target.name;
-  const curIdx = visibleIds.indexOf(id);
+  const deVerdad = seElimina(base), nombre = target.name, categoria = version ? variacion : base.family;
+  const enPantalla = state.activeTrickId === id && (base.family !== 'soul' || state.variation === variacion);
+  const lugar = Math.max(0, collectTricksFor(categoria, 'all').findIndex(it => it.t.id === id));
 
-  createBackup(`Antes de ${wasCustom ? 'eliminar' : 'quitar'} ${removedName}`);
-  if (wasCustom) {
+  createBackup(`Antes de ${deVerdad ? 'eliminar' : 'quitar'} ${nombre}${base.family === 'soul' ? ` de ${getCategoryLabel(categoria)}` : ''}`);
+  if (deVerdad) {
+    const suyo = k => k === id || k.startsWith(id + ':');
     delete guardado.customTricks[id];
-    delete guardado.trickMeta[id];
-    Object.keys(guardado.customPoses).forEach(k => { if (k.startsWith(id + ':')) delete guardado.customPoses[k]; });
-    guardado.trickOrder = guardado.trickOrder.filter(x => x !== id);
+    [guardado.trickMeta, guardado.customPoses].forEach(donde => Object.keys(donde).filter(suyo).forEach(k => delete donde[k]));
+    guardado.trickOrder = guardado.trickOrder.filter(k => !suyo(k));
+    guardado.hiddenTricks = guardado.hiddenTricks.filter(k => !suyo(k));
     saveCustomTricksAndMeta();
     saveCustomPoses();
-  } else if (TRICKS[id]) {
-    if (!guardado.hiddenTricks.includes(id)) guardado.hiddenTricks.push(id);
-  } else {
-    return false;
-  }
+  } else quitarVersion(id, variacion);
   saveTrickLayout();
   clearDeleteConfirm(false);
 
-  if (state.pickerEditingKey && state.pickerEditingKey.startsWith(id + ':')) {
-    state.pickerEditingKey = null;
-  }
-  if (state.activeTrickId === id) {
-    const remaining = getTrickIds();
-    const fallbackIdx = Math.min(Math.max(0, curIdx), remaining.length - 1);
-    state.activeTrickId = remaining[fallbackIdx];
-    const nextTrick = getTrickById(state.activeTrickId);
-    if (!trickSupportsVariation(nextTrick)) state.variation = 'normal';
+  if (state.pickerEditingKey === `${id}:${variacion}`) state.pickerEditingKey = null;
+  if (enPantalla) {
+    // Queda a la vista el que ocupa su lugar en la misma categoría
+    const quedan = collectTricksFor(categoria, 'all'), otro = quedan[Math.min(lugar, quedan.length - 1)];
+    state.activeTrickId = otro ? otro.t.id : getTrickIds()[0];
+    state.variation = otro && trickSupportsVariation(getTrickById(otro.t.id)) ? otro.targetVar : 'normal';
     loadPoseForCurrentTrick();
   }
 
@@ -130,21 +138,25 @@ export function deleteTrickById(id) {
   if (state.sheet === 'switchup') refreshSwitchUpPanel();
   populateCopyPoseSelect();
   syncUI();
-  showToast(wasCustom ? `"${removedName}" eliminado` : `"${removedName}" quitado del menú`);
+  const quedaEn = base.family === 'soul' ? sigueEn(id, variacion) : [];
+  if (deVerdad) showToast(`"${nombre}" eliminado`);
+  else if (base.family !== 'soul') showToast(`"${nombre}" quitado del menú`);
+  else showToast(`"${nombre}" quitado de ${getCategoryLabel(categoria)}${quedaEn.length ? `. Sigue en ${quedaEn.join(' y ')}` : ''}`);
   return true;
 }
 
-export function requestOrConfirmDelete(id) {
+export function requestOrConfirmDelete(id, variacion = 'normal') {
   if (IS_READ_ONLY || !id) return;
-  if (getTrickIds().length <= 1) {
+  const clave = `${id}:${variacion}`;
+  if (variacion === 'normal' && getTrickIds().length <= 1) {
     showToast('Debe quedar al menos un truco visible', true);
     return;
   }
-  if (state.pickerConfirmDeleteId === id) {
-    deleteTrickById(id);
+  if (state.pickerConfirmDeleteId === clave) {
+    deleteTrickById(id, variacion);
     return;
   }
-  state.pickerConfirmDeleteId = id;
+  state.pickerConfirmDeleteId = clave;
   clearTimeout(editorLista.confirmDeleteTimer);
   editorLista.confirmDeleteTimer = setTimeout(() => {
     state.pickerConfirmDeleteId = null;
@@ -154,13 +166,13 @@ export function requestOrConfirmDelete(id) {
 }
 
 export function restoreHiddenTricks() {
-  if (IS_READ_ONLY || guardado.hiddenTricks.length === 0) return;
-  const count = guardado.hiddenTricks.length;
-  guardado.hiddenTricks = [];
+  if (IS_READ_ONLY) return;
+  const categoria = state.pickerFilter, count = restaurarDe(categoria);
+  if (!count) return;
   saveTrickLayout();
   populateCopyPoseSelect();
   syncUI();
-  showToast(`${count} truco${count === 1 ? '' : 's'} restaurado${count === 1 ? '' : 's'}`);
+  showToast(`${count} truco${count === 1 ? '' : 's'} restaurado${count === 1 ? '' : 's'}${categoria === 'all' ? '' : ` en ${getCategoryLabel(categoria)}`}`);
 }
 
 export function resetTrickOrder() {
@@ -187,7 +199,8 @@ export function syncPickerFooter() {
   if (btnCats) btnCats.classList.toggle('hidden', !isCategoryConfigCustom());
   if (btnOrder) btnOrder.classList.toggle('hidden', !isTrickOrderCustom());
   if (btnRestore) {
-    const n = guardado.hiddenTricks.filter(id => Boolean(TRICKS[id])).length;
+    const n = new Set(quitadosDe(state.pickerFilter).map(q => q.id)).size;
+    btnRestore.title = esCategoriaDeVersion(state.pickerFilter) || state.pickerFilter === 'soul' ? `Trae de vuelta lo que quitaste de ${getCategoryLabel(state.pickerFilter)}` : 'Trae de vuelta los trucos que quitaste';
     btnRestore.classList.toggle('hidden', n === 0);
     btnRestore.textContent = `Restaurar (${n})`;
   }

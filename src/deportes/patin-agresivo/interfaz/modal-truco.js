@@ -1,14 +1,14 @@
 // Ventana para crear y editar trucos
 import { IS_READ_ONLY } from '../../../comun/base/arranque.js';
 import { showToast } from '../../../comun/interfaz/avisos.js';
-import { guardado, saveCustomTricksAndMeta, saveTrickLayout } from '../estado/guardado.js';
+import { getCategoryLabel, guardado, saveCustomTricksAndMeta, saveTrickLayout } from '../estado/guardado.js';
 import {
-  clonePose, ensureFullTrickOrder, getTrickById, getTrickIds, inferFeetMetaFromPose
+  clonePose, ensureFullTrickOrder, esVersion, getTrickIds, getTrickVersion, inferFeetMetaFromPose
 } from '../estado/lista-trucos.js';
 import { state } from '../../../comun/estado/estado.js';
 import { commitCurrentPoseToStorage, trickSupportsVariation } from '../estado/pose-activa.js';
 import { activeCamKeys } from '../../../comun/camara/camara.js';
-import { deleteTrickById, updateTrickMetaFields } from './acciones-truco.js';
+import { deleteTrickById, seElimina, updateTrickMetaFields } from './acciones-truco.js';
 import { populateTrickFamilySelect } from './categorias.js';
 import { populateCopyPoseSelect } from './calibrador.js';
 import { syncUI } from './sincronizar.js';
@@ -27,7 +27,7 @@ let trickModalMode = 'create';
 export function openTrickModal(mode) {
   if (IS_READ_ONLY) return;
   trickModalMode = mode;
-  const t = getTrickById(state.activeTrickId);
+  const t = getTrickVersion(state.activeTrickId, state.variation), version = esVersion(t, state.variation);
   populateTrickFamilySelect();
   if (mode === 'create') {
     document.getElementById('trick-modal-title').textContent = 'Nuevo truco personalizado';
@@ -39,17 +39,17 @@ export function openTrickModal(mode) {
     elTrickDescInput.value = '';
     elBtnDeleteCustom.classList.add('hidden');
   } else {
-    document.getElementById('trick-modal-title').textContent = 'Editar nombre, familia, dificultad y notas';
+    document.getElementById('trick-modal-title').textContent = version ? `Editar solo esta versión ${getCategoryLabel(state.variation)}` : 'Editar nombre, familia, dificultad y notas';
     elTrickNameInput.value = t ? t.name : '';
-    elTrickFamilyWrap.classList.remove('hidden');
+    elTrickFamilyWrap.classList.toggle('hidden', version); // el grupo es del truco original
     if (t) elTrickFamilySelect.value = t.family || 'custom';
     elTrickDiffSelect.value = (t && t.difficulty) ? t.difficulty : 'intermedio';
     elTrickNoteInput.value = t ? (t.note || '') : '';
     elTrickDescInput.value = t ? (t.description || '') : '';
-    const canDeleteInModal = Boolean(t && getTrickIds().length > 1);
+    const canDeleteInModal = Boolean(t && (version || getTrickIds().length > 1));
     elBtnDeleteCustom.classList.toggle('hidden', !canDeleteInModal);
     const delLabelSpan = elBtnDeleteCustom.querySelector('span');
-    if (delLabelSpan) delLabelSpan.textContent = (t && t.isCustom) ? 'Eliminar' : 'Quitar del menú';
+    if (delLabelSpan) delLabelSpan.textContent = t && seElimina(t) ? 'Eliminar' : t && t.family === 'soul' ? `Quitar de ${getCategoryLabel(version ? state.variation : 'soul')}` : 'Quitar del menú';
   }
   activeCamKeys.clear();
   elTrickModal.classList.remove('hidden');
@@ -92,7 +92,7 @@ export function conectarModalTruco() {
       showToast(`Truco "${name}" creado`);
     } else {
       const id = state.activeTrickId;
-      updateTrickMetaFields(id, { name, family, difficulty, note, description });
+      updateTrickMetaFields(id, { name, family, difficulty, note, description }, state.variation);
       closeTrickModal();
       syncUI();
       showToast(`"${name}" actualizado`);
@@ -101,6 +101,6 @@ export function conectarModalTruco() {
 
   elBtnDeleteCustom.addEventListener('click', () => {
     const id = state.activeTrickId;
-    if (deleteTrickById(id)) closeTrickModal();
+    if (deleteTrickById(id, state.variation)) closeTrickModal();
   });
 }

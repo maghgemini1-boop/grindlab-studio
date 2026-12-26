@@ -1,6 +1,6 @@
 // Pone toda la interfaz al día con el estado
 import { getCategoryLabel, getHudFamilyLabel, guardado } from '../estado/guardado.js';
-import { getTrickById } from '../estado/lista-trucos.js';
+import { getTrickVersion } from '../estado/lista-trucos.js';
 import { state } from '../../../comun/estado/estado.js';
 import {
   getEntrySpinContext, normalizeEntrySpinForCurrentTrick, normalizeExitSpinForCurrentTrick
@@ -32,7 +32,7 @@ export function syncUI() {
   normalizeExitSpinForCurrentTrick();
   applyTrickToFeet();
 
-  const t = getTrickById(state.activeTrickId);
+  const t = getTrickVersion(state.activeTrickId, state.variation);
   const { title, subtitle } = composeTrickName();
   const isSaved = Boolean(guardado.customPoses[getPoseStorageKey()]);
 

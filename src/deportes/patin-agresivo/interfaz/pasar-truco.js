@@ -1,5 +1,5 @@
 // Truco anterior y siguiente
-import { getTrickById, getTrickIds } from '../estado/lista-trucos.js';
+import { getTrickById, getTrickIds, todosLosIds, versionDisponible } from '../estado/lista-trucos.js';
 import { state } from '../../../comun/estado/estado.js';
 import { loadPoseForCurrentTrick, trickSupportsVariation } from '../estado/pose-activa.js';
 import { updatePickerOpenState } from './selector.js';
@@ -9,13 +9,13 @@ import { fichaSU } from './switchup-ficha.js';
 // Selector de trucos personalizado
 function stepTrick(delta) {
   if (state.switchUpActive) { state.switchUpActive = false; fichaSU.clave = ''; fichaSU.filaActiva = -1; }
-  const ids = getTrickIds();
-  let idx = ids.indexOf(state.activeTrickId);
-  if (idx === -1) idx = 0;
-  idx = (idx + delta + ids.length) % ids.length;
-  state.activeTrickId = ids[idx];
+  // Parte del que está a la vista aunque lo hayas quitado de Soul (puede seguir en Topside)
+  const ids = getTrickIds(), todos = todosLosIds();
+  let idx = Math.max(0, todos.indexOf(state.activeTrickId));
+  do idx = (idx + delta + todos.length) % todos.length; while (!ids.includes(todos[idx]));
+  state.activeTrickId = todos[idx];
   const t = getTrickById(state.activeTrickId);
-  if (!trickSupportsVariation(t)) state.variation = 'normal';
+  if (!trickSupportsVariation(t) || !versionDisponible(t.id, state.variation)) state.variation = 'normal';
   loadPoseForCurrentTrick();
   syncUI();
 }

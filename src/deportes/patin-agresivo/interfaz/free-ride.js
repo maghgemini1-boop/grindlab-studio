@@ -5,6 +5,7 @@ import { armarLinea, revisarLinea } from '../motor/free-ride.js';
 import { updateSceneForProgress } from '../motor/mover.js';
 import { updatePlayUI } from './calibrador.js';
 import { cortarA, pasoCine } from './cine.js';
+import { NOMBRE_FREE_RIDE } from './palabras.js';
 import { setSheet, updatePanelVisibility } from './paneles.js';
 import { MOTION_KEYS, withTemporaryState } from './revision.js';
 import { syncUI } from './sincronizar.js';
@@ -82,7 +83,7 @@ function mostrarEstado() {
   const btn = document.getElementById('btn-free-ride');
   btn.setAttribute('aria-pressed', String(state.freeRide));
   btn.querySelector('use').setAttribute('href', state.freeRide ? '#i-parar' : '#i-dado');
-  document.getElementById('texto-sorpresa').textContent = state.freeRide ? 'Parar' : 'Sorpréndeme';
+  document.getElementById('texto-sorpresa').textContent = state.freeRide ? 'Parar' : NOMBRE_FREE_RIDE;
   mostrarModo();
   updatePanelVisibility(); // la barra de abajo cambia de alto
 }
@@ -106,6 +107,7 @@ export function pasoFreeRide() {
 export const DE_TRUCOS = '#spot-opciones button, #lista-trucos button, #combos-listos button, #btn-step-prev, #btn-step-next, [data-vista="este"], [data-sheet="estudio"], [data-sheet="switchup"]';
 export function conectarFreeRide() {
   conectarFreeRideAvatar();
+  document.getElementById('texto-sorpresa').textContent = NOMBRE_FREE_RIDE;
   document.getElementById('btn-free-ride').addEventListener('click', () => { if (state.freeRide) pararFreeRide(); else iniciarFreeRide(); });
   // Elegir un truco, un combo u obstáculo, o abrir Estudio, lo termina antes de hacer lo pedido
   document.addEventListener('click', e => {

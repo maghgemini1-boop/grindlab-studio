@@ -6,58 +6,78 @@ import { normalizarPose, tienePose } from './pose.js';
 function getAllBaseIds() {
   return [...Object.keys(TRICKS), ...Object.keys(guardado.customTricks)];
 }
+/* Un truco de la familia Soul aparece en tres categorías: Soul, Topside y Negative. Cada aparición es una versión
+   ("mizou:normal", "mizou:topside") que se quita, se ordena y se llama por su cuenta, sin tocar a las otras.
+   En guardado.hiddenTricks, un id solo ("mizou") es un truco quitado entero, como se guardaba antes. */
+const VERSIONES = ['normal', 'topside', 'negative'];
+export const esCategoriaDeVersion = categoria => categoria === 'topside' || categoria === 'negative';
+export const esVersion = (t, variacion) => Boolean(t && t.family === 'soul' && esCategoriaDeVersion(variacion));
+const estaQuitado = (id, variacion = 'normal') => guardado.hiddenTricks.includes(id) || guardado.hiddenTricks.includes(`${id}:${variacion}`);
+const partir = clave => { const i = clave.lastIndexOf(':'); return i > 0 && VERSIONES.includes(clave.slice(i + 1)) ? [clave.slice(0, i), clave.slice(i + 1)] : [clave, '']; };
+
+// ¿Se puede elegir ese truco con esa variación?
+export function versionDisponible(id, variacion = 'normal') {
+  const t = getTrickById(id);
+  return Boolean(t) && !estaQuitado(id, esVersion(t, variacion) ? variacion : 'normal');
+}
+export function quitarVersion(id, variacion = 'normal') {
+  const t = getTrickById(id), clave = t && t.family === 'soul' ? `${id}:${variacion}` : id;
+  if (t && !estaQuitado(id, variacion)) guardado.hiddenTricks.push(clave);
+}
+// Lo que está quitado de una categoría: [{ id, variacion, entrada }]. Con "all", todo
+export function quitadosDe(categoria) {
+  return guardado.hiddenTricks.flatMap(entrada => {
+    const [id, una] = partir(entrada), t = getTrickById(id);
+    if (!t) return [];
+    return (una ? [una] : t.family === 'soul' ? VERSIONES : ['normal'])
+      .filter(v => v === 'normal' || esVersion(t, v))
+      .filter(v => categoria === 'all' || (categoria === 'custom' && v === 'normal' && t.isCustom) || categoria === (v === 'normal' ? t.family : v))
+      .map(variacion => ({ id, variacion, entrada }));
+  });
+}
+// Trae de vuelta lo de una categoría; lo quitado de las otras sigue quitado. Devuelve cuántos trucos volvieron
+export function restaurarDe(categoria) {
+  const vuelven = quitadosDe(categoria), claves = new Set(vuelven.map(q => `${q.id}:${q.variacion}`));
+  guardado.hiddenTricks = guardado.hiddenTricks.flatMap(entrada => {
+    if (!vuelven.some(q => q.entrada === entrada)) return [entrada];
+    const [id, una] = partir(entrada);
+    return una || getTrickById(id).family !== 'soul' ? [] : VERSIONES.map(v => `${id}:${v}`).filter(k => !claves.has(k));
+  });
+  return new Set(vuelven.map(q => q.id)).size;
+}
+
+/* El orden: primero los ids, que mandan en Soul, Groove, Todos y la página pública; al final van claves "id:topside" e
+   "id:negative", que solo ordenan esas dos categorías (también para los trucos creados ahí). */
 export function ensureFullTrickOrder() {
-  const allBase = getAllBaseIds();
-  const baseSet = new Set(allBase);
-  const out = [];
-  const seen = new Set();
-  for (const id of guardado.trickOrder) {
-    if (baseSet.has(id) && !seen.has(id)) {
-      out.push(id);
-      seen.add(id);
-    }
-  }
-  for (const id of allBase) {
-    if (!seen.has(id)) {
-      out.push(id);
-      seen.add(id);
-    }
-  }
-  return out;
+  const allBase = getAllBaseIds(), baseSet = new Set(allBase);
+  const ids = guardado.trickOrder.filter(id => baseSet.has(id));
+  const claves = guardado.trickOrder.filter(k => { const [id, v] = partir(k); return !baseSet.has(k) && esCategoriaDeVersion(v) && baseSet.has(id); });
+  return [...new Set([...ids, ...allBase, ...claves])];
+}
+export function todosLosIds() {
+  const baseSet = new Set(getAllBaseIds());
+  return ensureFullTrickOrder().filter(id => baseSet.has(id));
+}
+export function idsEnOrden(categoria) {
+  const ids = todosLosIds();
+  if (!esCategoriaDeVersion(categoria)) return ids;
+  const lugar = new Map(guardado.trickOrder.map((k, i) => [k, i])), de = id => lugar.get(`${id}:${categoria}`) ?? Infinity;
+  const propios = ids.filter(id => { const f = getTrickById(id).family; return f === 'soul' || f === categoria; });
+  return propios.map((id, i) => [de(id), i, id]).sort((a, b) => (a[0] === b[0] ? a[1] - b[1] : a[0] - b[0])).map(x => x[2]);
+}
+export function guardarOrden(categoria, ids) {
+  const full = ensureFullTrickOrder(), base = new Set(getAllBaseIds());
+  guardado.trickOrder = esCategoriaDeVersion(categoria)
+    ? [...full.filter(k => base.has(k) || partir(k)[1] !== categoria), ...ids.map(id => `${id}:${categoria}`)]
+    : [...ids, ...full.filter(k => !base.has(k))];
 }
 export function getTrickIds() {
-  const allBase = getAllBaseIds();
-  const hiddenSet = new Set(guardado.hiddenTricks.filter(id => Boolean(TRICKS[id])));
-  let visible = allBase.filter(id => !hiddenSet.has(id));
-  if (visible.length === 0) visible = allBase;
-  const visibleSet = new Set(visible);
-  const ordered = [];
-  const seen = new Set();
-  for (const id of guardado.trickOrder) {
-    if (visibleSet.has(id) && !seen.has(id)) {
-      ordered.push(id);
-      seen.add(id);
-    }
-  }
-  for (const id of visible) {
-    if (!seen.has(id)) {
-      ordered.push(id);
-      seen.add(id);
-    }
-  }
-  return ordered;
+  const ids = todosLosIds(), visible = ids.filter(id => !estaQuitado(id));
+  return visible.length ? visible : ids;
 }
 export function isTrickOrderCustom() {
-  const allBase = getAllBaseIds();
-  const hiddenSet = new Set(guardado.hiddenTricks.filter(id => Boolean(TRICKS[id])));
-  let defaultVisible = allBase.filter(id => !hiddenSet.has(id));
-  if (defaultVisible.length === 0) defaultVisible = allBase;
-  const current = getTrickIds();
-  if (current.length !== defaultVisible.length) return false;
-  for (let i = 0; i < current.length; i++) {
-    if (current[i] !== defaultVisible[i]) return true;
-  }
-  return false;
+  const base = getAllBaseIds();
+  return ensureFullTrickOrder().some((id, i) => id !== base[i]);
 }
 export function getTrickById(id) {
   const base = TRICKS[id] || guardado.customTricks[id];
@@ -72,6 +92,15 @@ export function getTrickById(id) {
     description: (meta && typeof meta.description === 'string') ? meta.description : (base.description || ''),
     isCustom: Boolean(guardado.customTricks[id])
   };
+}
+/* La ficha de una versión: la del truco, más lo que se le haya cambiado solo a ella (nombre, dificultad, notas).
+   Mientras no tenga algo propio, sigue al original. */
+export function getTrickVersion(id, variacion = 'normal') {
+  const t = getTrickById(id);
+  if (!esVersion(t, variacion)) return t;
+  const suya = guardado.trickMeta[`${id}:${variacion}`] || {}, version = { ...t, nombrePropio: Boolean(suya.name) };
+  ['name', 'difficulty', 'note', 'description'].forEach(k => { if (suya[k] !== undefined) version[k] = suya[k]; });
+  return version;
 }
 export function getAllTricksList() {
   return getTrickIds().map(id => getTrickById(id)).filter(Boolean);

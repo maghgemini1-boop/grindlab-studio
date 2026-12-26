@@ -1,7 +1,7 @@
 // Controles de pose: mostrar valores
 import { DIFFICULTY_META } from '../datos/trucos.js';
 import { guardado } from '../estado/guardado.js';
-import { getAllTricksList, getTrickById, getTrickIds } from '../estado/lista-trucos.js';
+import { getAllTricksList, getTrickIds, getTrickVersion } from '../estado/lista-trucos.js';
 import { state } from '../../../comun/estado/estado.js';
 import {
   getPhysicalFootKey, getPhysicalKneePrefix, getValidEntrySpinsForTrick, getValidExitSpinsForTrick
@@ -51,7 +51,7 @@ function mapSurfaceToSimpleUi(surface) {
 }
 
 export function syncCustomizerControls() {
-  const t = getTrickById(state.activeTrickId);
+  const t = getTrickVersion(state.activeTrickId, state.variation);
   const key = getPoseStorageKey();
   const isSaved = Boolean(guardado.customPoses[key]);
 
@@ -195,7 +195,7 @@ export function syncEntrySpinControls() {
   const isSpinEntry = state.entryMode === 'alleyoop' || state.entryMode === 'truespin';
   row.classList.toggle('hidden', !isSpinEntry);
   if (!isSpinEntry) return;
-  const t = getTrickById(state.activeTrickId);
+  const t = getTrickVersion(state.activeTrickId);
   const valid = getValidEntrySpinsForTrick(t);
   if (hint) {
     hint.textContent = state.entryMode === 'alleyoop' ? 'Gira hacia el obstáculo' : 'Gira a ciegas, de espaldas al obstáculo';
@@ -219,7 +219,7 @@ export function syncEntrySpinControls() {
 }
 
 export function syncExitSpinControls() {
-  const valid = getValidExitSpinsForTrick(getTrickById(state.activeTrickId));
+  const valid = getValidExitSpinsForTrick(getTrickVersion(state.activeTrickId));
   const box = document.getElementById('exit-spin-buttons');
   box.textContent = '';
   valid.forEach(deg => {

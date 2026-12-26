@@ -1,7 +1,7 @@
 // Nombres de los trucos según familia y variación
 import { TRICKS } from '../datos/trucos.js';
 import { getCategoryLabel, guardado } from './guardado.js';
-import { getTrickById } from './lista-trucos.js';
+import { getTrickById, getTrickVersion } from './lista-trucos.js';
 import { state } from '../../../comun/estado/estado.js';
 import { getEntrySpinContext } from './giros.js';
 import { getObstacleInfo } from '../../../comun/parque/medidas.js';
@@ -79,8 +79,12 @@ export function getSoulBaseKey(t) {
   return normalizeSoulBaseName(t.name);
 }
 
-// El truco con su postura: "Topside Soul"
-export const nombreConPostura = t => (t.family === 'soul' && state.variation !== 'normal' ? `${getCategoryLabel(state.variation)} ${t.name}` : t.name);
+// El truco con su postura: "Topside Soul". Si esa versión tiene nombre propio, va tal cual
+export function nombreConPostura(t) {
+  if (t.family !== 'soul' || state.variation === 'normal') return t.name;
+  const version = getTrickVersion(t.id, state.variation) || t;
+  return version.nombrePropio ? version.name : `${getCategoryLabel(state.variation)} ${t.name}`;
+}
 export function composeTrickName() {
   const t = getTrickById(state.activeTrickId);
   if (!t) return { title: 'Postura Manual', subtitle: 'Combinación personalizada de pies' };
