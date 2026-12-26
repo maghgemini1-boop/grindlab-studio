@@ -76,7 +76,7 @@ export function rebuildMask(spec) {
       const hTop = 0.075 + front * 0.050;
       const h = lerpN(-0.025, hTop, v);
       const head = evalHeadPoint(t, THREE.MathUtils.clamp((h - 0.140) / spec.headRy, -0.93, 0.2), 1.07, spec);
-      const blend = ease(-0.005, 0.040, h), rNeck = spec.neck * 1.15 + 0.006;
+      const blend = ease(-0.005, 0.040, h), rNeck = spec.cuello * 1.15 + 0.006;
       const nose = bell(t > Math.PI ? t - Math.PI * 2 : t, 0, 0.26) * (spec.noseH + 0.003) * ease(0.070, 0.098, h);
       const fold = 1 + Math.sin(v * 26) * 0.022;
       // Nunca más angosta que el cuello

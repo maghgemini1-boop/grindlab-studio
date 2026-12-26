@@ -6,9 +6,10 @@ import {
 } from './materiales.js';
 import { ease, lerpN, smoothAt } from '../util/matematica.js';
 import { innerPrintMat, plaidMat } from './telas.js';
+import { proporciones } from './proporciones.js';
 
-/* CUERPOS. Las longitudes de brazos y piernas no cambian entre modelos (las usan las poses);
-   lo que cambia es el ancho de hombros, pecho, cintura, cadera, cuello, manos y rostro. */
+/* CUERPOS. Aquí está cada uno en su punto normal: ancho de hombros, pecho, cintura, cadera, cuello, manos y rostro.
+   Cuánto lo cambian la estatura, la contextura y la cabeza elegidas sale de proporciones.js. */
 const BODY_SPECS = {
   male: {
     isFem: false, shX: 0.211, hipX: 0.112,
@@ -31,15 +32,14 @@ const BODY_SPECS = {
     noseH: 0.0145, noseW: 0.86, brow: 0.0010, cheek: 0.0018, chin: 0.0060, chinW: 0.010
   }
 };
-const BUILDS = {
-  slim: { torso: 0.91, waist: 0.90, hip: 0.95, limb: 0.87 }, medium: { torso: 1, waist: 1, hip: 1, limb: 1 }, strong: { torso: 1.10, waist: 1.14, hip: 1.05, limb: 1.14 }
-};
 export function getAvatarBodySpec() {
   const b = BODY_SPECS[state.avatar.gender] || BODY_SPECS.male;
-  const k = BUILDS[state.avatar.build] || BUILDS.medium;
+  const k = proporciones(state.avatar), limb = k.extremidad, enTorso = k.cabeza / k.tronco;
+  const neck = b.neck * (0.6 + 0.4 * limb) * (0.4 + 0.6 * enTorso); // el cuello acompaña a la cabeza, un poco menos
   return {
-    ...b, torsoX: b.torsoX * k.torso, torsoZ: b.torsoZ * k.torso, waistX: b.waistX * k.waist, hipXScale: b.hipXScale * k.hip, shX: b.shX * (0.5 + 0.5 * k.torso),
-    thigh: b.thigh * k.limb, calf: b.calf * k.limb, armTop: b.armTop * k.limb, armLow: b.armLow * k.limb, neck: b.neck * (0.6 + 0.4 * k.limb)
+    ...b, talla: k, torsoX: b.torsoX * k.pecho, torsoZ: b.torsoZ * k.pecho, waistX: b.waistX * k.cintura, hipXScale: b.hipXScale * k.cadera, shX: b.shX * (0.5 + 0.5 * k.pecho),
+    thigh: b.thigh * limb, calf: b.calf * limb, armTop: b.armTop * limb, armLow: b.armLow * limb, hand: b.hand * k.mano,
+    neck, cuello: neck / enTorso // el mismo cuello, medido en el torso y medido en la cabeza
   };
 }
 

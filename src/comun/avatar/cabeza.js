@@ -4,7 +4,9 @@ import { state } from '../estado/estado.js';
 import { hairMat, hardwareMetalMat, paleSkinMat, teeMat } from './materiales.js';
 import { bell, ease, lerpN } from '../util/matematica.js';
 import { clearDynamicGroup, createSurface, ellipsoid } from '../util/superficies.js';
-import { headBaseGroup } from './esqueleto.js';
+import { anguloEn, torsoActivo } from './torso.js';
+import { telaPunto } from './corte.js';
+import { headBaseGroup, talla } from './esqueleto.js';
 import { evalHeadPoint } from './cuerpos.js';
 import { paintFace } from './rostro-pintura.js';
 import { CUELLO, faceMat, HUECO, NOSE_Y, uvRostro } from './rostro-lienzo.js';
@@ -22,7 +24,7 @@ function enLienzo(m, fn) {
 function buildNeck(spec) {
   // Arranca ancho a los costados, como trapecio, para llenar el escote, y se angosta antes de la mandíbula. Bajo un cuello alto o una braga no hace falta
   const libre = state.avatar.innerTop !== 'turtleneck' && state.avatar.mask !== 'gaiter' ? 1 : 0, y0 = -0.045, alto = 0.150, neck = createSurface(32, 14, faceMat, (u, v) => {
-    const t = u * Math.PI * 2, r = spec.neck * lerpN(1.10, 0.94, ease(0, 0.55, v)), base = libre * 0.028 * Math.pow(1 - ease(0, 0.42, v), 1.6);
+    const t = u * Math.PI * 2, r = spec.cuello * lerpN(1.10, 0.94, ease(0, 0.55, v)), base = libre * 0.028 * Math.pow(1 - ease(0, 0.42, v), 1.6);
     return new THREE.Vector3(Math.sin(t) * (r * 1.04 + base), y0 + v * alto, Math.cos(t) * r - 0.014 + v * 0.006);
   }, true);
   headBaseGroup.add(enLienzo(neck, (u, v) => {
@@ -50,6 +52,20 @@ function buildEar(s, spec, visible) {
   headBaseGroup.add(enLienzo(hueco, () => [HUECO.x, HUECO.y]));
   return C;
 }
+/* Cadena: cuelga de la cabeza, y por delante se apoya en la polera. El torso y la cabeza crecen distinto,
+   así que lo que sobresale la tela se mide cada vez; k lleva de una escala a la otra. */
+function buildChain(spec, add) {
+  const k = talla.cabeza / talla.tronco, tela = { ...torsoActivo.interior, pliegues: 0 };
+  for (let i = 0; i < 34; i++) {
+    const t = i / 34 * Math.PI * 2, f = Math.max(0, Math.cos(t)), link = new THREE.Mesh(new THREE.TorusGeometry(0.0052, 0.0016, 5, 9), hardwareMetalMat);
+    const x = Math.sin(t) * (spec.cuello + 0.026), y = -0.016 - f * 0.040, h = 0.65 + y * k; // en reposo la cabeza está 0.65 sobre la cadera
+    const sale = telaPunto(spec, anguloEn(h, Math.abs(x) * k, telaPunto(spec, Math.PI / 2, h, tela).x), h, tela).z + 0.010;
+    const z = Math.cos(t) * (spec.cuello + 0.018) + f * 0.030 - 0.010;
+    link.position.set(x, y, lerpN(z, Math.max(z, sale / k), ease(0, 0.35, f)));
+    link.rotation.set(i % 2 ? 1.1 : 0.2, t, 0);
+    add(link);
+  }
+}
 export function rebuildHeadBase(spec) {
   clearDynamicGroup(headBaseGroup);
   const av = state.avatar, jw = av.jewelry, add = m => headBaseGroup.add(m);
@@ -60,7 +76,7 @@ export function rebuildHeadBase(spec) {
   buildNeck(spec);
   if (av.innerTop === 'turtleneck') {
     add(createSurface(26, 14, teeMat, (u, v) => {
-      const t = u * Math.PI * 2, r = spec.neck * 1.14 + 0.008 + Math.sin(v * Math.PI * 2.4) * 0.0035 - v * 0.004;
+      const t = u * Math.PI * 2, r = spec.cuello * 1.14 + 0.008 + Math.sin(v * Math.PI * 2.4) * 0.0035 - v * 0.004;
       return new THREE.Vector3(Math.sin(t) * r * 1.04, -0.045 + v * 0.090, Math.cos(t) * r - 0.012);
     }, true));
   }
@@ -75,9 +91,7 @@ export function rebuildHeadBase(spec) {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.0052, 0.0011, 7, 18), hardwareMetalMat);
     ring.position.set(0, NOSE_Y - 0.0092, faceSurface(0, (NOSE_Y - 0.004 - 0.14) / spec.headRy, spec).z - 0.0010); add(ring);
   }
-  if (jw === 'chain' || jw === 'full') {
-    for (let i = 0; i < 34; i++) { const t = i / 34 * Math.PI * 2, f = Math.max(0, Math.cos(t)), link = new THREE.Mesh(new THREE.TorusGeometry(0.0052, 0.0016, 5, 9), hardwareMetalMat); link.position.set(Math.sin(t) * (spec.neck + 0.026), -0.016 - f * 0.040, Math.cos(t) * (spec.neck + 0.018) + f * 0.030 - 0.010); link.rotation.set(i % 2 ? 1.1 : 0.2, t, 0); add(link); }
-  }
+  if (jw === 'chain' || jw === 'full') buildChain(spec, add);
   if (av.facialHair === 'beard' && av.mask === 'none') {
     // Barba completa: una masa con el borde de abajo en picos anchos
     const barba = createSurface(44, 12, hairMat, (u, v) => {

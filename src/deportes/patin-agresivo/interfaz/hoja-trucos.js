@@ -1,29 +1,28 @@
-// Hoja Trucos, primer nivel: busca, filtra por grupo y por dificultad, y elige. Al elegir se cierra y el truco parte desde el principio.
+// Hoja Trucos, primer nivel: busca, filtra por tipo y nivel, y elige. Al elegir se cierra y el truco parte desde el principio.
 import { state } from '../../../comun/estado/estado.js';
-import { crearBoton } from '../../../comun/interfaz/iconos.js';
-import { DIFFICULTY_META } from '../datos/trucos.js';
+import { crearBoton, mostrarEnTira } from '../../../comun/interfaz/iconos.js';
 import { getCategoryLabel, getCategoryOrder, guardado } from '../estado/guardado.js';
-import { esVersion, extractPoseFromEntry, getTrickById, trucosParaElegir } from '../estado/lista-trucos.js';
+import { extractPoseFromEntry, getTrickById } from '../estado/lista-trucos.js';
 import { buildDefaultPoseFor, loadPoseForCurrentTrick } from '../estado/pose-activa.js';
+import { filaEnPantalla, filtro, hayFiltro, NIVELES, nivelDe, trucosDe } from '../estado/tipos.js';
 import { updatePlayUI } from './calibrador.js';
-import { DIFF_ORDER } from './elementos.js';
 import { fraseDe, huella } from './frases.js';
+import { TAMBIEN, TIPOS } from './palabras.js';
 import { setSheet } from './paneles.js';
 import { getDifficultyMeta } from './selector.js';
 import { syncUI } from './sincronizar.js';
 import { fichaSU } from './switchup-ficha.js';
 
-const nivelDe = t => (DIFFICULTY_META[t.difficulty] ? t.difficulty : 'intermedio');
-const FILTROS = [
-  ['todos', 'Todas', () => true], ['basico', 'Para empezar', t => nivelDe(t) === 'basico'], ['intermedio', 'Intermedios', t => nivelDe(t) === 'intermedio'],
-  ['avanzado', 'Difíciles', t => ['avanzado', 'pro'].includes(nivelDe(t))]
-];
-// Los grupos son las categorías de Estudio, con su nombre y su orden. Una versión Topside o Negative va en el suyo
-const enGrupo = ({ t, variacion }, g) => g === 'all' || (g === 'custom' ? variacion === 'normal' && (t.isCustom || t.family === 'custom') : g === (variacion === 'normal' ? t.family : variacion));
+// Cada nivel: cómo se elige, y cómo se cuenta ("1 truco difícil", "3 trucos difíciles")
+const NIVEL = {
+  todos: ['Nivel: todos', '', ''], basico: ['Para empezar', ' para empezar', ' para empezar'],
+  intermedio: ['Intermedios', ' intermedio', ' intermedios'], avanzado: ['Difíciles', ' difícil', ' difíciles']
+};
 const ENTRADA = 0.2; // parte un poco antes del salto
-let filtro = 'todos', grupo = 'all', hecha = '';
+const $ = id => document.getElementById(id);
+let filas = [], hechas = '', tiposHechos = '';
 const limpio = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-const poseDe = ({ t, variacion }) => extractPoseFromEntry(guardado.customPoses[`${t.id}:${variacion}`]) || buildDefaultPoseFor(t.id, variacion);
+const cuantos = (n, nivel = 'todos') => `${n} ${n === 1 ? 'truco' : 'trucos'}${NIVEL[nivel][n === 1 ? 1 : 2]}`;
 
 function elegir({ t, variacion }) {
   state.switchUpActive = false;
@@ -34,73 +33,133 @@ function elegir({ t, variacion }) {
   setSheet('trucos');
   syncUI();
 }
-function pintarLista() {
-  const trucos = trucosParaElegir(), clave = JSON.stringify(trucos.map(({ t, variacion }) => [t.id, variacion, t.name, t.difficulty, t.family, guardado.customPoses[`${t.id}:${variacion}`]]));
-  if (clave === hecha) return;
-  hecha = clave;
-  const orden = [...trucos].sort((a, b) => DIFF_ORDER.indexOf(nivelDe(a.t)) - DIFF_ORDER.indexOf(nivelDe(b.t)));
-  document.getElementById('lista-trucos').replaceChildren(...orden.map(item => {
-    const { t, variacion } = item, b = crearBoton('truco', '', huella(poseDe(item))), textos = document.createElement('span'), nombre = document.createElement('b'), frase = document.createElement('small'), nivel = document.createElement('span');
-    b.dataset.truco = t.id;
-    b.dataset.variacion = variacion;
-    nombre.textContent = variacion === 'normal' || t.nombrePropio ? t.name : `${getCategoryLabel(variacion)} ${t.name}`; // lo pudo escribir una persona
-    frase.textContent = fraseDe({ ...t, name: nombre.textContent }, poseDe(item));
-    nivel.className = 'nivel';
-    nivel.dataset.nivel = nivelDe(t);
-    nivel.textContent = getDifficultyMeta(t).label;
-    textos.append(nombre, frase);
-    b.append(textos, nivel);
-    b.busca = limpio(`${nombre.textContent} ${frase.textContent}`);
-    b.item = item;
-    b.addEventListener('click', () => elegir(item));
+const etiquetas = ({ t, variacion }) => (variacion !== 'normal' ? [variacion] : t.isCustom ? [t.family, 'custom'] : [t.family]).map(getCategoryLabel).join(' ');
+// Lo que alguien puede escribir y no se lee en la fila: "negativo", "groove", "difícil"
+const sinonimos = ({ t, variacion }) => {
+  const nivel = nivelDe(t), grupo = Object.keys(NIVEL).find(id => id !== 'todos' && NIVELES[id].includes(nivel));
+  return [TAMBIEN[variacion === 'normal' ? t.family : variacion], getDifficultyMeta(t).label, ...NIVEL[grupo]].join(' ');
+};
+function crearFila(f) {
+  const { t, variacion, nombre } = f, original = getTrickById(t.id).name, pose = extractPoseFromEntry(guardado.customPoses[f.clave]) || buildDefaultPoseFor(t.id, variacion);
+  const b = crearBoton('truco', '', huella(pose)), textos = document.createElement('span'), rotulo = document.createElement('b'), frase = document.createElement('small'), nivel = document.createElement('span');
+  b.dataset.truco = t.id;
+  b.dataset.variacion = variacion;
+  rotulo.textContent = nombre; // lo pudo escribir una persona
+  // Una versión con nombre propio, como "Sweatstance", puede no decir de qué truco viene: se cuenta
+  const deCual = variacion === 'normal' || nombre.toLowerCase().includes(original.toLowerCase()) ? '' : `${original} en ${getCategoryLabel(variacion)}. `;
+  frase.textContent = deCual + fraseDe({ name: nombre }, pose);
+  nivel.className = 'nivel';
+  nivel.dataset.nivel = nivelDe(t);
+  nivel.textContent = getDifficultyMeta(t).label;
+  textos.append(rotulo, frase);
+  b.append(textos, nivel);
+  b.addEventListener('click', () => elegir(f));
+  // También se encuentra por su tipo, y una versión, por el nombre de su truco
+  const titulo = limpio(variacion === 'normal' ? nombre : `${nombre} ${etiquetas(f)} ${original}`);
+  return { ...f, boton: b, titulo, busca: limpio(`${titulo} ${etiquetas(f)} ${frase.textContent} ${sinonimos(f)}`) };
+}
+// Las filas se arman una vez y se guardan; filtrar solo elige cuáles se ponen
+function armarFilas() {
+  const todas = trucosDe('all', 'todos'), clave = JSON.stringify(todas.map(f => [f.clave, f.nombre, getTrickById(f.t.id).name, f.t.difficulty, etiquetas(f), guardado.customPoses[f.clave]]));
+  if (clave === hechas) return;
+  hechas = clave;
+  filas = todas.map(crearFila);
+}
+// Los tipos con el nombre y el orden que tienen en Estudio; "Todos" siempre va primero
+function armarTipos() {
+  const tipos = ['all', ...getCategoryOrder().filter(id => id !== 'all')].map(id => [id, getCategoryLabel(id)]), clave = JSON.stringify(tipos);
+  if (clave === tiposHechos) return;
+  tiposHechos = clave;
+  $('filtros-truco').replaceChildren(...tipos.map(([id, nombre]) => {
+    const b = crearBoton('chip', nombre), cuenta = document.createElement('i');
+    b.dataset.tipo = id;
+    b.append(' ', cuenta);
+    b.addEventListener('click', () => ponerFiltro({ tipo: id }));
     return b;
   }));
 }
-// Se rehace cada vez que se abre: en Estudio los grupos cambian de nombre y de lugar
-function pintarGrupos() {
-  document.getElementById('grupos-truco').replaceChildren(...getCategoryOrder().map(id => {
-    const b = crearBoton('', getCategoryLabel(id));
-    b.dataset.grupo = id;
-    b.addEventListener('click', () => { grupo = id; document.getElementById('buscar-truco').value = ''; filtrar(); });
-    return b;
-  }));
+function ponerFiltro(cual) {
+  Object.assign(filtro, cual);
+  $('buscar-truco').value = '';
+  $('side-panel-scroll').scrollTop = 0;
+  filtrar();
+  marcarTruco();
+}
+function buscar(texto) {
+  const palabras = texto.split(/\s+/), hallados = filas.filter(f => palabras.every(p => f.busca.includes(p)));
+  const enNombre = f => palabras.every(p => f.titulo.includes(p));
+  return [...hallados.filter(enNombre), ...hallados.filter(f => !enNombre(f))];
 }
 function filtrar() {
-  const texto = limpio(document.getElementById('buscar-truco').value), pasa = FILTROS.find(([id]) => id === filtro)[2];
-  let quedan = 0;
-  document.querySelectorAll('#lista-trucos .truco').forEach(b => {
-    // Al buscar se miran todos: el filtro no debe esconder lo que se está escribiendo
-    const ver = texto ? texto.split(/\s+/).every(p => b.busca.includes(p)) : enGrupo(b.item, grupo) && pasa(b.item.t);
-    b.classList.toggle('hidden', !ver);
-    quedan += ver ? 1 : 0;
+  armarFilas();
+  // Al buscar se miran todos: el filtro no debe esconder lo que se está escribiendo
+  const texto = limpio($('buscar-truco').value), { tipo, nivel } = filtro, nivelVisto = texto ? 'todos' : nivel;
+  const ver = texto ? buscar(texto) : trucosDe().map(f => filas.find(x => x.clave === f.clave));
+  $('lista-trucos').replaceChildren(...ver.map(f => f.boton));
+
+  document.querySelectorAll('#filtros-truco button').forEach(b => {
+    const puesto = !texto && b.dataset.tipo === tipo, n = trucosDe(b.dataset.tipo, nivelVisto).length;
+    b.setAttribute('aria-pressed', String(puesto));
+    b.setAttribute('aria-label', `${getCategoryLabel(b.dataset.tipo)} ${cuantos(n)}`); // el número solo no dice qué cuenta
+    b.querySelector('i').textContent = n;
+    if (puesto) mostrarEnTira(b.parentElement, b);
   });
-  document.getElementById('sin-trucos').classList.toggle('hidden', quedan > 0);
-  document.querySelectorAll('#filtros-truco button').forEach(b => b.setAttribute('aria-pressed', String(!texto && b.dataset.filtro === filtro)));
-  document.querySelectorAll('#grupos-truco button').forEach(b => b.setAttribute('aria-pressed', String(!texto && b.dataset.grupo === grupo)));
-  document.getElementById('sin-trucos').textContent = texto ? 'No hay trucos con ese nombre.' : 'No hay trucos así. Prueba otro grupo u otra dificultad.';
+  $('nivel-truco').value = nivelVisto;
+  $('campo-nivel').classList.toggle('puesto', nivelVisto !== 'todos');
+  $('btn-quitar-filtros').classList.toggle('hidden', Boolean(texto) || !hayFiltro());
+
+  const cuenta = document.createElement('b');
+  cuenta.textContent = `${texto ? cuantos(ver.length) : cuantos(ver.length, nivel)}.`;
+  document.querySelector('#resumen-trucos p').replaceChildren(cuenta, texto ? ' Buscando en todos los tipos y niveles.' : ` ${TIPOS[tipo]}`);
+  $('sin-trucos').classList.toggle('hidden', ver.length > 0);
+  if (!ver.length) explicarVacio(texto, tipo, nivel);
 }
+// Una lista vacía dice por qué, y su botón siempre lleva a trucos
+function explicarVacio(texto, tipo, nivel) {
+  const [p, b] = $('sin-trucos').children, hayEnOtroNivel = !texto && nivel !== 'todos' && trucosDe(tipo, 'todos').length > 0;
+  p.textContent = texto ? 'No hay trucos con ese nombre.' : hayEnOtroNivel ? `En ${getCategoryLabel(tipo)} no hay trucos${NIVEL[nivel][2]}.` : `Todavía no hay trucos en ${getCategoryLabel(tipo)}.`;
+  b.textContent = texto ? 'Borrar la búsqueda' : hayEnOtroNivel ? `Ver ${getCategoryLabel(tipo)} en todos los niveles` : 'Ver todos los trucos';
+  b.onclick = e => { ponerFiltro(texto ? {} : hayEnOtroNivel ? { nivel: 'todos' } : { tipo: 'all', nivel: 'todos' }); if (!e.detail) enfocarTipo(); };
+}
+// Con teclado, el foco no se pierde junto con el botón que se acaba de esconder
+const enfocarTipo = () => (document.querySelector('#filtros-truco [aria-pressed="true"]') || $('buscar-truco')).focus();
+
+// La fila marcada: si se ve entera o si asoma, sin contar lo que tapa el buscador, y cuánto correr para dejarla al medio
+function dondeMarcada() {
+  const fila = document.querySelector('#lista-trucos [aria-pressed="true"]');
+  if (!fila) return null;
+  const caja = $('side-panel-scroll').getBoundingClientRect(), barra = $('trucos-buscar').getBoundingClientRect(), { top, bottom, height } = fila.getBoundingClientRect();
+  return { seVe: top >= barra.bottom - 1 && bottom <= caja.bottom + 1, asoma: bottom > barra.bottom && top < caja.bottom, corre: top + height / 2 - (caja.top + barra.height + caja.bottom) / 2 };
+}
+export function verMarcado() {
+  const d = dondeMarcada();
+  if (d && !d.seVe) $('side-panel-scroll').scrollTop += d.corre;
+}
+// Marca el truco en pantalla entre los que se ven
+let deslizo = -Infinity;
 export function marcarTruco() {
-  const t = getTrickById(state.activeTrickId), variacion = esVersion(t, state.variation) ? state.variation : 'normal';
-  document.querySelectorAll('#lista-trucos .truco').forEach(b => b.setAttribute('aria-pressed', String(!state.switchUpActive && b.dataset.truco === state.activeTrickId && b.dataset.variacion === variacion)));
+  const vistas = filas.filter(f => f.boton.isConnected), actual = !state.switchUpActive && filaEnPantalla(vistas);
+  const cambia = actual && actual.boton.getAttribute('aria-pressed') !== 'true' && state.sheet === 'trucos';
+  // Si el truco cambia solo, la lista lo sigue; pero no si la persona está mirando otra parte, deslizando o buscando
+  const sigue = cambia && !$('buscar-truco').value && performance.now() - deslizo > 1500 && dondeMarcada()?.asoma;
+  vistas.forEach(f => f.boton.setAttribute('aria-pressed', String(f === actual)));
+  if (sigue) verMarcado();
 }
 export function mostrarListaTrucos() {
-  pintarGrupos();
-  pintarLista();
+  armarTipos();
   filtrar();
   marcarTruco();
 }
 export function conectarHojaTrucos() {
-  const campo = document.getElementById('buscar-truco');
-  document.getElementById('filtros-truco').append(...FILTROS.map(([id, nombre]) => {
-    const b = crearBoton('chip', nombre);
-    b.dataset.filtro = id;
-    b.addEventListener('click', () => { filtro = id; campo.value = ''; filtrar(); });
-    return b;
-  }));
-  campo.addEventListener('input', filtrar);
+  const campo = $('buscar-truco'), buscarYMarcar = () => { filtrar(); marcarTruco(); };
+  $('nivel-truco').append(...Object.entries(NIVEL).map(([id, [nombre]]) => new Option(nombre, id)));
+  $('nivel-truco').addEventListener('change', e => ponerFiltro({ nivel: e.target.value }));
+  $('side-panel-scroll').addEventListener('scroll', () => { deslizo = performance.now(); }, { passive: true });
+  $('btn-quitar-filtros').addEventListener('click', e => { ponerFiltro({ tipo: 'all', nivel: 'todos' }); if (!e.detail) enfocarTipo(); });
+  campo.addEventListener('input', buscarYMarcar);
   campo.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && campo.value) { e.stopPropagation(); campo.value = ''; filtrar(); return; }
-    const primero = e.key === 'Enter' && document.querySelector('#lista-trucos .truco:not(.hidden)');
+    if (e.key === 'Escape' && campo.value) { e.stopPropagation(); campo.value = ''; buscarYMarcar(); return; }
+    const primero = e.key === 'Enter' && document.querySelector('#lista-trucos .truco');
     if (primero) { campo.blur(); primero.click(); }
   });
 }

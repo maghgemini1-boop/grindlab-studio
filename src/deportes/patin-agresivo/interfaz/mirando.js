@@ -17,7 +17,7 @@ let seVe = false, toco = false, recorrido = 0; // recorrido: vueltas del truco v
 
 const mirando = () => document.body.classList.contains('mirando');
 // Con una hoja abierta, en pausa o con el teclado puesto en un botón, no se van
-const puede = () => state.playing && !state.studyPose && !state.sheet && !controlesOcultos() && !document.querySelector('header :focus-visible, #playback-dock :focus-visible');
+const puede = () => state.playing && !document.body.classList.contains('grabando') && !state.studyPose && !state.sheet && !controlesOcultos() && !document.querySelector('header :focus-visible, #playback-dock :focus-visible');
 
 export function despertar() {
   document.body.classList.remove('mirando', 'primera-vez');

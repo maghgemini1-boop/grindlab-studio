@@ -8,7 +8,8 @@ const AVATAR_STORAGE_KEY = clavePropia('grindlab_avatar_v1', 'grindlab_avatar_pu
 const propio = readStorageRecord(AVATAR_STORAGE_KEY, 'avatar');
 export const hayAvatarGuardado = Object.keys(propio).length > 0;
 function cargarAvatar() {
-  if (hayAvatarGuardado) return normalizeAvatarConfig({ ...DEFAULT_AVATAR, ...propio });
+  // Tal cual se guardó: si antes se le suma lo básico, no se nota que venía sin medidas y pierde su contextura
+  if (hayAvatarGuardado) return normalizeAvatarConfig(propio);
   return BAKED_CONFIG && BAKED_CONFIG.avatar ? normalizeAvatarConfig(BAKED_CONFIG.avatar) : { ...DEFAULT_AVATAR };
 }
 

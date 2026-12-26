@@ -8,7 +8,7 @@ import { edificio } from './fachadas.js';
 import { arco, brillos, caneria, farol, maranas, puente, reja, tuboPor, voluta } from './hierro.js';
 import { alumbrar, LUZ } from './horno.js';
 import { G, M } from './materiales.js';
-import { aguaEn, BAJA1, BAJA2, CANAL, ESTE, LUGARES, NIVEL, nivelEn, OESTE, TECHO, Z0, Z1 } from './trazado.js';
+import { aguaEn, BAJA1, BAJA2, CANAL, ESTE, LUGARES, NIVEL, nivelEn, OESTE, TECHO, TIENDAS, Z0, Z1 } from './trazado.js';
 
 const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -164,13 +164,13 @@ export function armarCalle(g) {
   porton(g);
 
   // Vereda de las tiendas y, al frente, los edificios que caen al canal
-  const este = [-58, -48.5, -39.5, -30, -20, -12.6, -3.5, 4, 12, 19.4, 26.45, 30.55, 39.6, 49, 62], oeste = [-58, -46.5, -36, -25, -12.6, -2, 10, 19.4, 31, 41, 51.5, 62];
+  const oeste = [-58, -46.5, -36, -25, -12.6, -2, 10, 19.4, 31, 41, 51.5, 62];
   let n = 0;
   const lotes = (lista, lado) => lista.slice(0, -1).forEach((a, i) => {
     const b = lista[i + 1], z = (a + b) / 2, escalera = lado > 0 && (Math.abs(a - BAJA1[0]) < 0.1 || Math.abs(a - BAJA2[0]) < 0.1), planta = lado < 0 ? (i % 3 === 1 ? 'tienda' : 'muro') : b - a < 5 ? 'banca' : escalera ? 'muro' : 'tienda';
     edificio(g, { lado, z, w: b - a, y0: nivelEn(z) + (lado < 0 ? 0.45 : 0), planta, tope: TECHO - 6 - nivelEn(z), i: planta === 'tienda' ? n++ : 0 });
   });
-  lotes(este, 1); lotes(oeste, -1);
+  lotes(TIENDAS, 1); lotes(oeste, -1);
   // Al otro lado del río la calle sigue, perdida en la niebla
   [90, 101, 113, 126].forEach((z, i) => [1, -1].forEach(l => edificio(g, { lado: l, z, w: 11 + (i % 2), y0: -0.5, planta: i % 2 ? 'muro' : 'tienda', tope: 30 + (i * 7) % 12, detalle: false, i: i * 2 + (l > 0 ? 1 : 0) })));
   [[16, Z1, 0], [-21.4, Z1, 0], [16, 84.3, PI], [-21.4, 84.3, PI], [32, 84.3, PI], [-37.4, 84.3, PI]].forEach(([x, z, mira], i) => edificio(g, { frente: { x, z, mira }, lado: 1, w: 16, y0: -2, planta: 'muro', tope: 34 + (i * 5) % 9, detalle: false }));

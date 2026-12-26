@@ -1,0 +1,23 @@
+/* "Al terminar": repetir el truco o seguir patinando. En la barra (siempre a la vista) y arriba de la lista de trucos
+   (con poca altura, al final, para que se vean trucos al abrir). */
+button#btn-al-terminar { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 52px; height: 44px; padding: 0 5px; border: 2px solid rgba(244, 240, 228, 0.4); border-radius: var(--corte-chico); color: var(--papel); font-family: var(--letra); font-weight: 700; font-size: 14px; line-height: 1; }
+#btn-al-terminar .icono { width: 21px; height: 21px; }
+button#btn-al-terminar[aria-pressed="true"] { background-color: var(--sol); border-color: var(--sol); color: var(--tinta); }
+body.free-ride :is(#btn-al-terminar, #al-terminar) { display: none; } /* Sorpréndeme siempre sigue */
+
+#al-terminar { display: flex; align-items: center; gap: 10px; margin: 2px 0 8px; }
+#al-terminar b { flex: none; font-family: var(--letra); font-weight: 700; font-size: 17px; }
+#al-terminar .segmentos { flex: 1 1 auto; }
+#al-terminar .segmentos button { flex-grow: 1; flex-basis: auto; }
+@media (max-height: 700px) {
+  #trucos-lista { display: flex; flex-direction: column; }
+  #al-terminar { order: 1; margin: 14px 0 0; }
+}
+
+/* En camino al spot que viene la barra cuenta cuánto falta para llegar. No se arrastra: por eso no lleva perilla */
+body.paseando #linea-tiempo #time-scrubber { cursor: default; --riel: linear-gradient(90deg, var(--sol) var(--camino, 0%), rgba(244, 240, 228, 0.3) var(--camino, 0%)); }
+body.paseando #time-scrubber::-webkit-slider-thumb { opacity: 0; }
+body.paseando #time-scrubber::-moz-range-thumb { opacity: 0; }
+body.paseando #linea-tiempo::after { content: ""; position: absolute; left: var(--camino, 0%); top: 50%; width: 4px; height: 18px; margin: -9px 0 0 -2px; border-radius: 2px; background: var(--sol); pointer-events: none; }
+/* De lado y con una hoja abierta no sobra espacio; en la hoja Trucos está la misma opción */
+@media (max-height: 500px) and (min-width: 560px) { body.panel-open #btn-al-terminar { display: none; } }

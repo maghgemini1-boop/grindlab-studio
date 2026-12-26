@@ -1,0 +1,59 @@
+/* --- "Grabar": sticker de papel con el punto rojo, junto a "Sorpréndeme" --- */
+button#btn-grabar { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 50px; padding: 0 15px 2px 12px; background-color: var(--papel); color: var(--tinta); border: 3px solid var(--tinta); border-radius: 8px 15px 7px 16px; box-shadow: 0 0 0 4px var(--papel); font-family: var(--letra); font-weight: 800; font-size: 25px; line-height: 1; transform: rotate(2deg); transition: transform 0.16s cubic-bezier(0.2, 1.6, 0.4, 1), background-color 0.12s; }
+#btn-grabar i, #grabadora[data-paso="grabando"] #grabadora-titulo::before { flex: none; width: 19px; height: 19px; border: 3px solid var(--tinta); border-radius: 50%; background: #ff2e4c; }
+button#btn-grabar:active { transform: rotate(2deg) scale(0.95); }
+@media (hover: hover) { button#btn-grabar:hover { transform: rotate(0.5deg) scale(1.03); } }
+body.descanso #btn-grabar { display: none; } /* en la banca no hay truco que grabar */
+@media (max-width: 379px) { button#btn-grabar { font-size: 23px; padding: 0 12px 2px 10px; } }
+/* Durante Sorpréndeme la fila lleva también quién patina: aquí va encima de "Parar" */
+@media (max-width: 559px), (max-width: 767px) and (orientation: portrait) {
+  #fila-sorpresa { position: relative; }
+  body.free-ride button#btn-grabar { position: absolute; right: calc(16px + var(--der)); bottom: calc(100% + 6px); }
+}
+@media (max-height: 500px) and (min-width: 560px) {
+  button#btn-grabar { height: 42px; font-size: 21px; }
+}
+/* Horizontal y angosto: no caben lado a lado sin pisar el nombre del truco */
+@media (max-height: 500px) and (min-width: 560px) and (max-width: 759px) {
+  #fila-sorpresa { flex-direction: column-reverse; align-items: flex-end; gap: 14px; }
+  body.free-ride button#btn-grabar { margin-top: 48px; } /* deja pasar la fila de quién patina */
+}
+@media (min-width: 768px) and (min-height: 501px) { button#btn-grabar { height: 56px; font-size: 29px; padding: 0 19px 2px 16px; } #btn-grabar i { width: 22px; height: 22px; } }
+
+/* --- El video: arriba (o a la izquierda) lo que se graba; la hoja de papel lleva lo que se puede hacer --- */
+#grabadora { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--tinta); background: radial-gradient(circle, rgba(205, 193, 241, 0.13) 1.4px, transparent 1.9px) 0 0 / 9px 9px, var(--tinta); }
+#grabadora:not([open]) { display: none; } /* también donde no existe <dialog> */
+#grabadora[open] { display: flex; flex-direction: column; }
+#grabadora::backdrop { background: var(--tinta); }
+#grabadora-visor { position: relative; flex: 1 1 auto; min-height: 0; min-width: 0; margin: calc(16px + var(--arriba)) calc(16px + var(--der)) 14px calc(16px + var(--izq)); }
+#grabadora-visor > * { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; border-radius: var(--corte); box-shadow: 0 0 0 4px var(--papel); background: #000; }
+#video-hecho { cursor: pointer; }
+#grabadora-hoja { position: relative; z-index: 0; flex: none; padding: 16px calc(18px + var(--der)) calc(16px + var(--abajo)) calc(18px + var(--izq)); }
+#grabadora-cabeza { display: flex; align-items: center; min-height: 44px; }
+#grabadora-titulo { display: flex; align-items: center; gap: 9px; margin-right: auto; font-family: var(--letra); font-weight: 800; font-size: 32px; line-height: 1; text-transform: uppercase; outline: none; }
+#grabadora[data-paso="grabando"] #grabadora-titulo::before { content: ""; animation: grabando 1.1s steps(2, jump-none) infinite; }
+@keyframes grabando { to { background: transparent; } }
+#btn-cerrar-video { flex: none; width: 44px; height: 44px; margin-right: -10px; display: grid; place-items: center; }
+#video-avance { height: 20px; margin-top: 8px; padding: 0; overflow: hidden; border: var(--borde); border-radius: var(--corte-chico); background: #fff; }
+#video-avance i { display: block; height: 100%; background: var(--spray); transform: scaleX(0); transform-origin: 0 0; }
+#video-grabando p { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 12px; font-size: 14px; color: var(--tinta-media); }
+#video-grabando b { min-width: 58px; font-family: var(--letra); font-weight: 800; font-size: 26px; line-height: 1; color: var(--tinta); }
+#btn-cancelar-video { width: 100%; }
+#video-acciones { display: flex; gap: 8px; margin: 6px 0 14px; }
+#video-acciones button { min-height: 52px; font-size: 21px; }
+#video-acciones .boton-spray { flex: 1 1 auto; font-size: 23px; }
+#video-acciones .icono { width: 24px; height: 24px; }
+#grabadora .fila-interruptor { min-height: 50px; margin-bottom: -8px; border-bottom: 0; }
+
+@media (max-height: 700px) and (orientation: portrait) {
+  #grabadora-visor { margin-top: calc(12px + var(--arriba)); margin-bottom: 10px; }
+  #grabadora-hoja { padding-top: 12px; padding-bottom: calc(10px + var(--abajo)); }
+  #video-acciones { margin: 2px 0 10px; }
+}
+/* Horizontal, tableta y computador: la hoja va a la derecha, como las demás */
+@media (min-width: 768px), (min-width: 560px) and (orientation: landscape) {
+  #grabadora[open] { flex-direction: row; }
+  #grabadora-visor { margin-bottom: calc(16px + var(--abajo)); }
+  #grabadora-hoja { width: var(--hoja-lado); display: flex; flex-direction: column; justify-content: center; padding: calc(10px + var(--arriba)) calc(18px + var(--der)) calc(10px + var(--abajo)) 26px; overflow-y: auto; }
+}
+@media (min-width: 768px) and (min-height: 501px) { #grabadora-visor { margin: 34px; } #grabadora-hoja { padding-left: 32px; padding-right: 26px; } }
