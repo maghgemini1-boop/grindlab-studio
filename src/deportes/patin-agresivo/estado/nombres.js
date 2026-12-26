@@ -49,7 +49,7 @@ export function normalizeGrooveBaseName(name) {
     .trim();
 }
 function normalizeSoulBaseName(name) {
-  let s = String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  let s = String(name || '').replace(/\s*\([^)]*\)/g, ' ').trim().toLowerCase().replace(/\s+/g, ' '); // "Top Mizou (SweatStance)" es el Topside de Mizou
   let prev = '';
   while (s !== prev) {
     prev = s;
