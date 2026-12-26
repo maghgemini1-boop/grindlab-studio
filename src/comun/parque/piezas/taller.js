@@ -1,9 +1,10 @@
-// Herramientas para armar la azotea: poner piezas, y al final unirlas en pocas mallas
+// Herramientas para armar un parque: poner piezas, y al final unirlas en pocas mallas
 import * as THREE from 'three';
 import { addToBucket, isMergeable, mergeMeshesInto } from '../../util/mallas.js';
 
-// Azar propio y fijo: la azotea sale igual en cada visita
+// Azar propio y fijo: cada parque sale igual en cada visita. Al empezar a armarlo, fija su semilla.
 let semilla = 90417;
+export const sembrar = n => { semilla = n; };
 export const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
 export const entre = (a, b) => a + (b - a) * azar();
 
@@ -19,9 +20,9 @@ export function ponerEn(grupo) {
   };
   poner.caja = (w, h, d, mat, x, y, z, op) => poner(new THREE.BoxGeometry(w, h, d), mat, x, y, z, op);
   // Barra entre dos puntos
-  poner.barra = (a, b, r, mat, op) => {
+  poner.barra = (a, b, r, mat, op, lados = poner.lados || 16) => {
     const de = new THREE.Vector3(...a), hasta = new THREE.Vector3(...b), dir = hasta.clone().sub(de);
-    const m = poner(new THREE.CylinderGeometry(r, r, dir.length(), 16), mat, ...de.add(hasta).multiplyScalar(0.5).toArray(), op);
+    const m = poner(new THREE.CylinderGeometry(r, r, dir.length(), lados, 1, lados < 6), mat, ...de.add(hasta).multiplyScalar(0.5).toArray(), op);
     m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
     return m;
   };

@@ -4,10 +4,11 @@ import { scene } from '../escena.js';
 import { armarEstructura, aros, LUGARES, piso } from './estructura.js';
 import { LUCES_AZOTEA } from './luces.js';
 import { M, prepararMateriales } from './materiales.js';
-import { unir } from './taller.js';
+import { sembrar, unir } from '../piezas/taller.js';
 import { armarVista } from './vista.js';
 
 export function armarAzotea() {
+  sembrar(90417);
   prepararMateriales();
   const grupo = new THREE.Group(), estructura = new THREE.Group(), lejos = new THREE.Group();
   armarEstructura(estructura);
@@ -24,7 +25,7 @@ export function armarAzotea() {
   scene.add(grupo);
 
   return {
-    grupo, lugares: LUGARES, piso, ambientes: LUCES_AZOTEA,
+    id: 'azotea', grupo, lugares: LUGARES, piso, ambientes: LUCES_AZOTEA, lejos: 1700, flechas: [0xe9dcc4, 0.55],
     pintar(a) { vista.pintar(a); },
     mojar(cuanto) { M.piso.roughness = 1.12 - 0.62 * cuanto; M.piso.envMapIntensity = 1 + 0.5 * cuanto; },
     animar(t) {

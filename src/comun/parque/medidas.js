@@ -98,7 +98,8 @@ export function getFloorY(x, z) {
   return y > 0 && y < DECK_H && y !== KINK_MID_H ? y + 0.12 : y; // sobre los escalones, un poco más
 }
 // Piso del parque que se está viendo (lo cambia parques.js); lo usa la cámara para no atravesarlo
-export const suelo = { altura: getFloorY };
+// muros: true = los edificios también cuentan como piso (altísimo), y la cámara se detiene en ellos
+export const suelo = { altura: getFloorY, muros: false };
 function getKinkSlopeAngle(z, blend = 0.28) {
   const yA = getKinkGroundY(z - blend);
   const yB = getKinkGroundY(z + blend);

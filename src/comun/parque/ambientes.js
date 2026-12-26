@@ -74,7 +74,7 @@ export function ponerAmbiente(id, parque = otroParque) {
     luz.intensity = fuerza;
   });
   if (!parque) pintarCielo(a.cielo);
-  scene.environment = reflejosListos[(parque ? 'arriba-' : '') + ambiente.id] ||= crearReflejos(a.reflejos);
+  scene.environment = reflejosListos[(parque ? parque.id + '-' : '') + ambiente.id] ||= crearReflejos(a.reflejos);
   if (parque) parque.pintar(a);
   else ciudad.pintar(a.ciudad);
 }

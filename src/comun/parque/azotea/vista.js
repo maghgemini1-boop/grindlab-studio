@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { createGlowTexture } from '../texturas.js';
 import { AZOTEA } from './estructura.js';
-import { azar, entre } from './taller.js';
+import { azar, entre } from '../piezas/taller.js';
 
 const SUELO = -235, MANZANA = 47;
 const OASIS = { i: 1, j: 4 }; // la manzana escondida, hacia el sur
