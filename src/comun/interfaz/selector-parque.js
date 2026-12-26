@@ -17,12 +17,12 @@ function poner(id) {
   aplicarClima(); // cada parque recuerda si llueve
   marcar();
 }
-// Al llegar arriba con la cámara de siempre, se abre la vista para que se vea la ciudad; al bajar, vuelve la normal.
+// Al llegar a otro parque con la cámara de siempre, se abre la vista para que se vea el lugar; al volver al primero, vuelve la normal.
 // Si elegiste otra cámara, o estás en un modo con la suya, se respeta.
 let abierta = false;
 function mirarLejos() {
   if (state.camFixed || state.freeRide || state.descanso) return;
-  if (parque.id === 'azotea' && state.camPreset === '34') { applyCameraPreset('ciudad'); abierta = true; }
+  if (parque.id !== 'neon' && state.camPreset === '34') { applyCameraPreset('ciudad'); abierta = true; }
   else if (parque.id === 'neon' && abierta && state.camPreset === 'ciudad') { applyCameraPreset('34'); abierta = false; }
 }
 export function elegirParque(id) {
@@ -52,6 +52,10 @@ export function elegirParque(id) {
   }, FUNDIDO);
 }
 
+export function siguienteParque() {
+  const ids = Object.keys(PARQUES);
+  elegirParque(ids[(ids.indexOf(parque.id) + 1) % ids.length]);
+}
 export function conectarSelectorParque() {
   document.querySelectorAll('.parque-btn').forEach(b => b.addEventListener('click', () => { elegirParque(b.dataset.parque); b.blur(); }));
   let guardado = '';

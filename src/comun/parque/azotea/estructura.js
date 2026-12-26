@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import { DECK_H } from '../medidas.js';
 import { registerFontTextureRedraw } from '../texturas.js';
 import { G, M, resplandor } from './materiales.js';
-import { ARMAR, escalera } from './spots.js';
-import { azar, entre, ponerEn, rincon } from './taller.js';
+import { crearSpots } from '../piezas/spots.js';
+import { azar, entre, ponerEn, rincon } from '../piezas/taller.js';
 
 export const AZOTEA = { x0: -31, x1: 31, z0: -22, z1: 23 };
 export const PLATAFORMA = { x: 8, z: 7 }; // media medida a cada lado del centro
@@ -24,6 +24,7 @@ export const LUGARES = {
   descanso: { x: -2.6, z: PLATAFORMA.z + 0.28, mira: 0 }
 };
 
+let ARMAR, escalera, quarter;
 function losa(g) {
   const poner = ponerEn(g), ancho = x1 - x0, fondo = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
   poner(new THREE.PlaneGeometry(ancho, fondo), M.piso, cx, 0, cz, { rx: -PI / 2 });
@@ -69,38 +70,6 @@ function plataforma(g) {
   poner(new THREE.PlaneGeometry(3.4, 0.32), placa, 3.4, 0.86, z + 0.004, { recibe: false }).userData.suelta = true;
   escalera(rincon(g, x + 3.7, 0, PI / 2), z * 2, false);
   escalera(rincon(g, -x - 3.7, 0, -PI / 2), z * 2, true);
-}
-
-// Quarter: curva continua, con canto de metal y una línea de luz. Mira hacia +Z de su rincón.
-const RADIO = 2.2, TARIMA = 0.75, TRAMOS = 22;
-function quarter(g, ancho, alto) {
-  const poner = ponerEn(g), fin = Math.acos(1 - alto / RADIO), largo = RADIO * Math.sin(fin), perfil = new THREE.Shape();
-  perfil.moveTo(0, 0);
-  for (let i = 1; i <= TRAMOS; i++) { const a = fin * i / TRAMOS; perfil.lineTo(RADIO * Math.sin(a), RADIO * (1 - Math.cos(a)) - 0.012); }
-  perfil.lineTo(largo + TARIMA, alto - 0.012); perfil.lineTo(largo + TARIMA, 0);
-  const cuerpo = new THREE.ExtrudeGeometry(perfil, { depth: ancho, bevelEnabled: false });
-  cuerpo.rotateY(PI / 2);
-  poner(cuerpo, M.piedra, -ancho / 2, 0, 0);
-  // Superficie: una sola lámina oscura y lisa
-  const pos = [], nor = [], uv = [], idx = [];
-  for (let i = 0; i <= TRAMOS; i++) {
-    const a = fin * i / TRAMOS, s = Math.sin(a), c = Math.cos(a);
-    [-1, 1].forEach(l => { pos.push(l * (ancho / 2 - 0.12), RADIO - (RADIO - 0.006) * c, -(RADIO - 0.006) * s); nor.push(0, c, s); uv.push((l + 1) / 2, i / TRAMOS); });
-    if (i < TRAMOS) { const n = i * 2; idx.push(n, n + 1, n + 3, n, n + 3, n + 2); }
-  }
-  const lamina = new THREE.BufferGeometry();
-  lamina.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  lamina.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  lamina.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  lamina.setIndex(idx);
-  poner(lamina, M.lamina, 0, 0, 0);
-  poner.barra([-ancho / 2, alto, -largo], [ancho / 2, alto, -largo], 0.034, M.champana);
-  poner.barra([-ancho / 2 + 0.15, alto - 0.12, -largo + 0.045], [ancho / 2 - 0.15, alto - 0.12, -largo + 0.045], 0.007, M.calida, { recibe: false });
-  // Baranda de vidrio en la tarima
-  const atras = -largo - TARIMA + 0.06;
-  poner(new THREE.PlaneGeometry(ancho - 0.2, 0.95), M.vidrio, 0, alto + 0.475, atras, { recibe: false }).renderOrder = 2;
-  poner.caja(ancho - 0.2, 0.022, 0.040, M.acero, 0, alto + 0.96, atras, { recibe: false });
-  return largo + TARIMA;
 }
 
 function agua(g) {
@@ -244,6 +213,10 @@ export function aros() {
 }
 
 export function armarEstructura(g) {
+  ({ ARMAR, escalera, quarter } = crearSpots({
+    cuerpo: M.marmol, canto: M.champana, refuerzo: M.grafito, barra: M.acero, pilar: M.champana, pie: M.grafito, escalon: M.piedra, nariz: M.acero,
+    muro: M.piedra, lamina: M.lamina, baranda: M.vidrio, hilo: M.calida, brillo: G.franja, brilloBaranda: G.suave
+  }));
   losa(g);
   plataforma(g);
   Object.entries(ARMAR).forEach(([id, armar]) => { const { x, z, mira } = LUGARES[id]; armar(rincon(g, x, z, mira)); });

@@ -59,10 +59,16 @@ Cada vez que subes un cambio a la rama principal en GitHub, Vercel publica la ve
 | Banca del modo descanso, mochila y stickers | `comun/parque/banca.js` |
 | Cambiar de skatepark, y dónde queda cada spot | `comun/parque/parques.js` |
 | Wireless Skyhood: distribución (`LUGARES`), muros, quarters, agua, jardín | `comun/parque/azotea/estructura.js` |
-| Wireless Skyhood: cajones, barandas y escaleras | `comun/parque/azotea/spots.js` |
 | Wireless Skyhood: materiales | `comun/parque/azotea/materiales.js` |
 | Wireless Skyhood: la ciudad desde arriba | `comun/parque/azotea/vista.js` |
 | Wireless Skyhood: los cuatro ambientes de luz | `comun/parque/azotea/luces.js` |
+| Cajones, barandas, escaleras y quarters de los parques nuevos (compartidos) | `comun/parque/piezas/spots.js` |
+| Underground Wiredville: niveles y dónde queda cada spot (`LUGARES`) | `comun/parque/subterraneo/trazado.js` |
+| Underground Wiredville: calle, canal, río, portón, banca y faroles | `comun/parque/subterraneo/calle.js` |
+| Underground Wiredville: tiendas, miradores y cúpulas | `comun/parque/subterraneo/fachadas.js` |
+| Underground Wiredville: arcos, puentes, tuberías y cables | `comun/parque/subterraneo/hierro.js` |
+| Underground Wiredville: vitrales, letreros y materiales | `comun/parque/subterraneo/materiales.js` |
+| Underground Wiredville: los cuatro ambientes de luz | `comun/parque/subterraneo/luces.js` |
 | Botones para elegir skatepark y nombre al llegar | `comun/interfaz/selector-parque.js` |
 | Quarter pipes del fondo | `comun/parque/quarters.js` |
 | Edificios y dónde va cada letrero | `comun/parque/ciudad.js` |

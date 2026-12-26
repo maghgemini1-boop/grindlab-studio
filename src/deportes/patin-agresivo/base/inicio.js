@@ -38,7 +38,7 @@ export function init() {
   loadPoseForCurrentTrick();
   recordPoseStep();
   populateCopyPoseSelect();
-  applyCameraPreset(parque.id === 'azotea' ? 'ciudad' : '34'); // arriba, la gracia es la vista
+  applyCameraPreset(parque.id === 'neon' ? '34' : 'ciudad'); // en los otros parques, que se vea el lugar
   applyQuality();
   resizeRenderer();
   updatePlayUI();

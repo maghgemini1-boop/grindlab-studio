@@ -7,8 +7,8 @@ import { ambiente, AMBIENTES, ponerAmbiente } from '../parque/ambientes.js';
 import { mojarParque, parque as donde } from '../parque/parques.js';
 
 const CLAVE = 'grindlab_parque';
-const parque = { lluvia: true, lluviaArriba: false, luces: 'neon' };
-const cual = () => (donde.id === 'neon' ? 'lluvia' : 'lluviaArriba'); // en la azotea parte sin lluvia, para que se vea la ciudad
+const parque = { lluvia: true, lluviaArriba: false, lluviaAbajo: false, luces: 'neon' };
+const cual = () => ({ azotea: 'lluviaArriba', subterraneo: 'lluviaAbajo' }[donde.id] || 'lluvia'); // solo el primero parte con lluvia
 let aplicar = () => {};
 export const aplicarClima = () => aplicar();
 
@@ -18,7 +18,7 @@ function guardar() {
 function leer() {
   try {
     const d = JSON.parse(window.localStorage.getItem(CLAVE) || '{}');
-    ['lluvia', 'lluviaArriba'].forEach(k => { if (typeof d[k] === 'boolean') parque[k] = d[k]; });
+    ['lluvia', 'lluviaArriba', 'lluviaAbajo'].forEach(k => { if (typeof d[k] === 'boolean') parque[k] = d[k]; });
     if (Object.hasOwn(AMBIENTES, d.luces)) parque.luces = d.luces;
   } catch (_) {}
 }
