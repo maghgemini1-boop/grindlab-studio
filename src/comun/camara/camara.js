@@ -33,6 +33,7 @@ export const maxPhi = () => (frente.giro === null ? DESDE_ABAJO : SENTADO);
    Devuelve qué parte de la distancia puede usar (1 = toda). */
 const AIRE = 0.12, TRAMOS = 24;
 let cerca = 1;
+export const cercania = { tope: 1 }; // lo mismo, pedido por quien ya sabe que viene un muro: así se acerca de a poco
 const _mira = new THREE.Vector3();
 function parteLibre(dx, dy, dz) {
   const t = cam.target, libre = u => t.y + dy * u >= suelo.altura(t.x + dx * u, t.z + dz * u) + AIRE;
@@ -300,12 +301,13 @@ export function syncCameraModeUI() {
 
 /* Encuadre según la pantalla (lo calcula interfaz/paneles.js):
    lejos = cuánto se aleja la cámara; sube y corre = píxeles que la imagen se va hacia arriba y hacia la izquierda,
-   para que ni los controles ni la hoja tapen al patinador; cabe = a qué distancia entraría completo en lo que queda libre
+   para que ni los controles ni la hoja tapen al patinador; piso = píxeles de abajo por donde no deben pasar los patines, en un
+   teléfono de pie (0 = da igual); cabe = a qué distancia entraría completo en lo que queda libre
    (0 = da igual); escala = cuánto se achica la imagen en las tomas de cerca, que no muestran el cuerpo entero;
    achica = lo mismo para cualquier toma, cuando en un video el patinador no cabe (1 = nada).
    Para que quepa, la imagen se achica como si la pantalla fuera más chica; la cámara no retrocede, porque detrás puede
    haber un pilar o un muro. */
-export const encuadre = { lejos: 1, sube: 0, corre: 0, cabe: 0, escala: 1, achica: 1, video: null }; // video: [ancho, alto] mientras se graba uno
+export const encuadre = { lejos: 1, sube: 0, corre: 0, piso: 0, cabe: 0, escala: 1, achica: 1, video: null }; // video: [ancho, alto] mientras se graba uno
 const medidaPantalla = () => encuadre.video || [window.innerWidth, window.innerHeight];
 let subeActual = null, correActual = 0, zoomActual = 1;
 export const asentarEncuadre = () => { subeActual = null; }; // el próximo cuadro parte ya acomodado, sin deslizarse
@@ -318,9 +320,16 @@ function distancia() {
   return Math.max(normal, cam.radius / 1.48 * anchoPies * camera.zoom / encuadre.achica / (abertura() * anchoLibre()));
 }
 const zoomQueCabe = () => encuadre.achica * (state.camFixed || state.camPreset === 'face' || state.camPreset === 'feet' ? encuadre.escala : Math.min(1, alejada(radioToma) / (encuadre.cabe || 0.01)) / (1 + apuntaMas() / HASTA_LA_CIMA));
+// Las tomas que apuntan más arriba dejan los patines más abajo: la imagen sube lo que falte para que se vean
+const A_LOS_PIES = 1.07; // metros del punto que sigue la cámara a las ruedas, en lo más bajo de la vuelta
+function subida(zoom) {
+  if (!encuadre.piso || encuadre.video || state.camFixed || !deCuerpoEntero()) return encuadre.sube;
+  const h = medidaPantalla()[1], porMetro = h / 2 / abertura() * zoom / alejada(radioToma), baja = A_LOS_PIES * Math.sin(cam.phi) ** 2 + alturaDeToma();
+  return Math.max(encuadre.sube, baja * porMetro - h / 2 + encuadre.piso);
+}
 function aplicarSubida(dt) {
-  const zoom = zoomQueCabe();
-  if (subeActual === null) { subeActual = encuadre.sube; correActual = encuadre.corre; alTiro = true; } // el primer cuadro parte en su lugar
+  const zoom = zoomQueCabe(), sube = subida(zoom);
+  if (subeActual === null) { subeActual = sube; correActual = encuadre.corre; alTiro = true; } // el primer cuadro parte en su lugar
   if (alTiro) zoomActual = zoom;
   alTiro = false;
   const u = 1 - Math.pow(0.86, dt * 60), acercar = (v, meta) => (Math.abs(meta - v) < 0.5 ? meta : v + (meta - v) * u);
@@ -328,8 +337,8 @@ function aplicarSubida(dt) {
   if (Math.abs(zoom - zoomActual) < 0.001) zoomActual = zoom;
   const cambio = camera.zoom !== zoomActual;
   camera.zoom = zoomActual;
-  if (!encuadre.sube && !encuadre.corre && !subeActual && !correActual) { if (cambio) camera.updateProjectionMatrix(); return; }
-  subeActual = acercar(subeActual, encuadre.sube);
+  if (!sube && !encuadre.corre && !subeActual && !correActual) { if (cambio) camera.updateProjectionMatrix(); return; }
+  subeActual = acercar(subeActual, sube);
   correActual = acercar(correActual, encuadre.corre);
   const [w, h] = medidaPantalla();
   if (subeActual || correActual) camera.setViewOffset(w, h, correActual, subeActual, w, h);
@@ -350,14 +359,13 @@ function medirCuerpo(dt) {
 }
 const _camDesired = new THREE.Vector3(), _focoAntes = new THREE.Vector3(), _avance = new THREE.Vector3();
 const SALTO = 1; // si el patinador se mueve más que esto en un cuadro es un corte, no un avance
+// Manda que se vea el cuerpo completo: ninguna toma apunta más abajo del medio, y con la hoja abierta tampoco más arriba
+const alturaDeToma = () => (!deCuerpoEntero() ? cam.yOffset : encuadre.escala < 1 ? cam.yOffset * 0.2 : Math.max(cam.yOffset, camera.aspect < 0.9 ? 0.12 : 0));
 export function updateCamera(dt = 1 / 60) {
   dt = Math.max(0, dt); // el primer cuadro puede llegar con el reloj adelantado
   viajar(dt);
   medirCuerpo(dt);
-  // Manda que se vea el cuerpo completo: ninguna toma apunta más abajo del medio, y con la hoja abierta tampoco más arriba
-  let alza = cam.yOffset;
-  if (deCuerpoEntero()) alza = (encuadre.escala < 1 ? alza * 0.2 : Math.max(alza, camera.aspect < 0.9 ? 0.12 : 0)) + apuntaMas();
-  _camDesired.set(sceneFocus.x, Math.max(apunta.minimo, sceneFocus.y + alza), sceneFocus.z).add(alMedio);
+  _camDesired.set(sceneFocus.x, Math.max(apunta.minimo, sceneFocus.y + alturaDeToma() + apuntaMas()), sceneFocus.z).add(alMedio);
   // Lo que avanzó el patinador lo avanza también la cámara, en el mismo cuadro: así no se queda atrás.
   // Lo que se suaviza es el resto: la altura de los saltos y volver al patinador después de soltar la cámara.
   _avance.subVectors(_camDesired, _focoAntes).setY(0);
@@ -374,7 +382,7 @@ export function updateCamera(dt = 1 / 60) {
   aplicarSubida(dt);
   const sinPhi = Math.sin(cam.phi), radio = distancia();
   const dx = radio * sinPhi * Math.sin(cam.theta), dy = radio * Math.cos(cam.phi), dz = radio * sinPhi * Math.cos(cam.theta);
-  const libre = parteLibre(dx, dy, dz);
+  const libre = Math.min(cercania.tope, parteLibre(dx, dy, dz));
   cerca += (libre - cerca) * (1 - Math.pow(0.72, dt * 60));
   if (cerca > 0.999) cerca = 1;
   if (suelo.muros) { // jamás dentro de un muro

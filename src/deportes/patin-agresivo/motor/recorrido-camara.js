@@ -3,14 +3,14 @@
    Todo se suma a lo que ya tiene la cámara, así que si alguien la mueve con el dedo, su cambio se queda. */
 import * as THREE from 'three';
 import { loQueSobresale, pelvisGroup } from '../../../comun/avatar/esqueleto.js';
-import { adondeApunta, apuntarA, cam, encuadre, juntarDesplazamiento, moverToma, sceneFocus } from '../../../comun/camara/camara.js';
+import { adondeApunta, apuntarA, cam, cercania, encuadre, juntarDesplazamiento, moverToma, sceneFocus } from '../../../comun/camara/camara.js';
 import { state } from '../../../comun/estado/estado.js';
 import { camera } from '../../../comun/parque/escena.js';
 import { suelo } from '../../../comun/parque/medidas.js';
 import { leerRuta } from '../../../comun/parque/rutas.js';
 import { orilla, redondear } from '../../../comun/util/curvas.js';
 import { smoothstep } from '../../../comun/util/matematica.js';
-import { cadera, paseo } from './recorrido.js';
+import { alMundo, cadera, paseo } from './recorrido.js';
 
 const { lerp, clamp } = THREE.MathUtils, TAU = Math.PI * 2;
 const NODO = 0.25, LADOS = 36, FINO = 0.05; // segundos entre un punto del plan y otro, ángulos que se prueban, y detalle del camino final
@@ -18,7 +18,7 @@ const NODO = 0.25, LADOS = 36, FINO = 0.05; // segundos entre un punto del plan 
 const TOMAS = [[2.55, 1.42, 4.6, 0.22], [1.15, 1.50, 4.5, 0.18], [0.45, 1.52, 4.6, 0.26], [2.0, 1.36, 5.2, 0.30]];
 const corta = a => THREE.MathUtils.euclideanModulo(a + Math.PI, TAU) - Math.PI;
 
-let plan = null; // { rumbo, corre, desde, hasta, medio, modo, antes }
+let plan = null; // { rumbo, corre, desde, hasta, medio, modo, antes, cabe }
 let vista = '';  // la toma que estaba elegida: si cambia en el camino, manda la nueva
 const elegida = () => `${state.camPreset}|${state.camFixed}`;
 
@@ -44,7 +44,8 @@ export function planearCamara(modo, llegada, de = 0) {
   if (modo === 'tripode') hasta = { ...medio, theta: rumbo[m - 1] + medio.rel };
   const relFin = corta(hasta.theta - rumbo[m - 1]);
   const fijo = modo === 'nada' || state.camPreset === 'top' || state.camPreset === 'feet';
-  plan = { modo, rumbo, desde, hasta, medio, T, de, antes: null, corre: null, alza: null, entra: 0, pasos: null };
+  const cabe = modo === 'tripode' || fijo ? 1 : cabeAlLlegar(rumbo[m - 1] + relFin, hasta);
+  plan = { modo, rumbo, desde, hasta, medio, T, de, cabe, antes: null, corre: null, alza: null, entra: 0, pasos: null };
   const recto = Float64Array.from({ length: m }, (_, i) => rel + vueltaMasCorta(rel, relFin) * smoothstep(0.15, 0.85, parteDe(i * FINO)));
   plan.corre = recto;
   if (!fijo) plan.pasos = buscarAngulos(rel, relFin, hasta);
@@ -58,6 +59,15 @@ function despejada(tomas, rumboFin) {
   const tapas = tomas.map(t => estorbo(mapa, fin, rumboFin + lugar.mira + t.rel, t));
   return tomas[tapas.indexOf(Math.min(...tapas))];
 }
+/* Si en la toma final hay un muro atrás, la cámara va a quedar más cerca. Se acerca desde antes: de golpe se notaría, y
+   entremedio podría cruzarse un poste. Devuelve qué parte de la distancia cabe (1 = toda). */
+const SE_ACERCA = 1.6; // segundos antes de llegar
+function cabeAlLlegar(theta, toma) {
+  alMundo(leerRuta(paseo.ruta, paseo.ruta.dura, _fin), _punto).y += 0.95 + toma.yOffset;
+  return clamp(medirAire(_punto, { ...toma, theta }).cabe / (toma.radius * encuadre.lejos), 0.4, 1);
+}
+const _fin = {};
+const cercaEn = t => lerp(1, plan.cabe, smoothstep(plan.T - SE_ACERCA, plan.T - 0.2, t));
 const parteDe = t => clamp((t - plan.de) / (plan.T - plan.de), 0, 1); // qué parte del plan va en el segundo t
 const vueltaMasCorta = (a, b) => corta(b - a);
 
@@ -95,7 +105,7 @@ function* buscarAngulos(rel, relFin, hasta) {
   let costo = new Float64Array(LADOS).fill(1e9);
   costo[0] = 0; // el ángulo j del nodo k es quiere(k) + j pasos, dando la vuelta: el 0 es justo el pedido
   for (let k = 1; k <= n; k++) {
-    const t = desde + dura * k / n, toma = tomaEn(k / n), pedido = quiere(k / n), antes = quiere((k - 1) / n), giro = corta(rumboEn(t) - rumboEn(t - dura / n));
+    const t = desde + dura * k / n, toma = tomaCerca(t), pedido = quiere(k / n), antes = quiere((k - 1) / n), giro = corta(rumboEn(t) - rumboEn(t - dura / n));
     leerRuta(ruta, t, r);
     const nuevo = new Float64Array(LADOS).fill(1e9), de = new Int8Array(LADOS);
     for (let j = 0; j < LADOS; j++) {
@@ -125,14 +135,16 @@ function* buscarAngulos(rel, relFin, hasta) {
   // Y si aún así algo se cruza, se sube
   const alza = new Float64Array(m), cada = 3;
   for (let i = cada; i < m - cada; i += cada) {
-    const t = i * FINO, toma = tomaEn(parteDe(t));
+    const t = i * FINO, toma = tomaCerca(t);
     leerRuta(ruta, t, r);
     let mejor = 1e9;
     for (const a of ALZAS) { const e = estorbo(mapa, r, rumbo[i] + lugar.mira + suave[i], { ...toma, phi: toma.phi - a }) + a * 0.4; if (e < mejor - 1e-6) { mejor = e; alza[i] = a; } }
     if (i % 12 === 0) yield;
   }
   const tope = alza.map((_, i) => { let a = 0; for (let j = Math.max(0, i - 7); j <= Math.min(m - 1, i + 7); j++) a = Math.max(a, alza[j]); return a; });
-  return { corre: suave, alza: redondear(tope, 5).map((v, i) => Math.max(0, v) * orilla(i, m, 9)) };
+  // Al llegar baja con calma, no de un cabezazo. Junto a un muro baja antes: arriba están las marquesinas, y ya se está acercando
+  const [baja, listo] = plan.cabe < 1 ? [2.4, 0.8] : [1.2, 0];
+  return { corre: suave, alza: redondear(tope, 5).map((v, i) => Math.max(0, v) * smoothstep(0, 9, i) * smoothstep(listo, baja, (m - 1 - i) * FINO)) };
 }
 
 // Cuánto se tapa el cuerpo desde ahí (0 = nada, 1 = todo), y si la cámara quedaría metida en algo
@@ -157,6 +169,7 @@ function tomaEn(u) {
   for (const k of ['phi', 'radius', 'yOffset']) out[k] = medio ? lerp(lerp(desde[k], medio[k], smoothstep(0.02, entra, u)), hasta[k], smoothstep(0.6, 0.98, u)) : lerp(desde[k], hasta[k], smoothstep(0.2, 0.8, u));
   return out;
 }
+const tomaCerca = t => { const toma = tomaEn(parteDe(t)); toma.radius *= cercaEn(t); return toma; }; // lo que se verá de verdad
 function punto(t) {
   const { rumbo, corre, bueno, entra, T } = plan, m = rumbo.length - 1, f = Math.min(m, t / FINO), i = Math.min(m - 1, Math.floor(f)), u = f - i;
   // Pasa por los puntos sin quebrarse en ninguno (Catmull-Rom)
@@ -179,6 +192,7 @@ export function moverCamara(t, dt) {
     if (plan.modo !== 'nada') moverToma(p.theta - a.theta, p.phi - a.phi, p.radius - a.radius, p.yOffset - a.yOffset);
     plan.antes = p;
   }
+  cercania.tope = plan ? cercaEn(t) : 1;
   if (state.camFixed) acompanar(dt); else tripode.iba.copy(sceneFocus);
 }
 // Tocaron "Dejar quieta" con él en camino: sigue con él sin soltarlo, y se para al llegar, igual que si ya venía quieta
@@ -288,6 +302,7 @@ export function pararse(dt) {
 }
 /* Si el recorrido se corta, la cámara queda contada desde el spot nuevo, como si hubiera llegado */
 export function soltarCamara() {
+  cercania.tope = 1;
   if (!plan) return;
   const { hasta, antes, modo } = plan;
   if (modo !== 'nada') moverToma(corta(hasta.theta - antes.theta), hasta.phi - antes.phi, hasta.radius - antes.radius, hasta.yOffset - antes.yOffset);
@@ -295,5 +310,6 @@ export function soltarCamara() {
 }
 export function llegarCamara() {
   plan = null;
+  cercania.tope = 1;
   Object.assign(tripode, { suelta: 0, anda: false, alza: 0, llega: 0, desde: null });
 }

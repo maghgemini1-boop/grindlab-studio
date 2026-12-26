@@ -27,6 +27,7 @@ export const TIPOS = {
 };
 // Otros nombres con que se busca un tipo
 export const TAMBIEN = { groove: 'groove frame', topside: 'topside top side', negative: 'negative negativo' };
+export const LADO = { fs: 'frontside', bs: 'backside' };
 // Lo que pasa con cada opción elegida, contado como se ve en pantalla
 const EXPLICA = {
   postura: {

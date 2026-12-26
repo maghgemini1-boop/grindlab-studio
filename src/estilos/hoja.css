@@ -48,7 +48,11 @@ button.chip[aria-pressed="true"] { background-color: var(--tinta); color: var(--
 #campo-nivel.puesto .icono { color: var(--papel); }
 #side-panel .puesto #nivel-truco { background-color: var(--tinta); color: var(--papel); }
 #side-panel #nivel-truco option { background-color: #fff; color: var(--tinta); }
-#filtros-truco .chip i { margin-left: 6px; font-style: normal; font-weight: 600; opacity: 0.75; }
+/* Fichas algo más juntas que en otras tiras: la que no cabe se asoma cortada, y así se nota que hay más. Donde sobra alto, van todas */
+#filtros-truco { gap: 5px; }
+#filtros-truco .chip { padding: 0 8px; }
+@media (min-width: 768px) and (min-height: 501px) { #filtros-truco { flex-wrap: wrap; } }
+#filtros-truco .chip i { margin-left: 5px; font-style: normal; font-weight: 600; opacity: 0.75; }
 #resumen-trucos { display: flex; align-items: center; gap: 12px; min-height: 28px; font-size: 13px; line-height: 1.35; color: var(--tinta-media); }
 #resumen-trucos p { flex: 1; padding: 3px 0; }
 #resumen-trucos b { color: var(--tinta); }

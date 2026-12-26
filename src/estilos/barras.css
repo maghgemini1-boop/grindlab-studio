@@ -165,6 +165,17 @@ body.vestidor #barra-arriba, body.vestidor #fila-sorpresa, body.vestidor #dock-t
   body.panel-closed #dock-tabs { flex: none; padding: 7px 10px 7px 0; }
   body.panel-closed #dock-tabs button { min-width: 84px; }
 }
+/* Tableta de pie con una hoja abierta: la barra es angosta. La velocidad baja a su propia fila, como en el celular, y queda
+   lugar para la línea de tiempo y el nombre; Grabar, el ojo y los ajustes vuelven al cerrar la hoja. */
+@media (min-width: 768px) and (max-width: 959px) and (min-height: 501px) {
+  body.panel-open :is(#hud-brand-badge, #hud-botones, #btn-grabar) { display: none; }
+  body.panel-open #dock-tiempo { flex-wrap: wrap; gap: 4px 12px; }
+  body.panel-open #linea-tiempo { flex-basis: 50%; }
+  body.panel-open #control-velocidad { flex: 1 0 100%; gap: 12px; }
+  body.panel-open #texto-velocidad { display: block; }
+  body.panel-open #riel-velocidad { flex: 1 1 auto; width: auto; }
+  body.panel-open #btn-al-terminar { min-width: 58px; }
+}
 /* En la banca no hay truco que recorrer: la barra queda solo con las secciones */
 @media (min-width: 768px) and (min-height: 501px) { body.descanso #dock-barra { max-width: 520px; } }
 body.descanso #dock-barra > #dock-tabs { flex: 1 1 auto; padding-left: 10px; }
