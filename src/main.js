@@ -44,6 +44,7 @@ import './comun/avatar/pelo.js';
 import './comun/avatar/gorros.js';
 import './comun/avatar/extremidades.js';
 import './comun/avatar/armado.js';
+import './comun/avatar/objetos.js';
 import './comun/camara/camara.js';
 import { conectarGestos } from './comun/camara/gestos.js';
 import { conectarPanelAvatar } from './comun/interfaz/panel-avatar.js';

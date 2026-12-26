@@ -16,6 +16,7 @@ import './motor/rodar.js';
 import './motor/esquive.js';
 import './motor/cuadro.js';
 import './motor/pasos.js';
+import './motor/descanso-posturas.js';
 import './motor/descanso.js';
 import './motor/mover.js';
 import './motor/free-ride.js';

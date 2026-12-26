@@ -2,7 +2,7 @@
 import { copiarCamara, encuadrar, frente, setCameraFixed, volverCamara } from '../../../comun/camara/camara.js';
 import { state } from '../../../comun/estado/estado.js';
 import { BANCA } from '../../../comun/parque/banca.js';
-import { empezarDescanso } from '../motor/descanso.js';
+import { empezarDescanso, terminarDescanso } from '../motor/descanso.js';
 import { updateSceneForProgress } from '../motor/mover.js';
 import { elHudSubtitle, elHudTitle } from './elementos.js';
 import { pararFreeRide } from './free-ride.js';
@@ -37,6 +37,7 @@ export function pararDescanso() {
   if (!state.descanso) return;
   state.descanso = false;
   frente.giro = null;
+  terminarDescanso();
   syncUI(); // vuelve el truco y su ficha
   volverCamara(camaraAntes);
   camaraAntes = null;

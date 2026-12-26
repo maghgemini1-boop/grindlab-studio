@@ -1,8 +1,10 @@
 /* Modo descanso: el personaje sentado en la banca. No usa ni toca las poses de los trucos.
-   La postura base está en SENTADO; el movimiento suma respiración y miradas con tiempos al azar.
-   Para agregar otra acción: una función que cambie los valores de `pose` antes de armar el cuerpo. */
+   Las posturas y acciones están en descanso-posturas.js. Aquí se pasa de una a otra con suavidad, y encima
+   se suman la respiración y las miradas, con tiempos al azar. */
 import * as THREE from 'three';
 import { sceneFocus } from '../../../comun/camara/camara.js';
+import { state } from '../../../comun/estado/estado.js';
+import { BOTELLA, botella, celular } from '../../../comun/avatar/objetos.js';
 import { chispas } from '../../../comun/efectos/chispas.js';
 import { grindTrailMesh, haloLeft, haloRight } from '../../../comun/efectos/contacto.js';
 import { BANCA } from '../../../comun/parque/banca.js';
@@ -14,21 +16,15 @@ import {
 } from '../../../comun/avatar/esqueleto.js';
 import { updateOutfit } from '../../../comun/avatar/torso.js';
 import { highlightSkateSurface, skateL, skateR, updateSkateCuff } from '../equipo/patines.js';
+import { ACCIONES, ADELANTE, ATRAS, LUGAR_BOTELLA } from './descanso-posturas.js';
 import { solveTwoBoneIK } from './rodillas.js';
 
 const rad = THREE.MathUtils.degToRad;
 const entre = (a, b) => a + (b - a) * Math.random();
 
-// Medidas en metros desde el centro de la banca; ángulos en grados
-const SENTADO = {
-  cadera: [0, BANCA.alto + 0.125, 0.02], inclinaCadera: 12, inclinaTorso: 38, cabeza: -34,
-  pies: [
-    { lado: 1, x: 0.215, z: 0.50, abre: 13 },
-    { lado: -1, x: 0.205, z: 0.40, abre: 17 }
-  ],
-  manos: [[0.030, 0.60, 0.66], [-0.045, 0.56, 0.62]] // hacia dónde apuntan los antebrazos
-};
 const TOBILLO = 0.22; // altura del tobillo con las ruedas en el piso
+const BOCA_Y = 0.077, BOCA_Z = 0.112; // en medidas de la cabeza
+const RUEDA = 0.036, RUEDA_ATRAS = 0.088; // radio, y distancia del tobillo a la rueda de atrás
 
 // --- Miradas: cada cierto rato elige una y el cuello la sigue con suavidad
 const MIRADAS = [
@@ -53,10 +49,114 @@ function elegirMirada() {
   sube.meta = entre(...mirada.sube);
   falta = entre(...mirada.dura);
 }
+
+// --- Posturas: `ahora` es la que se ve; cada paso la lleva desde donde esté hasta la siguiente
+const suave = t => t * t * t * (t * (t * 6 - 15) + 10);
+// Cada parte se mueve en su momento: primero los pies, después el tronco y las manos
+const TRAMO = { pieI: [0, 0.72], pieD: [0.10, 0.84], tronco: [0.06, 0.94], cabeza: [0, 0.95], manoI: [0.10, 1], manoD: [0.04, 0.96], tira: [0.8, 1] };
+const PARTES = Object.keys(TRAMO), MANOS = ['manoI', 'manoD'];
+
+// Orientación de la mano según hacia dónde van los dedos y la palma
+const _dedos = new THREE.Vector3(), _palma = new THREE.Vector3(), _ejeX = new THREE.Vector3(), _ejeY = new THREE.Vector3(), _ejeZ = new THREE.Vector3(), _base = new THREE.Matrix4();
+function orientar(lado, dedos, palma, out) {
+  _dedos.copy(dedos).normalize();
+  _palma.copy(palma).addScaledVector(_dedos, -palma.dot(_dedos)).normalize();
+  _ejeX.copy(_palma).multiplyScalar(-lado);
+  _ejeY.copy(_dedos).negate();
+  _ejeZ.crossVectors(_ejeX, _ejeY);
+  return out.setFromRotationMatrix(_base.makeBasis(_ejeX, _ejeY, _ejeZ));
+}
+// De los datos a números sueltos y un cuaternión por mano (en medidas de la banca)
+const _d1 = new THREE.Vector3(), _d2 = new THREE.Vector3();
+function preparar(pose) {
+  const out = {};
+  PARTES.forEach(k => { out[k] = MANOS.includes(k) ? [...pose[k].v] : [].concat(pose[k]); });
+  out.q = MANOS.map((k, i) => orientar(i ? -1 : 1, _d1.fromArray(pose[k].dedos), _d2.fromArray(pose[k].palma), new THREE.Quaternion()));
+  return out;
+}
+const ahora = preparar(ADELANTE), desde = preparar(ADELANTE);
+let hasta = preparar(ADELANTE);
+let paso = null, avance = 1, quieto = 0, cola = [], echado = false, bolsa = [], ultima = '';
+let mBotella = 0, mCelular = 0; // 0 = guardado, 1 = en la mano
+const elegido = { v: 0 };
+const alza = [0, 0], costado = [0, 0], arco = [0, 0], rodeo = [0, 0]; // para que la mano pase por encima y por fuera de la pierna, no a través
+
+function copiarPose(a, b) {
+  PARTES.forEach(k => a[k].forEach((_, i) => { b[k][i] = a[k][i]; }));
+  a.q.forEach((q, i) => b.q[i].copy(q));
+}
+function empezarPaso(p) {
+  copiarPose(ahora, desde);
+  hasta = preparar(p.pose);
+  paso = p;
+  avance = 0;
+  MANOS.forEach((k, i) => { // si cruza de un lado al otro del muslo, sube más
+    const lado = i ? -1 : 1, a = desde[k][1] * lado, b = hasta[k][1] * lado, cruza = (a - 0.17) * (b - 0.17) < 0;
+    costado[i] = cruza ? 0.16 : 0;
+    alza[i] = cruza ? 0.32 : Math.min(0.10, Math.hypot(a - b, desde[k][2] - hasta[k][2], desde[k][3] - hasta[k][3]) * 0.4);
+  });
+  quieto = entre(...p.espera);
+}
+// Cuando no queda nada pendiente: cambia de postura o hace algo. No repite hasta haber pasado por todo.
+function planear() {
+  if (elegido.v > 0) { // vuelve de una acción a una de las dos posturas
+    elegido.v = 0;
+    cola.push({ pose: echado ? ATRAS : ADELANTE, dura: 2.6, espera: [7, 13] });
+    return;
+  }
+  const sirve = n => n === 'postura' || !ACCIONES[n].puede || ACCIONES[n].puede(state.avatar);
+  bolsa = bolsa.filter(sirve);
+  if (!bolsa.length) {
+    bolsa = ['postura', ...Object.keys(ACCIONES)].filter(sirve).sort(() => Math.random() - 0.5);
+    if (bolsa[0] === ultima) bolsa.push(bolsa.shift());
+  }
+  ultima = bolsa.shift();
+  if (ultima === 'postura') {
+    echado = !echado;
+    cola.push({ pose: echado ? ATRAS : ADELANTE, dura: 2.4, espera: [9, 16] });
+  } else {
+    elegido.v = 1;
+    if (Math.random() < 0.5) echado = !echado; // al terminar puede quedar en la otra
+    cola.push(...ACCIONES[ultima].pasos());
+  }
+}
+function avanzarPose(dt) {
+  if (avance < 1) avance = Math.min(1, avance + dt / paso.dura);
+  else if ((quieto -= dt) <= 0) {
+    if (!cola.length) planear();
+    empezarPaso(cola.shift());
+  }
+  PARTES.forEach(k => {
+    const [a, b] = TRAMO[k], u = suave(THREE.MathUtils.clamp((avance - a) / (b - a), 0, 1));
+    ahora[k].forEach((_, i) => { ahora[k][i] = desde[k][i] + (hasta[k][i] - desde[k][i]) * u; });
+    const m = MANOS.indexOf(k);
+    if (m < 0) return;
+    const medio = Math.sin(Math.PI * u) ** 2;
+    arco[m] = alza[m] * medio;
+    rodeo[m] = costado[m] * medio;
+    ahora.q[m].slerpQuaternions(desde.q[m], hasta.q[m], u);
+  });
+  const hacia = (v, meta) => THREE.MathUtils.clamp(v + Math.sign(meta - v) * dt / 0.22, Math.min(v, meta), Math.max(v, meta));
+  mBotella = hacia(mBotella, (paso && paso.botella) || 0);
+  mCelular = hacia(mCelular, (paso && paso.celular) || 0);
+}
+
 export function empezarDescanso() {
   mirada = MIRADAS[0];
   [gira, sube].forEach(r => { r.valor = r.meta = r.vel = 0; });
   falta = entre(2.5, 4);
+  copiarPose(preparar(ADELANTE), ahora);
+  copiarPose(ahora, desde);
+  hasta = preparar(ADELANTE);
+  paso = null; avance = 1; quieto = entre(7, 10); cola = []; bolsa = []; ultima = ''; echado = false;
+  elegido.v = mBotella = mCelular = 0;
+  arco.fill(0); rodeo.fill(0);
+}
+// Al salir: la botella vuelve a la banca y el celular al bolsillo
+export function terminarDescanso() {
+  mBotella = mCelular = 0;
+  celular.visible = false;
+  dejarBotella();
 }
 // Avanza el tiempo; lo llama el bucle en cada cuadro
 export function pasoDescanso(dt) {
@@ -67,6 +167,7 @@ export function pasoDescanso(dt) {
   if ((falta -= dt) <= 0) elegirMirada();
   seguir(gira, dt, 4.5);
   seguir(sube, dt, 4.5);
+  avanzarPose(dt);
   dibujarDescanso();
 }
 
@@ -76,10 +177,11 @@ const _arriba = new THREE.Vector3(0, 1, 0);
 const girar = v => v.applyAxisAngle(_arriba, BANCA.mira);
 const enParque = v => { girar(v); v.x += BANCA.x; v.z += BANCA.z; return v; };
 const cuerpo = [
-  { pie: SENTADO.pies[0], mano: SENTADO.manos[0], patin: skateL, pierna: legL, brazo: armL, anclaCadera: hipAnchorL, anclaHombro: shAnchorL },
-  { pie: SENTADO.pies[1], mano: SENTADO.manos[1], patin: skateR, pierna: legR, brazo: armR, anclaCadera: hipAnchorR, anclaHombro: shAnchorR }
-].map(l => ({ ...l, cadera: _v(), rodilla: _v(), tobillo: _v(), hombro: _v(), codo: _v(), muneca: _v() }));
-const _polo = _v(), _derecha = girar(new THREE.Vector3(1, 0, 0)), _pecho = _v(), _dir = _v(), _alza = _v(), _a = _v();
+  { lado: 1, pie: 'pieI', mano: 'manoI', patin: skateL, pierna: legL, brazo: armL, anclaCadera: hipAnchorL, anclaHombro: shAnchorL },
+  { lado: -1, pie: 'pieD', mano: 'manoD', patin: skateR, pierna: legR, brazo: armR, anclaCadera: hipAnchorR, anclaHombro: shAnchorR }
+].map(l => ({ ...l, cadera: _v(), rodilla: _v(), tobillo: _v(), hombro: _v(), codo: _v(), muneca: _v(), z: null }));
+const _polo = _v(), _derecha = girar(new THREE.Vector3(1, 0, 0)), _pecho = _v(), _dir = _v(), _alza = _v(), _a = _v(), _apoyado = _v(), _suelto = _v();
+const _q = new THREE.Quaternion(), _giroBanca = new THREE.Quaternion().setFromAxisAngle(_arriba, BANCA.mira);
 const _euler = new THREE.Euler(0, 0, 0, 'YXZ');
 
 /* El codo descansa sobre el muslo: es el punto del muslo que queda justo al largo del brazo desde el hombro.
@@ -95,57 +197,94 @@ function apoyarCodo(l) {
 }
 
 // Mano suelta: cae un poco más que el antebrazo, con la palma hacia adentro y el pulgar arriba
-const _dedos = _v(), _palma = _v(), _ejeX = _v(), _ejeY = _v(), _ejeZ = _v(), _base = new THREE.Matrix4();
-function soltarMano(l) {
-  _dedos.subVectors(l.muneca, l.codo).normalize();
-  _dedos.y -= 0.55; _dedos.normalize();
-  girar(_palma.set(-l.pie.lado, -0.35, -0.25));
-  _palma.addScaledVector(_dedos, -_palma.dot(_dedos)).normalize();
-  _ejeX.copy(_palma).multiplyScalar(-l.pie.lado);
-  _ejeY.copy(_dedos).negate();
-  _ejeZ.crossVectors(_ejeX, _ejeY);
-  l.brazo.hand.quaternion.setFromRotationMatrix(_base.makeBasis(_ejeX, _ejeY, _ejeZ));
+function manoSuelta(l, out) {
+  _suelto.subVectors(l.muneca, l.codo).normalize();
+  _suelto.y -= 0.55;
+  return orientar(l.lado, _suelto.normalize(), girar(_a.set(-l.lado, -0.35, -0.25)), out);
 }
+// Altura del tobillo para que la rueda que corresponda quede justo en el piso
+const alturaPie = punta => RUEDA + (TOBILLO - RUEDA) * Math.cos(punta) + RUEDA_ATRAS * Math.sin(punta);
+
+const _boca = _v(), _toma = _v(), _qBotella = new THREE.Quaternion(), _parar = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
+const _voltear = new THREE.Matrix4(), _qCelular = [1, -1].map(l => new THREE.Quaternion().setFromRotationMatrix(_voltear.makeBasis(new THREE.Vector3(0, 0, -l), new THREE.Vector3(0, -1, 0), new THREE.Vector3(-l, 0, 0))));
+// Punto de la mano por donde pasa el eje de la botella; `arriba` lo corre hacia la boca de la botella
+const tomaDe = (l, arriba) => _toma.set(-l.lado * 0.036, -0.066, arriba);
+const enReposo = v => enParque(v.set(LUGAR_BOTELLA[0], LUGAR_BOTELLA[1] + BOTELLA.base, LUGAR_BOTELLA[2]));
+function dejarBotella() {
+  enReposo(botella.position);
+  botella.quaternion.copy(_giroBanca);
+}
+dejarBotella();
 
 export function dibujarDescanso() {
   const { x, z } = BANCA;
   const aliento = Math.sin(aire) * 0.8 + Math.sin(aire * 2 - 0.6) * 0.12; // sube más lento de lo que baja
   const vaiven = Math.sin(reloj * 0.31) + Math.sin(reloj * 0.47 + 1.3) * 0.6;
-  const giro = rad(gira.valor);
+  const [cx, cy, cz, inclinaCadera, inclinaTorso, giraTorso, ladeaTorso] = ahora.tronco;
+  const [cabeza, giraCabeza, mira] = ahora.cabeza;
+  const giro = rad(gira.valor) * mira;
+  const tirando = ahora.tira[0], tiron = tirando * Math.max(0, Math.sin(reloj * 4.2)) ** 2; // apretar los cordones
 
-  const [cx, cy, cz] = SENTADO.cadera;
   enParque(pelvisGroup.position.set(cx + vaiven * 0.003, cy, cz));
-  pelvisGroup.rotation.set(rad(SENTADO.inclinaCadera), BANCA.mira, rad(vaiven * 0.35));
-  const torso = rad(SENTADO.inclinaTorso - aliento * 1.5 + vaiven * 0.4);
+  pelvisGroup.rotation.set(rad(inclinaCadera), BANCA.mira, rad(vaiven * 0.35));
+  const torso = rad(inclinaTorso - aliento * 1.5 + vaiven * 0.4 - tiron * 1.4), gt = rad(giraTorso), lt = rad(ladeaTorso);
   waistPivot.position.set(0, 0.09, 0);
-  waistPivot.rotation.set(torso * 0.45, giro * 0.05, 0);
+  waistPivot.rotation.set(torso * 0.45, giro * 0.05 + gt * 0.4, lt * 0.45);
   chestPivot.position.set(0, 0.22, 0);
-  chestPivot.rotation.set(torso * 0.55, giro * 0.10, rad(-vaiven * 0.3));
-  headPivot.rotation.set(rad(SENTADO.cabeza + sube.valor + aliento * 0.9), giro * 0.85, rad(vaiven * 0.7) - giro * 0.06);
+  chestPivot.rotation.set(torso * 0.55, giro * 0.10 + gt * 0.6, rad(-vaiven * 0.3) + lt * 0.55);
+  headPivot.rotation.set(rad(cabeza + sube.valor * mira + aliento * 0.9), giro * 0.85 + rad(giraCabeza), rad(vaiven * 0.7) - giro * 0.06 - lt * 0.5);
   pelvisGroup.updateMatrixWorld(true);
+  headPivot.localToWorld(_boca.set(0, BOCA_Y, BOCA_Z));
 
   updateOutfit();
   _pecho.set(1, 0, 0).transformDirection(chestPivot.matrixWorld);
   cuerpo.forEach((l, i) => {
-    const { lado } = l.pie;
+    const { lado } = l, [px, pz, abre, punta, rodilla] = ahora[l.pie];
     l.anclaCadera.getWorldPosition(l.cadera);
-    enParque(l.tobillo.set(lado * l.pie.x, TOBILLO, l.pie.z));
-    _polo.lerpVectors(l.cadera, l.tobillo, 0.5).add(girar(_a.set(lado * 0.10, 0.45, 0.40)));
+    enParque(l.tobillo.set(lado * px, alturaPie(rad(punta)), pz));
+    _polo.lerpVectors(l.cadera, l.tobillo, 0.5).add(girar(_a.set(lado * rodilla, 0.45, 0.40)));
     solveTwoBoneIK(l.cadera, l.tobillo, _polo, THIGH_LEN, SHIN_LEN, l.rodilla);
     l.patin.root.position.copy(l.tobillo);
-    l.patin.root.quaternion.setFromEuler(_euler.set(0, BANCA.mira + lado * rad(l.pie.abre), 0));
+    l.patin.root.quaternion.setFromEuler(_euler.set(-rad(punta), BANCA.mira + lado * rad(abre), 0));
+    if (l.z !== null && l.z !== pz) l.patin.wheels.forEach(w => { w.rotation.x += (pz - l.z) / RUEDA; }); // las ruedas giran al mover el pie
+    l.z = pz;
     updateLeg(l.pierna, l.cadera, l.rodilla, l.tobillo, _derecha);
     updateSkateCuff(l.patin, l.tobillo, l.rodilla);
     highlightSkateSurface(l.patin, 'air', false);
 
+    const [apoyo, mx, my, mz, ox, oy, oz, suelta, muslo, boca, afuera] = ahora[l.mano];
     l.anclaHombro.getWorldPosition(l.hombro);
     l.hombro.y += aliento * 0.004;
+    // Dos maneras de llegar, que se mezclan: codo apoyado en el muslo, o la muñeca a un punto
     apoyarCodo(l);
-    const [mx, my, mz] = l.mano;
-    enParque(l.muneca.set(mx + vaiven * 0.004, my + Math.sin(reloj * 0.6 + i * 2) * 0.006, mz)).sub(l.codo).setLength(FARM_LEN).add(l.codo);
+    const ancho = radioPierna(0.6) - 0.08; // cuánto más grueso que lo normal es el pantalón
+    enParque(l.muneca.set(mx + vaiven * 0.004 * apoyo + lado * (afuera * ancho + rodeo[i]), my + arco[i] + Math.sin(reloj * 0.6 + i * 2) * 0.006 * apoyo + muslo * ancho + tiron * 0.035, mz));
+    _apoyado.copy(l.muneca).sub(l.codo).setLength(FARM_LEN).add(l.codo);
+    _q.copy(_giroBanca).multiply(ahora.q[i]);
+    if (boca > 0) l.muneca.lerp(_a.copy(_boca).sub(tomaDe(l, BOTELLA.boca).applyQuaternion(_q)), boca);
+    l.muneca.lerp(_apoyado, apoyo);
+    enParque(_polo.set(ox + lado * (afuera * ancho * 2 + rodeo[i]), oy + arco[i], oz)).lerp(l.codo, apoyo);
+    _a.subVectors(l.muneca, l.hombro).clampLength(0, (UARM_LEN + FARM_LEN) * 0.985);
+    l.muneca.copy(l.hombro).add(_a);
+    solveTwoBoneIK(l.hombro, l.muneca, _polo, UARM_LEN, FARM_LEN, l.codo);
     updateArm(l.brazo, l.hombro, l.codo, l.muneca, _pecho);
-    soltarMano(l);
+    l.brazo.hand.quaternion.copy(_q);
+    if (suelta > 0) l.brazo.hand.quaternion.slerp(manoSuelta(l, _q), suelta);
   });
+
+  // La botella pasa de la banca a la mano izquierda, y el celular sale del bolsillo en la derecha
+  if (mBotella > 0) {
+    const l = cuerpo[0], u = suave(mBotella), h = l.brazo.hand.quaternion;
+    enReposo(botella.position).lerp(tomaDe(l, 0).applyQuaternion(h).add(l.muneca), u);
+    botella.quaternion.copy(_giroBanca).slerp(_qBotella.copy(h).multiply(_parar), u);
+  } else dejarBotella();
+  celular.visible = mCelular > 0;
+  if (celular.visible) {
+    const l = cuerpo[1], h = l.brazo.hand.quaternion;
+    celular.scale.setScalar(Math.max(0.01, suave(mCelular)));
+    celular.position.copy(_toma.set(0.026, -0.088, 0).applyQuaternion(h)).add(l.muneca);
+    celular.quaternion.copy(h).multiply(_qCelular[1]);
+  }
 
   // Nada de efectos de grindeo; las luces y la sombra se van con él
   haloLeft.visible = haloRight.visible = grindTrailMesh.visible = false;
