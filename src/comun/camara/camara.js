@@ -1,8 +1,9 @@
 // Cámara: seguir, fija y encuadres
 import * as THREE from 'three';
-import { getSideSign } from '../parque/medidas.js';
+import { getFloorY, getSideSign } from '../parque/medidas.js';
 import { showToast } from '../interfaz/avisos.js';
 import { state } from '../estado/estado.js';
+import { smoothstep } from '../util/matematica.js';
 import { camera } from '../parque/escena.js';
 import { headPivot } from '../avatar/esqueleto.js';
 
@@ -12,6 +13,37 @@ export const cam = { theta: -0.95, phi: 1.18, radius: 3.15, target: new THREE.Ve
 const camFollow = new THREE.Vector3(0, 0.95, 0);
 const camPan = new THREE.Vector3();
 export const activeCamKeys = new Set();
+
+/* Personaje quieto con un muro detrás: `giro` es hacia dónde mira. Los encuadres se cuentan desde su frente
+   y la cámara no pasa para atrás del muro. null = normal. */
+export const frente = { giro: null };
+const AL_COSTADO = 1.42; // cuánto se puede rodear, en radianes
+function quedarAlFrente() {
+  if (frente.giro === null) return;
+  const d = THREE.MathUtils.euclideanModulo(cam.theta - frente.giro + Math.PI, Math.PI * 2) - Math.PI;
+  cam.theta = frente.giro + THREE.MathUtils.clamp(d, -AL_COSTADO, AL_COSTADO);
+}
+
+// Hasta dónde baja la cámara al arrastrar: mirando el truco desde abajo. Sentado en la banca no hace falta.
+const DESDE_ABAJO = 2.30, SENTADO = 1.50;
+export const maxPhi = () => (frente.giro === null ? DESDE_ABAJO : SENTADO);
+
+/* El piso no se atraviesa: si la cámara fuera a quedar enterrada, se acerca al patinador y conserva el ángulo.
+   Devuelve qué parte de la distancia puede usar (1 = toda). */
+const AIRE = 0.12, TRAMOS = 24;
+let cerca = 1;
+const _mira = new THREE.Vector3();
+function parteLibre(dx, dy, dz) {
+  const t = cam.target, libre = u => t.y + dy * u >= getFloorY(t.x + dx * u, t.z + dz * u) + AIRE;
+  if (dy >= 0 || !libre(0)) return 1;
+  for (let i = 1; i <= TRAMOS; i++) {
+    if (libre(i / TRAMOS)) continue;
+    let a = (i - 1) / TRAMOS, b = i / TRAMOS;
+    for (let k = 0; k < 8; k++) { const m = (a + b) / 2; if (libre(m)) a = m; else b = m; }
+    return a;
+  }
+  return 1;
+}
 
 function clampPan() {
   camPan.x = THREE.MathUtils.clamp(camPan.x, -28, 36);
@@ -53,7 +85,7 @@ function aimAtFace() {
 export function applyCameraPreset(preset) {
   state.camPreset = preset;
   camPan.set(0, 0, 0);
-  const sideSign = getSideSign();
+  const sideSign = frente.giro === null ? getSideSign() : -1;
   if (preset === '34') { cam.theta = -sideSign * 0.92; cam.phi = 1.16; cam.radius = 3.15; cam.yOffset = 0.02; }
   else if (preset === 'feet') { cam.theta = -sideSign * 1.12; cam.phi = 1.32; cam.radius = 1.48; cam.yOffset = -0.34; }
   else if (preset === 'face') aimAtFace();
@@ -61,6 +93,7 @@ export function applyCameraPreset(preset) {
   else if (preset === 'top') { cam.theta = -sideSign * 1.55; cam.phi = 0.22; cam.radius = 3.55; cam.yOffset = -0.15; }
   // Baja y mirando un poco hacia arriba: el patinador con la ciudad detrás
   else if (preset === 'ciudad') { cam.theta = -sideSign * 0.5; cam.phi = 1.62; cam.radius = 4.5; cam.yOffset = 0.42; }
+  if (frente.giro !== null && preset !== 'face') cam.theta += frente.giro;
 
   centerCameraOnSkater();
 }
@@ -85,6 +118,19 @@ export function setCameraFixed(fixed) {
   state.camFixed = fixed;
   syncCameraModeUI();
   showToast(fixed ? 'Cámara fija' : 'La cámara sigue al patinador');
+}
+// Copia exacta de la cámara, para dejarla tal como estaba después de un modo especial
+export function copiarCamara() {
+  const { theta, phi, radius, yOffset } = cam;
+  return { cam: { theta, phi, radius, yOffset }, pan: camPan.clone(), sigue: camFollow.clone(), fija: state.camFixed, encuadre: state.camPreset };
+}
+export function volverCamara(copia) {
+  Object.assign(cam, copia.cam);
+  camPan.copy(copia.pan);
+  camFollow.copy(copia.sigue);
+  state.camFixed = copia.fija;
+  state.camPreset = copia.encuadre;
+  syncCameraModeUI();
 }
 export function syncCameraModeUI() {
   document.querySelectorAll('.cam-mode-btn').forEach(b => {
@@ -118,12 +164,15 @@ export function updateCamera(dt = 1 / 60) {
   else if (camFollow.distanceTo(_camDesired) > 5.5) camFollow.copy(_camDesired);
   else camFollow.lerp(_camDesired, 1 - Math.pow(0.86, dt * 60)); // misma velocidad a 60 y 120 Hz
   cam.target.copy(camFollow).add(camPan);
+  quedarAlFrente();
   aplicarSubida(dt);
   const sinPhi = Math.sin(cam.phi), radio = distancia();
-  camera.position.set(
-    cam.target.x + radio * sinPhi * Math.sin(cam.theta),
-    Math.max(0.18, cam.target.y + radio * Math.cos(cam.phi)),
-    cam.target.z + radio * sinPhi * Math.cos(cam.theta)
-  );
-  camera.lookAt(cam.target);
+  const dx = radio * sinPhi * Math.sin(cam.theta), dy = radio * Math.cos(cam.phi), dz = radio * sinPhi * Math.cos(cam.theta);
+  cerca += (parteLibre(dx, dy, dz) - cerca) * (1 - Math.pow(0.72, dt * 60));
+  if (cerca > 0.999) cerca = 1;
+  const px = cam.target.x + dx * cerca, pz = cam.target.z + dz * cerca;
+  camera.position.set(px, Math.max(getFloorY(px, pz) + AIRE, cam.target.y + dy * cerca), pz);
+  // Desde abajo apunta más hacia los pies: ahí está el apoyo del truco
+  _mira.copy(cam.target).y -= 0.27 * radio * cerca * smoothstep(1.68, 2.15, cam.phi);
+  camera.lookAt(_mira);
 }

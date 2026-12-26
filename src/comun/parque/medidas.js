@@ -91,6 +91,12 @@ export function getKinkGroundY(z) {
   if (z < KINK_Z4)  return KINK_MID_H * (KINK_Z4 - z) / (KINK_Z4 - KINK_Z3);
   return 0;
 }
+// Altura del piso en cualquier punto del parque: zona plana, plataforma, escaleras y doble bajada
+export function getFloorY(x, z) {
+  if (x < DECK_EDGE_X) return 0;
+  const y = x < KINK_ZONE_MIN_X ? getDownGroundY(z) : getKinkGroundY(z);
+  return y > 0 && y < DECK_H && y !== KINK_MID_H ? y + 0.12 : y; // sobre los escalones, un poco más
+}
 function getKinkSlopeAngle(z, blend = 0.28) {
   const yA = getKinkGroundY(z - blend);
   const yB = getKinkGroundY(z + blend);

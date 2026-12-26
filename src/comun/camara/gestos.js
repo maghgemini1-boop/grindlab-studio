@@ -1,7 +1,7 @@
 // Mouse y dedos sobre la escena
 import * as THREE from 'three';
 import { canvas } from '../parque/escena.js';
-import { cam, panCameraByScreenDelta } from './camara.js';
+import { cam, maxPhi, panCameraByScreenDelta } from './camara.js';
 
 // Control unificado de cámara (órbita, pan y pinch-to-zoom) exclusivamente con PointerEvents
 export const activePointers = new Map();
@@ -51,7 +51,7 @@ export function conectarGestos() {
       if (ptr.panning || e.shiftKey) panCameraByScreenDelta(dx, dy);
       else {
         cam.theta -= dx * 0.008;
-        cam.phi = THREE.MathUtils.clamp(cam.phi - dy * 0.007, 0.14, 1.50);
+        cam.phi = THREE.MathUtils.clamp(cam.phi - dy * 0.007, 0.14, maxPhi());
       }
     } else if (activePointers.size >= 2) {
       const [p1, p2] = Array.from(activePointers.values());

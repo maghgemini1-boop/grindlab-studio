@@ -351,7 +351,17 @@ body.is-readonly #hud-calib-badge { display: none; }
 #btn-free-ride[aria-pressed="true"] { background: #f59e0b; border-color: #f59e0b; color: #020617; }
 body.free-ride #switchup-scrubber-ticks { display: none; }
 body.free-ride #switchup-btn-dot { display: none; }
-@media (max-width: 374px) { #dock-tabs > button { padding: 0 4px; font-size: 12px; } }
+/* Celular de pie: cinco botones en una fila, cada uno del ancho de su texto */
+@media (max-width: 639px) { #dock-tabs { gap: 3px; } #dock-tabs > button { flex: 1 1 auto; padding: 0 3px; font-size: 12px; } }
+@media (max-width: 374px) { #dock-tabs { gap: 2px; } #dock-tabs > button { padding: 0 1px; font-size: 11px; letter-spacing: -0.02em; } }
+
+/* Descanso: se esconde lo que es de trucos */
+#btn-descanso { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #cbd5e1; }
+#btn-descanso:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
+#btn-descanso[aria-pressed="true"] { background: #f59e0b; border-color: #f59e0b; color: #020617; }
+body.descanso #dock-tiempo, body.descanso #control-velocidad, body.descanso #hud-details-body,
+body.descanso #hud-family-badge, body.descanso #hud-diff-badge, body.descanso #hud-calib-badge,
+body.descanso #btn-toggle-hud-info { display: none; }
 
 /* Velocidad de reproducción */
 #sl-velocidad { width: 104px; }

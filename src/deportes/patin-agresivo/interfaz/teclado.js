@@ -7,6 +7,7 @@ import { cancelCategoryRename } from './categorias.js';
 import { renderTrickPickerList, updatePickerOpenState } from './selector.js';
 import { controlesOcultos, mostrarControles, setSheet } from './paneles.js';
 import { pararFreeRide } from './free-ride.js';
+import { pararDescanso } from './descanso.js';
 import { elTrickModal } from './modal-truco.js';
 import { elImportModal } from './importar.js';
 
@@ -30,6 +31,7 @@ export function conectarTeclado() {
     if (state.pickerOpen) { state.pickerOpen = false; updatePickerOpenState(); return; }
     if (state.sheet) { setSheet(state.sheet); return; }
     if (controlesOcultos()) { mostrarControles(true); return; }
+    pararDescanso();
     pararFreeRide();
   });
 
@@ -50,6 +52,7 @@ export function conectarTeclado() {
     else if (k === 'v') document.getElementById('btn-sheet-avatar').click();
     else if (k === 'u') document.getElementById('btn-sheet-switchup').click();
     else if (k === 'f') document.getElementById('btn-free-ride').click();
+    else if (k === 'b') document.getElementById('btn-descanso').click();
     else if (k === 'h') mostrarControles(controlesOcultos());
     else if (k === 'r') resetCameraPan(true);
     else if (k === 'c') setCameraFixed(!state.camFixed);

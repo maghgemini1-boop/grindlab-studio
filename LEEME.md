@@ -47,12 +47,16 @@ Cada vez que subes un cambio a la rama principal en GitHub, Vercel publica la ve
 | Desvío para que las piernas no choquen | `deportes/patin-agresivo/motor/esquive.js` |
 | Free ride: líneas al azar y tomas de cámara | `deportes/patin-agresivo/motor/free-ride.js` |
 | Botón "Ajustar este truco" del Free ride | `deportes/patin-agresivo/interfaz/ajustar-truco.js` |
+| Modo descanso: posturas y acciones (patines, celular, agua) | `deportes/patin-agresivo/motor/descanso-posturas.js` |
+| Modo descanso: movimiento, respiración y miradas | `deportes/patin-agresivo/motor/descanso.js` |
+| Botella y celular | `comun/avatar/objetos.js` |
 | Lista de trucos, Estudio y botones | `deportes/patin-agresivo/interfaz/` |
 | Opciones del panel Avatar | `comun/avatar/opciones.js` |
 | Avatares guardados y generador al azar | `comun/avatar/guardados.js` |
 | Cuerpos, rostro, pelo, ropa | `comun/avatar/` |
 | Obstáculos, piso, luces base | `comun/parque/` |
 | Publicidad de neón (textos y dibujos) | `comun/parque/letreros.js` |
+| Banca del modo descanso, mochila y stickers | `comun/parque/banca.js` |
 | Quarter pipes del fondo | `comun/parque/quarters.js` |
 | Edificios y dónde va cada letrero | `comun/parque/ciudad.js` |
 | Ambientes de luz (Neón, Noir, Ocaso, Luna clara) | `comun/parque/ambientes.js` |
@@ -74,6 +78,8 @@ Cada vez que subes un cambio a la rama principal en GitHub, Vercel publica la ve
 1. Crear `src/deportes/<deporte>/` con sus datos, equipo, motor e interfaz, y una función que lo inicie.
 2. Lo que ambos necesiten (por ejemplo la lista de trucos o los paneles, que hoy viven en el patín) se pasa a `comun/` en ese momento, no antes.
 3. `main.js` elige qué deporte arrancar.
+
+La tecla **B** sienta al personaje en la banca (Descanso) y lo devuelve al truco.
 
 La tecla **H** o el botón del ojo en la ficha ocultan los controles.
 

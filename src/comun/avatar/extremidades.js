@@ -142,6 +142,10 @@ function evalArmRadius(v, a) {
   return valueAt(ARM_R_BAGGY, v) * sc * (1 + elbow * 0.045 + Math.sin(v * 95 + a) * 0.02 * ease(0.74, 0.86, v));
 }
 
+// Grosor de la tela en un punto (0 a 1), para apoyar un brazo o una mano sobre la pierna
+export const radioPierna = v => evalLegRadius(v, Math.PI / 2);
+export const radioBrazo = v => evalArmRadius(v, 0);
+
 function createArmRig(sideSign) {
   const mesh = createSurface(18, 40, parkaSleeveMat, null, true);
   const cuff = createSurface(18, 3, parkaCuffMat, null, true);
