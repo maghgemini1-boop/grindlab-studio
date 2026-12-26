@@ -117,10 +117,7 @@ button.combo { display: block; width: 100%; min-height: 58px; padding: 8px 12px 
 
 /* --- Cámara --- */
 #tomas-camara, #parque-opciones, #spot-opciones, #opciones-luces { display: grid; gap: 9px; }
-#tomas-camara { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-/* El dron por ahora vuela solo en el primer parque: ahí son nueve fichas y en los demás ocho */
-body[data-parque="neon"] #tomas-camara { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
-body:not([data-parque="neon"]) [data-toma="dron"] { display: none; }
+#tomas-camara { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
 button.toma, #spot-opciones button, #parque-opciones button, #opciones-luces button { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 2px solid var(--tinta); border-radius: var(--corte-chico); background-color: #fff; font-family: var(--letra); font-weight: 700; font-size: 16px; line-height: 1.02; text-align: center; }
 .toma > span, #spot-opciones span, #parque-opciones span, #opciones-luces span { flex: 1; display: grid; place-items: center; min-height: 34px; padding: 3px 4px 4px; }
 .toma svg, #spot-opciones svg { width: 100%; background: var(--lila); border-bottom: 2px solid var(--tinta); fill: #8f82c4; stroke: none; }
@@ -170,7 +167,7 @@ button.fila-interruptor, #side-panel button#btn-quality { display: flex; align-i
   .toma, #spot-opciones button { font-size: 15px; }
 }
 @media (max-width: 379px) {
-  body[data-parque="neon"] #tomas-camara { gap: 5px; }
+  #tomas-camara { gap: 5px; }
   .toma { font-size: 13px; }
   .toma > span { padding: 3px 1px 4px; }
   #sheet-title { font-size: 28px; }

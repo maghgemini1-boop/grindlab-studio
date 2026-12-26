@@ -2,19 +2,17 @@
    En cada vuelta hace un vuelo distinto y, cada tres o cuatro, se eleva para mostrar el parque.
    La ruta depende del momento del truco: en cámara lenta el dron también va lento, y si mueves la barra, vuela con ella.
    Un resorte sigue esa ruta con un poco de atraso: por eso acelera y frena suave, sin tirones.
-   Por ahora vuela solo en Neon Concrete Oasis: cada parque necesita su zona de vuelo. */
+   La zona donde puede volar en cada parque está en comun/parque/parques.js (VUELO). */
 import * as THREE from 'three';
-import { applyCameraPreset, piloto, setCameraFixed, syncCameraModeUI } from '../../../comun/camara/camara.js';
+import { piloto, setCameraFixed, syncCameraModeUI } from '../../../comun/camara/camara.js';
 import { state } from '../../../comun/estado/estado.js';
-import { getActiveGroundY, getFloorY, getObstacleCopingY, getObstacleInfo, getSideSign, OBSTACLE_META } from '../../../comun/parque/medidas.js';
-import { parque } from '../../../comun/parque/parques.js';
+import { getActiveGroundY, getObstacleCopingY, getObstacleInfo, getSideSign, suelo } from '../../../comun/parque/medidas.js';
+import { parque, zonaDeVuelo } from '../../../comun/parque/parques.js';
 import { smoothstep } from '../../../comun/util/matematica.js';
 
 const { clamp, lerp, euclideanModulo } = THREE.MathUtils;
 const MENOS_MOVIMIENTO = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-/* Zona de vuelo de cada parque: la caja donde no hay postes, muros ni cables. */
-const ZONAS = { neon: { x: [-14.9, 30.3], z: [-21.6, 15.4], techo: 6.1 } };
 const SOBRE_PISO = 0.38, SOBRE_SPOT = 0.45; // lo más bajo que pasa
 
 /* Vuelos: [momento de la vuelta, ángulo, inclinación, distancia, altura a la que mira].
@@ -36,6 +34,8 @@ const ESPEJO = 0.55; // probabilidad de pasar al otro costado al empezar una vue
    lo deja irse, queda mirando el parque y lo recibe cuando vuelve a entrar. */
 const AMPLIA = { angulo: 1.42, phi: 1.24, radio: 10.8, alto: 1.7, sube: [0.74, 0.965], baja: [0.03, 0.42], mira: [0.4, -4.2] };
 const LUGAR_AMPLIA = 8.6; // metros libres que necesita al costado
+const ENTRADA_Z = -13.2, LUGAR_ATRAS = 4.8; // dónde empieza la vuelta y cuánto necesita detrás
+const LUGAR_CERCA = 3.5;  // con menos que esto, vuela siempre por el otro costado
 
 const ATRASO = 0.34;                                    // segundos que demora en alcanzar la ruta
 const TOPE = { theta: 0.85, phi: 0.7, radius: 6.5, yOffset: 1 }; // lo más rápido que cambia cada cosa, por segundo
@@ -59,11 +59,12 @@ let viene = false, va = false;                          // la vuelta empieza baj
 let faltan = 2;                                         // vueltas que quedan para la próxima vista amplia
 let quieto = 0, gira = 1, reloj = 0, ladeo = 0;         // gira = hacia dónde rodea en pausa
 
-const donde = () => `${state.obstacle}-${state.ledgeSide}`;
-const zona = () => ZONAS[parque.id];
+const donde = () => `${parque.id}-${state.obstacle}-${state.ledgeSide}`;
+let zona = null; // la del spot que se está viendo
 
 // Metros libres hacia un costado (1 = derecha del parque)
-const libreHacia = s => (s > 0 ? zona().x[1] - getObstacleInfo().centerX : getObstacleInfo().centerX - zona().x[0]);
+const libreHacia = s => (s > 0 ? zona.x[1] - getObstacleInfo().centerX : getObstacleInfo().centerX - zona.x[0]);
+const otroCostado = falta => { if (libreHacia(costado()) < falta && libreHacia(-costado()) > libreHacia(costado())) lado = -lado; };
 const costado = () => -getSideSign() * lado; // 1 si la cámara va por la derecha del parque
 
 function elegirVuelo() {
@@ -76,13 +77,14 @@ function nuevaVuelta() {
   viene = va;
   va = false;
   faltan--;
-  // Recién salido de una vista amplia sigue por el mismo costado
-  if (!viene && Math.random() < ESPEJO) lado = -lado;
+  // Recién salido de una vista amplia sigue por el mismo costado. Para cambiar por detrás tiene que haber lugar ahí
+  if (!viene && (sentido === 'atras' || ENTRADA_Z - zona.z[0] > LUGAR_ATRAS) && Math.random() < ESPEJO) lado = -lado;
   if (faltan <= 0 && !state.freeRide && !MENOS_MOVIMIENTO.matches) {
     va = true;
     faltan = 3 + Math.floor(Math.random() * 2);
-    if (libreHacia(costado()) < LUGAR_AMPLIA && libreHacia(-costado()) > libreHacia(costado())) lado = -lado;
+    otroCostado(LUGAR_AMPLIA);
   }
+  otroCostado(LUGAR_CERCA);
 }
 
 // Cuánto de vista amplia hay en el momento p: 0 = siguiendo al patinador, 1 = mirando el parque
@@ -92,27 +94,39 @@ const cuantoAmplia = p => (viene && p < 0.5 ? 1 - tramo(AMPLIA.baja, p) : va && 
 
 // Lo más bajo que puede pasar por ahí. Mira un poco alrededor: así sube de a poco antes de una grada o un cajón.
 const ALREDEDOR = [[0, 0], [0.8, 0], [-0.8, 0], [0, 0.8], [0, -0.8], [1.5, 0], [-1.5, 0]];
+const pisoEn = (x, z) => { const y = suelo.altura(x, z); return y < -20 ? zona.borde : y; }; // afuera de la azotea, el alto de la baranda
+const _alto = { min: 0, max: 0 };
 function altoLibre(x, z) {
-  let alto = 0;
-  for (const [dx, dz] of ALREDEDOR) alto += Math.max(getFloorY(x + dx, z + dz) + SOBRE_PISO, 0) / ALREDEDOR.length;
-  alto = Math.max(alto, getFloorY(x, z) + SOBRE_PISO);
-  for (const id in OBSTACLE_META) {
-    const cerca = 1 - smoothstep(0.75, 1.9, Math.abs(x - OBSTACLE_META[id].centerX)), largo = 1 - smoothstep(4.6, 6.6, Math.abs(z));
-    if (cerca * largo > 0) alto = Math.max(alto, lerp(alto, getObstacleCopingY(id, clamp(z, -5.6, 3.7)) + SOBRE_SPOT, cerca * largo));
+  let medio = 0;
+  for (const [dx, dz] of ALREDEDOR) medio += pisoEn(x + dx, z + dz) / ALREDEDOR.length;
+  let alto = Math.max(medio, pisoEn(x, z)) + SOBRE_PISO;
+  for (const { id, x: ox, z: oz, y, s, c } of zona.spots) {
+    const dx = x - ox, dz = z - oz, lejos = Math.abs(dx * c - dz * s), avance = dx * s + dz * c; // vistos desde ese spot
+    const cerca = 1 - smoothstep(0.75, 1.9, lejos), largo = 1 - smoothstep(4.6, 6.6, Math.abs(avance));
+    if (cerca * largo > 0) alto = Math.max(alto, lerp(alto, y + getObstacleCopingY(id, clamp(avance, -5.6, 3.7)) + SOBRE_SPOT, cerca * largo));
   }
-  return alto;
+  _alto.min = alto;
+  _alto.max = Math.max(alto, zona.sobre ? medio + zona.sobre : zona.techo);
+  return _alto;
 }
-// Qué parte de un desvío `d` se puede usar sin salirse de la zona
-const cabe = (d, m, [min, max], extra = 0) => (d ? clamp(((d > 0 ? max + extra : min - extra) - m) / d, 0.1, 1) : 1);
 /* Mete la ruta en la zona de vuelo. Con el ángulo y la distancia que se quieren, dice cuáles se pueden usar.
    `lejos` = cuánto más se aleja la cámara en esta pantalla. */
-function acomodar(ruta, mira, lejos) {
-  const { x, z, techo } = zona(), s = Math.sin(ruta.phi), R = ruta.radius * lejos;
-  let dx = R * s * Math.sin(ruta.theta), dz = R * s * Math.cos(ruta.theta);
-  const u = Math.min(cabe(dx, mira.x, x), cabe(dz, mira.z, z));
-  dx *= u; dz *= u;
-  const dy = clamp(mira.y + R * Math.cos(ruta.phi), altoLibre(mira.x + dx, mira.z + dz), techo) - mira.y;
+function acomodar(ruta, mira, lejos, hacia) {
+  const { x, z } = zona, R = ruta.radius * lejos, plano0 = R * Math.sin(ruta.phi);
+  let dx = plano0 * Math.sin(ruta.theta), dz = plano0 * Math.cos(ruta.theta);
+  // Si a lo largo no cabe, se abre hacia el costado; si de costado no cabe, se corre a lo largo. Así no se le viene encima.
+  const largo = clamp(dz, z[0] - mira.z, z[1] - mira.z);
+  if (largo !== dz) { dx = (Math.sign(dx) || hacia) * Math.sqrt(Math.max(0, plano0 * plano0 - largo * largo)); dz = largo; }
+  const ancho = clamp(dx, x[0] - mira.x, x[1] - mira.x);
+  if (ancho !== dx) {
+    if (libreHacia(Math.sign(dx)) < LUGAR_CERCA) gira = Math.sign(dx) * (dz > 0 ? -1 : 1); // en pausa, al llegar al muro se devuelve
+    const falta = Math.sqrt(Math.max(0, plano0 * plano0 - ancho * ancho));
+    dz = clamp(lerp(dz, Math.sign(dz) * falta, smoothstep(0.15, 0.7, Math.abs(dz) / plano0)), z[0] - mira.z, z[1] - mira.z);
+    dx = ancho;
+  }
+  const { min, max } = altoLibre(mira.x + dx, mira.z + dz), dy = clamp(mira.y + R * Math.cos(ruta.phi), min, max) - mira.y;
   const plano = Math.hypot(dx, dz);
+  ruta.theta = Math.atan2(dx, dz);
   ruta.phi = Math.atan2(plano, dy);
   ruta.radius = Math.max(1.6, Math.hypot(plano, dy) / lejos);
 }
@@ -127,19 +141,36 @@ function resorte(cam, k, meta, dt) {
   v[k] = (v[k] - w * t) * e;
   cam[k] = llega + (d + t) * e;
 }
+/* El resorte puede pasarse de la ruta: de la zona no sale. Si el costado es amplio se acerca lo justo; si es angosto, se desliza
+   hacia adelante o hacia atrás, para no quedar encima del patinador. Si al encenderlo la cámara ya estaba afuera, entra de a poco. */
+let afuera = 0;
+function noSalir(cam, mira, lejos, recien, dt) {
+  const R = cam.radius * lejos * Math.sin(cam.phi), dx = R * Math.sin(cam.theta), dz = R * Math.cos(cam.theta), { x, z } = zona;
+  const pasado = dx > 0 ? mira.x + dx - x[1] : x[0] - mira.x - dx;
+  afuera = recien ? Math.max(0, pasado) : afuera * Math.exp(-dt / 1.1);
+  if (pasado > afuera + 0.15) {
+    const cabe = Math.max(0, Math.abs(dx) - pasado + afuera + 0.15);
+    if (libreHacia(Math.sign(dx)) > LUGAR_CERCA) cam.radius *= Math.max(0.45, cabe / Math.abs(dx));
+    else cam.theta = cercaDe(Math.atan2(Math.sign(dx) * cabe, (Math.sign(dz) || 1) * Math.sqrt(Math.max(0, R * R - cabe * cabe))), cam.theta);
+  }
+  const largo = dz > 0 ? z[1] + 0.15 - mira.z : mira.z - z[0] + 0.15;
+  if (Math.abs(dz) > largo) cam.radius *= clamp(largo / Math.abs(dz), 0.45, 1);
+}
 const cercaDe = (a, b) => b + euclideanModulo(a - b + Math.PI, Math.PI * 2) - Math.PI; // el mismo ángulo, contado desde b
 
 /* Un cuadro de vuelo. `sigue` = punto del patinador que sigue la cámara; `pan` = cuánto se corre desde ahí. */
 function volar(dt, cam, sigue, pan, lejos) {
   if (state.descanso) { volando = false; return null; }
-  if (!zona()) { volando = false; applyCameraPreset('ciudad'); return null; } // llegó a un parque donde todavía no vuela
+  zona = zonaDeVuelo();
+  if (!zona) { volando = false; return null; }
   const p = state.progress, anda = state.playing && !state.studyPose;
   const corte = !volando || lugar !== donde();
   if (corte && (volando || state.freeRide)) { // otro spot es otra toma; en Free ride a veces parte desde lo alto
     nuevaVuelta();
     viene = state.freeRide && Math.random() < 0.3 && !MENOS_MOVIMIENTO.matches;
-    if (viene && libreHacia(costado()) < LUGAR_AMPLIA) lado = -lado;
+    if (viene) otroCostado(LUGAR_AMPLIA);
   }
+  if (corte) otroCostado(LUGAR_CERCA);
   if (!corte && p < antes - 0.3 && anda) nuevaVuelta();
   antes = p;
   // En pausa se acerca y gira despacio
@@ -151,7 +182,7 @@ function volar(dt, cam, sigue, pan, lejos) {
 
   const filas = VUELOS[sentido][vuelo], amplia = cuantoAmplia(p) * (1 - q), hacia = costado();
   const ruta = {
-    theta: hacia * lerp(enRuta(filas, p, 1), AMPLIA.angulo, amplia),
+    theta: hacia * lerp(enRuta(filas, p, 1), zona.angulo || AMPLIA.angulo, amplia),
     phi: lerp(enRuta(filas, p, 2), AMPLIA.phi, amplia),
     radius: lerp(enRuta(filas, p, 3), AMPLIA.radio, amplia),
     yOffset: enRuta(filas, p, 4)
@@ -164,8 +195,9 @@ function volar(dt, cam, sigue, pan, lejos) {
   const z = lerp(AMPLIA.mira[0], AMPLIA.mira[1], smoothstep(-0.2, 0.2, p > 0.5 ? p - 1 : p));
   _quiere.set(getObstacleInfo().centerX, getActiveGroundY(z) + AMPLIA.alto, z).sub(sigue).multiplyScalar(amplia);
 
+  const otraToma = corte && (volando || state.freeRide); // en otro lugar no viaja: corta y parte ya puesto en la ruta
   if (corte) {
-    if (volando || state.freeRide) { Object.assign(cam, ruta); _resto.set(0, 0, 0); ladeo = 0; } // otro lugar: es otra toma
+    if (otraToma) { _resto.set(0, 0, 0); ladeo = 0; }
     else _resto.subVectors(pan, _quiere); // recién encendido: parte desde donde estaba mirando
     Object.keys(v).forEach(k => { v[k] = 0; });
     volando = true;
@@ -175,22 +207,20 @@ function volar(dt, cam, sigue, pan, lejos) {
   pan.copy(_quiere).add(_resto);
 
   if (!anda) ruta.theta = cam.theta + gira * q * GIRO_PAUSA * ATRASO; // siempre un poco más allá: gira parejo
-  acomodar(ruta, _corre.copy(sigue).add(pan), lejos);
+  acomodar(ruta, _corre.copy(sigue).add(pan), lejos, hacia);
+  if (otraToma) Object.assign(cam, ruta);
   const theta = cam.theta;
   resorte(cam, 'theta', cercaDe(ruta.theta, cam.theta), paso);
   resorte(cam, 'phi', ruta.phi, paso);
   resorte(cam, 'radius', ruta.radius, paso);
   resorte(cam, 'yOffset', ruta.yOffset, paso);
-  // El resorte puede pasarse un poco de la ruta: de la zona no sale
-  const R = cam.radius * lejos * Math.sin(cam.phi), { x, z: largo } = zona();
-  cam.radius *= Math.min(cabe(R * Math.sin(cam.theta), _corre.x, x, 0.15), cabe(R * Math.cos(cam.theta), _corre.z, largo, 0.15));
+  noSalir(cam, _corre, lejos, corte && !otraToma, dt);
   const doblando = dt ? (cam.theta - theta) / dt : 0;
   ladeo += (clamp(-doblando * INCLINA, -INCLINA_TOPE, INCLINA_TOPE) - ladeo) * (1 - Math.exp(-dt / 0.5));
   return MENOS_MOVIMIENTO.matches ? 0 : ladeo;
 }
 
 export function ponerDron() {
-  if (!zona()) return;
   setCameraFixed(false);
   if (state.camPreset === 'dron') return;
   state.camPreset = 'dron';

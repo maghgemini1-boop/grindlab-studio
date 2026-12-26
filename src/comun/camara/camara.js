@@ -319,8 +319,9 @@ function pilotar(dt) {
   let meta = null;
   if (state.camPreset === 'dron' && !state.camFixed && piloto.volar) {
     _sobra.set(0, 0, 0);
-    radioToma = encuadre.escala < 1 ? 2.55 : 3.1; // con la hoja abierta queda poco alto: ahí se cuenta con holgura
     meta = piloto.volar(dt, cam, camFollow, camPan, alejada(cam.radius) / cam.radius);
+    // Con la hoja abierta queda poco alto: ahí se cuenta con holgura. Donde hay poco lugar pasa más cerca, y se abre la imagen
+    radioToma = Math.min(encuadre.escala < 1 ? 2.55 : 3.1, cam.radius + 0.2);
   } else if (_sobra.lengthSq() > 1e-6) {
     const antes = smoothstep(0, 1, vuelve);
     vuelve = Math.min(1, vuelve + dt / VUELTA);

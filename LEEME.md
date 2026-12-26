@@ -103,7 +103,8 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Menú de lluvia y luces | `comun/interfaz/menu-parque.js` |
 | Cámara | `comun/camara/` |
 | Cámara Cine: tomas y cuándo cambian | `deportes/patin-agresivo/interfaz/cine.js` |
-| Cámara Dron: vuelos, vista amplia y zona de vuelo de cada parque | `deportes/patin-agresivo/interfaz/dron.js` |
+| Cámara Dron: vuelos y vista amplia | `deportes/patin-agresivo/interfaz/dron.js` |
+| Cámara Dron: por dónde puede volar en cada parque | `comun/parque/parques.js` (VUELO) |
 | Cuándo se esconden los botones | `deportes/patin-agresivo/interfaz/mirando.js` |
 | Portada de carga (logo, barra y frases) | `publico/plantillas/portada.html` y `estilos/portada.css` |
 | Título y texto para buscadores y para compartir | `publico/plantillas/cabeza.html` |
