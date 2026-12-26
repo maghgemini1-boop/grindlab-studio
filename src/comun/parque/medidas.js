@@ -9,22 +9,6 @@ export const SURF_HEX = {
   negative: 0x00ff6a,
   air: 0x64748b
 };
-export const SURF_CSS = {
-  soul: '#ff2e4c',
-  grove_ext: '#00e5ff',
-  hblock: '#ffe600',
-  grove_int: '#b829ff',
-  negative: '#00ff6a',
-  air: '#64748b'
-};
-export const LABEL_SURF = {
-  soul: 'Soul',
-  grove_ext: 'Grove Ext.',
-  hblock: 'H-Block',
-  grove_int: 'Grove Int.',
-  negative: 'Negative',
-  air: 'Aire'
-};
 export const SURF_BTN_ACTIVE = {
   soul: 'bg-[#ff2e4c] text-white border-[#ff2e4c] shadow-[0_0_10px_rgba(255,46,76,0.45)]',
   grove_ext: 'bg-[#00e5ff] text-slate-950 border-[#00e5ff] shadow-[0_0_10px_rgba(0,229,255,0.45)]',

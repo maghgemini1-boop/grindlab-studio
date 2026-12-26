@@ -1,6 +1,7 @@
 // Lista completa de trucos y copia de poses
 import { TRICKS } from '../datos/trucos.js';
 import { guardado } from './guardado.js';
+import { normalizarPose, tienePose } from './pose.js';
 
 function getAllBaseIds() {
   return [...Object.keys(TRICKS), ...Object.keys(guardado.customTricks)];
@@ -76,27 +77,18 @@ export function getAllTricksList() {
   return getTrickIds().map(id => getTrickById(id)).filter(Boolean);
 }
 
-export function clonePose(p) {
-  return {
-    ledgeFoot: { ...p.ledgeFoot },
-    outerFoot: { ...p.outerFoot },
-    body: {
-      pelvisZ: 0, pelvisPitch: 7, pelvisRoll: 0,
-      torsoSideLean: 0, chestTwist: 0, spineCurve: 0,
-      torsoOffsetY: 0, torsoOffsetX: 0, torsoOffsetZ: 0,
-      headPitch: 0, armHeight: 0, legSpread: 0,
-      ledgeKneeExt: 0, ledgeKneeX: 0, ledgeKneeZ: 0, ledgeKneeY: 0,
-      outerKneeExt: 0, outerKneeX: 0, outerKneeZ: 0, outerKneeY: 0,
-      ...p.body
-    }
-  };
-}
+// Copia completa y sana: ver normalizarPose
+export const clonePose = p => normalizarPose(p);
 
+// En un Switch-Up se piden varias poses por cuadro: cada ficha se revisa una sola vez y después solo se copia
+const revisadas = new WeakMap();
 export function extractPoseFromEntry(entry) {
   if (!entry) return null;
-  if (entry.pose && entry.pose.ledgeFoot && entry.pose.outerFoot && entry.pose.body) return clonePose(entry.pose);
-  if (entry.ledgeFoot && entry.outerFoot && entry.body) return clonePose(entry);
-  return null;
+  const pose = tienePose(entry.pose) ? entry.pose : tienePose(entry) ? entry : null;
+  if (!pose) return null;
+  if (!revisadas.has(pose)) revisadas.set(pose, normalizarPose(pose, TRICKS[entry.trickId] ? TRICKS[entry.trickId].pose : undefined));
+  const sana = revisadas.get(pose);
+  return { ledgeFoot: { ...sana.ledgeFoot }, outerFoot: { ...sana.outerFoot }, body: { ...sana.body } };
 }
 export function extractParamsFromEntry(entry) {
   return (entry && entry.params) ? entry.params : null;

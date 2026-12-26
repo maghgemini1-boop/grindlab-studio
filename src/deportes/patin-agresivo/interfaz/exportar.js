@@ -1,5 +1,5 @@
 // Copiar, descargar y HTML de solo lectura
-import { serializeSwitchUpConfig } from '../estado/estado-patin.js';
+import { comboPropio } from '../estado/estado-patin.js';
 import { CLEAN_HTML_TEMPLATE } from '../../../comun/base/arranque.js';
 import { TRICKS } from '../datos/trucos.js';
 import { exportarAvatares } from '../../../comun/avatar/guardados.js';
@@ -19,7 +19,7 @@ function buildFullExportPayload() {
     trickOrder: ensureFullTrickOrder(),
     hiddenTricks: guardado.hiddenTricks.filter(id => Boolean(TRICKS[id])),
     categories: { order: [...getCategoryOrder()], labels: { ...guardado.categoryConfig.labels } },
-    switchUp: serializeSwitchUpConfig()
+    switchUp: comboPropio()
   };
 }
 async function copyTextSafely(text) {
@@ -61,7 +61,7 @@ export function conectarExportar() {
     triggerDownload('grindlab-poses-base.json', JSON.stringify(buildFullExportPayload(), null, 2), 'application/json');
   });
   document.getElementById('btn-export-readonly').addEventListener('click', () => {
-    const baked = { readOnly: true, exportedAt: new Date().toISOString(), avatar: { ...state.avatar }, avatares: exportarAvatares(), customPoses: guardado.customPoses, customTricks: guardado.customTricks, trickMeta: guardado.trickMeta, trickOrder: ensureFullTrickOrder(), hiddenTricks: guardado.hiddenTricks.filter(id => Boolean(TRICKS[id])), categories: { order: [...getCategoryOrder()], labels: { ...guardado.categoryConfig.labels } }, switchUp: serializeSwitchUpConfig() };
+    const baked = { readOnly: true, exportedAt: new Date().toISOString(), avatar: { ...state.avatar }, avatares: exportarAvatares(), customPoses: guardado.customPoses, customTricks: guardado.customTricks, trickMeta: guardado.trickMeta, trickOrder: ensureFullTrickOrder(), hiddenTricks: guardado.hiddenTricks.filter(id => Boolean(TRICKS[id])), categories: { order: [...getCategoryOrder()], labels: { ...guardado.categoryConfig.labels } }, switchUp: comboPropio() };
     const safeJson = JSON.stringify(baked).replace(/<\/script/gi, '<\\/script');
     const markerRe = /\/\*__GRINDLAB_BAKED_CONFIG_START__\*\/[\s\S]*?\/\*__GRINDLAB_BAKED_CONFIG_END__\*\//;
     const replacement = `/*__GRINDLAB_BAKED_CONFIG_START__*/window.__GRINDLAB_BAKED__ = ${safeJson};/*__GRINDLAB_BAKED_CONFIG_END__*/`;

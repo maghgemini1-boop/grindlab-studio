@@ -1,6 +1,41 @@
 // Postura al rodar hacia el truco y al salir
+import * as THREE from 'three';
 import { COPING_X_ABS } from '../../../comun/parque/medidas.js';
-import { _animEuler } from './comunes.js';
+import { loma, smoothstep } from '../../../comun/util/matematica.js';
+import { _upAxis } from '../equipo/patines.js';
+import { _animEuler, _animSpinQuat } from './comunes.js';
+
+const TIJERA = 0.085; // con las piernas quietas, un patín va algo más adelante que el otro
+// De 0 a 1, y parte sin tirón: el pie no cambia de velocidad de golpe al empezar a empujar
+const empuje = x => (x <= 0 ? 0 : x * x * (2 - x));
+
+/* Empalme de la vuelta: la salida termina con el pie, el carril y la velocidad con que parte la entrada.
+   La zancada va de 0 a 1.35 ciclos en la entrada; en la salida lleva el mismo ritmo y cierra en un ciclo justo. */
+export const CARRIL_INICIO = 1.26;
+const RITMO_ZANCADA = 1.35 / 0.32;
+export const zancadaEntrada = p => p * RITMO_ZANCADA;
+export const zancadaSalida = p => 1 + (p - 1) * RITMO_ZANCADA;
+
+/* Si cae mirando al revés de como parte la vuelta siguiente, se da vuelta rodando con un saltito: empieza al final
+   de la salida y termina al comienzo de la entrada. Devuelve cuánto lleva, de 0 a 1. */
+const FIN_VUELTA = 0.052;
+export function mediaVuelta(p, pLand) {
+  const inicio = Math.max(0.948, pLand + 0.022), q = p < 0.5 ? p + 1 : p;
+  return THREE.MathUtils.clamp((q - inicio) / (1 + FIN_VUELTA - inicio), 0, 1);
+}
+export const zancadaTrasVuelta = p => smoothstep(FIN_VUELTA - 0.01, FIN_VUELTA + 0.06, p);
+// Gira la postura completa alrededor de la cadera. u: parte de la media vuelta; giro: radianes
+export function girarRodada(roll, u, giro) {
+  const salto = loma(u);
+  _animSpinQuat.setFromAxisAngle(_upAxis, giro);
+  for (const [pie, quat] of [[roll.ankleL, roll.quatL], [roll.ankleR, roll.quatR]]) {
+    pie.sub(roll.pelvisPos).applyAxisAngle(_upAxis, giro).add(roll.pelvisPos);
+    pie.y += salto * 0.085;
+    quat.premultiply(_animSpinQuat);
+  }
+  roll.pelvisPos.y += salto * 0.075 - (loma(u * 1.9) + loma((1 - u) * 1.9)) * 0.035; // se agacha antes y después
+  roll.pelvisYaw += giro;
+}
 
 // Entrada a trucos cruzados: avance del pie antes del cruce y separación durante el salto.
 export const ENTRY_DEPTH_END = 0.5, ENTRY_SIDE_START = 0.4, ENTRY_DEPTH_GAP = 0.18, ENTRY_HEIGHT_GAP = 0.1;
@@ -18,8 +53,9 @@ export function computeRollPoseInto(travelZ, sideSign, copingX, groundY, strideP
 
   // Zancadas largas, pausadas y atléticas en V (pie de apoyo desliza recto; pie de empuje abre en diagonal y recupera)
   const strideZ = 0.36 * strideAmp;
-  const backL = Math.max(0, -pushL);
-  const backR = Math.max(0, -pushR);
+  const tijera = TIJERA * facingDir * (1 - strideAmp);
+  const backL = empuje(-pushL);
+  const backR = empuje(-pushR);
   const outPushL = backL * 0.22 * strideAmp;
   const outPushR = backR * 0.22 * strideAmp;
 
@@ -42,11 +78,11 @@ export function computeRollPoseInto(travelZ, sideSign, copingX, groundY, strideP
 
   // Transferencia lateral marcada del centro de masa sobre el patín que desliza
   const hipShiftX = s * 0.14 * strideAmp * facingDir;
-  const hipBobY = Math.abs(c) * 0.042 * strideAmp;
+  const hipBobY = c * c * 0.042 * strideAmp;
   const pelvisY = groundY + 0.89 - crouch * 0.16 + hipBobY;
 
-  out.ankleL.set(groundX + (0.12 + outPushL) * facingDir, groundY + 0.22 + liftL, travelZ + pushL * strideZ);
-  out.ankleR.set(groundX - (0.12 + outPushR) * facingDir, groundY + 0.22 + liftR, travelZ + pushR * strideZ);
+  out.ankleL.set(groundX + (0.12 + outPushL) * facingDir, groundY + 0.22 + liftL, travelZ + pushL * strideZ + tijera);
+  out.ankleR.set(groundX - (0.12 + outPushR) * facingDir, groundY + 0.22 + liftR, travelZ + pushR * strideZ - tijera);
   out.pelvisPos.set(groundX + hipShiftX, pelvisY, travelZ);
   out.pelvisYaw = baseYaw - s * 0.07 * strideAmp;
   out.pelvisPitch = 0.19 + crouch * 0.14;

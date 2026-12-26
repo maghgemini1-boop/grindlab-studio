@@ -1,0 +1,95 @@
+/* --- Patinador: primero el elenco; después las pestañas y una característica a la vez --- */
+#vestidor-acciones { display: flex; gap: 6px; }
+/* Dos filas que se deslizan juntas: se llenan de arriba a abajo */
+.dos-filas { display: grid; grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: 72px; justify-content: start; }
+#lista-elenco { gap: 6px 10px; }
+#lista-elenco .ficha > span:last-child { height: 21px; padding-top: 3px; text-overflow: ellipsis; white-space: nowrap; }
+#elenco-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 8px; }
+#elenco-acciones .boton-spray { flex: 1 1 auto; padding: 0 12px; font-size: 20px; }
+#elenco-acciones .icono { width: 21px; height: 21px; }
+body.is-readonly #btn-avatar-reset { display: none; } /* en la página pública está "Original" en el elenco */
+
+.ficha { position: relative; flex: 0 0 72px; width: 72px; scroll-snap-align: center; font-family: var(--letra); font-weight: 700; font-size: 15px; line-height: 1.05; text-align: center; }
+.ficha > span:last-child { display: block; height: 37px; padding-top: 4px; overflow: hidden; }
+.mini { display: block; width: 72px; height: 72px; overflow: hidden; border: 2px solid var(--tinta); border-radius: var(--corte); background: var(--lila); }
+.mini > svg:not(.icono) { width: 100%; height: 100%; }
+.mini-tira { background-repeat: no-repeat; }
+.mini-quitar { background: #fff; }
+.ficha[aria-pressed="true"] .mini { background-color: var(--sol); box-shadow: 0 0 0 3px var(--spray); }
+.ficha[aria-pressed="true"]::after { content: ""; position: absolute; top: -3px; right: -4px; width: 22px; height: 22px; border: 2px solid var(--tinta); border-radius: 50%; background: var(--spray) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b0813' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 16px no-repeat; }
+.ficha:focus-visible { outline: none; }
+.ficha:focus-visible .mini { outline: 3px solid var(--spray-hondo); outline-offset: 3px; }
+@media (hover: hover) { .ficha:not([aria-pressed="true"]):hover .mini { background-color: #e4dcfb; } }
+
+#lista-avatares { display: flex; align-items: center; gap: 8px; padding: 2px 0 8px; }
+#lista-avatares .boton-papel { gap: 5px; padding: 0 9px; }
+body.vestidor #toast-msg { top: calc(14px + var(--arriba)); }
+#lista-avatares > span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+#form-avatar { padding: 2px 0 12px; }
+#form-avatar label { display: block; margin-bottom: 5px; font-size: 14px; font-weight: 600; }
+#form-avatar > div { display: flex; gap: 8px; }
+#form-avatar input { flex: 1 1 auto; min-width: 0; height: 46px; padding: 0 12px; font-size: 16px; background: #fff; color: var(--tinta); border: var(--borde); border-radius: var(--corte); }
+#btn-actualizar-avatar { width: 100%; margin-top: 8px; overflow: hidden; text-overflow: ellipsis; }
+
+/* Pestañas de carpeta */
+#avatar-tabs { position: sticky; top: -4px; z-index: 2; gap: 0; margin-top: 4px; padding: 0 12px; background: linear-gradient(var(--papel) calc(100% - 2.5px), var(--tinta) 0); }
+.avatar-tab-btn { flex: 1 0 auto; min-height: 46px; padding: 0 8px; border: 2.5px solid transparent; border-bottom: 0; border-radius: 10px 5px 0 0; font-family: var(--letra); font-weight: 700; font-size: 19px; color: var(--tinta-media); }
+button.avatar-tab-btn[aria-selected="true"] { background-color: var(--papel); border-color: var(--tinta); color: var(--tinta); font-weight: 800; }
+.avatar-tab-btn:focus-visible { outline-offset: -5px; }
+#avatar-caracteristica { padding-top: 6px; }
+#avatar-partes { gap: 2px; }
+.parte { flex: none; min-height: 44px; padding: 0 10px; font-family: var(--letra); font-weight: 700; font-size: 17px; white-space: nowrap; color: var(--tinta-media); border-radius: var(--corte-chico); }
+button.parte[aria-pressed="true"] { color: var(--papel); background-color: var(--tinta); }
+#avatar-carrusel { padding-top: 6px; }
+#avatar-tapado { display: flex; align-items: center; gap: 10px; margin: 4px 0; padding-left: 10px; background: var(--papel-hondo); border-radius: var(--corte-chico); font-size: 13px; line-height: 1.25; }
+#avatar-tapado span { flex: 1; }
+#avatar-tapado button { flex: none; min-height: 44px; padding: 0 12px; font-family: var(--letra); font-weight: 700; font-size: 17px; color: var(--spray-hondo); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+#avatar-extra { display: flex; flex-wrap: wrap; gap: 8px; }
+#color-libre { position: relative; }
+#color-libre input { width: 24px; height: 24px; padding: 0; border: 2px solid var(--tinta); border-radius: 50%; overflow: hidden; background: none; cursor: pointer; }
+#color-libre input::-webkit-color-swatch-wrapper { padding: 0; }
+#color-libre input::-webkit-color-swatch { border: 0; }
+#color-libre:focus-within { outline: 3px solid var(--spray-hondo); outline-offset: 2px; }
+
+/* Celular de pie: la hoja ocupa a lo más el 45% del alto, para que el personaje mande */
+@media (max-width: 559px), (max-width: 767px) and (orientation: portrait) {
+  body.vestidor #side-panel { bottom: 0; height: 45dvh; max-height: 45dvh; }
+  body.vestidor #side-panel-scroll { --pie: var(--abajo); }
+  body.vestidor #hoja-cabeza { min-height: 52px; padding-bottom: 0; }
+  body.vestidor #toast-msg { top: auto; bottom: calc(45dvh + 12px); } /* a la altura de las piernas, para no tapar la cara */
+}
+#vestidor-acciones .boton-papel { padding: 0 10px; }
+#btn-avatar-deshacer span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* Con espacio al costado, las opciones se ven todas juntas en vez de deslizarse */
+@media (min-width: 768px) and (min-height: 501px) {
+  #avatar-carrusel, #lista-elenco { display: flex; flex-wrap: wrap; overflow: visible; gap: 8px 13px; }
+  #avatar-partes { flex-wrap: wrap; overflow: visible; }
+}
+@media (max-width: 379px) { .avatar-tab-btn { padding: 0 6px; font-size: 18px; } }
+/* Con la hoja baja no caben dos filas de opciones: queda una */
+@media (max-height: 759px) and (orientation: portrait) { #avatar-carrusel.dos-filas { display: flex; } }
+@media (max-width: 767px) and (orientation: portrait) {
+  .ficha { flex-basis: 68px; width: 68px; }
+  .mini { width: 68px; height: 68px; }
+  .dos-filas { grid-auto-columns: 68px; }
+  #avatar-carrusel .ficha > span:last-child { height: 34px; padding-top: 3px; }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  #lista-elenco .mini { width: 64px; height: 64px; }
+  #lista-elenco .ficha { width: 64px; }
+  #lista-elenco { grid-auto-columns: 64px; gap: 3px 9px; }
+  #lista-elenco .ficha > span:last-child { height: 18px; padding-top: 1px; }
+  #elenco-acciones { padding-top: 4px; }
+  body.vestidor #side-panel #hoja-cabeza { min-height: 48px; padding-top: 10px; }
+  /* Para que se lean los nombres sin deslizar: el aviso va debajo de las fichas y los botones, en una sola fila */
+  #avatar-caracteristica { display: flex; flex-direction: column; }
+  #avatar-tapado, #avatar-extra { order: 1; }
+  #avatar-carrusel .mini { width: 60px; height: 60px; }
+  #avatar-extra { flex-wrap: nowrap; margin: 0 -18px; padding: 0 18px; overflow: auto hidden; scrollbar-width: none; }
+  #avatar-extra > * { flex: none; }
+}
+/* Con la hoja al costado, lo que se pega arriba no pisa el borde rasgado */
+@media (min-width: 768px), (min-width: 560px) and (orientation: landscape) {
+  #avatar-tabs { margin-left: -7px; padding-left: 1px; }
+  #trucos-buscar { margin-left: -7px; padding-left: 7px; }
+}

@@ -9,10 +9,12 @@ import { addToBucket, isMergeable, mergeMeshesInto } from '../util/mallas.js';
 (function mergeStaticMeshes() {
   scene.updateMatrixWorld(true);
   const materialIds = new Map();
+  // De cada textura basta su uuid: sin esto, toJSON convierte cada dibujo a PNG solo para comparar materiales
+  const soloUuid = { textures: new Proxy({}, { get: (_, uuid) => ({ uuid }) }), images: {} };
   const materialKey = m => {
     // Materiales creados por separado pero idénticos cuentan como uno solo.
     if (!materialIds.has(m)) {
-      const j = m.toJSON();
+      const j = m.toJSON(soloUuid);
       delete j.uuid; delete j.metadata;
       materialIds.set(m, JSON.stringify(j));
     }

@@ -31,16 +31,16 @@ export function conectarSwitchupBotones() {
       state.playing = true;
       updatePlayUI();
       updateSceneForProgress(state.progress);
-      showToast('Switch-Up activado');
+      showToast('Combo en marcha');
     } else {
       syncUI();
-      showToast('Volviendo a truco individual');
+      showToast('De vuelta al truco suelto');
     }
   });
   document.getElementById('btn-switchup-play').addEventListener('click', () => {
     const resolved = getResolvedSwitchUpItems();
     if (resolved.length === 0) {
-      showToast('Agrega al menos un truco primero', true);
+      showToast('Suma al menos un truco primero', true);
       return;
     }
     state.switchUpActive = true;
@@ -58,7 +58,7 @@ export function conectarSwitchupBotones() {
   });
   document.getElementById('btn-switchup-add-current').addEventListener('click', () => {
     if (state.activeTrickId === 'custom') {
-      showToast('Guarda el truco manual primero para usarlo en Switch-Up', true);
+      showToast('Guarda primero el truco para usarlo en un combo', true);
       return;
     }
     addTrickToSwitchUp(state.activeTrickId, state.variation);
@@ -74,7 +74,7 @@ export function conectarSwitchupBotones() {
     renderSwitchUpQueue();
     syncSwitchUpScrubberTicks();
     syncUI();
-    showToast('Secuencia vaciada');
+    showToast('Combo vacío');
   });
   document.querySelectorAll('.su-style-btn').forEach(btn => {
     btn.addEventListener('click', () => {

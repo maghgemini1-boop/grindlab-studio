@@ -1,7 +1,10 @@
 // Vectores compartidos y apoyo del pie en el obstáculo
 import * as THREE from 'three';
 import { state } from '../../../comun/estado/estado.js';
-import { getObstacleCopingY, getObstacleSlopeAngle } from '../../../comun/parque/medidas.js';
+import {
+  getActiveGroundY, getObstacleInfo, getObstacleSlopeAngle, KINK_Z1, KINK_Z2, KINK_Z3, KINK_Z4, LEDGE_TOP_Y, SLOPE_Z_END,
+  SLOPE_Z_START
+} from '../../../comun/parque/medidas.js';
 import { getLocalContactOffset } from '../equipo/patines.js';
 
 // Buffers reutilizables del motor de animación para minimizar GC en móviles
@@ -55,12 +58,30 @@ export const ultimaFicha = {
   porcentaje: -1
 };
 
+/* Altura del piso pasando redondeados los quiebres de una bajada: el promedio de lo que hay hasta `radio` metros
+   antes y después (en plano y en pendiente pareja da lo mismo). La cadera redondea harto; los patines, lo que
+   miden sus ruedas: menos de 1 cm en la esquina. */
+const QUIEBRES = { plano: [], bajada: [SLOPE_Z_START, SLOPE_Z_END], kink: [KINK_Z1, KINK_Z2, KINK_Z3, KINK_Z4] };
+function alturaRedondeada(z, radio) {
+  let y = getActiveGroundY(z);
+  const { isKink, isDown } = getObstacleInfo();
+  for (const q of QUIEBRES[isKink ? 'kink' : isDown ? 'bajada' : 'plano']) {
+    const falta = radio - Math.abs(z - q);
+    if (falta <= 0) continue;
+    const cambio = (getActiveGroundY(q + 0.1) + getActiveGroundY(q - 0.1) - 2 * getActiveGroundY(q)) / 0.1; // de pendiente
+    y += cambio * falta * falta / (4 * radio);
+  }
+  return y;
+}
+export const pisoSuave = z => alturaRedondeada(z, 0.26);
+export const alturaSpot = z => alturaRedondeada(z, 0.07) + LEDGE_TOP_Y;
+
 export function solveGrindFootInto(fp, isLedgeFoot, footSign, travelZ, sideSign, copingX, legSpread, effSide, zDir, isAlleyOrTrue, out) {
   const zSpreadSign = fp.z >= 0 ? 1 : -1;
   const worldZ = travelZ + zDir * (fp.z + zSpreadSign * legSpread * 0.35);
   const xExtraSpread = isLedgeFoot ? 0 : (-sideSign * legSpread * 0.25);
   const worldX = copingX + sideSign * fp.x + xExtraSpread;
-  const worldY = getObstacleCopingY(state.obstacle, worldZ) + fp.y;
+  const worldY = alturaSpot(worldZ) + fp.y;
   const localSlope = getObstacleSlopeAngle(state.obstacle, worldZ);
 
   _animEuler.set(
@@ -118,7 +139,7 @@ export const _suResult = {
   entryCtx: null,
   activeIdx: 0, nextIdx: 0,
   swAir: 0, swLockCushion: 0, swWindup: 0,
-  swSpinDir: 0, swSpinPower: 0, swSpinDeg: 0, swSpinAbs: 0,
+  swCargaGiro: 0, swSpinDir: 0, swSpinPower: 0, swSpinDeg: 0, swSpinAbs: 0,
   switchDetached: false, isTransitioning: false, su: 0,
   armStyleA: 'balance', armStyleB: 'balance', armBlend: 0,
   kneeTurnOffset: 0,

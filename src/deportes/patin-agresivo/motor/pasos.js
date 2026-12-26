@@ -7,12 +7,13 @@ import { contactLight, fillLight, keyLight, neonMagentaLight } from '../../../co
 import { arrowGroup } from '../../../comun/parque/flechas.js';
 import { grindTrailMesh, haloLeft, haloRight, updateGrindTrailRibbon } from '../../../comun/efectos/contacto.js';
 import { chispas } from '../../../comun/efectos/chispas.js';
-import { smoothstep } from '../../../comun/util/matematica.js';
+import { loma, smoothstep, sobrante } from '../../../comun/util/matematica.js';
 import {
   chestPivot, FARM_LEN, headPivot, hipAnchorL, hipAnchorR, pelvisGroup, shAnchorL, shAnchorR, SHIN_LEN,
   THIGH_LEN, UARM_LEN, waistPivot
 } from '../../../comun/avatar/esqueleto.js';
 import { updateOutfit } from '../../../comun/avatar/torso.js';
+import { vidaMano, vidaTorso } from '../../../comun/avatar/vida.js';
 import { armL, armR, legL, legR, updateArm, updateLeg } from '../../../comun/avatar/extremidades.js';
 import { _upAxis, highlightSkateSurface, skateL, skateR, updateSkateCuff } from '../equipo/patines.js';
 import { resolveLegCollisionsInPlace, solveTwoBoneIK } from './rodillas.js';
@@ -21,18 +22,24 @@ import {
   _animEPolePosL, _animEPolePosR, _animExitFrom, _animExitTo, _animFwdL, _animFwdR, _animGrindHandL,
   _animGrindHandR, _animGrindPoleL, _animGrindPoleR, _animHandPosL, _animHandPosR, _animHipL, _animHipR,
   _animKneeL, _animKneeOff, _animKneeR, _animPelvisPos, _animPoleL, _animPoleR, _animQuatInvGrind,
-  _animQuatInvRoll, _animQuatL, _animQuatLocalFrom, _animQuatLocalTo, _animQuatR, _animReachDiff, _animShL,
+  _animQuatInvRoll, _animQuatL, _animQuatLocalFrom, _animQuatLocalTo, _animQuatR, _animShL,
   _animShR, _animSkHandL, _animSkHandR, _animSkPoleL, _animSkPoleR, _animSpinQuat, _animYawQuat, _rollPose,
   _suHandLA, _suHandLB, _suHandRA, _suHandRB, _suPoleLA, _suPoleLB, _suPoleRA, _suPoleRB, elHudTimePct,
   ultimaFicha
 } from './comunes.js';
 import { fillArmStyleOffsets } from './switchup.js';
 import {
-  computeRollPoseInto, ENTRY_DEPTH_END, ENTRY_DEPTH_GAP, ENTRY_HEIGHT_GAP, ENTRY_SIDE_START, EXIT_DEPTH_GAP,
-  EXIT_DEPTH_START, EXIT_HEIGHT_GAP, EXIT_SIDE_END
+  CARRIL_INICIO, computeRollPoseInto, ENTRY_DEPTH_END, ENTRY_DEPTH_GAP, ENTRY_HEIGHT_GAP, ENTRY_SIDE_START, EXIT_DEPTH_GAP,
+  EXIT_DEPTH_START, EXIT_HEIGHT_GAP, EXIT_SIDE_END, girarRodada, zancadaEntrada, zancadaSalida, zancadaTrasVuelta
 } from './rodar.js';
 import { _dodgeVec, _rawKneeL, _rawKneeR, dodgeTrial, kneeTrackAt, NO_DODGE, swivelKnee } from './esquive.js';
+import { acercarCadera, SUAVE } from './alcance.js';
 import { fr } from './cuadro.js';
+import { mirada, mirar } from './mirada.js';
+import {
+  agachada, bajadaPieSalida, brazosAlTruco, brazosArriba, brazosAtras, cargaEntrada, encogeEntrada, encogeSalida,
+  subidaPieEntrada, viajePieEntrada
+} from './peso.js';
 
 // Flechas, sombra y luces sobre el spot activo
 export function placeSpotGuides() {
@@ -56,15 +63,18 @@ export function syncTimePercent() {
 
 // Fase 1 y 2: carrera hasta el obstáculo
 export function rollBeforeTrick() {
-  // Aproximación más pausada (1.35 ciclos completos de empuje en 9.2m) -> planeo y agachada antes del pop
-  const approachU = THREE.MathUtils.clamp(fr.p / 0.32, 0, 1);
-  const preJumpCrouch = smoothstep(0.76, 1.0, approachU);
-  const approachLane = THREE.MathUtils.lerp(1.26, 0.72, smoothstep(0.08, 0.96, approachU));
+  // Aproximación pausada (1.35 ciclos de empuje) -> planeo, agachada y estirón de piernas para saltar
+  const approachU = fr.p / 0.32;
+  const approachLane = THREE.MathUtils.lerp(CARRIL_INICIO, 0.72, smoothstep(0.08, 0.96, approachU));
   fr.roll = computeRollPoseInto(
-    fr.travelZ, fr.sideSign, fr.copingX, fr.approachGroundY, approachU * 1.35, fr.startFacing,
-    1.0 - preJumpCrouch * 0.86, preJumpCrouch * 0.92, approachLane, _rollPose
+    fr.travelZ, fr.sideSign, fr.copingX, fr.approachGroundY, zancadaEntrada(fr.p), fr.startFacing,
+    (1.0 - cargaEntrada(fr.p)) * (fr.dirVuelta ? zancadaTrasVuelta(fr.p) : 1), agachada(fr.p), approachLane, _rollPose
   );
+  if (fr.vuelta && fr.vuelta < 1) girarRodada(fr.roll, fr.vuelta, -fr.dirVuelta * Math.PI * (1 - smoothstep(0, 1, fr.vuelta)));
 }
+
+// Altura de la cadera entre la de rodar y la del truco, con la carga, el salto y la caída
+const alturaCadera = () => THREE.MathUtils.lerp(fr.roll.pelvisPos.y, fr.grind.pelvisPos.y, fr.peso.mezcla) + fr.peso.extra;
 
 // Fase 1: impulso y rodada
 export function poseApproach() {
@@ -77,9 +87,16 @@ export function poseApproach() {
   _animQuatL.copy(roll.quatL);
   _animQuatR.copy(roll.quatR);
   _animPelvisPos.copy(roll.pelvisPos);
+  _animPelvisPos.y = alturaCadera(); // empieza a estirarse antes de despegar
   fr.pelvisYaw = roll.pelvisYaw;
   fr.pelvisPitch = roll.pelvisPitch;
   fr.pelvisRoll = roll.pelvisRoll;
+}
+
+// Con la pierna ya estirada, la cadera se lleva el pie: así despega, sin tirón en la rodilla
+const LARGO_COMODO = 0.79, HOLGURA_TIRON = 0.10;
+function tirarDelPie(pie, cuanto) {
+  pie.y += cuanto * sobrante(pie.distanceTo(_animPelvisPos) - LARGO_COMODO, HOLGURA_TIRON);
 }
 
 // Fase 2: salto desde la rodada hasta la pose del truco
@@ -87,8 +104,7 @@ export function poseEntryJump() {
   const roll = fr.roll;
   const u = THREE.MathUtils.clamp((fr.p - 0.32) / 0.12, 0, 1);
   const t = smoothstep(0, 1, u);
-  fr.air = 4 * u * (1 - u);
-  const jumpArc = fr.air * (0.44 + fr.entrySpinPower * 0.24);
+  fr.air = loma(u);
   fr.jumpAirFactor = fr.air;
   fr.grindBlend = t;
 
@@ -100,31 +116,37 @@ export function poseEntryJump() {
   fr.turnedYaw = fr.pelvisYaw - targetYaw;
 
   _animPelvisPos.lerpVectors(roll.pelvisPos, fr.grind.pelvisPos, t);
-  _animPelvisPos.y += jumpArc * 0.98;
+  _animPelvisPos.y = alturaCadera();
 
-  // Interpolación de pies en el marco rotatorio de la pelvis (evita cruces de piernas en giros 180°-720°)
-  const tuck = fr.air * (0.06 + fr.entrySpinPower * 0.10);
+  // Los pies viajan en el marco rotatorio del cuerpo (evita cruces de piernas en giros 180°-720°),
+  // pero parten después que la cadera: hasta despegar siguen en el piso.
+  const viaje = viajePieEntrada(u), sube = subidaPieEntrada(u);
+  const encoge = encogeEntrada(u) * (0.27 + fr.entrySpinPower * 0.16);
   // ¿El truco aterriza con las piernas cruzadas? (pie L a la derecha del R, visto desde el cuerpo)
   _animExitFrom.subVectors(fr.grind.left.anklePos, fr.grind.right.anklePos).applyAxisAngle(_upAxis, -fr.grindYaw);
   const landsCrossed = _animExitFrom.x < 0;
   const frontSign = _animExitFrom.z >= 0 ? 1 : -1; // 1 = el pie L termina por delante
   // Primero un pie se adelanta y recién después se cruzan, para que los patines no se atraviesen.
-  const depthT = landsCrossed ? smoothstep(0, ENTRY_DEPTH_END, u) : t;
-  const sideT = landsCrossed ? smoothstep(ENTRY_SIDE_START, 1, u) : t;
-  const apart = landsCrossed ? Math.sin(Math.PI * u) : 0;
+  const depthT = landsCrossed ? smoothstep(0, ENTRY_DEPTH_END, u) : viaje;
+  const sideT = landsCrossed ? smoothstep(ENTRY_SIDE_START, 1, u) : viaje;
+  const apart = landsCrossed ? loma(u) : 0;
   const solveEntryFootInto = (rollAnkle, grindAnkle, out, footDir) => {
     _animExitFrom.subVectors(rollAnkle, roll.pelvisPos).applyAxisAngle(_upAxis, -roll.pelvisYaw);
     _animExitTo.subVectors(grindAnkle, fr.grind.pelvisPos).applyAxisAngle(_upAxis, -fr.grindYaw);
-    out.lerpVectors(_animExitFrom, _animExitTo, t);
-    out.x = THREE.MathUtils.lerp(_animExitFrom.x, _animExitTo.x, sideT);
-    out.z = THREE.MathUtils.lerp(_animExitFrom.z, _animExitTo.z, depthT) + footDir * frontSign * ENTRY_DEPTH_GAP * apart;
-    if (fr.air > 0) out.y = Math.min(out.y + tuck, -0.38);
-    out.y += footDir * ENTRY_HEIGHT_GAP * apart;
-    out.applyAxisAngle(_upAxis, fr.pelvisYaw).add(_animPelvisPos);
-    out.y = Math.max(getActiveGroundY(out.z) + 0.22, out.y);
+    out.set(
+      THREE.MathUtils.lerp(_animExitFrom.x, _animExitTo.x, sideT), 0,
+      THREE.MathUtils.lerp(_animExitFrom.z, _animExitTo.z, depthT) + footDir * frontSign * ENTRY_DEPTH_GAP * apart
+    ).applyAxisAngle(_upAxis, fr.pelvisYaw);
+    out.x += THREE.MathUtils.lerp(roll.pelvisPos.x, fr.grind.pelvisPos.x, viaje);
+    out.z += THREE.MathUtils.lerp(roll.pelvisPos.z, fr.grind.pelvisPos.z, viaje);
+    const alto = THREE.MathUtils.lerp(rollAnkle.y, grindAnkle.y, sube) + encoge + footDir * ENTRY_HEIGHT_GAP * apart;
+    out.y = Math.max(getActiveGroundY(out.z) + 0.22, alto);
   };
   solveEntryFootInto(roll.ankleL, fr.grind.left.anklePos, _animAnkleL, 1);
   solveEntryFootInto(roll.ankleR, fr.grind.right.anklePos, _animAnkleR, -1);
+  const tiron = smoothstep(0, 0.12, u) * (1 - smoothstep(0.45, 0.85, u));
+  tirarDelPie(_animAnkleL, tiron);
+  tirarDelPie(_animAnkleR, tiron);
 
   // Orientación de patines en el marco rotatorio de la pelvis (sincronizada con pelvisYaw en cualquier giro)
   _animQuatInvRoll.setFromAxisAngle(_upAxis, -roll.pelvisYaw);
@@ -133,11 +155,11 @@ export function poseEntryJump() {
 
   _animQuatLocalFrom.copy(_animQuatInvRoll).multiply(roll.quatL);
   _animQuatLocalTo.copy(_animQuatInvGrind).multiply(fr.grind.left.quat);
-  _animQuatL.copy(_animQuatLocalFrom).slerp(_animQuatLocalTo, t).premultiply(_animSpinQuat);
+  _animQuatL.copy(_animQuatLocalFrom).slerp(_animQuatLocalTo, viaje).premultiply(_animSpinQuat);
 
   _animQuatLocalFrom.copy(_animQuatInvRoll).multiply(roll.quatR);
   _animQuatLocalTo.copy(_animQuatInvGrind).multiply(fr.grind.right.quat);
-  _animQuatR.copy(_animQuatLocalFrom).slerp(_animQuatLocalTo, t).premultiply(_animSpinQuat);
+  _animQuatR.copy(_animQuatLocalFrom).slerp(_animQuatLocalTo, viaje).premultiply(_animSpinQuat);
 }
 
 // Fase 3: deslizando
@@ -151,6 +173,13 @@ export function poseGrind() {
   _animQuatL.copy(fr.grind.left.quat);
   _animQuatR.copy(fr.grind.right.quat);
   _animPelvisPos.copy(fr.grind.pelvisPos);
+  _animPelvisPos.y += fr.peso.extra - fr.eq.hunde;
+  _animPelvisPos.x += fr.eq.corre;
+  if (fr.switchVuela) {
+    // En el salto entre trucos el cuerpo se lleva los pies, igual que al despegar del piso
+    tirarDelPie(_animAnkleL, fr.swAirNow);
+    tirarDelPie(_animAnkleR, fr.swAirNow);
+  }
   fr.pelvisYaw = fr.grind.pelvisYaw;
   fr.pelvisPitch = fr.grind.pelvisPitch;
   fr.pelvisRoll = fr.grind.pelvisRoll;
@@ -161,19 +190,19 @@ export function poseExit() {
   // Absorción de aterrizaje y salida relajada con 1 zancada larga en Fase 4
   const exitU = THREE.MathUtils.clamp((fr.p - 0.80) / 0.20, 0, 1);
   const roll = fr.roll = computeRollPoseInto(
-    fr.travelZ, fr.sideSign, fr.copingX, getActiveGroundY(fr.travelZ), exitU * 0.72, fr.landFacing,
-    smoothstep(fr.pLand + 0.025, 0.995, fr.p),
+    fr.travelZ, fr.sideSign, fr.copingX, getActiveGroundY(fr.travelZ), zancadaSalida(fr.p), fr.landFacing,
+    fr.dirVuelta ? 0 : smoothstep(fr.pLand + 0.025, 0.995, fr.p),
     fr.landImpact * (0.28 + fr.spinPower * 0.12),
-    THREE.MathUtils.lerp(0.72, 1.08, exitU),
+    THREE.MathUtils.lerp(0.72, CARRIL_INICIO, smoothstep(0, 1, exitU)),
     _rollPose
   );
+  const caeYaw = roll.pelvisYaw; // hacia dónde cae, sin la media vuelta de empalme
+  if (fr.vuelta) girarRodada(roll, fr.vuelta, fr.dirVuelta * Math.PI * smoothstep(0, 1, fr.vuelta));
 
   const spinAbs = fr.activeExitSpin;
   const u = THREE.MathUtils.clamp((fr.p - 0.80) / (fr.pLand - 0.80), 0, 1);  // tiempo de vuelo 0..1
   const t = smoothstep(0, 1, u);
-  const hopArc = 4 * u * (1 - u) * (0.27 + fr.spinPower * 0.2);        // parábola de salto
-  fr.air = 4 * u * (1 - u);
-  const tuck = fr.air * (0.02 + fr.spinPower * 0.03);                           // recogida leve de piernas
+  fr.air = loma(u);
   fr.jumpAirFactor = fr.air * 0.7;
   fr.grindBlend = 1 - smoothstep(0, 0.8, u);
 
@@ -183,36 +212,37 @@ export function poseExit() {
   _animQuatL.copy(fr.grind.left.quat).premultiply(_animSpinQuat);
   _animQuatR.copy(fr.grind.right.quat).premultiply(_animSpinQuat);
 
-  let rollYaw = roll.pelvisYaw;
+  // Las vueltas enteras se descuentan según cómo cae: hacerlo con la media vuelta sumada volteaba la cabeza de golpe
   const refYaw = spinAbs ? fr.endYaw : fr.grindYaw;
-  while (rollYaw - refYaw > Math.PI) rollYaw -= Math.PI * 2;
-  while (rollYaw - refYaw < -Math.PI) rollYaw += Math.PI * 2;
+  const rollYaw = roll.pelvisYaw + Math.PI * 2 * Math.round((refYaw - caeYaw) / (Math.PI * 2));
   fr.pelvisYaw = spinAbs
     ? THREE.MathUtils.lerp(fr.grindYaw + turned, rollYaw, smoothstep(0.75, 1, u))
     : THREE.MathUtils.lerp(fr.grindYaw, rollYaw, t);
 
   _animPelvisPos.lerpVectors(fr.grind.pelvisPos, roll.pelvisPos, t);
-  _animPelvisPos.y += hopArc;
+  _animPelvisPos.y = alturaCadera();
 
   // Posición de cada pie en el marco del cuerpo: de la pose de grind a la de rodaje
   const footWeight = smoothstep(0, 0.85, u);
-  const minDrop = 0.62 * smoothstep(0, 0.45, u);   // distancia vertical mínima cadera-pie
+  const baja = bajadaPieSalida(u), encoge = encogeSalida(u) * (0.20 + fr.spinPower * 0.18); // sube los pies y los estira para caer
   // Salida desde piernas cruzadas: primero se descruzan y recién después se juntan en profundidad.
   _animExitFrom.subVectors(fr.grind.left.anklePos, fr.grind.right.anklePos).applyAxisAngle(_upAxis, -fr.grindYaw);
   const leavesCrossed = _animExitFrom.x < 0;
   const exitFrontSign = _animExitFrom.z >= 0 ? 1 : -1;
   const exitSideW = leavesCrossed ? smoothstep(0, EXIT_SIDE_END, u) : footWeight;
   const exitDepthW = leavesCrossed ? smoothstep(EXIT_DEPTH_START, 0.95, u) : footWeight;
-  const exitApart = leavesCrossed ? Math.sin(Math.PI * u) : 0;
+  const exitApart = leavesCrossed ? loma(u) : 0;
   const solveExitFootInto = (grindAnkle, rollAnkle, out, footDir) => {
     _animExitFrom.subVectors(grindAnkle, fr.grind.pelvisPos).applyAxisAngle(_upAxis, -fr.grindYaw);
     _animExitTo.subVectors(rollAnkle, roll.pelvisPos).applyAxisAngle(_upAxis, -roll.pelvisYaw);
-    out.lerpVectors(_animExitFrom, _animExitTo, footWeight);
     out.x = THREE.MathUtils.lerp(_animExitFrom.x, _animExitTo.x, exitSideW);
     out.z = THREE.MathUtils.lerp(_animExitFrom.z, _animExitTo.z, exitDepthW) + footDir * exitFrontSign * EXIT_DEPTH_GAP * exitApart;
-    out.y = Math.min(out.y + tuck, -minDrop) + footDir * EXIT_HEIGHT_GAP * exitApart;
-    out.applyAxisAngle(_upAxis, fr.pelvisYaw).add(_animPelvisPos);
-    out.y = Math.max(getActiveGroundY(out.z) + 0.22, out.y);
+    out.y = 0;
+    out.applyAxisAngle(_upAxis, fr.pelvisYaw);
+    out.x += _animPelvisPos.x;
+    out.z += _animPelvisPos.z;
+    const alto = THREE.MathUtils.lerp(grindAnkle.y, rollAnkle.y, baja) + encoge + footDir * EXIT_HEIGHT_GAP * exitApart;
+    out.y = Math.max(getActiveGroundY(out.z) + 0.22, alto);
   };
   solveExitFootInto(fr.grind.left.anklePos, roll.ankleL, _animAnkleL, 1);
   solveExitFootInto(fr.grind.right.anklePos, roll.ankleR, _animAnkleR, -1);
@@ -256,19 +286,13 @@ export function applyDodge() {
 
 // Ubica la cadera y la acerca si alguna pierna no alcanza el patín
 export function placePelvis() {
-  _animPelvisPos.y -= fr.lockAbsorb * 0.05 + fr.swLockCushion * 0.045 + fr.swWindup * 0.045 + fr.exitAbsorb * (0.02 + fr.spinPower * 0.02) + fr.windup * 0.04;
+  _animPelvisPos.y -= fr.swLockCushion * 0.055 + fr.swWindup * 0.05;
   pelvisGroup.position.copy(_animPelvisPos);
-  pelvisGroup.rotation.set(fr.pelvisPitch, fr.pelvisYaw, fr.pelvisRoll);
-  pelvisGroup.updateMatrixWorld(true);
+  pelvisGroup.rotation.set(fr.pelvisPitch, fr.pelvisYaw + mirada.cadera, fr.pelvisRoll);
 
-  const maxLegReach = (THIGH_LEN + SHIN_LEN) * 0.96;
-  for (let iter = 0; iter < 3; iter++) {
-    hipAnchorL.getWorldPosition(_animHipL);
-    hipAnchorR.getWorldPosition(_animHipR);
-    const dL = _animHipL.distanceTo(_animAnkleL), dR = _animHipR.distanceTo(_animAnkleR);
-    if (dL > maxLegReach) { pelvisGroup.position.add(_animReachDiff.subVectors(_animAnkleL, _animHipL).setLength(dL - maxLegReach)); pelvisGroup.updateMatrixWorld(true); }
-    if (dR > maxLegReach) { pelvisGroup.position.add(_animReachDiff.subVectors(_animAnkleR, _animHipR).setLength(dR - maxLegReach)); pelvisGroup.updateMatrixWorld(true); }
-  }
+  const { x, y, z } = pelvisGroup.rotation;
+  acercarCadera(pelvisGroup.position, x, y, z, _animAnkleL, _animAnkleR, SUAVE * (1 - fr.enPose));
+  pelvisGroup.updateMatrixWorld(true);
 }
 
 // Inclinación, giro y cabeza
@@ -277,17 +301,17 @@ export function poseTorso() {
   const rollLeanDeg = (fr.roll && fr.roll.torsoLeanDeg !== undefined) ? fr.roll.torsoLeanDeg : 26;
   const rollTwistDeg = (fr.roll && fr.roll.chestTwistDeg !== undefined) ? fr.roll.chestTwistDeg : 0;
   const leanRad = THREE.MathUtils.degToRad((fr.body.torsoLean ?? 18) * fr.grindBlend + rollLeanDeg * (1 - fr.grindBlend)
-    + fr.lockAbsorb * 11 + fr.swLockCushion * 7 + fr.swWindup * 8 + fr.exitAbsorb * 9 + fr.windup * 9);
+    + fr.lockAbsorb * 13 + fr.swLockCushion * 7 + fr.swWindup * 8 + fr.exitAbsorb * 13 + fr.windup * 11) + fr.eq.inclina;
   // Carga en contra antes de girar y luego los hombros se adelantan a la cadera (entrada y salida)
   const exitSpinLead = fr.spinDir * THREE.MathUtils.degToRad((fr.air * 30 * (fr.p > 0.80 ? 1 : 0) - fr.windup * 28) * (0.5 + fr.spinPower * 0.5));
   const entrySpinLead = fr.entrySpinDir * THREE.MathUtils.degToRad((fr.air * 26 * (fr.p >= 0.32 && fr.p < 0.44 ? 1 : 0) - fr.entryWindup * 24) * fr.entrySpinPower);
-  const swSpinLead = fr.swSpinDir * THREE.MathUtils.degToRad((fr.swAirNow * 28 - fr.swWindup * 22) * fr.swSpinPower);
+  const swSpinLead = THREE.MathUtils.degToRad(fr.swAirNow * 28 * fr.swSpinDir * fr.swSpinPower - fr.swCargaGiro * 22);
   const spinLead = exitSpinLead + entrySpinLead + swSpinLead;
   fr.effSide = fr.grind.effSide;
-  const sideLeanRad = -fr.effSide * THREE.MathUtils.degToRad((fr.body.torsoSideLean || 0) * fr.grindBlend);
+  const sideLeanRad = -fr.effSide * THREE.MathUtils.degToRad((fr.body.torsoSideLean || 0) * fr.grindBlend) + fr.eq.ladea;
   const curveRad = THREE.MathUtils.degToRad((fr.body.spineCurve || 0) * fr.grindBlend + (1 - fr.grindBlend) * 6);
   const chestTwistRad = -fr.effSide * THREE.MathUtils.degToRad((fr.body.chestTwist || 0) * fr.grindBlend) + THREE.MathUtils.degToRad(rollTwistDeg * (1 - fr.grindBlend));
-  const chestTurn = chestTwistRad + spinLead;
+  const chestTurn = chestTwistRad + spinLead + mirada.pecho + fr.eq.gira;
   const offY = (fr.body.torsoOffsetY || 0) * fr.grindBlend;
   const offX = fr.effSide * (fr.body.torsoOffsetX || 0) * fr.grindBlend;
   const offZ = (fr.body.torsoOffsetZ || 0) * fr.grindBlend;
@@ -297,11 +321,11 @@ export function poseTorso() {
   chestPivot.position.set(offX * 0.55, 0.22 + offY * 0.65, offZ * 0.55);
   chestPivot.rotation.set(leanRad * 0.55 + curveRad * 0.65, chestTurn * 0.7, sideLeanRad * 0.55);
 
-  headPivot.rotation.set(
-    THREE.MathUtils.degToRad((fr.body.headPitch || 0) * fr.grindBlend) - leanRad * 0.38,
-    -fr.effSide * THREE.MathUtils.degToRad((fr.body.headYaw || 0) * fr.grindBlend) + spinLead * 0.8,
-    -sideLeanRad * 0.25
-  );
+  const cabezaX = THREE.MathUtils.degToRad((fr.body.headPitch || 0) * fr.grindBlend) - leanRad * 0.38;
+  const cabezaY = -fr.effSide * THREE.MathUtils.degToRad((fr.body.headYaw || 0) * fr.grindBlend) + spinLead * 0.8 - fr.eq.gira * 0.7;
+  headPivot.rotation.set(cabezaX, cabezaY, -sideLeanRad * 0.25 - fr.eq.ladea * 0.35);
+  mirar(chestTurn, fr.pelvisPitch + leanRad + curveRad);
+  if (!dodgeTrial) vidaTorso(fr.grindBlend);
   pelvisGroup.updateMatrixWorld(true);
 }
 
@@ -356,6 +380,9 @@ export function solveLegs() {
       // En el aire las rodillas siguen una curva planificada, continua de principio a fin.
       swivelKnee(_animHipL, _animAnkleL, _animKneeL, kneeTrackAt(fr.dodge.track.l, fr.dodgeU));
       swivelKnee(_animHipR, _animAnkleR, _animKneeR, kneeTrackAt(fr.dodge.track.r, fr.dodgeU));
+    } else if (fr.rodillas) {
+      swivelKnee(_animHipL, _animAnkleL, _animKneeL, fr.rodillas.l);
+      swivelKnee(_animHipR, _animAnkleR, _animKneeR, fr.rodillas.r);
     } else {
       resolveLegCollisionsInPlace(_animHipL, _animKneeL, _animAnkleL, _animHipR, _animKneeR, _animAnkleR);
     }
@@ -393,8 +420,8 @@ export function computeGrindArms() {
   }
 
   // Posición y polo de codo objetivo para la pose de grind (en espacio del pecho)
-  _animGrindHandL.applyQuaternion(_animChestQuat);
-  _animGrindHandR.applyQuaternion(_animChestQuat);
+  _animGrindHandL.add(fr.eq.izq).applyQuaternion(_animChestQuat);
+  _animGrindHandR.add(fr.eq.der).applyQuaternion(_animChestQuat);
   _animGrindPoleL.applyQuaternion(_animChestQuat);
   _animGrindPoleR.applyQuaternion(_animChestQuat);
 }
@@ -407,29 +434,29 @@ export function blendSkatingArms() {
   fr.finalPoleOffsetR = _animGrindPoleR;
 
   // Braceo pendular anatómico en espacio vertical (pelvisYaw) durante carrera, salto y aterrizaje
-  if (fr.grindBlend < 0.999) {
-    _animYawQuat.setFromAxisAngle(_upAxis, fr.pelvisYaw);
+  if (fr.roll) {
+    _animYawQuat.setFromAxisAngle(_upAxis, fr.pelvisYaw + mirada.cadera + mirada.pecho * mirada.atras * 0.7);
     const sw = (fr.roll && fr.roll.armSwing) ? fr.roll.armSwing : 0;
     const lFwd = -sw; // Contralateral: pie izq adelante (sw > 0) => brazo izq atrás
     const rFwd = sw;
 
-    // Carga continua de brazos antes y durante el inicio del salto (sin salto brusco en p = 0.32)
-    const crouchLoad = smoothstep(0.24, 0.32, fr.p) * (1 - smoothstep(0.32, 0.39, fr.p));
-    const landSpread = (fr.p > 0.80 ? fr.landImpact : 0) * 0.14;
+    // Los brazos se cargan atrás en la agachada y tiran del cuerpo hacia arriba al saltar
+    const crouchLoad = brazosAtras(fr.p), lanza = brazosArriba(fr.p);
+    const landSpread = (fr.p > 0.80 ? fr.landImpact : 0) * 0.20;
     const airSpread = fr.jumpAirFactor * 0.16;
-    const airLift = fr.jumpAirFactor * 0.20;
+    const airLift = fr.jumpAirFactor * 0.12;
 
     const fillSkateArm = (sideArm, fwd, outHand, outPole) => {
-      const swingZ = fwd * 0.25 - crouchLoad * 0.20 + fr.jumpAirFactor * 0.14;
-      const swingX = sideArm * (0.07 - fwd * 0.08 + crouchLoad * 0.08 + airSpread + landSpread);
-      const pendLift = (fwd * fwd) * 0.09 + Math.max(0, fwd) * 0.05;
-      const swingY = -0.39 + pendLift + crouchLoad * 0.08 + airLift;
+      const swingZ = fwd * 0.25 - crouchLoad * 0.34 + lanza * 0.34 + fr.jumpAirFactor * 0.08;
+      const swingX = sideArm * (0.07 - fwd * 0.08 + crouchLoad * 0.08 + lanza * 0.20 + airSpread + landSpread);
+      const pendLift = (fwd * fwd) * 0.09 + sobrante(fwd, 0.4) * 0.05;
+      const swingY = -0.39 + pendLift + crouchLoad * 0.15 + lanza * 0.12 + airLift; // a la altura del pecho: no tapan la cara
 
       // Polo de codo siempre claramente atrás y afuera para evitar inversiones del codo
-      const backFactor = Math.max(0, -fwd);
+      const backFactor = sobrante(-fwd, 0.4);
       outHand.set(swingX, swingY, swingZ).applyQuaternion(_animYawQuat);
       outPole.set(
-        sideArm * (0.24 + airSpread * 0.5),
+        sideArm * (0.24 + airSpread * 0.5 + lanza * 0.30),
         -0.18 + (backFactor + crouchLoad) * 0.20,
         -0.44
       ).applyQuaternion(_animYawQuat);
@@ -438,10 +465,11 @@ export function blendSkatingArms() {
     fillSkateArm(1, lFwd, _animSkHandL, _animSkPoleL);
     fillSkateArm(-1, rFwd, _animSkHandR, _animSkPoleR);
 
-    fr.finalHandOffsetL = _animSkHandL.lerp(_animGrindHandL, fr.grindBlend);
-    fr.finalHandOffsetR = _animSkHandR.lerp(_animGrindHandR, fr.grindBlend);
-    fr.finalPoleOffsetL = _animSkPoleL.lerp(_animGrindPoleL, fr.grindBlend);
-    fr.finalPoleOffsetR = _animSkPoleR.lerp(_animGrindPoleR, fr.grindBlend);
+    const alTruco = fr.p < 0.5 ? brazosAlTruco(fr.p) : fr.grindBlend;
+    fr.finalHandOffsetL = _animSkHandL.lerp(_animGrindHandL, alTruco);
+    fr.finalHandOffsetR = _animSkHandR.lerp(_animGrindHandR, alTruco);
+    fr.finalPoleOffsetL = _animSkPoleL.lerp(_animGrindPoleL, alTruco);
+    fr.finalPoleOffsetR = _animSkPoleR.lerp(_animGrindPoleR, alTruco);
   }
 }
 
@@ -456,6 +484,14 @@ export function finishArms() {
   const armLiftAbsorb = (fr.lockAbsorb + fr.exitAbsorb) * 0.09;
   fr.finalHandOffsetL.x *= armReach; fr.finalHandOffsetL.z *= armReach; fr.finalHandOffsetL.y += armLiftAbsorb;
   fr.finalHandOffsetR.x *= armReach; fr.finalHandOffsetR.z *= armReach; fr.finalHandOffsetR.y += armLiftAbsorb;
+
+  vidaMano(1, fr.finalHandOffsetL);
+  vidaMano(-1, fr.finalHandOffsetR);
+  // Que el antebrazo no se estire más allá de su largo
+  for (const mano of [fr.finalHandOffsetL, fr.finalHandOffsetR]) {
+    const largo = mano.length(), sobra = sobrante(largo - (UARM_LEN + FARM_LEN) * 0.985, 0.02);
+    if (sobra > 0) mano.multiplyScalar((largo - sobra) / largo);
+  }
 
   _animHandPosL.addVectors(_animShL, fr.finalHandOffsetL);
   _animHandPosR.addVectors(_animShR, fr.finalHandOffsetR);
@@ -473,7 +509,7 @@ export function finishArms() {
 // Halos, brillo de los patines, luz de contacto y estela
 export function syncGrindEffects() {
   // Halos de contacto y brillo emisivo en patines durante el grind
-  fr.isGrinding = fr.grindBlend > 0.72 && !fr.switchDetached;
+  fr.isGrinding = fr.p >= 0.436 && fr.p <= 0.802 && !fr.switchDetached;
   highlightSkateSurface(skateL, fr.grind.left.surface, fr.isGrinding);
   highlightSkateSurface(skateR, fr.grind.right.surface, fr.isGrinding);
 

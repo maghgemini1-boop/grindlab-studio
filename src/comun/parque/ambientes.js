@@ -1,5 +1,6 @@
 // Ambientes de luz del parque: cada uno define cielo, bruma, luces y reflejos
 import { ciudad } from './ciudad.js';
+import { filo } from '../avatar/cel.js';
 import {
   crearReflejos, fillLight, hemiLight, keyLight, neonMagentaLight, pintarCielo, renderer, rimLight, scene
 } from './escena.js';
@@ -56,6 +57,26 @@ export const AMBIENTES = {
 
 export const ambiente = { id: 'neon', hemi: AMBIENTES.neon.hemi[2] };
 const reflejosListos = {}; // se calculan la primera vez que se elige cada ambiente
+/* Olvida reflejos ya calculados: los de un parque que se suelta, o todos si la gráfica se perdió
+   (en ese caso su contenido ya no existe y no hay nada que liberar) */
+export function olvidarReflejos(parqueId) {
+  Object.keys(reflejosListos).forEach(clave => {
+    if (parqueId && !clave.startsWith(parqueId + '-')) return;
+    if (parqueId) reflejosListos[clave].userData.liberar();
+    delete reflejosListos[clave];
+  });
+}
+/* Al abrir se elige ambiente varias veces (el de siempre, el del parque, el que guardaste): los reflejos, que son lo
+   más caro, se calculan una sola vez, cuando ya se sabe cuál es */
+let conReflejos = false, reflejosDe = null;
+function reflejar() {
+  const { clave, datos } = reflejosDe;
+  scene.environment = reflejosListos[clave] ||= crearReflejos(datos);
+}
+export function encenderReflejos() {
+  conReflejos = true;
+  reflejar();
+}
 let otroParque = null;     // un parque puede traer su propia versión de cada ambiente
 
 export function ponerAmbiente(id, parque = otroParque) {
@@ -73,8 +94,10 @@ export function ponerAmbiente(id, parque = otroParque) {
     luz.color.setHex(color);
     luz.intensity = fuerza;
   });
+  filo.value.setHex(a.contraluz[0]); // el canto iluminado del patinador sale del mismo color que el contraluz
   if (!parque) pintarCielo(a.cielo);
-  scene.environment = reflejosListos[(parque ? parque.id + '-' : '') + ambiente.id] ||= crearReflejos(a.reflejos);
+  reflejosDe = { clave: (parque ? parque.id + '-' : '') + ambiente.id, datos: a.reflejos };
+  if (conReflejos) reflejar();
   if (parque) parque.pintar(a);
   else ciudad.pintar(a.ciudad);
 }

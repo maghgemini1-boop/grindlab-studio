@@ -1,0 +1,95 @@
+/* --- Estudio y ventanas: las herramientas de configuración, sobre el mismo papel ---
+   Sus controles nacen con clases de Tailwind para fondo oscuro, muchas escritas desde el código. Aquí se traducen
+   a tinta sobre papel y se agrandan, sin tocar cada una. */
+.urban-glass { background: var(--papel); border: 3px solid var(--tinta); border-radius: 16px 7px 18px 8px; }
+body.is-readonly #btn-sheet-studio { display: none; }
+#hoja-cabeza #studio-tabs { max-width: none; margin-left: 0; }
+#panel-studio-content { padding-bottom: 6px; }
+#pose-actions { background: var(--papel-hondo); border-top: 2px solid var(--tinta); }
+
+:is(#side-panel, #import-modal, #trick-modal) [class*="text-slate-2"],
+:is(#side-panel, #import-modal, #trick-modal) [class*="text-slate-3"],
+:is(#side-panel, #import-modal, #trick-modal) .text-white { color: var(--tinta); }
+:is(#side-panel, #import-modal, #trick-modal) [class*="text-slate-4"],
+:is(#side-panel, #import-modal, #trick-modal) [class*="text-slate-5"],
+:is(#side-panel, #import-modal, #trick-modal) [class*="text-slate-6"],
+:is(#side-panel, #import-modal, #trick-modal) [class*="text-slate-7"] { color: var(--tinta-media); }
+:is(#side-panel, #import-modal, #trick-modal) [class*="text-amber"],
+:is(#side-panel, #import-modal, #trick-modal) [class*="text-cyan"] { color: var(--spray-hondo); }
+:is(#side-panel, #import-modal, #trick-modal) [class*="text-emerald"] { color: #14592f; }
+:is(#side-panel, #import-modal, #trick-modal) [class*="text-rose"],
+:is(#side-panel, #import-modal, #trick-modal) [class*="text-red"] { color: #9c1030; }
+:is(#side-panel, #import-modal, #trick-modal) [class*="text-fuchsia"] { color: #7a1260; }
+:is(#side-panel, #import-modal, #trick-modal) [class*="bg-white/"],
+:is(#side-panel, #import-modal, #trick-modal) [class*="bg-black/"] { background-color: rgba(11, 8, 19, 0.06); }
+:is(#side-panel, #import-modal, #trick-modal) [class*="bg-[#"] { background-color: #fff; }
+:is(#side-panel, #import-modal, #trick-modal) [class*="border-white/"],
+:is(#side-panel, #import-modal, #trick-modal) [class*="border-slate"] { border-color: rgba(11, 8, 19, 0.32); }
+:is(#side-panel, #import-modal, #trick-modal) [class*="bg-amber-500/"],
+:is(#side-panel, #import-modal, #trick-modal) [class*="bg-amber-400/"] { background-color: #ffe7a3; }
+:is(#side-panel, #import-modal, #trick-modal) [class*="bg-rose-500/"] { background-color: #ffd3d8; }
+:is(#side-panel, #import-modal, #trick-modal) [class*="bg-emerald-500/"] { background-color: #c5f0d5; }
+:is(#side-panel, #import-modal, #trick-modal) [class*="bg-fuchsia-500/"] { background-color: #ffd0e8; }
+:is(#side-panel, #import-modal, #trick-modal) [class~="bg-amber-500"],
+:is(#side-panel, #import-modal, #trick-modal) [class~="bg-amber-400"] { background-color: var(--spray); color: var(--tinta); }
+:is(#side-panel, #import-modal, #trick-modal) [class~="bg-rose-500"] { background-color: #d8203f; color: #fff; }
+:is(#side-panel, #import-modal, #trick-modal) [class~="bg-emerald-500"] { background-color: #7be0a3; }
+:is(#side-panel, #import-modal, #trick-modal) [class~="bg-white/15"][class~="font-bold"] { background-color: var(--tinta); color: var(--papel); }
+:is(#side-panel, #import-modal, #trick-modal) input:not([type="range"]):not([type="color"]):not([type="checkbox"]),
+:is(#side-panel, #import-modal, #trick-modal) textarea,
+:is(#side-panel, #import-modal, #trick-modal) select { background-color: #fff; color: var(--tinta); font-size: 14px; }
+:is(#side-panel, #import-modal, #trick-modal) ::placeholder { color: #6a6379; opacity: 1; }
+/* Nada bajo 12 px */
+:is(#side-panel, #import-modal, #trick-modal) [class*="text-[8"],
+:is(#side-panel, #import-modal, #trick-modal) [class*="text-[9"],
+:is(#side-panel, #import-modal, #trick-modal) [class*="text-[10"],
+:is(#side-panel, #import-modal, #trick-modal) [class*="text-[11"] { font-size: 12px; line-height: 1.35; }
+:is(#side-panel, #import-modal, #trick-modal) .tracking-wider { letter-spacing: 0; }
+:is(#side-panel, #import-modal, #trick-modal) .uppercase { text-transform: none; }
+:is(#side-panel, #import-modal, #trick-modal) button.h-4,
+:is(#side-panel, #import-modal, #trick-modal) button.h-5,
+:is(#side-panel, #import-modal, #trick-modal) button.h-6,
+:is(#side-panel, #import-modal, #trick-modal) button.h-7,
+:is(#side-panel, #import-modal, #trick-modal) button.h-8 { height: auto; min-height: 32px; }
+@media (pointer: coarse) {
+  :is(#side-panel, #import-modal, #trick-modal) :is(button.h-4, button.h-5, button.h-6, button.h-7, button.h-8, button.h-9, button.h-10) { min-height: 44px; min-width: 40px; }
+}
+#side-panel .fam-filter-btn, #switchup-picker-list button { font-family: var(--letra); font-weight: 700; font-size: 16px; min-height: 40px; }
+#switchup-picker-list button { width: 100%; min-height: 46px; border-bottom: 2px solid rgba(11, 8, 19, 0.12); border-radius: 0; }
+#switchup-picker-list [data-su-pick-name] { font-size: 18px; font-weight: 700; line-height: 1.3; }
+#switchup-picker-list [data-su-fam-tag] { max-width: 76px; }
+#switchup-picker-list button > span:last-child { width: 28px; height: 28px; border: 2px solid var(--tinta); background: var(--papel); font-size: 18px; }
+/* Las mismas cajas de tinta y papel de las demás hojas: borde parejo, esquinas cortadas y la letra de los títulos */
+:is(#panel-studio-content, #pose-actions, #import-modal, #trick-modal) .font-mono-tech { font-family: var(--letra); font-weight: 700; font-size: 15px; }
+#panel-studio-content :is(details, .rounded-xl):not(button):not(select) { border: 2.5px solid var(--tinta); border-radius: var(--corte); background-color: var(--papel); }
+#panel-studio-content :is(details, div.rounded-xl) :is(details, div.rounded-xl) { border-width: 2px; }
+#panel-studio-content .border-t { border-color: rgba(11, 8, 19, 0.18); }
+#panel-studio-content div.grid[class*="p-0.5"], #panel-studio-content div.grid[class*="p-1 "] { gap: 0; padding: 0; overflow: hidden; border: 2px solid var(--tinta); border-radius: var(--corte-chico); background: transparent; }
+#panel-studio-content div.grid[class*="p-0.5"] > button, #panel-studio-content div.grid[class*="p-1 "] > button { min-height: 44px; border: 0; border-radius: 0; background-color: transparent; font-family: var(--letra); font-weight: 700; font-size: 16px; line-height: 1.05; color: var(--tinta); }
+#panel-studio-content div.grid[class*="p-0.5"] > button + button, #panel-studio-content div.grid[class*="p-1 "] > button + button { border-left: 2px solid var(--tinta); }
+#panel-studio-content div.grid > button[aria-pressed="true"] { background-color: var(--tinta); color: var(--papel); }
+:is(#panel-studio-content, #pose-actions, #import-modal, #trick-modal) :is(button[class*="border-white"], button[class*="border-amber"], button.border, button.bg-amber-500, select, label.border):not(.truco-fila) { border: 2px solid var(--tinta); border-radius: var(--corte-chico); font-family: var(--letra); font-weight: 700; font-size: 16px; }
+:is(#panel-studio-content, #pose-actions, #import-modal, #trick-modal) :is(input[type="text"], textarea) { border: 2px solid var(--tinta); border-radius: var(--corte-chico); }
+#panel-studio-content summary, #calib-foot-title, #panel-studio-content .uppercase, #panel-studio-content .text-\[11px\].font-bold.text-white:not(button) { font-family: var(--letra); font-weight: 800; font-size: 19px; line-height: 1.1; color: var(--tinta); }
+#panel-studio-content summary { min-height: 44px; }
+#panel-studio-content .flex.justify-between.font-medium > span, #panel-studio-content .flex.justify-between.text-\[10px\] > span:first-child { font-size: 14px; }
+#panel-studio-content button.border svg, #pose-actions button svg { stroke-width: 2.6; }
+.cat-hint { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--tinta-media); }
+
+/* Suela donde se marca qué parte apoya */
+.sole-zone { cursor: pointer; transition: fill-opacity 0.16s ease, stroke-width 0.16s ease; }
+.sole-zone:hover { fill-opacity: 0.72 !important; }
+.sole-zone.is-active { fill-opacity: 0.94 !important; stroke-width: 2.6; }
+
+/* Secciones plegables */
+details.calib-accordion > summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; list-style: none; cursor: pointer; }
+#panel-switchup-content details > summary { font-family: var(--letra); font-weight: 800; font-size: 20px; border-top: 2px solid var(--tinta); }
+details.calib-accordion > summary::-webkit-details-marker { display: none; }
+details.calib-accordion[open] > summary .acc-chevron { transform: rotate(180deg); }
+.acc-chevron { transition: transform 0.2s ease; }
+#btn-save-pose.is-dirty { box-shadow: 0 0 0 3px var(--papel), 0 0 0 5px var(--spray); }
+body.low-quality .backdrop-blur-sm { backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* Qué parte del patín apoya: la elegida va en tinta, como en el resto de las hojas */
+#panel-studio-content .calib-surf-btn { color: var(--tinta); background-color: #fff; box-shadow: none; }
+#panel-studio-content .calib-surf-btn[aria-pressed="true"] { color: var(--papel); background-color: var(--tinta); }
+#studio-trick-meta { margin-top: 12px; }

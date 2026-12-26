@@ -1,8 +1,8 @@
 // Estado propio del patín agresivo; se suma al estado general
 import { state } from '../../../comun/estado/estado.js';
-import { writeStorageRecord } from '../../../comun/estado/almacen.js';
+import { clavePropia, escribir, writeStorageRecord } from '../../../comun/estado/almacen.js';
 import { TRICKS } from '../datos/trucos.js';
-import { STORAGE_KEY, SWITCHUP_STORAGE_KEY, VALID_SU_TRANS_SPINS } from '../datos/constantes.js';
+import { STORAGE_KEY, SWITCHUP_PUBLICO_KEY, SWITCHUP_STORAGE_KEY, VALID_SU_TRANS_SPINS } from '../datos/constantes.js';
 import { guardado } from './guardado.js';
 import { clonePose } from './lista-trucos.js';
 
@@ -72,7 +72,17 @@ export function serializeSwitchUpConfig() {
     cuts: state.switchUpCuts.slice()
   };
 }
+/* Mirar un combo listo no guarda nada: el que armó la persona queda aquí, y es el que se exporta y se respalda.
+   Al cambiarle algo al listo, pasa a ser suyo y se guarda como cualquiera. */
+export const comboDeAntes = { config: null, visto: '' };
+const comboEnPantalla = () => JSON.stringify(serializeSwitchUpConfig());
+export function mirarCombo(poner) {
+  if (comboEnPantalla() !== comboDeAntes.visto) comboDeAntes.config = serializeSwitchUpConfig();
+  poner();
+  comboDeAntes.visto = comboEnPantalla();
+}
+export const comboPropio = () => (comboDeAntes.config && comboEnPantalla() === comboDeAntes.visto ? comboDeAntes.config : serializeSwitchUpConfig());
 export function saveSwitchUpConfig() {
   if (state.freeRide) return true; // las líneas al azar no reemplazan tu secuencia
-  return writeStorageRecord(SWITCHUP_STORAGE_KEY, serializeSwitchUpConfig(), 'la secuencia Switch-Up');
+  return escribir(clavePropia(SWITCHUP_STORAGE_KEY, SWITCHUP_PUBLICO_KEY), serializeSwitchUpConfig(), 'la secuencia Switch-Up');
 }

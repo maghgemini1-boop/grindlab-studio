@@ -1,18 +1,20 @@
 // Bucle de animación
 import * as THREE from 'three';
+import { deporte } from '../../../comun/base/deporte.js';
 import { state } from '../../../comun/estado/estado.js';
-import { getObstacleInfo } from '../../../comun/parque/medidas.js';
 import { camera, renderer, scene } from '../../../comun/parque/escena.js';
 import { haloLeft, haloRight } from '../../../comun/efectos/contacto.js';
 import { chispas, updateSparks } from '../../../comun/efectos/chispas.js';
 import { updateDust } from '../../../comun/efectos/clima.js';
 import { animarParque } from '../../../comun/parque/parques.js';
-import { ultimoGiro } from '../motor/comunes.js';
-import { getResolvedSwitchUpItems, normalizeTransitionSpin, ultimoGiroSU } from '../motor/switchup-giros.js';
+import { medirCuadro } from '../../../comun/base/calidad.js';
+import { avanceDelCuadro } from '../motor/ritmo.js';
 import { prepareDodges } from '../motor/esquive.js';
 import { isCurrentlyGrinding, sparkOrigin, updateSceneForProgress } from '../motor/mover.js';
 import { pasoDescanso } from '../motor/descanso.js';
-import { activeCamKeys, updateCamera, updateCameraFreeMove } from '../../../comun/camara/camara.js';
+import { activeCamKeys, sceneFocus, seguirParque, updateCamera, updateCameraFreeMove } from '../../../comun/camara/camara.js';
+import { calmarVida } from '../../../comun/avatar/vida.js';
+import { pasoRostro } from '../../../comun/avatar/rostro-vivo.js';
 import { elScrubber } from '../interfaz/elementos.js';
 import { pasoFreeRide } from '../interfaz/free-ride.js';
 import { updatePoseWarning } from '../interfaz/aviso-choque.js';
@@ -27,6 +29,16 @@ const INPUT_GRACE_MS = 1000;
 let lastInputAt = performance.now();
 const markInput = () => { lastInputAt = performance.now(); };
 
+/* La vuelta termina con la misma postura con que empieza, en otro punto del parque. La cámara que sigue al
+   patinador cambia de lugar junto con él: cambia el fondo, pero él no salta en la pantalla. */
+const _antes = new THREE.Vector3(), _corrido = new THREE.Vector3(), _avance = new THREE.Vector3(), _mueve = new THREE.Matrix4();
+function seguirVuelta(otraVuelta, dt) {
+  _corrido.subVectors(sceneFocus, _antes);
+  if (!otraVuelta) { if (dt) _avance.copy(_corrido).divideScalar(dt); return; }
+  _corrido.addScaledVector(_avance, -dt); // sin contar lo que avanzó rodando en este cuadro
+  if (!state.camFixed) seguirParque(_mueve.makeTranslation(_corrido.x, _corrido.y, _corrido.z), 0);
+}
+
 export function animate(now) {
   requestAnimationFrame(animate);
   if (document.hidden) {
@@ -38,45 +50,21 @@ export function animate(now) {
   const isInteracting = activeCamKeys.size > 0 || now - lastInputAt < INPUT_GRACE_MS;
   // Margen de 2 ms para absorber la variación del reloj de la pantalla.
   if (isPaused && !isInteracting && now - reloj.ultimo < IDLE_FRAME_MS - 2) return;
-  const dt = Math.min(0.05, (now - reloj.ultimo) / 1000);
+  // El reloj parte con performance.now(), que puede ir adelante de la hora que entrega el primer cuadro
+  const dt = Math.min(0.05, Math.max(0, (now - reloj.ultimo) / 1000));
   reloj.ultimo = now;
   if (state.descanso) pasoDescanso(dt);
   else if (state.playing && !state.studyPose) {
-    // Velocidad modulada según fase (impulso vs deslizamiento en grind)
-    let phaseSpeedMult = 1.0;
-    if (state.progress < 0.32) {
-      phaseSpeedMult = state.approachSpeed;
-    } else if (state.progress < 0.44) {
-      const u = (state.progress - 0.32) / 0.12;
-      const entrySlow = ultimoGiro.entrada > 2.6
-        ? THREE.MathUtils.lerp(1.0, 0.42, THREE.MathUtils.clamp((ultimoGiro.entrada - 2.6) / 9.9, 0, 1))
-        : 1.0;
-      phaseSpeedMult = THREE.MathUtils.lerp(state.approachSpeed, state.grindSpeed, u) * entrySlow;
-    } else if (state.progress <= 0.80) {
-      const suList = state.switchUpActive ? getResolvedSwitchUpItems() : [];
-      const suCount = suList.length;
-      let suSpinExtra = 0;
-      for (let i = 0; i < suCount - 1; i++) {
-        suSpinExtra += normalizeTransitionSpin(suList[i].trick, suList[i + 1].trick, suList[i].spinOut || 0);
-      }
-      const suPace = suCount >= 2 ? (1 / (1 + (suCount - 1) * 0.45 + (suSpinExtra / 360) * 0.25)) : 1.0;
-      const swSlow = (suCount >= 2 && ultimoGiroSU.transicion > 2.6)
-        ? THREE.MathUtils.lerp(1.0, 0.52, THREE.MathUtils.clamp((ultimoGiroSU.transicion - 2.6) / 6.8, 0, 1))
-        : 1.0;
-      phaseSpeedMult = state.grindSpeed * (getObstacleInfo().isKink ? 0.78 : 1.0) * suPace * swSlow;
-    } else {
-      // Al salir con giro grande, mantiene ritmo legible para apreciar la rotación completa
-      const effExitSpin = (state.switchUpActive && getResolvedSwitchUpItems().length > 0) ? state.switchUpExitSpin : state.exitSpin;
-      phaseSpeedMult = effExitSpin >= 270 ? Math.min(1.05, Math.max(0.75, state.grindSpeed * 0.85)) : state.grindSpeed;
-    }
-
     prepareDodges(3);
-    state.progress += dt * 0.175 * state.speed * phaseSpeedMult;
+    state.progress += avanceDelCuadro(state.progress, dt);
     pasoFreeRide();
-    if (state.progress > 1) state.progress -= 1;
+    const otraVuelta = state.progress > 1;
+    if (otraVuelta) state.progress -= 1;
     elScrubber.value = Math.round(state.progress * 1000);
-    updateSceneForProgress(state.progress);
-  }
+    _antes.copy(sceneFocus);
+    updateSceneForProgress(state.progress, dt * state.speed); // en cámara lenta el cuerpo también se mueve lento
+    seguirVuelta(otraVuelta, dt);
+  } else if (calmarVida(dt)) deporte.dibujar(state.progress); // recién pausado
 
   updatePoseWarning();
   const nowSec = now * 0.001;
@@ -85,11 +73,13 @@ export function animate(now) {
   if (haloLeft.visible) haloLeft.scale.set(pulse, pulse, 1);
   if (haloRight.visible) haloRight.scale.set(pulse, pulse, 1);
 
+  pasoRostro(dt);
   updateSparks(dt, isCurrentlyGrinding, sparkOrigin, chispas.color);
   updateDust(dt, nowSec);
   animarParque(nowSec);
   updateCameraFreeMove(dt);
   updateCamera(dt);
+  medirCuadro(dt, state.playing && !state.studyPose && !state.descanso); // antes de dibujar: cambiar la nitidez borra el lienzo
   renderer.render(scene, camera);
 }
 

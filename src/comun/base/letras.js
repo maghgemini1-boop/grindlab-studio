@@ -1,0 +1,9 @@
+/* Los letreros y grafitis se pintan con las letras de la app. Cargarlas antes de armar el parque evita pintarlos dos
+   veces, y que alguno quede con la letra del sistema. Vienen dentro de la página, así que tarda un instante. */
+export function cargarLetras(limite = 1500) {
+  if (!document.fonts) return Promise.resolve();
+  return Promise.race([
+    Promise.all([...document.fonts].map(letra => letra.load())).catch(() => {}),
+    new Promise(listo => setTimeout(listo, limite))
+  ]);
+}

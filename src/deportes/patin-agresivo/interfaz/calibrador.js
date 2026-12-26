@@ -10,16 +10,17 @@ import { getPoseStorageKey } from '../estado/pose-activa.js';
 import { SURF_BTN_ACTIVE } from '../../../comun/parque/medidas.js';
 import { composeTrickName } from '../estado/nombres.js';
 import { elCopySelect, elScrubber } from './elementos.js';
+import { despertar } from './mirando.js';
 import { syncUI } from './sincronizar.js';
 
 export function populateCopyPoseSelect() {
   if (!elCopySelect) return;
   const prev = elCopySelect.value;
-  elCopySelect.innerHTML = '<option value="">Clonar pose desde...</option>';
+  elCopySelect.innerHTML = '<option value="">Copiar la pose de...</option>';
   getAllTricksList().forEach(t => {
     const opt = document.createElement('option');
     opt.value = t.id;
-    opt.textContent = `${t.name}${t.isCustom ? ' (Custom)' : ''}`;
+    opt.textContent = `${t.name}${t.isCustom ? ' (propio)' : ''}`;
     elCopySelect.appendChild(opt);
   });
   elCopySelect.value = prev;
@@ -39,6 +40,7 @@ export function updatePlayUI() {
   document.getElementById('svg-icon-play').classList.toggle('hidden', isPlaying);
   document.getElementById('label-play-pause').textContent = isPlaying ? 'Pausar' : 'Reproducir';
   document.body.classList.toggle('en-pausa', !isPlaying);
+  if (!isPlaying) despertar(); // en pausa los controles se quedan
 }
 
 // Mapea superficies detalladas de fábrica (groves/negative) a las 3 opciones simples de la UI
@@ -85,6 +87,7 @@ export function syncCustomizerControls() {
   if (elCalibDiff) elCalibDiff.textContent = curDiffMeta.label;
   document.querySelectorAll('.diff-pill-btn').forEach(btn => {
     const act = btn.dataset.setDiff === curDiffKey;
+    btn.setAttribute('aria-pressed', String(act));
     btn.className = 'diff-pill-btn h-6 rounded-md text-[9.5px] transition ' +
       (act ? curDiffMeta.pillCls : 'font-semibold text-slate-400 hover:text-white');
   });
@@ -92,6 +95,7 @@ export function syncCustomizerControls() {
   const sec = state.calibSection;
   document.querySelectorAll('.calib-sec-btn').forEach(b => {
     const active = b.dataset.calibSec === sec;
+    b.setAttribute('aria-pressed', String(active));
     b.className = 'calib-sec-btn h-7 rounded-lg text-[10px] transition ' +
       (active ? 'font-bold bg-amber-500 text-slate-950' : 'font-semibold text-slate-400 hover:text-white');
   });
@@ -115,7 +119,7 @@ function setSlider(name, value, format) {
 
 function syncFootControls(sec) {
   const fp = state.activePose[getPhysicalFootKey(sec)];
-  document.getElementById('calib-foot-title').textContent = sec === 'leftFoot' ? 'Pie Izquierdo (L)' : 'Pie Derecho (R)';
+  document.getElementById('calib-foot-title').textContent = sec === 'leftFoot' ? 'Pie izquierdo' : 'Pie derecho';
 
   const uiSurf = mapSurfaceToSimpleUi(fp.surface);
   const cSvg = document.getElementById('calib-sole-svg');
@@ -127,6 +131,7 @@ function syncFootControls(sec) {
   document.querySelectorAll('.calib-surf-btn').forEach(btn => {
     const val = btn.dataset.calibSurf;
     const active = uiSurf === val;
+    btn.setAttribute('aria-pressed', String(active));
     btn.className = 'calib-surf-btn h-7 px-2.5 rounded-lg text-[10px] font-bold border transition flex items-center justify-center gap-1.5 ' +
       (active ? SURF_BTN_ACTIVE[val] : 'bg-white/5 text-slate-400 border-white/10 hover:text-white');
   });
@@ -148,7 +153,7 @@ function syncKneeControls() {
 
   const btnCol = document.getElementById('btn-toggle-leg-collision');
   if (btnCol) {
-    btnCol.textContent = state.legCollision ? 'Colisión: ON' : 'Colisión: OFF';
+    btnCol.textContent = state.legCollision ? 'Evitar choques: sí' : 'Evitar choques: no';
     btnCol.className = state.legCollision
       ? 'h-6 px-2 rounded-lg bg-amber-500/15 border border-amber-500/35 text-[9.5px] font-mono-tech text-amber-300 transition'
       : 'h-6 px-2 rounded-lg bg-white/5 border border-white/10 text-[9.5px] font-mono-tech text-slate-400 transition';
@@ -176,6 +181,7 @@ function syncBodyControls() {
 
   document.querySelectorAll('.arm-style-btn').forEach(btn => {
     const active = (bp.armStyle || 'balance') === btn.dataset.arm;
+    btn.setAttribute('aria-pressed', String(active));
     btn.className = 'arm-style-btn h-7 rounded-lg text-[9.5px] border transition ' +
       (active ? 'font-bold bg-amber-500 text-slate-950 border-amber-400' : 'font-semibold bg-white/5 text-slate-400 border-white/10 hover:text-white');
   });
@@ -192,16 +198,14 @@ export function syncEntrySpinControls() {
   const t = getTrickById(state.activeTrickId);
   const valid = getValidEntrySpinsForTrick(t);
   if (hint) {
-    hint.textContent = state.entryMode === 'alleyoop' ? 'Hacia spot' : 'Entrada ciega';
+    hint.textContent = state.entryMode === 'alleyoop' ? 'Gira hacia el obstáculo' : 'Gira a ciegas, de espaldas al obstáculo';
   }
-  box.className = `grid ${valid.length === 3 ? 'grid-cols-3' : 'grid-cols-4'} gap-0.5 bg-white/5 rounded-lg p-0.5`;
   box.textContent = '';
   valid.forEach(deg => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.textContent = `${deg}°`;
-    btn.className = 'h-7 rounded-md text-[10px] transition ' +
-      (state.entrySpin === deg ? 'font-bold bg-amber-500 text-slate-950' : 'font-semibold text-slate-400 hover:text-white');
+    btn.setAttribute('aria-pressed', String(state.entrySpin === deg));
     btn.addEventListener('click', () => {
       state.entrySpin = deg;
       state.studyPose = false;
@@ -221,9 +225,8 @@ export function syncExitSpinControls() {
   valid.forEach(deg => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.textContent = deg === 0 ? 'Directa' : `${deg}°`;
-    btn.className = 'h-7 rounded-md text-[10px] transition ' +
-      (state.exitSpin === deg ? 'font-bold bg-amber-500 text-slate-950' : 'font-semibold text-slate-400 hover:text-white');
+    btn.textContent = deg === 0 ? 'Sin giro' : `${deg}°`;
+    btn.setAttribute('aria-pressed', String(state.exitSpin === deg));
     btn.addEventListener('click', () => {
       state.exitSpin = deg;
       // Muestra el giro de inmediato
@@ -232,7 +235,7 @@ export function syncExitSpinControls() {
     });
     box.appendChild(btn);
   });
-  document.getElementById('btn-exit-spin-dir').textContent = state.exitSpinDir === 1 ? 'Sentido ↻' : 'Sentido ↺';
+  document.getElementById('btn-exit-spin-dir').textContent = state.exitSpinDir === 1 ? 'Hacia la derecha' : 'Hacia la izquierda';
 }
 
 export function syncSpeedSliders() {

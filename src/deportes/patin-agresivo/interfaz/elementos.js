@@ -11,6 +11,29 @@ export const elTrickNote = document.getElementById('trick-note');
 export const elTrickDesc = document.getElementById('trick-description');
 export const elCopySelect = document.getElementById('copy-pose-select');
 
+// El nombre en el cartel. Uno largo va en letra más chica y en dos líneas, para que se lea entero
+export function ponerNombre(texto) {
+  elHudTitle.textContent = texto;
+  elHudTitle.classList.toggle('largo', texto.length > 16);
+}
+
+// Cómo se dice en la ficha qué toca cada patín
+export const TEXTO_SURF = { soul: 'Soul', negative: 'Negative', hblock: 'H-Block', grove_ext: 'Borde de afuera', grove_int: 'Borde de adentro', air: 'En el aire' };
+export const TEXTO_POS = { front: 'adelante', back: 'atrás', crossed: 'cruzado', air: '' };
+export const TEXTO_ANGULO = { plano: 'Plano', toeup: 'Punta arriba', toedown: 'Punta abajo', backlean: 'Inclinado hacia atrás', fwdlean: 'Inclinado hacia adelante' };
+export function pintarApoyo(lado, pie) {
+  document.getElementById(`hud-dot-${lado}`).className = `apoya-${pie.surface}`;
+  document.getElementById(`hud-support-${lado}`).textContent = [TEXTO_SURF[pie.surface], TEXTO_POS[pie.pos]].filter(Boolean).join(', ');
+  document.getElementById(`hud-angle-${lado}`).textContent = pie.surface === 'air' ? 'Suelto' : (TEXTO_ANGULO[pie.angle] || 'Plano');
+}
+export const textoLado = (obstaculo, lado) => `${obstaculo}, lado ${lado === 'left' ? 'izquierdo' : 'derecho'}`;
+export const textoEntrada = (llega, entra, grados) => `${llega === 'fakie' ? 'Llega en fakie' : 'Llega de frente'}${entra === 'direct' ? '' : `, ${entra === 'alleyoop' ? 'Alley-Oop' : 'Truespin'} ${grados}°`}`;
+export function pintarNivel(trick, meta) {
+  elHudDiff.textContent = meta.label;
+  elHudDiff.dataset.nivel = DIFF_ORDER.includes(trick.difficulty) ? trick.difficulty : 'intermedio';
+  elHudDiff.classList.remove('hidden');
+}
+
 export const DIFF_ORDER = ['basico', 'intermedio', 'avanzado', 'pro'];
 export const DIFF_SHORT_LABELS = {
   basico: 'Básico',

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { getSideSign } from '../../../comun/parque/medidas.js';
 import { state } from '../../../comun/estado/estado.js';
-import { smoothstep } from '../../../comun/util/matematica.js';
+import { smoothAt, smoothstep } from '../../../comun/util/matematica.js';
 import { pelvisGroup } from '../../../comun/avatar/esqueleto.js';
 import { _upAxis } from '../equipo/patines.js';
 import { _segC1, _segC2, closestPointsBetweenSegments } from './rodillas.js';
@@ -11,7 +11,9 @@ import {
   _animQuatL, _animQuatR
 } from './comunes.js';
 import { getResolvedSwitchUpItems } from './switchup-giros.js';
-import { evaluateSwitchUpFrame, getSwitchUpCutCenters, SU_GRIND_END, SU_GRIND_START } from './switchup.js';
+import {
+  evaluateSwitchUpFrame, getSwitchUpCutCenters, getSwitchUpTrickCenterProgress, SU_GRIND_END, SU_GRIND_START
+} from './switchup.js';
 import { updateSceneForProgress } from './mover.js';
 
 /* Desvío automático de pies: antes de cada salto prueba el recorrido completo y, si los patines
@@ -188,6 +190,66 @@ export function* planDodge(segment, pStart, pEnd) {
   const key = dodgeKey(segment, pStart, pEnd);
   return dodgeCache.get(key) || (yield* searchDodge(key, segment, pStart, pEnd));
 }
+/* Sobre el spot las rodillas se separan una sola vez, en la pose calibrada, y ese giro se mantiene mientras dura
+   el truco. Resolver el choque en cada cuadro las hacía saltar de un lado a otro con cualquier vaivén.
+   Si la pose deja las piernas casi rozándose (Unity), al hundirse la cadera se juntarían más: ahí se mide el truco
+   en varios momentos y a ese giro se le suma lo justo, con una curva suave, para que no lleguen a tocarse. */
+const MARGEN = 2e-4, PIERNAS_JUNTAS = 0.09, MEDIDAS = 8; // metros entre piernas, y momentos que se miden a cada lado de la pose
+const PASO_GIRO = 0.05, PASOS_GIRO = 6;
+let midiendo = false;
+function medirPiernas(p) {
+  midiendo = true;
+  try { return probeLegGap(p).legs; } finally { midiendo = false; }
+}
+/* Menor giro extra [izquierda, derecha] que deja las piernas separadas en p. cerca = el del momento vecino, para no
+   cambiar de lado; lejos = 0 en la pose, 1 en la orilla del truco: ahí se pide más, porque desde ahí parte el salto */
+function giroExtra(p, pose, cerca, lejos) {
+  medirPiernas(p);
+  const kL = new THREE.Vector3(), kR = new THREE.Vector3(), meta = Math.min(pose.legs, FINE_LIMITS.legs) + 0.006 * lejos * lejos;
+  const separa = (l, r) => {
+    swivelKnee(_animHipL, _animAnkleL, kL.copy(_rawKneeL), pose.l + l);
+    swivelKnee(_animHipR, _animAnkleR, kR.copy(_rawKneeR), pose.r + r);
+    return Math.min(segGap(kL, _animAnkleL, kR, _animAnkleR), segGap(_animHipL, kL, kR, _animAnkleR), segGap(kL, _animAnkleL, _animHipR, kR));
+  };
+  if (separa(0, 0) >= meta) return [0, 0];
+  let mejor = cerca, costo = Infinity;
+  for (let i = -PASOS_GIRO; i <= PASOS_GIRO; i++) for (let j = -PASOS_GIRO; j <= PASOS_GIRO; j++) {
+    const l = i * PASO_GIRO, r = j * PASO_GIRO, c = Math.hypot(l, r) + Math.hypot(l - cerca[0], r - cerca[1]) + 40 * Math.max(0, meta - separa(l, r));
+    if (c < costo) { costo = c; mejor = [l, r]; }
+  }
+  return mejor;
+}
+export function giroRodillasEnTruco(p) {
+  if (midiendo || !state.legCollision || p < SU_GRIND_START - MARGEN || p > SU_GRIND_END + MARGEN) return null;
+  const items = state.switchUpActive ? getResolvedSwitchUpItems() : [];
+  let enPose = 0.60, desde = SU_GRIND_START, hasta = SU_GRIND_END;
+  if (items.length > 1) {
+    const su = evaluateSwitchUpFrame(p, 0, getSideSign(), 0, items);
+    if (su.isTransitioning && su.su > 0.02 && su.su < 0.98) return null;
+    const i = su.activeIdx, cortes = getSwitchUpCutCenters(items.length);
+    enPose = getSwitchUpTrickCenterProgress(items.length, i);
+    if (i > 0) desde = evaluateSwitchUpFrame(cortes[i], 0, getSideSign(), 0, items).pEnd;
+    if (i < items.length - 1) hasta = evaluateSwitchUpFrame(cortes[i + 1], 0, getSideSign(), 0, items).pStart;
+  }
+  if (Math.abs(p - enPose) < 1e-6) return null;
+  const key = dodgeKey('truco', enPose, enPose);
+  if (!dodgeCache.has(key)) {
+    const legs = medirPiernas(enPose);
+    const pose = { legs, l: swivelAngle(_animHipL, _animAnkleL, _rawKneeL, _animKneeL), r: swivelAngle(_animHipR, _animAnkleR, _rawKneeR, _animKneeR) };
+    if (legs < PIERNAS_JUNTAS) {
+      const medidas = [[enPose, [0, 0]]];
+      for (let i = 1; i <= MEDIDAS; i++) {
+        const antes = THREE.MathUtils.lerp(enPose, desde, i / MEDIDAS), luego = THREE.MathUtils.lerp(enPose, hasta, i / MEDIDAS);
+        medidas.unshift([antes, giroExtra(antes, pose, medidas[0][1], i / MEDIDAS)]);
+        medidas.push([luego, giroExtra(luego, pose, medidas[medidas.length - 1][1], i / MEDIDAS)]);
+      }
+      pose.extra = [0, 1].map(lado => medidas.map(([q, giro]) => [q, giro[lado]]));
+    }
+    dodgeCache.set(key, pose);
+  }
+  const { l, r, extra } = dodgeCache.get(key);
+  return extra ? { l: l + smoothAt(extra[0], p), r: r + smoothAt(extra[1], p) } : { l, r };
+}
 // Adelanta el cálculo de los próximos saltos mientras se reproduce, unos milisegundos por cuadro.
 let dodgeJob = null;
 export function prepareDodges(budgetMs) {
@@ -229,7 +291,7 @@ export function rateDodge(dodge, pStart, pEnd, limits) {
   }
   return 4 * Math.max(0, limits.skates - skates) + 6 * Math.max(0, limits.legs - legs) + Math.max(0, jerk - limits.knee);
 }
-const FINE_MAX_MOVES = 16;
+const FINE_MAX_MOVES = 22;
 function* searchDodge(key, segment, pStart, pEnd) {
   // Si la propia pose ya deja las piernas juntas, no se le exige más que eso al recorrido.
   const e = 1e-4;
@@ -271,6 +333,7 @@ function* searchDodge(key, segment, pStart, pEnd) {
     if (bestCost < DODGE_GOOD || plans >= DODGE_MAX_PLANS) break;
   }
   if (!best) withKnees(spare || NO_DODGE.move, spareCost);
+  if (!best) best = NO_DODGE; // con una pose dañada ningún costo es un número: sin esto se buscaría para siempre
   // Segunda vuelta, solo si el elegido todavía choca o da un tirón: más desvíos y más partidas de rodilla.
   if (state.legCollision) {
     yield;
@@ -286,12 +349,23 @@ function* searchDodge(key, segment, pStart, pEnd) {
       if (!clear) continue;
       for (const seeds of [KNEE_SEEDS, KNEE_SEEDS_FINE]) {
         yield;
-        cand.track = planKneeTrack(cand, pStart + e, pEnd - e, legMin, seeds);
+        cand.track = planKneeTrack(cand, pStart + e, pEnd - e, legMin + 0.008, seeds);
         const next = rateDodge(cand, pStart, pEnd, FINE_LIMITS);
         if (next < note - 1e-6) { note = next; best = { move, track: cand.track }; }
         if (note === 0) break;
       }
-      if (note === 0 || ++moves2 >= FINE_MAX_MOVES) break;
+      if (note < 0.03 || ++moves2 >= FINE_MAX_MOVES) break;
+    }
+    // Lo que quede se retoca en las rodillas del mejor, midiendo el movimiento completo
+    for (const paso of note > 0 && best.track ? [0.4, 0.2, 0.1] : []) for (let k = 1; k < KNEE_KNOTS && note > 0; k++) {
+      for (const [dl, dr] of [[paso, 0], [-paso, 0], [0, paso], [0, -paso], [paso, -paso], [-paso, paso]]) {
+        yield;
+        const track = { l: best.track.l.slice(), r: best.track.r.slice() };
+        track.l[k] += dl;
+        track.r[k] += dr;
+        const next = rateDodge({ move: best.move, track }, pStart, pEnd, FINE_LIMITS);
+        if (next < note - 1e-6) { note = next; best = { move: best.move, track }; }
+      }
     }
   }
   if (dodgeCache.size > 400) dodgeCache.clear();

@@ -11,8 +11,32 @@ export function closeSeam(geo, cols, nv) {
   }
   n.needsUpdate = true;
 }
+/* Normales por vértice: el mismo cálculo de computeVertexNormals de Three.js, pero directo sobre los arreglos.
+   Corre en cada cuadro para brazos, piernas y ropa, y así cuesta varias veces menos. */
+function normalesDirectas(geo) {
+  const pos = geo.attributes.position.array, idx = geo.index.array;
+  if (!geo.attributes.normal) geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(pos.length), 3));
+  const n = geo.attributes.normal.array;
+  n.fill(0);
+  for (let i = 0; i < idx.length; i += 3) {
+    const a = idx[i] * 3, b = idx[i + 1] * 3, c = idx[i + 2] * 3;
+    const bx = pos[b], by = pos[b + 1], bz = pos[b + 2];
+    const ux = pos[c] - bx, uy = pos[c + 1] - by, uz = pos[c + 2] - bz;
+    const vx = pos[a] - bx, vy = pos[a + 1] - by, vz = pos[a + 2] - bz;
+    const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+    n[a] += x; n[a + 1] += y; n[a + 2] += z;
+    n[b] += x; n[b + 1] += y; n[b + 2] += z;
+    n[c] += x; n[c + 1] += y; n[c + 2] += z;
+  }
+  for (let i = 0; i < n.length; i += 3) {
+    const x = n[i], y = n[i + 1], z = n[i + 2], k = 1 / (Math.sqrt(x * x + y * y + z * z) || 1);
+    n[i] = x * k; n[i + 1] = y * k; n[i + 2] = z * k;
+  }
+  geo.attributes.normal.needsUpdate = true;
+}
 export function refreshNormals(mesh) {
-  mesh.geometry.computeVertexNormals();
+  if (mesh.geometry.index) normalesDirectas(mesh.geometry);
+  else mesh.geometry.computeVertexNormals();
   if (mesh.userData.seam) closeSeam(mesh.geometry, ...mesh.userData.seam);
 }
 
@@ -139,9 +163,10 @@ export function tubeFn(curve, radiusAt, refDir) {
   return (u, v) => tube.point(u, v, radiusAt(v, u * Math.PI * 2));
 }
 export function bezier(points) {
-  return (t) => {
-    let pts = points.map(p => p.clone());
-    while (pts.length > 1) pts = pts.slice(1).map((p, i) => pts[i].lerp(p, t));
-    return pts[0];
+  const pts = points.map(() => new THREE.Vector3()); // se reutilizan: al rearmar el personaje se llama miles de veces
+  return (t, out = new THREE.Vector3()) => {
+    points.forEach((p, i) => pts[i].copy(p));
+    for (let n = points.length - 1; n > 0; n--) for (let i = 0; i < n; i++) pts[i].lerp(pts[i + 1], t);
+    return out.copy(pts[0]);
   };
 }

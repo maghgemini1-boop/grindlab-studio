@@ -1,0 +1,149 @@
+/* --- Arriba: anterior, nombre del truco, siguiente, ojo y ajustes --- */
+#barra-arriba {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: flex-start; gap: 10px;
+  padding: calc(10px + var(--arriba)) calc(10px + var(--der)) 0 calc(10px + var(--izq)); pointer-events: none;
+}
+#barra-arriba button { pointer-events: auto; }
+#hud-brand-badge { display: none; font-family: var(--letra); font-weight: 800; font-size: 25px; line-height: 44px; text-transform: uppercase; color: var(--papel); -webkit-text-stroke: 6px var(--tinta); paint-order: stroke; transform: rotate(-3deg); }
+#trick-info-hud { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 6px 8px; flex: 1 1 auto; min-width: 0; max-width: 430px; }
+#trick-info-hud h1 { min-width: 0; display: flex; justify-content: center; }
+/* El nombre es un sticker de papel; el nivel va pegado en su esquina */
+button#btn-nombre-truco { position: relative; max-width: 100%; min-height: 44px; padding: 3px 14px 6px; background-color: var(--papel); color: var(--tinta); border: var(--borde); border-radius: var(--corte); box-shadow: 0 0 0 3px var(--papel); transform: rotate(-1.1deg); }
+#hud-trick-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--letra); font-weight: 800; --nombre: 29px; font-size: calc(var(--nombre) * var(--achica, 1)); line-height: 1.12; text-transform: uppercase; }
+#hud-trick-title.largo { --achica: 0.76; white-space: normal; text-wrap: balance; }
+#hud-diff-badge { position: absolute; right: -8px; bottom: -15px; transform: rotate(3deg); }
+#hud-trick-subtitle { grid-column: 1 / -1; display: flex; justify-content: center; align-items: baseline; gap: 0; margin-top: 12px; overflow: hidden; font-family: var(--letra); font-weight: 700; font-size: 17px; line-height: 1.3; color: var(--papel); white-space: nowrap; paint-order: stroke; -webkit-text-stroke: 4px var(--tinta); }
+#hud-trick-subtitle > * { font-weight: 700; opacity: 0.86; }
+#hud-trick-subtitle > b { opacity: 1; font-weight: 800; color: var(--sol); }
+#hud-trick-subtitle > * + *::before { content: "\2192\00a0" attr(data-giro) " "; padding-left: 6px; color: var(--papel); }
+#hud-botones { display: flex; flex-direction: column; gap: 8px; margin-left: auto; }
+
+/* --- Abajo --- */
+#playback-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; pointer-events: none; }
+#playback-dock button, #playback-dock input, #dock-barra { pointer-events: auto; }
+
+/* "Sorpréndeme": sticker troquelado, inclinado, al alcance del pulgar */
+#fila-sorpresa { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 0 calc(14px + var(--der)) 16px calc(10px + var(--izq)); }
+button#btn-free-ride { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 50px; padding: 0 18px 2px 13px; background-color: var(--spray); color: var(--tinta); border: 3px solid var(--tinta); border-radius: 15px 7px 17px 8px; box-shadow: 0 0 0 4px var(--papel); font-family: var(--letra); font-weight: 800; font-size: 25px; line-height: 1; transform: rotate(-3deg); transition: transform 0.16s cubic-bezier(0.2, 1.6, 0.4, 1), background-color 0.12s; }
+button#btn-free-ride .icono { width: 28px; height: 28px; }
+button#btn-free-ride:active { transform: rotate(-3deg) scale(0.95); }
+button#btn-free-ride[aria-pressed="true"] { background-color: var(--papel); box-shadow: 0 0 0 4px var(--tinta); }
+@media (hover: hover) { button#btn-free-ride:hover { transform: rotate(-1deg) scale(1.03); } }
+#free-ride-avatar { display: none; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; border-radius: var(--corte-chico); }
+body.free-ride #free-ride-avatar { display: flex; }
+#free-ride-avatar button { flex: none; min-height: 44px; padding: 0 11px; background-color: var(--tinta); color: var(--papel); font-family: var(--letra); font-weight: 700; font-size: 16px; white-space: nowrap; }
+#free-ride-avatar button:first-child { border-radius: 8px 0 0 9px; }
+#free-ride-avatar button[aria-pressed="true"] { background-color: var(--papel); color: var(--tinta); }
+#free-ride-avatar #btn-fr-guardar, #free-ride-avatar #btn-ajustar-truco { background-color: var(--sol); color: var(--tinta); }
+body.free-ride:not(.en-pausa) #btn-ajustar-truco { display: none; }
+
+#dock-barra { background: var(--tinta); border-top: 3px solid var(--papel); padding: 0 var(--der) var(--abajo) var(--izq); }
+#dock-tiempo { display: flex; align-items: center; gap: 12px; padding: 7px 12px 0; }
+button#btn-play-pause { flex: none; width: 48px; height: 44px; display: grid; place-items: center; background-color: var(--spray); color: var(--tinta); border-radius: var(--corte-chico); }
+#btn-play-pause svg { width: 26px; height: 26px; }
+#linea-tiempo { position: relative; flex: 1 1 auto; min-width: 0; height: 44px; }
+#control-velocidad { flex: none; display: flex; align-items: center; gap: 8px; }
+button#btn-velocidad { min-width: 48px; height: 44px; border: 2px solid rgba(244, 240, 228, 0.4); border-radius: var(--corte-chico); color: var(--papel); font-family: var(--letra); font-weight: 700; font-size: 18px; }
+button#btn-velocidad.cambiada { background-color: var(--sol); border-color: var(--sol); color: var(--tinta); }
+#sl-velocidad { display: none; width: 84px; }
+
+/* Barras que se arrastran: riel grueso y una rueda de patín como perilla */
+input[type="range"].scrubber { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; height: 32px; margin: 0; }
+input[type="range"].scrubber::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--riel, rgba(11, 8, 19, 0.25)); }
+input[type="range"].scrubber::-moz-range-track { height: 6px; border-radius: 3px; background: var(--riel, rgba(11, 8, 19, 0.25)); }
+input[type="range"].scrubber::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin-top: -9px; border: 3px solid var(--tinta); border-radius: 50%; background: radial-gradient(circle, var(--tinta) 0 3px, var(--rueda, var(--spray)) 3.5px); }
+input[type="range"].scrubber::-moz-range-thumb { width: 18px; height: 18px; border: 3px solid var(--tinta); border-radius: 50%; background: radial-gradient(circle, var(--tinta) 0 3px, var(--rueda, var(--spray)) 3.5px); }
+#playback-dock .scrubber { --riel: rgba(244, 240, 228, 0.3); --rueda: var(--papel); }
+#time-scrubber { width: 100%; }
+#linea-tiempo #time-scrubber { height: 44px; --riel: linear-gradient(90deg, rgba(244, 240, 228, 0.3) 0 40%, var(--spray) 40% 80%, rgba(244, 240, 228, 0.3) 80%); }
+#switchup-scrubber-ticks { position: absolute; inset: 0; pointer-events: none; }
+button.su-cut-tick { position: absolute; top: 4px; bottom: 4px; width: 26px; margin-left: -13px; display: grid; place-items: center; cursor: ew-resize; }
+.su-cut-tick span { width: 5px; height: 22px; border-radius: 2px; background: var(--papel); box-shadow: 0 0 0 2px var(--tinta); }
+.su-cut-tick.con-giro span { background: var(--sol); }
+.su-cut-tick.moviendo span { height: 30px; }
+
+#dock-tabs { display: flex; padding: 4px 6px 6px; gap: 4px; }
+#dock-tabs button { position: relative; flex: 1 1 0; min-width: 0; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: var(--corte-chico); color: var(--papel); font-family: var(--letra); font-weight: 700; font-size: 16px; line-height: 1.05; }
+#dock-tabs .icono { width: 27px; height: 27px; }
+#dock-tabs button[aria-expanded="true"] { background-color: var(--papel); color: var(--tinta); }
+@media (hover: hover) { #dock-tabs button:hover:not([aria-expanded="true"]) { background-color: #2b2540; } }
+#switchup-btn-dot { position: absolute; top: 5px; left: calc(50% + 13px); width: 11px; height: 11px; border: 2px solid var(--tinta); border-radius: 50%; background: var(--sol); }
+
+/* --- Los controles se retiran: queda el nombre del truco --- */
+#hud-botones, #btn-step-prev, #btn-step-next, #dock-barra, #fila-sorpresa { transition: opacity 0.22s, visibility 0s, transform 0.22s; }
+:is(body.mirando, body.hud-oculto) :is(#hud-botones, #btn-step-prev, #btn-step-next, #dock-barra, #fila-sorpresa) { opacity: 0; visibility: hidden; transition: opacity 0.45s, visibility 0s 0.45s, transform 0.45s; }
+:is(body.mirando, body.hud-oculto) :is(#dock-barra, #fila-sorpresa) { transform: translateY(14px); }
+/* La primera vez que se van, "Sorpréndeme" se queda como invitación */
+body.mirando.primera-vez #fila-sorpresa { opacity: 1; visibility: visible; transform: none; }
+body.descanso #dock-tiempo { display: none; }
+
+/* En el vestidor manda el personaje */
+body.vestidor #barra-arriba, body.vestidor #fila-sorpresa, body.vestidor #dock-tiempo { display: none; }
+
+/* --- Celular de pie --- */
+@media (max-width: 559px), (max-width: 767px) and (orientation: portrait) {
+  body.panel-open #fila-sorpresa, body.panel-open #dock-tiempo { display: none; }
+  body.vestidor #playback-dock { display: none; }
+  body.panel-open :is(#hud-botones, #hud-trick-subtitle) { display: none; }
+  /* Con una hoja abierta queda poca escena: el nombre va a la izquierda y las flechas juntas a la derecha, para no tapar la cabeza */
+  body.panel-open #trick-info-hud { grid-template-columns: minmax(0, 1fr) 44px 44px; max-width: none; }
+  body.panel-open #trick-info-hud h1 { order: -1; justify-content: flex-start; max-width: calc(50vw - 36px); }
+  body.panel-open button#btn-nombre-truco { padding: 3px 9px 6px; }
+  body.panel-open #hud-trick-title { --nombre: 21px; }
+}
+@media (max-width: 379px) {
+  #trick-info-hud { gap: 6px; }
+  #hud-trick-title { --nombre: 26px; }
+  button#btn-free-ride { font-size: 23px; }
+  #free-ride-avatar button { padding: 0 9px; }
+}
+
+/* --- Celular en horizontal: todo en una fila --- */
+@media (max-height: 500px) and (min-width: 560px) {
+  #barra-arriba { padding-top: calc(8px + var(--arriba)); }
+  #trick-info-hud { flex: 0 1 330px; }
+  #hud-trick-title { --nombre: 25px; }
+  #hud-botones { flex-direction: row; }
+  #dock-barra { display: flex; align-items: center; border-top-width: 2px; }
+  #dock-tiempo { flex: 1 1 auto; min-width: 0; padding: 4px 8px 4px 10px; gap: 8px; }
+  #dock-tabs { flex: none; padding: 3px 6px; }
+  #dock-tabs button { min-width: 62px; min-height: 46px; font-size: 14px; }
+  #dock-tabs .icono { width: 23px; height: 23px; }
+  #fila-sorpresa { position: fixed; top: calc(8px + var(--arriba)); right: calc(118px + var(--der)); padding: 0; }
+  button#btn-free-ride { height: 42px; font-size: 21px; }
+  body.free-ride #free-ride-avatar { position: absolute; top: 56px; right: -104px; }
+  body.panel-open #fila-sorpresa, body.panel-open #hud-botones { display: none; }
+  body.panel-open #playback-dock { right: var(--hoja-lado); }
+  body.panel-open #dock-tabs button { min-width: 44px; }
+  body.panel-open #dock-tabs button span:not(#switchup-btn-dot) { display: none; }
+  body.vestidor #playback-dock { display: none; }
+}
+
+/* --- Tableta y computador --- */
+@media (min-width: 768px) and (min-height: 501px) {
+  #barra-arriba { padding: 18px 20px 0; gap: 18px; }
+  #hud-brand-badge { display: block; }
+  #trick-info-hud { flex: 0 1 auto; grid-template-columns: 44px minmax(0, auto) 44px; max-width: 520px; }
+  #hud-trick-title { --nombre: 36px; }
+  #hud-trick-subtitle { justify-content: flex-start; font-size: 19px; }
+  #hud-botones { flex-direction: row; }
+  #playback-dock { bottom: 18px; display: flex; flex-direction: column; align-items: center; padding: 0 20px; }
+  body.panel-open #barra-arriba, body.panel-open #playback-dock { right: calc(var(--hoja-lado) + 8px); }
+  #fila-sorpresa { width: 100%; max-width: 900px; padding: 0 18px 18px; }
+  #free-ride-avatar { flex: 0 1 auto; }
+  button#btn-free-ride { height: 56px; font-size: 29px; padding-right: 22px; }
+  #dock-barra { width: 100%; max-width: 900px; border: 3px solid var(--papel); border-radius: 18px 7px 20px 8px; }
+  #dock-tiempo { padding: 9px 14px 0; }
+  body:not(.is-readonly) #sl-velocidad { display: block; }
+  #dock-tabs { padding: 4px 10px 8px; }
+  body.vestidor #dock-barra { max-width: 520px; }
+}
+@media (min-width: 1200px) and (min-height: 501px) {
+  body.panel-closed #dock-barra { display: flex; align-items: center; }
+  body.panel-closed #dock-tiempo { flex: 1 1 auto; min-width: 0; padding: 9px 14px; }
+  body.panel-closed #dock-tabs { flex: none; padding: 7px 10px 7px 0; }
+  body.panel-closed #dock-tabs button { min-width: 84px; }
+}
+/* En la banca no hay truco que recorrer: la barra queda solo con las secciones */
+@media (min-width: 768px) and (min-height: 501px) { body.descanso #dock-barra { max-width: 520px; } }
+body.descanso #dock-barra > #dock-tabs { flex: 1 1 auto; padding-left: 10px; }

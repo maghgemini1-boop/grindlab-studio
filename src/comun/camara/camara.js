@@ -1,11 +1,10 @@
 // Cámara: seguir, fija y encuadres
 import * as THREE from 'three';
 import { getSideSign, suelo } from '../parque/medidas.js';
-import { showToast } from '../interfaz/avisos.js';
 import { state } from '../estado/estado.js';
 import { smoothstep } from '../util/matematica.js';
-import { camera } from '../parque/escena.js';
-import { headPivot } from '../avatar/esqueleto.js';
+import { camera, scene } from '../parque/escena.js';
+import { headPivot, pelvisGroup } from '../avatar/esqueleto.js';
 
 // Punto que sigue la cámara; el deporte activo lo mueve en cada cuadro
 export const sceneFocus = new THREE.Vector3(0, 0.95, 0);
@@ -62,10 +61,9 @@ export function panCameraByScreenDelta(dx, dy) {
   const k = cam.radius * 0.0016;
   moveCamera(-dx * k, dy * k, 0);
 }
-export function resetCameraPan(notify) {
+export function resetCameraPan() {
   camPan.set(0, 0, 0);
   centerCameraOnSkater();
-  if (notify) showToast('Cámara recentrada');
 }
 export function updateCameraFreeMove(dt) {
   const has = (...keys) => keys.some(k => activeCamKeys.has(k)) ? 1 : 0;
@@ -75,36 +73,95 @@ export function updateCameraFreeMove(dt) {
   if (r || u || f) moveCamera(r * dt * 2.2, u * dt * 1.6, f * dt * 2.2);
 }
 
-// Acerca la cámara a la cara, desde el lado hacia donde mira
-function aimAtFace() {
+/* Rostro: la cámara va pegada a la cabeza y gira con ella, cuadro a cuadro y sin atraso; si se quedara atrás,
+   de tan cerca la cara se saldría de la pantalla. Lo que gires con el dedo se suma encima. */
+const rostro = { punto: new THREE.Vector3(), giro: 0 };
+const _mirando = new THREE.Vector3();
+function leerRostro() {
   headPivot.updateWorldMatrix(true, false);
-  const d = new THREE.Vector3(0, 0, 1).transformDirection(headPivot.matrixWorld);
-  const c = headPivot.localToWorld(new THREE.Vector3(0, 0.12, 0));
-  cam.theta = Math.atan2(d.x, d.z) + 0.25; cam.phi = 1.45; cam.radius = 0.95; cam.yOffset = c.y - sceneFocus.y;
-  camPan.set(c.x - sceneFocus.x, 0, c.z - sceneFocus.z);
+  headPivot.localToWorld(rostro.punto.set(0, 0.12, 0));
+  _mirando.set(0, 0, 1).transformDirection(headPivot.matrixWorld);
+  return Math.atan2(_mirando.x, _mirando.z);
 }
+const vuelta = a => THREE.MathUtils.euclideanModulo(a + Math.PI, Math.PI * 2) - Math.PI;
+function aimAtFace() {
+  rostro.giro = leerRostro();
+  cam.theta = rostro.giro + 0.25; cam.phi = 1.45; cam.radius = 0.95;
+  cam.yOffset = rostro.punto.y - sceneFocus.y;
+}
+function seguirRostro(dt) {
+  const paso = vuelta(leerRostro() - rostro.giro) * (1 - Math.pow(0.80, dt * 60)); // el giro sí se suaviza
+  rostro.giro += paso;
+  cam.theta += paso;
+  camFollow.copy(rostro.punto);
+}
+/* Pies: la cámara va pegada a los dos patines y se aleja lo justo para que entren juntos.
+   Dónde están lo dice el deporte: `leer` deja en a y b el centro de cada uno. */
+export const pies = { a: new THREE.Vector3(), b: new THREE.Vector3(), leer: null };
+const MEDIO_PATIN = 0.30;
+let anchoPies = 0;
+const _pies = new THREE.Vector3();
+function seguirPies(dt) {
+  pies.leer();
+  _pies.lerpVectors(pies.a, pies.b, 0.5);
+  camFollow.set(_pies.x, camFollow.y + (Math.max(0.2, _pies.y + (encuadre.escala < 1 || camera.aspect > 1.2 ? 0.04 : 0.16)) - camFollow.y) * (1 - Math.pow(0.70, dt * 60)), _pies.z);
+  const separa = Math.abs((pies.b.x - pies.a.x) * Math.cos(cam.theta) - (pies.b.z - pies.a.z) * Math.sin(cam.theta)) / 2 + MEDIO_PATIN;
+  anchoPies += (separa - anchoPies) * (1 - Math.pow(separa > anchoPies ? 0.80 : 0.97, dt * 60)); // se abre rápido y se cierra lento
+}
+// Qué parte del ancho de la pantalla está libre, contando lo que tapa la hoja
+const anchoLibre = () => camera.aspect * (1 - 2 * Math.min(0.4, correActual / window.innerWidth));
+const abertura = () => Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
 export function applyCameraPreset(preset) {
+  viaje = null;
   state.camPreset = preset;
   camPan.set(0, 0, 0);
   const sideSign = frente.giro === null ? getSideSign() : -1;
   if (preset === '34') { cam.theta = -sideSign * 0.92; cam.phi = 1.16; cam.radius = 3.15; cam.yOffset = 0.02; }
-  else if (preset === 'feet') { cam.theta = -sideSign * 1.12; cam.phi = 1.32; cam.radius = 1.48; cam.yOffset = -0.34; }
+  // En pantallas angostas mira más de frente: de lado, los dos patines no entran sin alejarse demasiado
+  else if (preset === 'feet') { cam.theta = -sideSign * (camera.aspect < 0.9 ? 0.62 : 1.05); cam.phi = 1.32; cam.radius = 1.48; cam.yOffset = -0.34; anchoPies = 0.5; }
   else if (preset === 'face') aimAtFace();
   else if (preset === 'front') { cam.theta = -sideSign * 0.22; cam.phi = 1.24; cam.radius = 2.85; cam.yOffset = 0.0; }
   else if (preset === 'top') { cam.theta = -sideSign * 1.55; cam.phi = 0.22; cam.radius = 3.55; cam.yOffset = -0.15; }
   // Baja y mirando un poco hacia arriba: el patinador con la ciudad detrás
   else if (preset === 'ciudad') { cam.theta = -sideSign * 0.5; cam.phi = 1.62; cam.radius = 4.5; cam.yOffset = 0.42; }
   if (frente.giro !== null && preset !== 'face') cam.theta += frente.giro;
+  radioToma = cam.radius;
 
   centerCameraOnSkater();
+  alEncuadrar.forEach(f => f());
 }
+export const alEncuadrar = []; // funciones que se enteran cuando cambia la toma
 // Corte directo a una toma. Con cámara fija, queda como un trípode apuntando al centro del spot.
 export function encuadrar({ theta, phi, radius, yOffset }, centro = null) {
+  viaje = null;
   Object.assign(cam, { theta, phi, radius, yOffset });
+  radioToma = radius;
   camPan.set(0, 0, 0);
   if (state.camFixed && centro) camFollow.set(centro.x, centro.y + yOffset, centro.z);
   else camFollow.set(sceneFocus.x, Math.max(0.32, sceneFocus.y + yOffset), sceneFocus.z);
 }
+/* Lleva la cámara a otro encuadre con suavidad, sin cortar. Lo usa el vestidor al cambiar de pestaña.
+   Quien pidió menos movimiento en su equipo recibe un corte. */
+const MENOS_MOVIMIENTO = window.matchMedia('(prefers-reduced-motion: reduce)');
+let viaje = null;
+export function llevarCamara(meta) {
+  if (MENOS_MOVIMIENTO.matches) { encuadrar(meta); return; }
+  camPan.set(0, 0, 0);
+  viaje = { ...meta };
+}
+function viajar(dt) {
+  if (!viaje) return;
+  const u = 1 - Math.pow(0.88, dt * 60);
+  let falta = 0;
+  ['theta', 'phi', 'radius', 'yOffset'].forEach(k => {
+    const d = k === 'theta' ? vuelta(viaje[k] - cam[k]) : viaje[k] - cam[k];
+    cam[k] += d * u;
+    falta = Math.max(falta, Math.abs(d));
+  });
+  if (falta < 0.002) viaje = null;
+}
+export const soltarViaje = () => { viaje = null; }; // si mueves la cámara a mano, manda tu dedo
+
 // Con cámara fija, los encuadres y el recentrado la llevan al patinador y la dejan ahí.
 function centerCameraOnSkater() {
   if (state.camFixed) camFollow.set(sceneFocus.x, Math.max(0.32, sceneFocus.y + cam.yOffset), sceneFocus.z);
@@ -118,15 +175,67 @@ export function setCameraFixed(fixed) {
   }
   state.camFixed = fixed;
   syncCameraModeUI();
-  showToast(fixed ? 'Cámara fija' : 'La cámara sigue al patinador');
+}
+/* Trípode: la cámara queda quieta donde está puesta `cam`, mirando a `centro`, y a la distancia justa para que entre
+   todo el recorrido (una lista de puntos). Si de ese lado no alcanza, se corre hacia la punta del recorrido:
+   desde ahí se ve entero sin irse tan lejos. */
+const _punto = new THREE.Vector3(), _ojo = new THREE.Vector3(), _base = new THREE.Matrix4();
+const LEJOS = 9.5, LIMITE = 11.5, BORDE = 0.92; // en pantallas anchas se permite un tercio más
+const holgura = () => (camera.aspect < 0.9 ? 1 : 1.3);
+function distanciaPara(centro, puntos) {
+  const s = Math.sin(cam.phi), alto = abertura() * BORDE, ancho = abertura() * anchoLibre() * BORDE;
+  _ojo.set(s * Math.sin(cam.theta), Math.cos(cam.phi), s * Math.cos(cam.theta));
+  _base.lookAt(_ojo, _punto.set(0, 0, 0), EJE_Y).transpose();
+  return Math.max(...puntos.map(p => {
+    _punto.subVectors(p, centro).applyMatrix4(_base); // x: a la derecha, y: arriba, z: hacia la cámara
+    return _punto.z + Math.max(Math.abs(_punto.x) / ancho, Math.abs(_punto.y) / alto);
+  }));
+}
+/* ¿Se ve ese punto desde la cámara? Cuentan las paredes y pilares; el personaje, las luces y la lluvia no. */
+const _rayo = new THREE.Raycaster(), _hasta = new THREE.Vector3();
+const visible = o => { for (let g = o; g; g = g.parent) if (!g.visible) return false; return true; };
+const macizo = o => o.isMesh && visible(o) && ![].concat(o.material).every(m => m.transparent || m.depthWrite === false || m.side === THREE.BackSide);
+function seVeDesde(punto, centro, theta, radius) {
+  _hasta.set(Math.sin(cam.phi) * Math.sin(theta), Math.cos(cam.phi), Math.sin(cam.phi) * Math.cos(theta)).multiplyScalar(radius).add(centro).sub(punto);
+  _rayo.near = 0.3;
+  _rayo.far = _hasta.length();
+  _rayo.camera = camera;
+  _rayo.set(punto, _hasta.normalize());
+  return !_rayo.intersectObjects(scene.children, true).some(c => c.point.distanceTo(pelvisGroup.position) > 1.4 && macizo(c.object));
+}
+/* visto: los puntos del recorrido que no puede tapar nada (la cabeza al llegar, en el truco y al salir) */
+export function ponerTripode(centro, puntos, visto) {
+  viaje = null;
+  setCameraFixed(true);
+  camPan.set(0, 0, 0);
+  cam.phi = THREE.MathUtils.clamp(cam.phi, 1.05, 1.62);
+  camFollow.copy(centro);
+  // Primero desde donde se está mirando; si ahí estorba un pilar o un muro, desde los otros tres lados
+  const inicial = cam.theta, lados = [inicial, -inicial, Math.PI - inicial, Math.PI + inicial].map(theta => {
+    cam.theta = theta;
+    const punta = Math.cos(theta) >= 0 ? 0 : Math.PI;
+    let falta = distanciaPara(centro, puntos);
+    for (let i = 0; i < 24 && falta > LEJOS * holgura(); i++) {
+      cam.theta -= vuelta(cam.theta - punta) * 0.12;
+      falta = distanciaPara(centro, puntos);
+    }
+    return { theta: cam.theta, falta: Math.min(falta, LIMITE * holgura()) };
+  });
+  // En pantallas angostas se mira casi a lo largo: mejor de frente al que llega, para verlo venir desde lejos
+  if (camera.aspect < 0.9) lados.sort((a, b) => (Math.cos(b.theta) > 0) - (Math.cos(a.theta) > 0));
+  const elegido = lados.find(l => visto.every(p => seVeDesde(p, centro, l.theta, l.falta))) || lados[0];
+  cam.theta = elegido.theta;
+  cam.radius = Math.max(1.6, elegido.falta / encuadre.lejos);
 }
 // Copia exacta de la cámara, para dejarla tal como estaba después de un modo especial
 export function copiarCamara() {
   const { theta, phi, radius, yOffset } = cam;
-  return { cam: { theta, phi, radius, yOffset }, pan: camPan.clone(), sigue: camFollow.clone(), fija: state.camFixed, encuadre: state.camPreset };
+  return { cam: { theta, phi, radius, yOffset }, toma: radioToma, pan: camPan.clone(), sigue: camFollow.clone(), fija: state.camFixed, encuadre: state.camPreset };
 }
 export function volverCamara(copia) {
+  viaje = null;
   Object.assign(cam, copia.cam);
+  radioToma = copia.toma;
   camPan.copy(copia.pan);
   camFollow.copy(copia.sigue);
   state.camFixed = copia.fija;
@@ -143,33 +252,77 @@ export function syncCameraModeUI() {
   document.querySelectorAll('.cam-mode-btn').forEach(b => {
     const active = (b.dataset.camMode === 'fixed') === state.camFixed;
     b.setAttribute('aria-pressed', String(active));
-    b.className = 'cam-mode-btn h-7 px-2 rounded-md text-[10.5px] transition ' +
-      (active ? 'font-bold bg-white/15 text-white' : 'font-medium text-slate-400 hover:text-white');
   });
+  alEncuadrar.forEach(f => f());
 }
 
 /* Encuadre según la pantalla (lo calcula interfaz/paneles.js):
-   lejos = cuánto se aleja la cámara; sube = píxeles que sube la imagen para que los controles no tapen al patinador. */
-export const encuadre = { lejos: 1, sube: 0 };
-let subeActual = 0;
+   lejos = cuánto se aleja la cámara; sube y corre = píxeles que la imagen se va hacia arriba y hacia la izquierda,
+   para que ni los controles ni la hoja tapen al patinador; cabe = a qué distancia entraría completo en lo que queda libre
+   (0 = da igual); escala = cuánto se achica la imagen en las tomas de cerca, que no muestran el cuerpo entero.
+   Para que quepa, la imagen se achica como si la pantalla fuera más chica; la cámara no retrocede, porque detrás puede
+   haber un pilar o un muro. */
+export const encuadre = { lejos: 1, sube: 0, corre: 0, cabe: 0, escala: 1 };
+let subeActual = null, correActual = 0, zoomActual = 1;
+export const asentarEncuadre = () => { subeActual = null; }; // el próximo cuadro parte ya acomodado, sin deslizarse
 // De cerca (rostro, pies) se aleja menos, para que el acercamiento siga sirviendo
-const distancia = () => cam.radius * (1 + (encuadre.lejos - 1) * THREE.MathUtils.clamp((cam.radius - 0.8) / 1.6, 0, 1));
+let radioToma = 3.15; // la distancia con que partió la toma: acercarse o alejarse con el dedo se cuenta desde ahí
+const alejada = r => r * (1 + (encuadre.lejos - 1) * THREE.MathUtils.clamp((r - 0.8) / 1.6, 0, 1));
+function distancia() {
+  const normal = alejada(cam.radius);
+  if (state.camFixed || state.camPreset !== 'feet') return normal;
+  return Math.max(normal, cam.radius / 1.48 * anchoPies * camera.zoom / (abertura() * anchoLibre()));
+}
+const zoomQueCabe = () => (state.camFixed || state.camPreset === 'face' || state.camPreset === 'feet' ? encuadre.escala : Math.min(1, alejada(radioToma) / (encuadre.cabe || 0.01)));
 function aplicarSubida(dt) {
-  if (!encuadre.sube && !subeActual) return;
-  subeActual += (encuadre.sube - subeActual) * (1 - Math.pow(0.86, dt * 60));
-  if (Math.abs(encuadre.sube - subeActual) < 0.5) subeActual = encuadre.sube;
+  const zoom = zoomQueCabe();
+  if (subeActual === null) { subeActual = encuadre.sube; correActual = encuadre.corre; zoomActual = zoom; } // el primer cuadro parte en su lugar
+  const u = 1 - Math.pow(0.86, dt * 60), acercar = (v, meta) => (Math.abs(meta - v) < 0.5 ? meta : v + (meta - v) * u);
+  zoomActual += (zoom - zoomActual) * u;
+  if (Math.abs(zoom - zoomActual) < 0.001) zoomActual = zoom;
+  const cambio = camera.zoom !== zoomActual;
+  camera.zoom = zoomActual;
+  if (!encuadre.sube && !encuadre.corre && !subeActual && !correActual) { if (cambio) camera.updateProjectionMatrix(); return; }
+  subeActual = acercar(subeActual, encuadre.sube);
+  correActual = acercar(correActual, encuadre.corre);
   const w = window.innerWidth, h = window.innerHeight;
-  if (subeActual) camera.setViewOffset(w, h, 0, subeActual, w, h);
+  if (subeActual || correActual) camera.setViewOffset(w, h, correActual, subeActual, w, h);
   else camera.clearViewOffset();
 }
 
-const _camDesired = new THREE.Vector3();
+/* En pantallas angostas la cámara apunta al medio del cuerpo, entre la cabeza y los patines: el punto que sigue
+   (sceneFocus) queda a medio camino del obstáculo, y al llegar rodando el patinador se saldría por la orilla. */
+const alMedio = new THREE.Vector3(), _medio = new THREE.Vector3();
+function medirCuerpo(dt) {
+  const cuanto = pies.leer && frente.giro === null && state.camPreset !== 'vestidor' ? THREE.MathUtils.clamp((1.1 - camera.aspect) / 0.4, 0, 1) : 0;
+  _medio.set(0, 0, 0);
+  if (cuanto) {
+    pies.leer();
+    headPivot.getWorldPosition(_medio).add(_pies.lerpVectors(pies.a, pies.b, 0.5)).multiplyScalar(0.5).sub(sceneFocus).setY(0).multiplyScalar(cuanto);
+  }
+  if (_medio.length() < 1.5) alMedio.lerp(_medio, 1 - Math.pow(0.80, dt * 60));
+}
+const _camDesired = new THREE.Vector3(), _focoAntes = new THREE.Vector3(), _avance = new THREE.Vector3();
+const SALTO = 1; // si el patinador se mueve más que esto en un cuadro es un corte, no un avance
 export function updateCamera(dt = 1 / 60) {
-  _camDesired.set(sceneFocus.x, Math.max(0.32, sceneFocus.y + cam.yOffset), sceneFocus.z);
+  dt = Math.max(0, dt); // el primer cuadro puede llegar con el reloj adelantado
+  viajar(dt);
+  medirCuerpo(dt);
+  // Manda que se vea el cuerpo completo: ninguna toma apunta más abajo del medio, y con la hoja abierta tampoco más arriba
+  let alza = cam.yOffset;
+  if (frente.giro === null && !['face', 'feet', 'vestidor'].includes(state.camPreset)) alza = encuadre.escala < 1 ? alza * 0.2 : Math.max(alza, camera.aspect < 0.9 ? 0.12 : 0);
+  _camDesired.set(sceneFocus.x, Math.max(0.32, sceneFocus.y + alza), sceneFocus.z).add(alMedio);
+  // Lo que avanzó el patinador lo avanza también la cámara, en el mismo cuadro: así no se queda atrás.
+  // Lo que se suaviza es el resto: la altura de los saltos y volver al patinador después de soltar la cámara.
+  _avance.subVectors(_camDesired, _focoAntes).setY(0);
+  _focoAntes.copy(_camDesired);
+  if (!state.camFixed && _avance.length() < SALTO) camFollow.add(_avance);
   // Corte limpio de cámara al reiniciar el bucle de +7.8m a -13.2m (evita barrido brusco)
   if (state.camFixed) { /* se queda en su punto; órbita, zoom y desplazamiento siguen activos */ }
+  else if (state.camPreset === 'face') seguirRostro(dt);
+  else if (state.camPreset === 'feet' && pies.leer) seguirPies(dt);
   else if (camFollow.distanceTo(_camDesired) > 5.5) camFollow.copy(_camDesired);
-  else camFollow.lerp(_camDesired, 1 - Math.pow(0.86, dt * 60)); // misma velocidad a 60 y 120 Hz
+  else camFollow.lerp(_camDesired, 1 - Math.pow(0.80, dt * 60)); // misma velocidad a 60 y 120 Hz
   cam.target.copy(camFollow).add(camPan);
   quedarAlFrente();
   aplicarSubida(dt);

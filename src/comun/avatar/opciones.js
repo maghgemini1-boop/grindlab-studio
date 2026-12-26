@@ -2,7 +2,7 @@
 // Opciones del avatar: de esta tabla salen los valores válidos y el panel. Primera opción = la de base.
 export const AVATAR_OPTIONS = [
   { prop: 'build', tab: 'cuerpo', label: 'Contextura', options: { medium: 'Media', slim: 'Delgada', strong: 'Robusta' } },
-  { prop: 'skin', tab: 'cuerpo', label: 'Tono de piel', colors: { ash: ['Ceniza', '#9c97a3'], porcelain: ['Pálida', '#b8aaad'], light: ['Clara', '#b8978a'], medium: ['Media', '#a17d69'], tan: ['Trigueña', '#84604a'], brown: ['Morena', '#694a3a'], dark: ['Oscura', '#4c3329'], synth: ['Sintética', '#343844'] } },
+  { prop: 'skin', tab: 'cuerpo', label: 'Tono de piel', colors: { ash: ['Ceniza', '#cfb4bc'], porcelain: ['Pálida', '#fbd2c0'], light: ['Clara', '#efb795'], medium: ['Media', '#d99a6a'], tan: ['Trigueña', '#bd7a48'], brown: ['Morena', '#9c5a34'], dark: ['Oscura', '#74452c'], synth: ['Sintética', '#6b7da8'] } },
   { prop: 'gloves', tab: 'cuerpo', label: 'Guantes', options: { none: 'Ninguno', fingerless: 'Sin dedos', full: 'Completos' } },
   { prop: 'jewelry', tab: 'cuerpo', label: 'Aros y piercings', options: { none: 'Ninguno', studs: 'Puntos', hoops: 'Argollas', septum: 'Septum', full: 'Todo', chain: 'Cadena' } },
 
@@ -10,11 +10,11 @@ export const AVATAR_OPTIONS = [
   { prop: 'circuit', tab: 'cara', label: 'Neón bajo la piel', options: { traces: 'Circuitos', veins: 'Venas', seams: 'Uniones', bars: 'Franjas', code: 'Código', none: 'Apagado' } },
   { prop: 'implantColor', tab: 'cara', label: 'Color del neón', colors: { cyan: ['Cian', '#00e5ff'], magenta: ['Magenta', '#ff2bd6'], red: ['Rojo', '#ff2440'], acid: ['Verde ácido', '#8dff1f'], amber: ['Ámbar', '#ff9d1f'], violet: ['Violeta', '#8f5bff'], white: ['Blanco', '#dfe9ff'] } },
   { prop: 'eyeType', tab: 'cara', label: 'Tipo de ojos', options: { cyber: 'Cibernéticos', black: 'Negros', led: 'Aro LED', human: 'Humanos' } },
-  { prop: 'eyes', tab: 'cara', label: 'Color de ojos', colors: { amber: ['Ámbar', '#f0a020'], brown: ['Café', '#6b3c1c'], green: ['Verde', '#4e9a4a'], blue: ['Azul', '#3f7fd0'], grey: ['Gris', '#8e9aa8'], cyan: ['Cian neón', '#00e5ff'], magenta: ['Magenta neón', '#e838ff'], crimson: ['Rojo neón', '#ff2e4c'], obsidian: ['Obsidiana', '#14151f'], hetero: ['Uno de cada color', 'linear-gradient(90deg,#00e5ff 50%,#ff2e4c 50%)'] } },
+  { prop: 'eyes', tab: 'cara', label: 'Color de ojos', colors: { amber: ['Ámbar', '#ffae1f'], brown: ['Café', '#8a4a20'], green: ['Verde', '#3fae55'], blue: ['Azul', '#2f86ea'], grey: ['Gris', '#93a5ba'], cyan: ['Cian neón', '#00e5ff'], magenta: ['Magenta neón', '#e838ff'], crimson: ['Rojo neón', '#ff2e4c'], obsidian: ['Obsidiana', '#14151f'], hetero: ['Uno de cada color', 'linear-gradient(90deg,#00e5ff 50%,#ff2e4c 50%)'] } },
   { prop: 'eyeShape', tab: 'cara', label: 'Forma de ojos', options: { almond: 'Almendra', round: 'Redondos', sharp: 'Felinos', sleepy: 'Caídos', narrow: 'Rasgados', fierce: 'Fieros' } },
   { prop: 'brows', tab: 'cara', label: 'Cejas', options: { natural: 'Naturales', thick: 'Gruesas', thin: 'Finas', arched: 'Arqueadas', angry: 'Fruncidas', slit: 'Con corte' } },
   { prop: 'mouth', tab: 'cara', label: 'Boca', options: { neutral: 'Neutra', smile: 'Sonrisa', smirk: 'Media sonrisa', serious: 'Seria', grin: 'Dientes', open: 'Abierta' } },
-  { prop: 'lips', tab: 'cara', label: 'Color de labios', colors: { natural: ['Natural', '#b5716a'], rose: ['Rosa', '#d4607e'], red: ['Rojo', '#b3142c'], wine: ['Vino', '#5a1428'], black: ['Negro', '#17131a'], violet: ['Violeta', '#7a3fae'] } },
+  { prop: 'lips', tab: 'cara', label: 'Color de labios', colors: { natural: ['Natural', '#c9766a'], rose: ['Rosa', '#f0668c'], red: ['Rojo', '#d8182f'], wine: ['Vino', '#7a1735'], black: ['Negro', '#1c1420'], violet: ['Violeta', '#8f45d0'] } },
   { prop: 'faceDetail', tab: 'cara', label: 'Detalle del rostro', options: { none: 'Limpio', freckles: 'Pecas', liner: 'Delineado', smoky: 'Sombra', corrupt: 'Corrosión', scar: 'Cicatriz', bandaid: 'Parche', paint: 'Pintura', tattoo: 'Tatuaje' } },
   { prop: 'facialHair', tab: 'cara', label: 'Barba', options: { none: 'Sin barba', stubble: 'De días', moustache: 'Bigote', goatee: 'Chivo', beard: 'Completa' } },
   { prop: 'mask', tab: 'cara', label: 'Cubrebocas', options: { cloth: 'Tela Negra', bandana: 'Bandana', respirator: 'Respirador', gaiter: 'Braga', neon: 'Neón', none: 'Ninguno' } },
@@ -29,6 +29,16 @@ export const AVATAR_OPTIONS = [
   { prop: 'innerTop', tab: 'ropa', label: 'Superior interior', options: { tee: 'Polera', turtleneck: 'Cuello Alto', graphic: 'Gráfica', crop: 'Crop Top', longsleeve: 'Manga Larga', tank: 'Tank', stripes: 'Rayada', jersey: 'Camiseta 09', oversize: 'Oversize' } },
   { prop: 'pants', tab: 'ropa', label: 'Pantalón', options: { cargo: 'Cargo Baggy', jogger: 'Jogger Tech', wide: 'Wide XL', skinny: 'Skinny', shorts: 'Shorts', straps: 'Straps', jeans: 'Jeans', track: 'Buzo', jorts: 'Jorts' } }
 ];
+/* Orden del vestidor: qué va en cada pestaña y con qué nombre corto. Manda sobre el `tab` de la tabla de arriba,
+   que solo dice a qué parte del cuerpo pertenece cada cosa. */
+export const VESTIDOR = {
+  cara: [['eyeShape', 'Ojos'], ['eyes', 'Color de ojos'], ['brows', 'Cejas'], ['mouth', 'Boca'], ['lips', 'Labios'], ['facialHair', 'Barba'], ['faceDetail', 'Detalles'], ['glasses', 'Lentes'], ['mask', 'Cubrebocas'], ['jewelry', 'Aros']],
+  pelo: [['hair', 'Peinado'], ['hairColor', 'Color'], ['headwear', 'Gorros']],
+  ropa: [['outerTop', 'Chaqueta'], ['innerTop', 'Camiseta'], ['pants', 'Pantalón'], ['outfitTheme', 'Colores']],
+  patines: [['skateBoot', 'Bota'], ['skateCuff', 'Caña'], ['skateFrame', 'Chasis'], ['skateWheels', 'Ruedas'], ['skateLaces', 'Cordones'], ['skateBuckle', 'Broche']],
+  cuerpo: [['skin', 'Piel'], ['gender', 'Figura'], ['build', 'Contextura'], ['gloves', 'Guantes']],
+  cyber: [['implant', 'Implantes'], ['circuit', 'Neón en la piel'], ['implantColor', 'Color del neón'], ['eyeType', 'Tipo de ojos']]
+};
 export const AVATAR_VALID = { gender: ['male', 'female'] };
 AVATAR_OPTIONS.forEach(o => { AVATAR_VALID[o.prop] = Object.keys(o.options || o.colors); });
 export const DEFAULT_SKATE_COLORS = {

@@ -24,7 +24,7 @@ const rad = THREE.MathUtils.degToRad;
 const entre = (a, b) => a + (b - a) * Math.random();
 
 const TOBILLO = 0.22; // altura del tobillo con las ruedas en el piso
-const BOCA_Y = 0.077, BOCA_Z = 0.112; // en medidas de la cabeza
+const BOCA_Y = 0.071, BOCA_Z = 0.112; // en medidas de la cabeza
 const RUEDA = 0.036, RUEDA_ATRAS = 0.088; // radio, y distancia del tobillo a la rueda de atrás
 
 // --- Miradas: cada cierto rato elige una y el cuello la sigue con suavidad

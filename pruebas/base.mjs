@@ -1,0 +1,36 @@
+/* Un navegador de mentira, lo justo para cargar los módulos que guardan datos.
+   Cada llamada a abrir() es como abrir la página de nuevo con el mismo navegador. */
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
+
+const raiz = fileURLToPath(new URL('../', import.meta.url));
+
+export function crearNavegador(inicial = {}) {
+  const datos = new Map(Object.entries(inicial).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)]));
+  return {
+    datos,
+    leer: k => (datos.has(k) ? JSON.parse(datos.get(k)) : null),
+    localStorage: { getItem: k => (datos.has(k) ? datos.get(k) : null), setItem: (k, v) => datos.set(k, String(v)), removeItem: k => datos.delete(k) }
+  };
+}
+let compilado = null;
+const compilar = () => (compilado ||= build({
+  stdin: {
+    contents: `export * from './src/comun/estado/estado.js';
+      export * from './src/comun/estado/almacen.js';
+      export * from './src/comun/avatar/guardados.js';
+      export * from './src/deportes/patin-agresivo/estado/guardado.js';
+      export * from './src/deportes/patin-agresivo/estado/estado-patin.js';
+      export * from './src/deportes/patin-agresivo/estado/lista-trucos.js';`,
+    resolveDir: raiz
+  },
+  bundle: true, format: 'iife', globalName: 'app', write: false, logLevel: 'error'
+}).then(r => r.outputFiles[0].text));
+
+// publicados: lo que construir.mjs deja dentro de la página (readOnly: true = página pública)
+export async function abrir(navegador, publicados = null) {
+  const document = { documentElement: { cloneNode: () => ({ querySelectorAll: () => [], outerHTML: '' }) }, getElementById: () => null };
+  const window = { localStorage: navegador.localStorage, __GRINDLAB_BAKED__: publicados };
+  const silencio = { ...console, warn() {} };
+  return new Function('window', 'document', 'console', `${await compilar()}; return app;`)(window, document, silencio);
+}
