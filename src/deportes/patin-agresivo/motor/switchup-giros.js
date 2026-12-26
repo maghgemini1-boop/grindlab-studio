@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { TRANS_SPINS_CROSS, TRANS_SPINS_SAME, VALID_SU_TRANS_SPINS } from '../datos/constantes.js';
 import { guardado } from '../estado/guardado.js';
-import { extractPoseFromEntry, getTrickById } from '../estado/lista-trucos.js';
+import { extractPoseFromEntry, getTrickById, getTrickVersion } from '../estado/lista-trucos.js';
 import { state } from '../../../comun/estado/estado.js';
 import { getValidEntrySpinsForTrick, getValidExitSpinsForTrick } from '../estado/giros.js';
 import { buildDefaultPoseFor, trickSupportsVariation } from '../estado/pose-activa.js';
@@ -66,7 +66,7 @@ export function resolveSwitchUpItem(item) {
   const key = `${t.id}:${effVar}`;
   const savedPose = extractPoseFromEntry(guardado.customPoses[key]);
   return {
-    trick: t,
+    trick: getTrickVersion(t.id, effVar),
     variation: effVar,
     key,
     spinOut: VALID_SU_TRANS_SPINS.has(item.spinOut) ? item.spinOut : 0,

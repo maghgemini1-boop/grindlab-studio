@@ -2,15 +2,15 @@
 import { sumarAvatares } from '../../../comun/avatar/guardados.js';
 import { saveCustomPoses, saveSwitchUpConfig } from '../estado/estado-patin.js';
 import { FORBIDDEN_KEYS, isPlainRecord, normalizeIdArray } from '../../../comun/estado/almacen.js';
-import { DIFFICULTY_META, TRICKS } from '../datos/trucos.js';
+import { DIFFICULTY_META } from '../datos/trucos.js';
 import { normalizeCategoryConfig } from '../datos/constantes.js';
 import { normalizeAvatarConfig } from '../../../comun/avatar/opciones.js';
 import { showToast } from '../../../comun/interfaz/avisos.js';
 import {
   guardado, normalizeSwitchUpConfig, saveCategoryConfig, saveCustomTricksAndMeta, saveTrickLayout
 } from '../estado/guardado.js';
-import { leerPaquete } from '../estado/paquete.js';
-import { clonePose, getTrickById, getTrickIds } from '../estado/lista-trucos.js';
+import { leerPaquete, normalizarQuitados } from '../estado/paquete.js';
+import { clonePose, getTrickById, getTrickIds, versionDisponible } from '../estado/lista-trucos.js';
 import { saveAvatarConfig, state } from '../../../comun/estado/estado.js';
 import { commitCurrentPoseToStorage, loadPoseForCurrentTrick, trickSupportsVariation } from '../estado/pose-activa.js';
 import { rebuildAvatar } from '../../../comun/avatar/armado.js';
@@ -171,7 +171,7 @@ export function conectarImportar() {
       if (parsed.trickMeta) guardado.trickMeta = { ...guardado.trickMeta, ...parsed.trickMeta };
       if (parsed.customPoses) guardado.customPoses = { ...guardado.customPoses, ...parsed.customPoses };
       if (parsed.trickOrder !== undefined) guardado.trickOrder = normalizeIdArray(parsed.trickOrder);
-      if (parsed.hiddenTricks !== undefined) guardado.hiddenTricks = normalizeIdArray(parsed.hiddenTricks).filter(id => Boolean(TRICKS[id]));
+      if (parsed.hiddenTricks !== undefined) guardado.hiddenTricks = normalizarQuitados(parsed.hiddenTricks);
       let savedCategories = true;
       if (parsed.categories !== undefined) {
         guardado.categoryConfig = normalizeCategoryConfig(parsed.categories);
@@ -207,7 +207,7 @@ export function conectarImportar() {
         const cut = parsed.activeTrick.lastIndexOf(':');
         const id = cut > 0 ? parsed.activeTrick.slice(0, cut) : parsed.activeTrick;
         const variation = cut > 0 ? parsed.activeTrick.slice(cut + 1) : 'normal';
-        const t = getTrickIds().includes(id) ? getTrickById(id) : null;
+        const t = versionDisponible(id, variation) ? getTrickById(id) : null;
         if (t) {
           state.activeTrickId = id;
           state.variation = trickSupportsVariation(t) && ['normal', 'topside', 'negative'].includes(variation) ? variation : 'normal';
@@ -226,9 +226,9 @@ export function conectarImportar() {
       const savedPoses = saveCustomPoses();
       const savedLayout = saveTrickLayout();
       const validIdsAfterImport = getTrickIds();
-      if (state.activeTrickId !== 'custom' && !validIdsAfterImport.includes(state.activeTrickId)) {
+      if (state.activeTrickId !== 'custom' && !versionDisponible(state.activeTrickId, state.variation)) {
         state.activeTrickId = validIdsAfterImport[0];
-        if (!trickSupportsVariation(getTrickById(state.activeTrickId))) state.variation = 'normal';
+        state.variation = 'normal';
       }
       pruneSwitchUpQueue();
       if (state.sheet === 'switchup') refreshSwitchUpPanel();

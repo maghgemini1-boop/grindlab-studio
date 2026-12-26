@@ -2,14 +2,14 @@
 import { comboPropio, saveCustomPoses, saveSwitchUpConfig } from '../estado/estado-patin.js';
 import { isPlainRecord, normalizeIdArray } from '../../../comun/estado/almacen.js';
 import { IS_READ_ONLY } from '../../../comun/base/arranque.js';
-import { TRICKS } from '../datos/trucos.js';
+import { normalizarQuitados } from '../estado/paquete.js';
 import { normalizeCategoryConfig } from '../datos/constantes.js';
 import { normalizeAvatarConfig } from '../../../comun/avatar/opciones.js';
 import { showToast } from '../../../comun/interfaz/avisos.js';
 import {
   guardado, normalizeSwitchUpConfig, saveCategoryConfig, saveCustomTricksAndMeta, saveTrickLayout
 } from '../estado/guardado.js';
-import { clonePose, getTrickById, getTrickIds } from '../estado/lista-trucos.js';
+import { clonePose, getTrickById, getTrickIds, versionDisponible } from '../estado/lista-trucos.js';
 import { saveAvatarConfig, state } from '../../../comun/estado/estado.js';
 import { loadPoseForCurrentTrick, trickSupportsVariation } from '../estado/pose-activa.js';
 import { rebuildAvatar } from '../../../comun/avatar/armado.js';
@@ -65,7 +65,7 @@ function restoreBackup(backup) {
   guardado.customTricks = isPlainRecord(d.customTricks) ? d.customTricks : {};
   guardado.trickMeta = isPlainRecord(d.trickMeta) ? d.trickMeta : {};
   guardado.trickOrder = normalizeIdArray(d.trickOrder);
-  guardado.hiddenTricks = normalizeIdArray(d.hiddenTricks).filter(id => Boolean(TRICKS[id]));
+  guardado.hiddenTricks = normalizarQuitados(d.hiddenTricks);
   guardado.categoryConfig = normalizeCategoryConfig(d.categories);
   state.avatar = normalizeAvatarConfig(d.avatar);
   const su = normalizeSwitchUpConfig(d.switchUp);
@@ -82,9 +82,9 @@ function restoreBackup(backup) {
   saveSwitchUpConfig();
 
   const ids = getTrickIds();
-  const draft = d.draft && ids.includes(d.draft.trickId) ? d.draft : null;
+  const draft = d.draft && versionDisponible(d.draft.trickId, d.draft.variation) ? d.draft : null;
   if (draft) { state.activeTrickId = draft.trickId; state.variation = draft.variation; }
-  else if (state.activeTrickId !== 'custom' && !ids.includes(state.activeTrickId)) state.activeTrickId = ids[0];
+  else if (state.activeTrickId !== 'custom' && !versionDisponible(state.activeTrickId, state.variation)) { state.activeTrickId = ids[0]; state.variation = 'normal'; }
   if (!trickSupportsVariation(getTrickById(state.activeTrickId))) state.variation = 'normal';
   loadPoseForCurrentTrick();
   if (draft) { state.activePose = clonePose(draft.pose); state.poseDirty = true; }

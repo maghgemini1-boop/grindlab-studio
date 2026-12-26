@@ -47,6 +47,9 @@ export function normalizeSwitchUpConfig(raw) {
 }
 const lista = raw => [...new Set((Array.isArray(raw) ? raw : []).filter(id => typeof id === 'string').map(id => id.trim()))].filter(id => id && !FORBIDDEN_KEYS.has(id));
 
+// Trucos quitados del menú: un id de fábrica ("mizou") o una versión ("mizou:topside")
+export const normalizarQuitados = raw => lista(raw).filter(id => Boolean(TRICKS[id]) || /.:(normal|topside|negative)$/.test(id));
+
 // Lo que llega a la página pública. Un dato nuevo que deba publicarse se agrega aquí
 const REVISAR = {
   avatar: normalizeAvatarConfig,
@@ -55,7 +58,7 @@ const REVISAR = {
   customTricks: normalizarTrucos,
   trickMeta: normalizarFichas,
   trickOrder: lista,
-  hiddenTricks: raw => lista(raw).filter(id => Boolean(TRICKS[id])),
+  hiddenTricks: normalizarQuitados,
   categories: normalizeCategoryConfig,
   switchUp: normalizeSwitchUpConfig
 };

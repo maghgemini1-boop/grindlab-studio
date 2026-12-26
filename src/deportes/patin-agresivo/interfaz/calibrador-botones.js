@@ -3,7 +3,7 @@ import { saveCustomPoses } from '../estado/estado-patin.js';
 import { IS_READ_ONLY } from '../../../comun/base/arranque.js';
 import { DIFFICULTY_META } from '../datos/trucos.js';
 import { showToast } from '../../../comun/interfaz/avisos.js';
-import { guardado, saveCustomTricksAndMeta } from '../estado/guardado.js';
+import { guardado } from '../estado/guardado.js';
 import { clonePose, extractPoseFromEntry, getTrickById } from '../estado/lista-trucos.js';
 import { state } from '../../../comun/estado/estado.js';
 import { getPhysicalFootKey, getPhysicalKneePrefix, normalizeEntrySpinForCurrentTrick } from '../estado/giros.js';
@@ -14,7 +14,7 @@ import { composeTrickName } from '../estado/nombres.js';
 import { updateSceneForProgress } from '../motor/mover.js';
 import { applyCameraPreset } from '../../../comun/camara/camara.js';
 import { elCopySelect } from './elementos.js';
-import { editorLista, resetTrickOrder, restoreHiddenTricks } from './acciones-truco.js';
+import { editorLista, resetTrickOrder, restoreHiddenTricks, updateTrickMetaFields } from './acciones-truco.js';
 import { resetCategoriesToDefault } from './categorias.js';
 import { renderTrickPickerList } from './selector.js';
 import { populateCopyPoseSelect, snapToGrindStudyPose, syncCustomizerControls, updatePlayUI } from './calibrador.js';
@@ -114,14 +114,7 @@ export function conectarCalibradorBotones() {
     btn.addEventListener('click', () => {
       if (IS_READ_ONLY || state.activeTrickId === 'custom') return;
       const diff = btn.dataset.setDiff;
-      const id = state.activeTrickId;
-      if (guardado.customTricks[id]) {
-        guardado.customTricks[id].difficulty = diff;
-      } else {
-        const prev = guardado.trickMeta[id] || {};
-        guardado.trickMeta[id] = { ...prev, difficulty: diff };
-      }
-      saveCustomTricksAndMeta();
+      updateTrickMetaFields(state.activeTrickId, { difficulty: diff }, state.variation);
       syncUI();
       showToast(`Dificultad: ${DIFFICULTY_META[diff].label}`);
     });

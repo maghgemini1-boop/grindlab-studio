@@ -3,8 +3,7 @@ import {
   clavePropia, isPlainRecord, normalizeIdArray, readStorageArray, readStorageRecord, writeStorageRecord
 } from '../../../comun/estado/almacen.js';
 import { BAKED_CONFIG, IS_READ_ONLY } from '../../../comun/base/arranque.js';
-import { TRICKS } from '../datos/trucos.js';
-import { normalizeSwitchUpConfig } from './paquete.js';
+import { normalizarQuitados, normalizeSwitchUpConfig } from './paquete.js';
 import { normalizarFichas, normalizarPoses, normalizarTrucos } from './pose.js';
 import {
   CATEGORY_CONFIG_KEY, cloneDefaultCategoryConfig, CUSTOM_TRICKS_KEY, DEFAULT_CATEGORY_LABELS,
@@ -38,7 +37,7 @@ if (BAKED_CONFIG && (IS_READ_ONLY || primeraVisita)) {
   if (BAKED_CONFIG.customTricks) guardado.customTricks = normalizarTrucos(BAKED_CONFIG.customTricks);
   if (BAKED_CONFIG.trickMeta) guardado.trickMeta = normalizarFichas(BAKED_CONFIG.trickMeta);
   if (Array.isArray(BAKED_CONFIG.trickOrder)) guardado.trickOrder = normalizeIdArray(BAKED_CONFIG.trickOrder);
-  if (Array.isArray(BAKED_CONFIG.hiddenTricks)) guardado.hiddenTricks = normalizeIdArray(BAKED_CONFIG.hiddenTricks).filter(id => Boolean(TRICKS[id]));
+  if (Array.isArray(BAKED_CONFIG.hiddenTricks)) guardado.hiddenTricks = normalizarQuitados(BAKED_CONFIG.hiddenTricks);
   if (BAKED_CONFIG.categories) guardado.categoryConfig = normalizeCategoryConfig(BAKED_CONFIG.categories);
   if (BAKED_CONFIG.switchUp) guardado.switchUp = normalizeSwitchUpConfig(BAKED_CONFIG.switchUp);
 }
@@ -50,7 +49,7 @@ if (!IS_READ_ONLY) {
   const storedOrder = readStorageArray(TRICK_ORDER_KEY, 'orden de trucos');
   if (storedOrder.length > 0) guardado.trickOrder = storedOrder;
   const storedHidden = readStorageArray(HIDDEN_TRICKS_KEY, 'trucos ocultos');
-  if (storedHidden.length > 0) guardado.hiddenTricks = storedHidden.filter(id => Boolean(TRICKS[id]));
+  if (storedHidden.length > 0) guardado.hiddenTricks = normalizarQuitados(storedHidden);
   const storedCats = readStorageRecord(CATEGORY_CONFIG_KEY, 'categorías');
   if (Object.keys(storedCats).length > 0) {
     guardado.categoryConfig = normalizeCategoryConfig({

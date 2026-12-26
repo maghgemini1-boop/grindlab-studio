@@ -3,13 +3,13 @@ import { IS_READ_ONLY } from '../../../comun/base/arranque.js';
 import { DIFFICULTY_META } from '../datos/trucos.js';
 import { showToast } from '../../../comun/interfaz/avisos.js';
 import { getCategoryLabel, getCategoryOrder, guardado } from '../estado/guardado.js';
-import { getAllTricksList, getTrickIds } from '../estado/lista-trucos.js';
+import { esCategoriaDeVersion, esVersion, getAllTricksList, getTrickById, getTrickIds, getTrickVersion, idsEnOrden, versionDisponible } from '../estado/lista-trucos.js';
 import { state } from '../../../comun/estado/estado.js';
 import { loadPoseForCurrentTrick, trickSupportsVariation } from '../estado/pose-activa.js';
 import { getGrooveStance } from '../estado/nombres.js';
 import { DIFF_ORDER, DIFF_SHORT_LABELS } from './elementos.js';
 import {
-  clearDeleteConfirm, editorLista, moveTrickRelative, moveTrickStep, requestOrConfirmDelete,
+  clearDeleteConfirm, editorLista, moveTrickRelative, moveTrickStep, requestOrConfirmDelete, seElimina,
   syncPickerFooter, updateTrickMetaFields
 } from './acciones-truco.js';
 import { commitActiveCategoryEditIfAny } from './categorias.js';
@@ -21,26 +21,28 @@ import { fichaSU } from './switchup-ficha.js';
 export function collectTricksFor(category, grooveStance) {
   const items = [];
   const saved = key => Boolean(guardado.customPoses[key]);
+  if (esCategoriaDeVersion(category)) {
+    // Un truco Soul aparece aquí con esa variación, con su propia ficha; uno creado en la categoría, tal cual.
+    idsEnOrden(category).forEach(id => {
+      const targetVar = getTrickById(id).family === 'soul' ? category : 'normal', rowKey = `${id}:${targetVar}`;
+      if (!versionDisponible(id, targetVar)) return;
+      const t = getTrickVersion(id, targetVar);
+      items.push({
+        t, displayName: t.name, rowKey, targetVar, famTag: getCategoryLabel(category), hasSaved: saved(rowKey),
+        active: id === state.activeTrickId && (targetVar === 'normal' || state.variation === category)
+      });
+    });
+    return items;
+  }
   getAllTricksList().forEach(t => {
     const base = { t, displayName: t.name };
-    if (category === 'topside' || category === 'negative') {
-      // Un truco Soul aparece aquí con esa variación; uno creado en la categoría, tal cual.
-      const targetVar = t.family === 'soul' ? category : (t.family === category ? 'normal' : null);
-      if (!targetVar) return;
-      const rowKey = `${t.id}:${targetVar}`;
-      items.push({
-        ...base, rowKey, targetVar, famTag: getCategoryLabel(category), hasSaved: saved(rowKey),
-        active: t.id === state.activeTrickId && (targetVar === 'normal' || state.variation === category)
-      });
-      return;
-    }
     if ((category === 'soul' || category === 'groove') && t.family !== category) return;
     if (category === 'groove' && grooveStance !== 'all' && getGrooveStance(t) !== grooveStance) return;
     if (category === 'custom' && !t.isCustom && t.family !== 'custom') return;
     items.push({
       ...base, rowKey: `${t.id}:normal`, targetVar: 'normal',
       famTag: getCategoryLabel(t.family || (t.isCustom ? 'custom' : 'soul')),
-      hasSaved: ['normal', 'topside', 'negative'].some(v => saved(`${t.id}:${v}`)),
+      hasSaved: (t.family === 'soul' ? ['normal'] : ['normal', 'topside', 'negative']).some(v => saved(`${t.id}:${v}`)),
       active: t.id === state.activeTrickId && (category !== 'soul' || state.variation === 'normal')
     });
   });
@@ -88,9 +90,9 @@ export function renderTrickPickerList() {
   let inputToFocus = null;
   items.forEach((item, index) => {
     const row = {
-      index, ids, canDelete,
+      index, ids, canDelete: canDelete || esVersion(item.t, item.targetVar), item,
       isEditing: !IS_READ_ONLY && state.pickerEditingKey === item.rowKey,
-      isConfirmDel: !IS_READ_ONLY && state.pickerConfirmDeleteId === item.t.id
+      isConfirmDel: !IS_READ_ONLY && state.pickerConfirmDeleteId === item.rowKey
     };
     const { el, nameInput } = buildTrickRow(item, row, list);
     if (nameInput) inputToFocus = nameInput;
@@ -225,7 +227,7 @@ function addTrickBadges(rowHead, item) {
       e.stopPropagation();
       const curIdx = DIFF_ORDER.indexOf(t.difficulty);
       const nextDiff = DIFF_ORDER[(curIdx + 1) % DIFF_ORDER.length];
-      updateTrickMetaFields(t.id, { difficulty: nextDiff });
+      updateTrickMetaFields(t.id, { difficulty: nextDiff }, item.targetVar);
       syncUI();
       showToast(`${t.name}: ${DIFFICULTY_META[nextDiff].label}`);
     });
@@ -243,12 +245,17 @@ function addTrickBadges(rowHead, item) {
   rowHead.appendChild(famSpan);
 }
 
+// Qué hace el basurero en esa fila
+function textoQuitar({ t, targetVar }) {
+  if (t.family === 'soul') return `Quitar solo de ${getCategoryLabel(targetVar === 'normal' ? 'soul' : targetVar)}`;
+  return seElimina(t) ? 'Eliminar truco' : 'Quitar truco del menú';
+}
 // Editar y eliminar, con confirmación en dos pasos
 function addTrickRowActions(rowHead, item, { isEditing, isConfirmDel, canDelete }) {
   const t = item.t;
   const editBtn = document.createElement('button');
   editBtn.type = 'button';
-  editBtn.title = isEditing ? 'Cerrar edición' : 'Editar nombre, grupo, dificultad o posición';
+  editBtn.title = isEditing ? 'Cerrar edición' : (esVersion(t, item.targetVar) ? 'Editar esta versión: nombre, dificultad o posición' : 'Editar nombre, grupo, dificultad o posición');
   editBtn.className = 'w-[22px] h-6 rounded-md flex items-center justify-center shrink-0 transition ' +
     (isEditing ? 'bg-amber-500 text-slate-950' : 'text-slate-500 hover:text-amber-300 hover:bg-white/10');
   editBtn.innerHTML = '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
@@ -265,18 +272,18 @@ function addTrickRowActions(rowHead, item, { isEditing, isConfirmDel, canDelete 
   delBtn.type = 'button';
   delBtn.disabled = !canDelete;
   if (isConfirmDel) {
-    delBtn.title = 'Clic para confirmar eliminación';
+    delBtn.title = `Clic para confirmar: ${textoQuitar(item).toLowerCase()}`;
     delBtn.className = 'h-6 px-1.5 rounded-md bg-rose-500 hover:bg-rose-400 text-white text-[9.5px] font-bold shrink-0 transition';
-    delBtn.textContent = '¿Borrar?';
+    delBtn.textContent = seElimina(t) ? '¿Borrar?' : '¿Quitar?';
   } else {
-    delBtn.title = canDelete ? (t.isCustom ? 'Eliminar truco' : 'Quitar truco del menú') : 'Debe quedar al menos un truco';
+    delBtn.title = canDelete ? textoQuitar(item) : 'Debe quedar al menos un truco';
     delBtn.className = 'w-[22px] h-6 rounded-md flex items-center justify-center shrink-0 transition ' +
       (canDelete ? 'text-slate-500 hover:text-rose-400 hover:bg-rose-500/15' : 'text-slate-700 opacity-40 cursor-not-allowed');
     delBtn.innerHTML = '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
   }
   delBtn.addEventListener('click', e => {
     e.stopPropagation();
-    requestOrConfirmDelete(t.id);
+    requestOrConfirmDelete(t.id, item.targetVar);
   });
   rowHead.appendChild(delBtn);
 }
@@ -286,8 +293,8 @@ function buildTrickEditor(t, row) {
   const el = document.createElement('div');
   el.className = 'px-2.5 pb-2.5 pt-2 border-t border-white/10 space-y-2';
   el.addEventListener('click', e => e.stopPropagation());
-  const name = buildTrickNameField(t);
-  el.append(name.block, buildTrickFamilyField(t, name.input), buildTrickDifficultyField(t, name.input), buildTrickPositionField(t, row));
+  const { targetVar } = row.item, name = buildTrickNameField(t, targetVar);
+  el.append(name.block, buildTrickFamilyField(t, name.input, targetVar), buildTrickDifficultyField(t, name.input, targetVar), buildTrickPositionField(t, row));
   return { el, nameInput: name.input };
 }
 function buildEditorLabel(html, extraClass = '') {
@@ -303,7 +310,7 @@ function withPendingName(patch, t, nameInput) {
   return patch;
 }
 
-function buildTrickNameField(t) {
+function buildTrickNameField(t, targetVar) {
   const nameRow = document.createElement('div');
   nameRow.className = 'space-y-1';
   nameRow.appendChild(buildEditorLabel('<span>Nombre</span>', 'flex items-center justify-between '));
@@ -325,7 +332,7 @@ function buildTrickNameField(t) {
       return false;
     }
     if (newName !== t.name) {
-      updateTrickMetaFields(t.id, { name: newName });
+      updateTrickMetaFields(t.id, { name: newName }, targetVar);
       showToast(`Renombrado a "${newName}"`);
     }
     if (closeAfter) state.pickerEditingKey = null;
@@ -359,9 +366,14 @@ function buildTrickNameField(t) {
   return { block: nameRow, input: nameInput };
 }
 
-function buildTrickFamilyField(t, nameInput) {
+const nota = texto => { const p = document.createElement('p'); p.className = 'text-[10px] text-slate-400'; p.textContent = texto; return p; };
+function buildTrickFamilyField(t, nameInput, targetVar) {
   const famBlock = document.createElement('div');
   famBlock.className = 'space-y-1';
+  if (esVersion(t, targetVar)) { // el grupo es del truco original: aquí se cambia solo esta versión
+    famBlock.append(nota(`Versión ${getCategoryLabel(targetVar)} de ${getTrickById(t.id).name}. Lo que cambies aquí no toca el truco de ${getCategoryLabel('soul')}.`));
+    return famBlock;
+  }
   famBlock.appendChild(buildEditorLabel('Grupo / Familia'));
 
   const famGrid = document.createElement('div');
@@ -373,6 +385,7 @@ function buildTrickFamilyField(t, nameInput) {
     fBtn.type = 'button';
     fBtn.textContent = catLabel;
     fBtn.title = catLabel;
+    fBtn.setAttribute('aria-pressed', String(act)); // se ve cuál tiene ahora
     fBtn.className = 'h-6 rounded-md text-[9px] truncate px-0.5 transition ' +
       (act ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white font-semibold');
     fBtn.addEventListener('click', () => {
@@ -384,10 +397,11 @@ function buildTrickFamilyField(t, nameInput) {
     famGrid.appendChild(fBtn);
   });
   famBlock.appendChild(famGrid);
+  if (t.family === 'soul') famBlock.append(nota(`Si lo cambias de grupo, sale de ${getCategoryLabel('soul')} y también sus versiones ${getCategoryLabel('topside')} y ${getCategoryLabel('negative')}.`));
   return famBlock;
 }
 
-function buildTrickDifficultyField(t, nameInput) {
+function buildTrickDifficultyField(t, nameInput, targetVar) {
   const diffBlock = document.createElement('div');
   diffBlock.className = 'space-y-1';
   diffBlock.appendChild(buildEditorLabel('Dificultad'));
@@ -400,11 +414,12 @@ function buildTrickDifficultyField(t, nameInput) {
     const dBtn = document.createElement('button');
     dBtn.type = 'button';
     dBtn.textContent = DIFF_SHORT_LABELS[dk];
+    dBtn.setAttribute('aria-pressed', String(act));
     dBtn.className = 'h-6 rounded-md text-[9.5px] transition ' +
       (act ? dm.pillCls : 'text-slate-400 hover:text-white font-semibold');
     dBtn.addEventListener('click', () => {
       const patch = withPendingName({ difficulty: dk }, t, nameInput);
-      updateTrickMetaFields(t.id, patch);
+      updateTrickMetaFields(t.id, patch, targetVar);
       syncUI();
       showToast(`Dificultad: ${dm.label}`);
     });
@@ -414,7 +429,7 @@ function buildTrickDifficultyField(t, nameInput) {
   return diffBlock;
 }
 
-function buildTrickPositionField(t, { index, ids, canDelete, isConfirmDel }) {
+function buildTrickPositionField(t, { index, ids, canDelete, isConfirmDel, item }) {
   const posBlock = document.createElement('div');
   posBlock.className = 'pt-1.5 border-t border-white/10 flex items-center justify-between gap-1.5';
 
@@ -451,8 +466,9 @@ function buildTrickPositionField(t, { index, ids, canDelete, isConfirmDel }) {
       : (isConfirmDel
         ? 'bg-rose-500 hover:bg-rose-400 border-rose-400 text-white font-bold'
         : 'bg-rose-500/15 hover:bg-rose-500/25 border-rose-500/35 text-rose-300'));
-  delInlineBtn.textContent = isConfirmDel ? '¿Confirmar?' : 'Eliminar';
-  delInlineBtn.addEventListener('click', () => requestOrConfirmDelete(t.id));
+  delInlineBtn.title = textoQuitar(item);
+  delInlineBtn.textContent = isConfirmDel ? '¿Confirmar?' : (seElimina(t) ? 'Eliminar' : 'Quitar');
+  delInlineBtn.addEventListener('click', () => requestOrConfirmDelete(t.id, item.targetVar));
   posBlock.appendChild(delInlineBtn);
 
   return posBlock;

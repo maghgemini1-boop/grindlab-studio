@@ -1,7 +1,7 @@
 // Cambio de postura en Soul y Groove; aplicar un truco a los pies
 import { showToast } from '../../../comun/interfaz/avisos.js';
 import { getCategoryLabel } from '../estado/guardado.js';
-import { getAllTricksList, getTrickById, inferFeetMetaFromPose } from '../estado/lista-trucos.js';
+import { getAllTricksList, getTrickById, inferFeetMetaFromPose, todosLosIds, versionDisponible } from '../estado/lista-trucos.js';
 import { state } from '../../../comun/estado/estado.js';
 import { getEffectiveSideSign } from '../estado/giros.js';
 import { loadPoseForCurrentTrick } from '../estado/pose-activa.js';
@@ -31,6 +31,15 @@ export function switchSoulPosture(targetVar) {
     return;
   }
   if (!isSoulGroupFamily(current)) return;
+  const conEsaVersion = () => todosLosIds().filter(id => versionDisponible(id, targetVar)).map(getTrickById).filter(cand => cand.family === 'soul');
+  // Quitada en Estudio y sin otro truco con ese nombre: no hay a dónde ir
+  if (current.family === 'soul' && !versionDisponible(current.id, targetVar)) {
+    const fam = targetVar === 'normal' ? 'soul' : targetVar, clave = getSoulBaseKey(current);
+    if (!getAllTricksList().some(cand => cand.id !== current.id && cand.family === fam && getSoulBaseKey(cand) === clave)) {
+      showToast(`${current.name} no está en ${getCategoryLabel(fam)}`, true);
+      return;
+    }
+  }
 
   const targetFam = targetVar === 'normal' ? 'soul' : targetVar;
   const targetFilter = targetFam;
@@ -44,7 +53,7 @@ export function switchSoulPosture(targetVar) {
   const famLabel = getCategoryLabel(targetFam);
 
   // 1) Si ya está en la categoría objetivo, mantener el mismo truco
-  if (current.family === targetFam) {
+  if (current.family === targetFam && versionDisponible(current.id)) {
     state.variation = 'normal';
     loadPoseForCurrentTrick();
     return;
@@ -61,12 +70,12 @@ export function switchSoulPosture(targetVar) {
 
   // 3) Si el destino es Topside/Negative, usar la variación sobre el truco Soul equivalente
   if (targetVar === 'topside' || targetVar === 'negative') {
-    if (current.family === 'soul') {
+    if (current.family === 'soul' && versionDisponible(current.id, targetVar)) {
       state.variation = targetVar;
       loadPoseForCurrentTrick();
       return;
     }
-    const soulMatch = allTricks.find(cand => cand.family === 'soul' && getSoulBaseKey(cand) === baseKey);
+    const soulMatch = conEsaVersion().find(cand => getSoulBaseKey(cand) === baseKey);
     if (soulMatch) {
       state.activeTrickId = soulMatch.id;
       state.variation = targetVar;
@@ -77,7 +86,7 @@ export function switchSoulPosture(targetVar) {
 
   // 4) Respaldo: seleccionar el primer truco disponible en la categoría destino
   const fallback = allTricks.find(cand => cand.family === targetFam)
-    || ((targetVar === 'topside' || targetVar === 'negative') ? allTricks.find(cand => cand.family === 'soul') : null);
+    || ((targetVar === 'topside' || targetVar === 'negative') ? conEsaVersion()[0] : null);
   if (fallback) {
     state.activeTrickId = fallback.id;
     state.variation = (fallback.family === 'soul') ? targetVar : 'normal';

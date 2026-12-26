@@ -40,6 +40,7 @@ export const fichaSU = {
 
 function getSwitchUpItemLabel(resolvedItem) {
   const t = resolvedItem.trick;
+  if (t.nombrePropio) return t.name;
   if (t.family === 'soul' && resolvedItem.variation === 'topside') {
     return `${t.name} · ${getCategoryLabel('topside')}`;
   }
