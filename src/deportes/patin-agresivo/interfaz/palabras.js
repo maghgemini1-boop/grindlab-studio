@@ -1,4 +1,8 @@
 // Las palabras del patín, dichas simple: el glosario de Ajustes y la línea bajo cada grupo de "Variar"
+import { IS_READ_ONLY } from '../../../comun/base/arranque.js';
+
+// El mismo botón: en la página pública invita; en Estudio se llama por su nombre
+export const NOMBRE_FREE_RIDE = IS_READ_ONLY ? 'Sorpréndeme' : 'Free ride';
 export const GLOSARIO = [
   ['Grindear', 'Deslizarse con los patines sobre un borde o una baranda.'],
   ['Soul', 'La suela: la parte plana que sobresale al costado de la bota.'],
