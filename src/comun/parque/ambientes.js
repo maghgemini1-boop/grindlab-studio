@@ -56,10 +56,12 @@ export const AMBIENTES = {
 
 export const ambiente = { id: 'neon', hemi: AMBIENTES.neon.hemi[2] };
 const reflejosListos = {}; // se calculan la primera vez que se elige cada ambiente
+let otroParque = null;     // un parque puede traer su propia versión de cada ambiente
 
-export function ponerAmbiente(id) {
-  const a = AMBIENTES[id] || AMBIENTES.neon;
+export function ponerAmbiente(id, parque = otroParque) {
+  otroParque = parque;
   ambiente.id = AMBIENTES[id] ? id : 'neon';
+  const a = parque ? parque.ambientes[ambiente.id] : AMBIENTES[ambiente.id];
   ambiente.hemi = a.hemi[2]; // la intensidad final la pone applyQuality, según la calidad
   renderer.toneMappingExposure = a.exposicion;
   scene.background.setHex(a.bruma[0]);
@@ -71,8 +73,9 @@ export function ponerAmbiente(id) {
     luz.color.setHex(color);
     luz.intensity = fuerza;
   });
-  pintarCielo(a.cielo);
-  scene.environment = reflejosListos[ambiente.id] ||= crearReflejos(a.reflejos);
-  ciudad.pintar(a.ciudad);
+  if (!parque) pintarCielo(a.cielo);
+  scene.environment = reflejosListos[(parque ? 'arriba-' : '') + ambiente.id] ||= crearReflejos(a.reflejos);
+  if (parque) parque.pintar(a);
+  else ciudad.pintar(a.ciudad);
 }
 ponerAmbiente('neon');

@@ -4,9 +4,13 @@ import { applyCameraPreset } from '../camara/camara.js';
 import { ponerLluvia } from '../efectos/clima.js';
 import { state } from '../estado/estado.js';
 import { ambiente, AMBIENTES, ponerAmbiente } from '../parque/ambientes.js';
+import { mojarParque, parque as donde } from '../parque/parques.js';
 
 const CLAVE = 'grindlab_parque';
-const parque = { lluvia: true, luces: 'neon' };
+const parque = { lluvia: true, lluviaArriba: false, luces: 'neon' };
+const cual = () => (donde.id === 'neon' ? 'lluvia' : 'lluviaArriba'); // en la azotea parte sin lluvia, para que se vea la ciudad
+let aplicar = () => {};
+export const aplicarClima = () => aplicar();
 
 function guardar() {
   try { window.localStorage.setItem(CLAVE, JSON.stringify(parque)); } catch (_) {}
@@ -14,7 +18,7 @@ function guardar() {
 function leer() {
   try {
     const d = JSON.parse(window.localStorage.getItem(CLAVE) || '{}');
-    if (typeof d.lluvia === 'boolean') parque.lluvia = d.lluvia;
+    ['lluvia', 'lluviaArriba'].forEach(k => { if (typeof d[k] === 'boolean') parque[k] = d[k]; });
     if (Object.hasOwn(AMBIENTES, d.luces)) parque.luces = d.luces;
   } catch (_) {}
 }
@@ -25,13 +29,14 @@ export function conectarMenuParque() {
   const vista = document.getElementById('btn-vista-ciudad');
 
   const mostrar = () => {
-    lluvia.setAttribute('aria-checked', String(parque.lluvia));
+    lluvia.setAttribute('aria-checked', String(parque[cual()]));
     vista.setAttribute('aria-checked', String(state.camPreset === 'ciudad'));
     opciones.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.luces === parque.luces)));
   };
-  const aplicar = () => {
+  aplicar = () => {
     if (ambiente.id !== parque.luces) { ponerAmbiente(parque.luces); applyQuality(); }
-    ponerLluvia(parque.lluvia);
+    ponerLluvia(parque[cual()]);
+    mojarParque(parque[cual()]);
     mostrar();
   };
   const abrir = si => {
@@ -58,7 +63,7 @@ export function conectarMenuParque() {
     b.addEventListener('click', () => { parque.luces = id; aplicar(); guardar(); });
     opciones.appendChild(b);
   });
-  lluvia.addEventListener('click', () => { parque.lluvia = !parque.lluvia; aplicar(); guardar(); });
+  lluvia.addEventListener('click', () => { parque[cual()] = !parque[cual()]; aplicar(); guardar(); });
   // La vista no se guarda: la página siempre abre con la cámara normal. Se cierra el menú para poder verla.
   vista.addEventListener('click', () => { applyCameraPreset(state.camPreset === 'ciudad' ? '34' : 'ciudad'); abrir(false); });
   boton.addEventListener('click', () => abrir(!abierto()));

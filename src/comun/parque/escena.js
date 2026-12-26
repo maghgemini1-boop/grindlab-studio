@@ -94,10 +94,11 @@ const domoLienzo = lienzoCielo(), domoCtx = domoLienzo.getContext('2d');
 const nubes = Array.from({ length: 24 }, () => ({ x: Math.random() * 1024, y: 110 + Math.random() * 130, r: 60 + Math.random() * 110 }));
 const domoTex = new THREE.CanvasTexture(domoLienzo);
 domoTex.colorSpace = THREE.SRGBColorSpace;
-scene.add(new THREE.Mesh(
+export const domo = new THREE.Mesh(
   new THREE.SphereGeometry(72, 32, 20),
   new THREE.MeshBasicMaterial({ map: domoTex, side: THREE.BackSide, fog: false, depthWrite: false })
-));
+);
+scene.add(domo);
 export function pintarCielo({ cielo, colorNubes, estrellas = 0 }) {
   degradado(domoCtx, cielo);
   for (let i = 0; i < estrellas; i++) { // posiciones fijas

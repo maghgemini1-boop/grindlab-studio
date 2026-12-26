@@ -57,6 +57,13 @@ Cada vez que subes un cambio a la rama principal en GitHub, Vercel publica la ve
 | Obstáculos, piso, luces base | `comun/parque/` |
 | Publicidad de neón (textos y dibujos) | `comun/parque/letreros.js` |
 | Banca del modo descanso, mochila y stickers | `comun/parque/banca.js` |
+| Cambiar de skatepark, y dónde queda cada spot | `comun/parque/parques.js` |
+| Wireless Skyhood: distribución (`LUGARES`), muros, quarters, agua, jardín | `comun/parque/azotea/estructura.js` |
+| Wireless Skyhood: cajones, barandas y escaleras | `comun/parque/azotea/spots.js` |
+| Wireless Skyhood: materiales | `comun/parque/azotea/materiales.js` |
+| Wireless Skyhood: la ciudad desde arriba | `comun/parque/azotea/vista.js` |
+| Wireless Skyhood: los cuatro ambientes de luz | `comun/parque/azotea/luces.js` |
+| Botones para elegir skatepark y nombre al llegar | `comun/interfaz/selector-parque.js` |
 | Quarter pipes del fondo | `comun/parque/quarters.js` |
 | Edificios y dónde va cada letrero | `comun/parque/ciudad.js` |
 | Ambientes de luz (Neón, Noir, Ocaso, Luna clara) | `comun/parque/ambientes.js` |
@@ -73,11 +80,19 @@ Cada vez que subes un cambio a la rama principal en GitHub, Vercel publica la ve
 - Los botones se conectan dentro de una función `conectar…()`.
 - Tus poses y trucos creados en la app viven en el navegador hasta que los exportas a `mis-trucos.json`. Respáldalos seguido con Exportar.
 
+## Los skateparks
+
+- Los trucos siempre ocurren en las mismas coordenadas. Un parque nuevo dice en `LUGARES` dónde está cada spot y hacia dónde se corre, y `parques.js` mueve el parque completo hasta dejar ese spot bajo el patinador.
+- Por eso los cajones, barandas y escaleras de todos los parques tienen las mismas medidas (`medidas.js`), y la banca siempre lleva un muro atrás.
+- Neon Concrete Oasis se arma al abrir la página; los demás, la primera vez que alguien los visita.
+
 ## Cuando llegue el segundo deporte
 
 1. Crear `src/deportes/<deporte>/` con sus datos, equipo, motor e interfaz, y una función que lo inicie.
 2. Lo que ambos necesiten (por ejemplo la lista de trucos o los paneles, que hoy viven en el patín) se pasa a `comun/` en ese momento, no antes.
 3. `main.js` elige qué deporte arrancar.
+
+La tecla **P** cambia de skatepark.
 
 La tecla **B** sienta al personaje en la banca (Descanso) y lo devuelve al truco.
 

@@ -2,7 +2,8 @@
    Una línea es un Switch-Up de 1 a 4 trucos en uno de los seis spots. Antes de mostrarla
    se calcula completa, por partes, y se descarta si alguna pierna o patín choca. */
 import { encuadre } from '../../../comun/camara/camara.js';
-import { DECK_EDGE_X, getSideSign, OBSTACLE_META } from '../../../comun/parque/medidas.js';
+import { tomasDelParque } from '../../../comun/parque/parques.js';
+import { getSideSign, OBSTACLE_META } from '../../../comun/parque/medidas.js';
 import { state } from '../../../comun/estado/estado.js';
 import { getValidEntrySpinsForTrick, getValidExitSpinsForTrick } from '../estado/giros.js';
 import { getTrickById, getTrickIds } from '../estado/lista-trucos.js';
@@ -97,13 +98,10 @@ export function elegirToma(momento, distintaDe = '') {
 }
 export function datosToma(nombre) {
   let [angulo, phi, radius, yOffset] = TOMAS[nombre];
-  // Baranda por la derecha: a ese lado está el muro de la plataforma. La cámara se cierra hacia el frente para quedar delante de él.
-  if (state.obstacle === 'rail' && state.ledgeSide === 'right' && angulo < Math.PI / 2) {
-    const espacio = DECK_EDGE_X - OBSTACLE_META.rail.centerX - 1.1;
-    angulo = Math.min(angulo, Math.asin(Math.min(1, espacio / (radius * encuadre.lejos))));
-  }
-  // En los spots de las orillas, la toma lejana se pone hacia adentro para que no la tapen los pilares
-  const alBorde = (state.obstacle === 'ledge' && state.ledgeSide === 'left') || (state.obstacle === 'kink_rail' && state.ledgeSide === 'right');
-  const lado = nombre === 'lejos' && alBorde ? -1 : 1;
+  const { espacio, voltear } = tomasDelParque(), spot = `${state.obstacle}-${state.ledgeSide}`;
+  // Si a ese lado hay un muro, la cámara se cierra hacia el frente para quedar delante de él
+  if (espacio[spot] && angulo < Math.PI / 2) angulo = Math.min(angulo, Math.asin(Math.min(1, espacio[spot] / (radius * encuadre.lejos))));
+  // En algunas orillas, la toma lejana se pone hacia adentro para que no la tapen los pilares
+  const lado = nombre === 'lejos' && voltear.includes(spot) ? -1 : 1;
   return { theta: -getSideSign() * angulo * lado, phi, radius, yOffset };
 }

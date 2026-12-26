@@ -44,6 +44,8 @@ export function ponerLluvia(llueve) {
 // Vapor urbano / neblina baja a lo largo de ambos costados del skatepark
 const steamTex = createGlowTexture('rgba(190,210,245,0.22)', 'rgba(120,160,220,0.06)');
 const steamPuffs = [];
+export const vapor = new THREE.Group(); // es de la calle: en la azotea no se ve
+scene.add(vapor);
 for (let i = 0; i < 18; i++) {
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({
     map: steamTex,
@@ -59,13 +61,13 @@ for (let i = 0; i < 18; i++) {
   const sc = 2.6 + Math.random() * 2.2;
   sp.scale.set(sc, sc * 0.72, 1);
   sp.userData = { baseX, baseY: sp.position.y, phase: Math.random() * Math.PI * 2 };
-  scene.add(sp);
+  vapor.add(sp);
   steamPuffs.push(sp);
 }
 
 // Actualiza lluvia, vapor y parpadeo realista de neón (llamado desde animate())
 export function updateDust(dt, nowSec) {
-  animarCiudad(nowSec);
+  if (vapor.visible) animarCiudad(nowSec);
   for (let i = 0; rainLines.visible && i < RAIN_COUNT; i++) {
     const dy = rainSpeeds[i] * dt;
     rainPositions[i * 6 + 1] -= dy;

@@ -53,6 +53,7 @@ export function conectarTeclado() {
     else if (k === 'u') document.getElementById('btn-sheet-switchup').click();
     else if (k === 'f') document.getElementById('btn-free-ride').click();
     else if (k === 'b') document.getElementById('btn-descanso').click();
+    else if (k === 'p') document.querySelector('.parque-btn[aria-pressed="false"]').click();
     else if (k === 'h') mostrarControles(controlesOcultos());
     else if (k === 'r') resetCameraPan(true);
     else if (k === 'c') setCameraFixed(!state.camFixed);
