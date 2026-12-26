@@ -7,7 +7,7 @@ export const GLOSARIO = [
   ['Grindear', 'Deslizarse con los patines sobre un borde o una baranda.'],
   ['Soul', 'La suela: la parte plana que sobresale al costado de la bota.'],
   ['H-Block', 'El bloque del centro del patín, entre las ruedas.'],
-  ['Groove', 'Trucos que se apoyan en el centro o en los bordes del patín, sin la suela.'],
+  ['Frame o Groove', 'Trucos que se apoyan en el centro o en los bordes del patín, sin la suela.'],
   ['Frontside y Backside', 'Entrar de frente o de espaldas al obstáculo.'],
   ['Topside', 'El pie pasa por encima y se apoya desde el otro lado.'],
   ['Negative', 'Apoyar la suela de adentro en vez de la de afuera.'],

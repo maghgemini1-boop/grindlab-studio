@@ -6,7 +6,7 @@ import { tomasDelParque } from '../../../comun/parque/parques.js';
 import { getSideSign, OBSTACLE_META } from '../../../comun/parque/medidas.js';
 import { state } from '../../../comun/estado/estado.js';
 import { getValidEntrySpinsForTrick, getValidExitSpinsForTrick } from '../estado/giros.js';
-import { getTrickById, getTrickIds } from '../estado/lista-trucos.js';
+import { trucosParaElegir } from '../estado/lista-trucos.js';
 import { getDodgeSegment, MOTION_LIMITS, planDodge, rateDodge } from './esquive.js';
 import { getValidTransitionSpins } from './switchup-giros.js';
 import { getSwitchUpCutCenters } from './switchup.js';
@@ -38,16 +38,16 @@ function siguienteSpot() {
   return (ultimoSpot = porVisitar.shift());
 }
 function elegirTrucos(cuantos) {
-  const todos = getTrickIds(), frescos = mezclar(todos.filter(id => !recientes.includes(id)));
-  const elegidos = [...frescos, ...mezclar(todos.filter(id => recientes.includes(id)))].slice(0, cuantos);
-  recientes = [...elegidos, ...recientes].slice(0, Math.floor(todos.length / 2));
-  return elegidos.map(getTrickById);
+  const clave = x => `${x.t.id}:${x.variacion}`, visto = x => recientes.includes(clave(x)), todos = trucosParaElegir();
+  const elegidos = [...mezclar(todos.filter(x => !visto(x))), ...mezclar(todos.filter(visto))].slice(0, cuantos);
+  recientes = [...elegidos.map(clave), ...recientes].slice(0, Math.floor(todos.length / 2));
+  return elegidos;
 }
 // Los giros chicos salen más seguido que los grandes
 const giro = valores => conPeso(valores.slice(0, 2).map((v, i) => [v, i ? 1 : 3]));
 
 export function armarLinea({ simple = false } = {}) {
-  const trucos = elegirTrucos(simple ? 1 : conPeso(CUANTOS));
+  const elegidos = elegirTrucos(simple ? 1 : conPeso(CUANTOS)), trucos = elegidos.map(x => x.t);
   const entrada = simple ? 'direct' : conPeso([['direct', 62], ['alleyoop', 21], ['truespin', 17]]);
   const ultimo = trucos[trucos.length - 1];
   return {
@@ -64,7 +64,7 @@ export function armarLinea({ simple = false } = {}) {
     switchUpExitSpin: simple || moneda(0.5) ? 0 : giro(getValidExitSpinsForTrick(ultimo).filter(Boolean)),
     switchUpExitSpinDir: moneda(0.5) ? 1 : -1,
     switchUpQueue: trucos.map((t, i) => ({
-      trickId: t.id, variation: 'normal', dirOut: moneda(0.5) ? 1 : -1,
+      trickId: t.id, variation: elegidos[i].variacion, dirOut: moneda(0.5) ? 1 : -1,
       spinOut: i < trucos.length - 1 && moneda(0.3) ? giro(getValidTransitionSpins(t, trucos[i + 1]).filter(Boolean)) : 0
     }))
   };

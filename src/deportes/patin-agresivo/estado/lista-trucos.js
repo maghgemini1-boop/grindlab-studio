@@ -106,6 +106,14 @@ export function getAllTricksList() {
   return getTrickIds().map(id => getTrickById(id)).filter(Boolean);
 }
 
+// Todo lo que se puede elegir de la lista: los trucos, y las versiones Topside y Negative que tienen su pose guardada
+export function trucosParaElegir() {
+  const versiones = ['topside', 'negative'].flatMap(v => idsEnOrden(v)
+    .filter(id => esVersion(getTrickById(id), v) && versionDisponible(id, v) && guardado.customPoses[`${id}:${v}`])
+    .map(id => ({ t: getTrickVersion(id, v), variacion: v })));
+  return [...getAllTricksList().map(t => ({ t, variacion: 'normal' })), ...versiones];
+}
+
 // Copia completa y sana: ver normalizarPose
 export const clonePose = p => normalizarPose(p);
 
