@@ -6,5 +6,5 @@ export function showToast(msg, isError = false) {
   el.textContent = msg;
   el.className = isError ? 'visible con-error' : 'visible';
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('visible'), 2400);
+  toastTimer = setTimeout(() => el.classList.remove('visible'), isError ? 5000 : 2400); // un error se explica, y toma más tiempo leerlo
 }

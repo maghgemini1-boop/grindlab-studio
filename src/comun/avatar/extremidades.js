@@ -7,7 +7,7 @@ import { bell, ease, lerpN, smoothAt } from '../util/matematica.js';
 import { createSurface } from '../util/superficies.js';
 import { contornear, hundirRaiz } from './cel.js';
 import { cuerpoActivo } from './cuerpos.js';
-import { chestPivot, FARM_LEN, pelvisGroup, UARM_LEN } from './esqueleto.js';
+import { chestPivot, FARM_LEN, pelvisGroup, talla, UARM_LEN } from './esqueleto.js';
 import { crearMano } from './mano.js';
 import { crearMiembro, crearRaiz } from './miembro.js';
 import { ajustarBajos, torsoActivo } from './torso.js';
@@ -252,7 +252,7 @@ export function calzarManga({ mesh, sideSign }) {
   for (let i = 0; i < uv.count; i++) {
     const v = Math.floor(i / cols) / (filas - 1);
     if (!rayas) { uv.setY(i, v); continue; }
-    const a = (i % cols) / NU_BRAZO * TAU, h = lerpN(sisa.altura(sideSign > 0 ? a : Math.PI - a), sisa.altura(0) - v * cuerpoActivo.mangas.reach * (UARM_LEN + FARM_LEN), ease(0, 0.6, v));
+    const a = (i % cols) / NU_BRAZO * TAU, h = lerpN(sisa.altura(sideSign > 0 ? a : Math.PI - a), sisa.altura(0) - v * cuerpoActivo.mangas.reach * (UARM_LEN + FARM_LEN) * talla.brazo / talla.tronco, ease(0, 0.6, v));
     uv.setY(i, (h - rayas.ruedo) / rayas.alto);
   }
   uv.needsUpdate = true;
@@ -262,7 +262,7 @@ const _hombro = new THREE.Vector3(), _antebrazo = new THREE.Vector3(), _pecho = 
 export function updateArm(arm, shoulder, elbow, wrist, chestRight) {
   const { sideSign } = arm, larga = cuerpoActivo.mangas.mode;
   // Al levantar el brazo el centro del tubo baja, para que el hombro siga la línea del cuello en vez de abultarse
-  _pos.setFromMatrixColumn(chestPivot.matrixWorld, 1);
+  _pos.setFromMatrixColumn(chestPivot.matrixWorld, 1).normalize();
   arm.sube = ease(-0.75, 0.25, _antebrazo.subVectors(elbow, shoulder).normalize().dot(_pos));
   _hombro.copy(shoulder).addScaledVector(chestRight, -sideSign * 0.010).addScaledVector(_pos, -0.026 * arm.sube);
   arm.tube.poner(_hombro, elbow, wrist, chestPivot, REPOSO_BRAZO[sideSign], LATERAL_BRAZO[sideSign]);

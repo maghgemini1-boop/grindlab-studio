@@ -17,6 +17,7 @@ import { calmarVida } from '../../../comun/avatar/vida.js';
 import { pasoRostro } from '../../../comun/avatar/rostro-vivo.js';
 import { elScrubber } from '../interfaz/elementos.js';
 import { pasoFreeRide } from '../interfaz/free-ride.js';
+import { pasoSeguir, seguir } from '../interfaz/seguir.js';
 import { updatePoseWarning } from '../interfaz/aviso-choque.js';
 
 export const reloj = {
@@ -39,9 +40,44 @@ function seguirVuelta(otraVuelta, dt) {
   if (!state.camFixed) seguirParque(_mueve.makeTranslation(_corrido.x, _corrido.y, _corrido.z), 0);
 }
 
+/* Avanza la escena dt segundos, sin dibujarla. seg: la hora, para lo que se mueve solo (halos, neones, parque).
+   ritmo: menos de 1 si se graba en cámara lenta, para que las chispas y la lluvia también vayan lentas. */
+export function pasoEscena(dt, seg, ritmo = 1) {
+  if (state.descanso) pasoDescanso(dt);
+  else if (state.playing && !state.studyPose) {
+    if (!state.recorrido) {
+      prepareDodges(3);
+      state.progress += avanceDelCuadro(state.progress, dt);
+    }
+    if (!seguir.activo || !pasoSeguir(dt)) pasoFreeRide();
+    const otraVuelta = state.progress > 1;
+    if (otraVuelta) state.progress -= 1;
+    elScrubber.value = Math.round(state.progress * 1000);
+    _antes.copy(sceneFocus);
+    updateSceneForProgress(state.progress, dt * state.speed); // en cámara lenta el cuerpo también se mueve lento
+    seguirVuelta(otraVuelta, dt);
+  } else if (calmarVida(dt)) deporte.dibujar(state.progress); // recién pausado
+
+  updatePoseWarning();
+  // Pulso suave de los halos de contacto
+  const pulse = 0.92 + Math.sin(seg * 9.0) * 0.12;
+  if (haloLeft.visible) haloLeft.scale.set(pulse, pulse, 1);
+  if (haloRight.visible) haloRight.scale.set(pulse, pulse, 1);
+
+  pasoRostro(dt * ritmo);
+  updateSparks(dt * ritmo, isCurrentlyGrinding, sparkOrigin, chispas.color);
+  updateDust(dt * ritmo, seg);
+  animarParque(seg);
+  updateCameraFreeMove(dt);
+  updateCamera(dt);
+}
+export const dibujarEscena = () => renderer.render(scene, camera);
+
+export const bucle = { detenido: false }; // true mientras se graba un video o se está viendo: ahí la escena no avanza sola
+
 export function animate(now) {
   requestAnimationFrame(animate);
-  if (document.hidden) {
+  if (document.hidden || bucle.detenido) {
     reloj.ultimo = now;
     return;
   }
@@ -53,34 +89,9 @@ export function animate(now) {
   // El reloj parte con performance.now(), que puede ir adelante de la hora que entrega el primer cuadro
   const dt = Math.min(0.05, Math.max(0, (now - reloj.ultimo) / 1000));
   reloj.ultimo = now;
-  if (state.descanso) pasoDescanso(dt);
-  else if (state.playing && !state.studyPose) {
-    prepareDodges(3);
-    state.progress += avanceDelCuadro(state.progress, dt);
-    pasoFreeRide();
-    const otraVuelta = state.progress > 1;
-    if (otraVuelta) state.progress -= 1;
-    elScrubber.value = Math.round(state.progress * 1000);
-    _antes.copy(sceneFocus);
-    updateSceneForProgress(state.progress, dt * state.speed); // en cámara lenta el cuerpo también se mueve lento
-    seguirVuelta(otraVuelta, dt);
-  } else if (calmarVida(dt)) deporte.dibujar(state.progress); // recién pausado
-
-  updatePoseWarning();
-  const nowSec = now * 0.001;
-  // Pulso suave de los halos de contacto
-  const pulse = 0.92 + Math.sin(nowSec * 9.0) * 0.12;
-  if (haloLeft.visible) haloLeft.scale.set(pulse, pulse, 1);
-  if (haloRight.visible) haloRight.scale.set(pulse, pulse, 1);
-
-  pasoRostro(dt);
-  updateSparks(dt, isCurrentlyGrinding, sparkOrigin, chispas.color);
-  updateDust(dt, nowSec);
-  animarParque(nowSec);
-  updateCameraFreeMove(dt);
-  updateCamera(dt);
+  pasoEscena(dt, now * 0.001);
   medirCuadro(dt, state.playing && !state.studyPose && !state.descanso); // antes de dibujar: cambiar la nitidez borra el lienzo
-  renderer.render(scene, camera);
+  dibujarEscena();
 }
 
 export function conectarBucle() {

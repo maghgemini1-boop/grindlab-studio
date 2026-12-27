@@ -7,10 +7,11 @@ import { asentarEncuadre, copiarCamara, encuadrar, encuadre, llevarCamara, scene
 import { gesto } from '../../../comun/camara/gestos.js';
 import { state } from '../../../comun/estado/estado.js';
 import { armL, armR, legL, legR, updateArm, updateLeg } from '../../../comun/avatar/extremidades.js';
-import { updateOutfit } from '../../../comun/avatar/torso.js';
+import { cuerpoActivo } from '../../../comun/avatar/cuerpos.js';
+import { apartarDelTorso, updateOutfit } from '../../../comun/avatar/torso.js';
 import { apagarVida } from '../../../comun/avatar/vida.js';
 import {
-  chestPivot, FARM_LEN, headPivot, hipAnchorL, hipAnchorR, pelvisGroup, shAnchorL, shAnchorR, SHIN_LEN, THIGH_LEN,
+  alturaCadera, altoDeTalla, chestPivot, FARM_LEN, headPivot, hipAnchorL, hipAnchorR, pelvisGroup, shAnchorL, shAnchorR, SHIN_LEN, talla, THIGH_LEN,
   UARM_LEN, waistPivot
 } from '../../../comun/avatar/esqueleto.js';
 import { grindTrailMesh, haloLeft, haloRight } from '../../../comun/efectos/contacto.js';
@@ -29,11 +30,12 @@ import { elSidePanel } from './paneles.js';
 const TOBILLO = 0.22, CADERA = 1.075;
 const LUGAR = { x: BANCA.x + Math.sin(BANCA.mira) * 1.5, z: BANCA.z + Math.cos(BANCA.mira) * 1.5 }; // un paso delante de la banca
 /* Encuadres: qué altura del cuerpo va al centro (desde la cabeza o desde el piso), cuántos metros deben caber de alto
-   y de ancho, inclinación de la cámara y hacia dónde queda girado el personaje. */
+   y de ancho, inclinación de la cámara y hacia dónde queda girado el personaje. Los de la cabeza crecen con ella; el del
+   cuerpo entero no cambia, para que se note la estatura: en él caben el más alto y el más bajo. */
 const CABEZA = 'cabeza';
 const TOMAS = {
   cara: [CABEZA, 0.09, 0.47, 0.46, 1.53, 0.16], pelo: [CABEZA, 0.10, 0.66, 0.60, 1.50, 0.36], cyber: [CABEZA, 0.06, 0.54, 0.50, 1.53, -0.30],
-  ropa: ['piso', 1.10, 1.98, 0.95, 1.50, 0.22], cuerpo: ['piso', 1.02, 2.20, 1.00, 1.52, 0.12], patines: ['piso', 0.26, 0.76, 0.88, 1.33, 0.62]
+  ropa: ['piso', 1.10, 1.98, 0.95, 1.50, 0.22], cuerpo: ['piso', 1.10, 2.38, 1.06, 1.52, 0.12], patines: ['piso', 0.26, 0.76, 0.88, 1.33, 0.62]
 };
 const QUIETO = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -58,7 +60,9 @@ function dibujar() {
   _derecha.set(1, 0, 0).applyQuaternion(_qGiro);
 
   // El peso va sobre la pierna izquierda; el pecho compensa y la cabeza queda derecha
-  enLugar(pelvisGroup.position.set(0.018 + vaiven * 0.005, CADERA, 0));
+  const { pierna, brazo } = talla;
+  pelvisGroup.scale.setScalar(talla.tronco);
+  enLugar(pelvisGroup.position.set(0.018 + vaiven * 0.005, alturaCadera(CADERA, TOBILLO), 0));
   pelvisGroup.rotation.set(0.05, mira, 0.035);
   waistPivot.position.set(0, 0.09, 0);
   waistPivot.rotation.set(-0.02, 0, -0.03);
@@ -74,7 +78,7 @@ function dibujar() {
     l.anclaCadera.getWorldPosition(l.cadera);
     enLugar(l.tobillo.set(lado * px, TOBILLO, pz));
     _polo.lerpVectors(l.cadera, l.tobillo, 0.5).add(_dir.set(lado * 0.12, 0, 0.6).applyQuaternion(_qGiro));
-    solveTwoBoneIK(l.cadera, l.tobillo, _polo, THIGH_LEN, SHIN_LEN, l.rodilla);
+    solveTwoBoneIK(l.cadera, l.tobillo, _polo, THIGH_LEN * pierna, SHIN_LEN * pierna, l.rodilla);
     l.patin.root.position.copy(l.tobillo);
     l.patin.root.quaternion.setFromEuler(_euler.set(0, mira + lado * abre, 0));
     updateLeg(l.pierna, l.cadera, l.rodilla, l.tobillo, _derecha);
@@ -82,10 +86,11 @@ function dibujar() {
     highlightSkateSurface(l.patin, 'air', false);
 
     l.anclaHombro.getWorldPosition(l.hombro);
-    _dir.set(lado * 0.135, -0.515 + aire * 0.004, 0.075).applyQuaternion(_qGiro);
+    _dir.set(lado * 0.135, -0.515 + aire * 0.004, 0.075).multiplyScalar(brazo).applyQuaternion(_qGiro);
     l.muneca.copy(l.hombro).add(_dir);
+    apartarDelTorso(l.muneca, cuerpoActivo.spec);
     _polo.copy(l.hombro).add(_dir.set(lado * 0.42, -0.3, -0.5).applyQuaternion(_qGiro));
-    solveTwoBoneIK(l.hombro, l.muneca, _polo, UARM_LEN, FARM_LEN, l.codo);
+    solveTwoBoneIK(l.hombro, l.muneca, _polo, UARM_LEN * brazo, FARM_LEN * brazo, l.codo);
     updateArm(l.brazo, l.hombro, l.codo, l.muneca, _pecho);
     // La mano sigue el antebrazo, con el pulgar hacia adelante
     _dir.subVectors(l.muneca, l.codo).applyQuaternion(_q.copy(_qGiro).invert());
@@ -124,7 +129,8 @@ export function encuadrarVestidor(suave) {
   const w = window.innerWidth, h = window.innerHeight, caja = elSidePanel.getBoundingClientRect(), abajo = caja.width > w * 0.8;
   const dock = document.getElementById('dock-barra').getBoundingClientRect(), pisa = dock.height ? h - dock.top : 0; // en pantallas grandes las secciones siguen abajo
   const altoLibre = Math.max(120, h - (abajo ? elSidePanel.offsetHeight : pisa)), anchoLibre = Math.max(160, abajo ? w : w - elSidePanel.offsetWidth);
-  const [desde, y, alto, ancho, phi, gira] = TOMAS[toma];
+  const [desde, y0, alto0, ancho0, phi, gira] = TOMAS[toma], crece = desde === CABEZA ? talla.cabeza : toma === 'ropa' ? altoDeTalla() : 1;
+  const y = y0 * crece, alto = alto0 * crece, ancho = ancho0 * crece;
   const cerca = h / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
   const radius = Math.max(alto / (altoLibre * 0.94), ancho / (anchoLibre * 0.94)) * cerca;
   Object.assign(encuadre, { lejos: 1, cabe: 0, escala: 1, sube: Math.round((h - altoLibre) / 2), corre: abajo ? 0 : Math.round((w - anchoLibre) / 2) });
@@ -141,7 +147,7 @@ export function abrirVestidor() {
   apagarVida(); // si no, el bucle seguiría dibujando el truco mientras la calma
   toma = 'cuerpo';
   giro.valor = giro.meta = TOMAS.cuerpo[5];
-  deporte.dibujar = dibujar;
+  deporte.dibujar = () => { ultimo = performance.now(); dibujar(); }; // y `paso` no repite ese cuadro
   gesto.girar = dx => { giro.meta += dx * 0.011; };
   document.body.classList.add('vestidor');
   mostrarVestidor(true);

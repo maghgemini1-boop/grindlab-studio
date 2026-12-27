@@ -153,12 +153,7 @@ const PANTALON = {
 };
 const cintura = k => f('M26 7h44v7H26Z', sombra(k));
 
-// --- Cuerpo entero, mano y patín
-const FIGURA = { slim: 0.82, medium: 1, strong: 1.24 };
-function figura(av) {
-  const a = FIGURA[av.build], h = (av.gender === 'female' ? 13 : 16.5) * a, cad = (av.gender === 'female' ? 11.5 : 10.5) * a, x = v => (48 + v).toFixed(1), k = colorDe('outfitTheme', av.outfitTheme), piel = colorDe('skin', av.skin), g = 6.5 * a;
-  return f(`M${x(-h)} 27L${x(-h - g)} 56h${g}L${x(-h + 3)} 38 ${x(-cad)} 56h${2 * cad}L${x(h - 3)} 38 ${x(h)} 56h${g}L${x(h)} 27C${x(5)} 23 ${x(-5)} 23 ${x(-h)} 27Z`, k) + f(`M${x(-cad)} 55h${2 * cad}l1 33h-${(g * 1.3).toFixed(1)}L48 63 ${x(-cad + g * 1.3)} 88h-${(g * 1.3).toFixed(1)}Z`, sombra(k)) + c(48, 14, 9, piel);
-}
+// --- Mano y patín
 function mano(av) {
   const piel = colorDe('skin', av.skin), palma = 'M34 88V60c-7-6-12-14-14-20-1-4 5-6 8-2l7 9V20c0-6 8-6 8 0v18-24c0-6 8-6 8 0v24-20c0-6 8-6 8 0v22-13c0-6 8-6 8 0v30c0 6-2 8-3 12v19Z';
   const puno = 'M31 72h36v16H31Z';
@@ -186,7 +181,6 @@ export function dibujar(prop, val, av) {
     return svg('0 0 96 98', PANTALON[val](tela) + cintura(['jeans', 'jorts'].includes(val) ? '#4f78b8' : tela));
   }
   if (prop === 'gloves') return svg('0 0 92 96', mano(a));
-  if (prop === 'build' || prop === 'gender') return svg('0 0 96 94', figura(a));
   if (prop.startsWith('skate')) return svg('6 2 88 92', patin(a));
   // De cerca se quita lo que taparía justo lo que se está eligiendo
   if (['mouth', 'lips', 'facialHair'].includes(prop)) a.mask = 'none';

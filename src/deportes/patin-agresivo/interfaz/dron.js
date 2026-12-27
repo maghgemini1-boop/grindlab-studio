@@ -4,7 +4,7 @@
    Un resorte sigue esa ruta con un poco de atraso: por eso acelera y frena suave, sin tirones.
    La zona donde puede volar en cada parque está en comun/parque/parques.js (VUELO). */
 import * as THREE from 'three';
-import { piloto, setCameraFixed, syncCameraModeUI } from '../../../comun/camara/camara.js';
+import { encuadre, piloto, setCameraFixed, syncCameraModeUI } from '../../../comun/camara/camara.js';
 import { state } from '../../../comun/estado/estado.js';
 import { getActiveGroundY, getObstacleCopingY, getObstacleInfo, getSideSign, suelo } from '../../../comun/parque/medidas.js';
 import { parque, zonaDeVuelo } from '../../../comun/parque/parques.js';
@@ -53,7 +53,8 @@ function enRuta(filas, p, k) {
 
 const v = { theta: 0, phi: 0, radius: 0, yOffset: 0 };  // velocidad de cada cosa
 const _resto = new THREE.Vector3(), _corre = new THREE.Vector3(), _quiere = new THREE.Vector3();
-let volando = false, antes = 0, lugar = '';
+let volando = false, parte = false, antes = 0,         // parte = la toma empieza ya puesta en la ruta
+  lugar = '';
 let sentido = 'atras', vuelo = 'cruza', lado = 1;
 let viene = false, va = false;                          // la vuelta empieza bajando de una vista amplia / termina subiendo a otra
 let faltan = 2;                                         // vueltas que quedan para la próxima vista amplia
@@ -79,7 +80,8 @@ function nuevaVuelta() {
   faltan--;
   // Recién salido de una vista amplia sigue por el mismo costado. Para cambiar por detrás tiene que haber lugar ahí
   if (!viene && (sentido === 'atras' || ENTRADA_Z - zona.z[0] > LUGAR_ATRAS) && Math.random() < ESPEJO) lado = -lado;
-  if (faltan <= 0 && !state.freeRide && !MENOS_MOVIMIENTO.matches) {
+  // Ni en el video, donde el patinador tiene que verse siempre, ni si al terminar sale a recorrer el parque
+  if (faltan <= 0 && !state.freeRide && !state.seguir && !encuadre.video && !MENOS_MOVIMIENTO.matches) {
     va = true;
     faltan = 3 + Math.floor(Math.random() * 2);
     otroCostado(LUGAR_AMPLIA);
@@ -158,18 +160,30 @@ function noSalir(cam, mira, lejos, recien, dt) {
 }
 const cercaDe = (a, b) => b + euclideanModulo(a - b + Math.PI, Math.PI * 2) - Math.PI; // el mismo ángulo, contado desde b
 
+/* Al encenderlo, o al llegar de un recorrido, parte con el vuelo que pasa más cerca de donde ya está la cámara: así entra suave. */
+function elegirCercano(cam, p) {
+  const angulo = cercaDe(cam.theta, 0), quien = Math.abs(angulo);
+  let mejor = 9;
+  for (const s in VUELOS) for (const n in VUELOS[s]) {
+    const d = Math.abs(enRuta(VUELOS[s][n], p, 1) - quien) + Math.random() * 0.15;
+    if (d < mejor) { mejor = d; sentido = s; vuelo = n; }
+  }
+  if (Math.sign(angulo) !== Math.sign(costado())) lado = -lado;
+}
+
 /* Un cuadro de vuelo. `sigue` = punto del patinador que sigue la cámara; `pan` = cuánto se corre desde ahí. */
 function volar(dt, cam, sigue, pan, lejos) {
-  if (state.descanso) { volando = false; return null; }
+  if (state.descanso || state.recorrido) { volando = false; return null; } // en el recorrido entre trucos manda su propia cámara
   zona = zonaDeVuelo();
   if (!zona) { volando = false; return null; }
   const p = state.progress, anda = state.playing && !state.studyPose;
-  const corte = !volando || lugar !== donde();
-  if (corte && (volando || state.freeRide)) { // otro spot es otra toma; en Free ride a veces parte desde lo alto
+  const corte = parte || !volando || lugar !== donde();
+  if (corte && !parte && (volando || state.freeRide)) { // otro spot es otra toma; en Free ride a veces parte desde lo alto
     nuevaVuelta();
     viene = state.freeRide && Math.random() < 0.3 && !MENOS_MOVIMIENTO.matches;
     if (viene) otroCostado(LUGAR_AMPLIA);
   }
+  else if (corte && !parte) { viene = va = false; elegirCercano(cam, p); }
   if (corte) otroCostado(LUGAR_CERCA);
   if (!corte && p < antes - 0.3 && anda) nuevaVuelta();
   antes = p;
@@ -195,7 +209,7 @@ function volar(dt, cam, sigue, pan, lejos) {
   const z = lerp(AMPLIA.mira[0], AMPLIA.mira[1], smoothstep(-0.2, 0.2, p > 0.5 ? p - 1 : p));
   _quiere.set(getObstacleInfo().centerX, getActiveGroundY(z) + AMPLIA.alto, z).sub(sigue).multiplyScalar(amplia);
 
-  const otraToma = corte && (volando || state.freeRide); // en otro lugar no viaja: corta y parte ya puesto en la ruta
+  const otraToma = parte || (corte && (volando || state.freeRide)); // en otro lugar no viaja: corta y parte ya puesto en la ruta
   if (corte) {
     if (otraToma) { _resto.set(0, 0, 0); ladeo = 0; }
     else _resto.subVectors(pan, _quiere); // recién encendido: parte desde donde estaba mirando
@@ -209,6 +223,7 @@ function volar(dt, cam, sigue, pan, lejos) {
   if (!anda) ruta.theta = cam.theta + gira * q * GIRO_PAUSA * ATRASO; // siempre un poco más allá: gira parejo
   acomodar(ruta, _corre.copy(sigue).add(pan), lejos, hacia);
   if (otraToma) Object.assign(cam, ruta);
+  parte = false;
   const theta = cam.theta;
   resorte(cam, 'theta', cercaDe(ruta.theta, cam.theta), paso);
   resorte(cam, 'phi', ruta.phi, paso);
@@ -225,11 +240,25 @@ export function ponerDron() {
   if (state.camPreset === 'dron') return;
   state.camPreset = 'dron';
   volando = false;
-  viene = va = false;
   faltan = 2;
-  sentido = Math.random() < 0.5 ? 'atras' : 'alFrente';
-  elegirVuelo();
   syncCameraModeUI();
+}
+/* Para grabar un video: copia de por dónde va, y partir la vuelta ya puesto en un vuelo. En `tomas` queda cuál fue, para repetirlo
+   al grabar de nuevo en otro formato. */
+export const copiarDron = () => ({ v: { ...v }, resto: _resto.clone(), volando, antes, lugar, sentido, vuelo, lado, viene, va, faltan, quieto, gira, reloj, ladeo, afuera });
+export function volverDron(copia) {
+  Object.assign(v, copia.v);
+  _resto.copy(copia.resto);
+  ({ volando, antes, lugar, sentido, vuelo, lado, viene, va, faltan, quieto, gira, reloj, ladeo, afuera } = copia);
+}
+export function dronParaVideo(tomas) {
+  if (state.camPreset !== 'dron' || state.camFixed) return;
+  viene = va = false;
+  quieto = 0;
+  if (tomas.dron) ({ sentido, vuelo, lado } = tomas.dron);
+  else { sentido = Math.random() < 0.5 ? 'atras' : 'alFrente'; elegirVuelo(); }
+  tomas.dron = { sentido, vuelo, lado };
+  parte = true;
 }
 export function conectarDron() {
   piloto.volar = volar;

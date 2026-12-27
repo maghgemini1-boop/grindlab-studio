@@ -209,10 +209,12 @@ export function rebuildTorsoAndSeat(spec) {
   clearDynamicGroup(seatGroup);
   torsoActivo.pose = '';
   torsoActivo.rayas = null;
+  torsoActivo.alMedir = [];
   torsoActivo.version++;
 
   const { innerTop, outerTop, pants } = state.avatar;
   if (INNER_TOPS[innerTop]) INNER_TOPS[innerTop](spec);
+  torsoActivo.interior = torsoActivo.sisa.tela;
   if (OUTER_TOPS[outerTop]) OUTER_TOPS[outerTop](spec); // su sisa reemplaza a la de adentro
   armarCadera(spec, pants, suelta() && !['turtleneck', 'crop'].includes(innerTop) || ['hoodie', 'bomber', 'windbreaker'].includes(outerTop));
 }

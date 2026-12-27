@@ -79,11 +79,11 @@ export function getSoulBaseKey(t) {
   return normalizeSoulBaseName(t.name);
 }
 
-// El truco con su postura: "Topside Soul". Si esa versión tiene nombre propio, va tal cual
-export function nombreConPostura(t) {
-  if (t.family !== 'soul' || state.variation === 'normal') return t.name;
-  const version = getTrickVersion(t.id, state.variation) || t;
-  return version.nombrePropio ? version.name : `${getCategoryLabel(state.variation)} ${t.name}`;
+// El truco con su postura: "Negative Mizou". Si esa versión tiene nombre propio, va tal cual
+export function nombreConPostura(t, postura = state.variation) {
+  if (t.family !== 'soul' || postura === 'normal') return t.name;
+  const version = getTrickVersion(t.id, postura) || t;
+  return version.nombrePropio ? version.name : `${getCategoryLabel(postura)} ${t.name}`;
 }
 export function composeTrickName() {
   const t = getTrickById(state.activeTrickId);
@@ -101,10 +101,9 @@ export function composeTrickName() {
   const title = `${prefixStart}${prefixEntry}${baseName}${suffixOut}`.trim();
 
   const parts = [];
-  const obsShort = getObstacleInfo().label.toLowerCase();
-  if (state.entryMode === 'alleyoop') parts.push(`Entrada ${entryCtx.spinDeg}° hacia el ${obsShort}`);
+  if (state.entryMode === 'alleyoop') parts.push(`Entrada ${entryCtx.spinDeg}° hacia ${getObstacleInfo().isRail ? 'la baranda' : 'el cajón'}`);
   if (state.entryMode === 'truespin') parts.push(`Entrada ${entryCtx.spinDeg}° ciega`);
-  if (state.startMode === 'fakie') parts.push('Aproximación de espaldas');
+  if (state.startMode === 'fakie') parts.push(parts.length ? 'De espaldas' : 'Aproximación de espaldas'); // corto, para que quepa en un teléfono
 
   return { title, subtitle: parts.join(' · ') };
 }

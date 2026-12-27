@@ -60,10 +60,10 @@ export function buildImplants(spec, add) {
       disc(p, dir, 0.0105, 0.007, implantMat, 0.001); ringAt(p, dir, 0.0072, 0.0011, implantNeonMat, 0.0050); disc(p, dir, 0.0046, 0.004, implantDarkMat, 0.0045);
       [0, 1, 2].forEach(i => {
         const y = 0.162 - i * 0.013, X = spec.headRx + 0.011 + i * 0.002;
-        cable([p.clone().addScaledVector(dir, 0.004).add(new THREE.Vector3(0, -i * 0.003, 0)), new THREE.Vector3(s * X, y, 0.002), new THREE.Vector3(s * X * 0.96, y - 0.030, -0.046), new THREE.Vector3(s * 0.034, 0.052 - i * 0.012, -spec.headRz * 0.92), new THREE.Vector3(s * 0.016, 0.005 - i * 0.010, -spec.neck - 0.014)], i === 1 ? 0.0016 : 0.0025, i === 1 ? implantNeonMat : implantDarkMat, i === 1 ? 0 : 150);
+        cable([p.clone().addScaledVector(dir, 0.004).add(new THREE.Vector3(0, -i * 0.003, 0)), new THREE.Vector3(s * X, y, 0.002), new THREE.Vector3(s * X * 0.96, y - 0.030, -0.046), new THREE.Vector3(s * 0.034, 0.052 - i * 0.012, -spec.headRz * 0.92), new THREE.Vector3(s * 0.016, 0.005 - i * 0.010, -spec.cuello - 0.014)], i === 1 ? 0.0016 : 0.0025, i === 1 ? implantNeonMat : implantDarkMat, i === 1 ? 0 : 150);
       });
     });
-    [0, 1, 2].forEach(i => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.0085, 0.012), implantMat); m.position.set(0, 0.030 - i * 0.013, -spec.neck - 0.014); add(m); const l = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.0016, 0.0130), implantNeonMat); l.position.copy(m.position); l.position.z -= 0.0002; add(l); });
+    [0, 1, 2].forEach(i => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.0085, 0.012), implantMat); m.position.set(0, 0.030 - i * 0.013, -spec.cuello - 0.014); add(m); const l = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.0016, 0.0130), implantNeonMat); l.position.copy(m.position); l.position.z -= 0.0002; add(l); });
   }
   if (on('jaw') && !covered) {
     // Mandíbula reforzada: placas a cada lado, bisagra y mentón. Con barba completa va por encima del pelo

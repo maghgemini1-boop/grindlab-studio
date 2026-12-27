@@ -1,5 +1,6 @@
 // Hoja Cámara: desde dónde mirar. Cada ficha lleva un dibujo de lo que se verá.
 import { alEncuadrar, applyCameraPreset, pies, setCameraFixed, syncCameraModeUI } from '../../../comun/camara/camara.js';
+import { hayNovedad } from '../../../comun/base/novedades.js';
 import { crearBoton } from '../../../comun/interfaz/iconos.js';
 import { state } from '../../../comun/estado/estado.js';
 import { skateL, skateR } from '../equipo/patines.js';
@@ -39,7 +40,9 @@ export function conectarHojaCamara() {
     caja.append(b);
     return b;
   };
-  TOMAS.forEach(([id, nombre, ayuda]) => {
+  const conDron = hayNovedad('dron');
+  caja.classList.toggle('nueve', conDron);
+  TOMAS.filter(([id]) => id !== 'dron' || conDron).forEach(([id, nombre, ayuda]) => {
     const b = ficha(id, nombre, ayuda);
     b.dataset.toma = id;
     if (id === 'face') b.id = 'btn-avatar-face';
@@ -51,7 +54,7 @@ export function conectarHojaCamara() {
   fija.addEventListener('click', alternarQuieta);
   pies.leer = () => { pies.a.copy(skateL.root.position); pies.b.copy(skateR.root.position); };
   conectarCine();
-  conectarDron();
+  if (conDron) conectarDron();
   alEncuadrar.push(() => caja.querySelectorAll('[data-toma]').forEach(b => b.setAttribute('aria-pressed', String(!state.camFixed && b.dataset.toma === state.camPreset))));
   syncCameraModeUI();
 }

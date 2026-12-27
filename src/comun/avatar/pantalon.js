@@ -19,7 +19,10 @@ export function armarCadera(spec, pants, cubierta) {
   };
   /* Ingle: la curva de la cadera donde nace cada pierna. vuelta: 0 costado, PI/2 adelante, PI entrepierna.
      Va alta por fuera, cruza en diagonal y termina en el tiro. */
-  const [tope] = caderaEn(spec, 0.02, Math.PI / 2, [0, 0, 0]), E = 2.4;
+  let tope;
+  const E = 2.4, medir = () => { [tope] = caderaEn(spec, 0.02, Math.PI / 2, [0, 0, 0]); };
+  medir();
+  torsoActivo.alMedir.push(medir);
   // Mayor que 1 afuera de la cadera, menor adentro: de aquí sale la normal
   const campo = (x, h, z) => { const [rx, rf, rb] = caderaEn(spec, h, z > 0 ? 0.55 : 2.6, _c); return Math.pow(Math.abs(x) / rx, E) + Math.pow(Math.abs(z) / (z > 0 ? rf : rb), E); };
   const ingle = {
@@ -72,7 +75,7 @@ export function armarCadera(spec, pants, cubierta) {
     });
   }
   if (denim) { // cadena al costado
-    const c = bezier([punto(0.75, 0.062, 0.010), new THREE.Vector3(0.21, -0.13, 0.12), new THREE.Vector3(0.245, -0.13, -0.05), punto(2.2, 0.045, 0.010)]);
+    const k = tope / 0.164, c = bezier([punto(0.75, 0.062, 0.010), new THREE.Vector3(0.21 * k, -0.13, 0.12 * k), new THREE.Vector3(0.245 * k, -0.13, -0.05 * k), punto(2.2, 0.045, 0.010)]);
     for (let i = 0; i < 26; i++) {
       const link = new THREE.Mesh(new THREE.TorusGeometry(0.0062, 0.0018, 4, 8), hardwareMetalMat);
       link.position.copy(c(i / 25)); link.rotation.set(i % 2 ? 1.2 : 0, i * 0.12, 0.6);

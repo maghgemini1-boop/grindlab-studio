@@ -19,9 +19,12 @@ export const LUGARES = {
   rail: { x: -2.4, y: 0, z: 41, mira: PI },
   descanso: { x: ESTE - 0.28, y: 0, z: 28.5, mira: -PI / 2 }
 };
+// Dónde empieza cada tienda. Entre una y otra hay una pilastra que sale 33 cm del muro: ahí la cámara pasa más afuera.
+export const TIENDAS = [-58, -48.5, -39.5, -30, -20, -12.6, -3.5, 4, 12, 19.4, 26.45, 30.55, 39.6, 49, 62];
+const pilastra = z => TIENDAS.reduce((sale, p) => Math.max(sale, 0.3 * Math.min(1, 1.4 - Math.abs(z - p))), 0);
 // Altura del piso; los edificios cuentan como un piso altísimo, para que la cámara se detenga en ellos
 export function piso(x, z) {
-  if (x > ESTE - 0.15 || (z < 63 && x < OESTE + 0.35) || z < Z0 + 0.4) return 90;
+  if (x > ESTE - 0.45 && x > ESTE - 0.15 - pilastra(z) || (z < 63 && x < OESTE + 0.35) || z < Z0 + 0.4) return 90;
   if (z > Z1) return -2;
   if (x < CANAL) return aguaEn(z) + 0.3;
   if (z <= BAJA1[0]) return NIVEL[0];

@@ -10,17 +10,19 @@ import {
 import { ELENCO, personajeAlAzar } from '../avatar/elenco.js';
 import { mismoAvatar } from '../avatar/guardados.js';
 import { showToast } from './avisos.js';
+import { conectarMedidas, pintarMedidas, soltarMedida } from './medidas-avatar.js';
 import { abrirFormulario, conectarMisAvatares, fichasGuardadas, pintarAvatares } from './mis-avatares.js';
 import { crearBoton, mostrarEnTira } from './iconos.js';
 import { miniatura } from './miniaturas.js';
 import { hayAvatarGuardado, saveAvatarConfig, state } from '../estado/estado.js';
 import { applyAvatarThemeMaterials, rebuildAvatar } from '../avatar/armado.js';
+import { talla } from '../avatar/esqueleto.js';
 
 // Lo reemplaza el deporte: recibe la pestaña abierta (null = cuerpo entero) y si la persona acaba de cambiarla
 export const vestidor = { enfocar() {} };
 
 const LISTAS = {
-  gender: [['female', 'Femenina'], ['male', 'Masculina']],
+  figura: [], // no se elige de una lista
   ...Object.fromEntries(AVATAR_OPTIONS.map(o => [o.prop, Object.entries(o.options || o.colors).map(([v, n]) => [v, Array.isArray(n) ? n[0] : n])])),
   ...Object.fromEntries(SKATE_COLOR_PARTS.map(p => [p.prop, p.presets.map(hex => [hex, SKATE_SWATCH_LABELS[hex] || hex])]))
 };
@@ -43,7 +45,7 @@ const TAPAN = {
   innerTop: ['outerTop'], implant: ['mask', 'glasses', 'hoodUp'], circuit: ['mask'], implantColor: ['mask'], skin: ['mask']
 };
 
-let pestana = 'cara', enElenco = true, abierto = false, armadoCon = '';
+let pestana = 'cuerpo', enElenco = true, abierto = false, armadoCon = '';
 const parte = Object.fromEntries(Object.entries(VESTIDOR).map(([t, l]) => [t, l[0][0]]));
 let historial = [];
 
@@ -61,9 +63,12 @@ export function conVistaPrevia(fn) {
 function rearmar() {
   const clave = JSON.stringify(vistaPrevia());
   if (clave === armadoCon) return;
+  const { pierna, tronco, cabeza } = talla;
   conVistaPrevia(rebuildAvatar);
   armadoCon = clave;
   deporte.dibujar(state.progress);
+  // Si cambió de estatura con la cámara de cerca, la cámara lo sigue
+  if (abierto && (pierna !== talla.pierna || tronco !== talla.tronco || cabeza !== talla.cabeza)) vestidor.enfocar(enElenco ? null : pestana);
 }
 
 /* Con cuál parte la página pública: el que dejaste la última vez; si es tu primera visita, el publicado,
@@ -74,8 +79,9 @@ function personajeInicial() {
 }
 
 function cambiar(cambios) {
+  soltarMedida();
   recordar();
-  state.avatar = { ...state.avatar, ...cambios };
+  state.avatar = normalizeAvatarConfig({ ...state.avatar, ...cambios });
   aplicar();
 }
 function recordar() {
@@ -88,6 +94,7 @@ function aplicar() {
   syncAvatarUI();
 }
 export function usarAvatar(avatar) {
+  soltarMedida();
   if (abierto) recordar();
   state.avatar = avatar;
   aplicar();
@@ -115,6 +122,7 @@ function pintarElenco() {
 }
 // Cambia entre el elenco y las partes; el botón "Elenco" ocupa el lugar del título
 function verElenco(ver) {
+  soltarMedida();
   enElenco = ver;
   const $ = id => document.getElementById(id);
   $('vista-elenco').classList.toggle('hidden', !ver);
@@ -144,7 +152,7 @@ function pintarPartes() {
   caja.replaceChildren(...VESTIDOR[pestana].map(([prop, nombre]) => {
     const b = crearBoton('parte', nombre);
     b.dataset.parte = prop;
-    b.addEventListener('click', () => { parte[pestana] = prop; pintarCarrusel(); rearmar(); vestidor.enfocar(pestana); });
+    b.addEventListener('click', () => { soltarMedida(); parte[pestana] = prop; pintarCarrusel(); rearmar(); vestidor.enfocar(pestana); });
     return b;
   }));
   pintarCarrusel();
@@ -157,6 +165,8 @@ function pintarCarrusel() {
     if (activa) mostrarEnTira(b.parentElement, b);
   });
   caja.setAttribute('aria-label', VESTIDOR[pestana].find(([p]) => p === prop)[1]);
+  document.getElementById('avatar-medidas').classList.toggle('hidden', prop !== 'figura');
+  caja.classList.toggle('hidden', prop === 'figura');
   caja.scrollLeft = 0;
   // "No llevar nada" va primero, para quitárselo sin buscar; cada una conserva su lugar en la tira de miniaturas
   const orden = lista.map(([val, nombre], i) => [val, nombre, i]).sort((a, b) => (b[0] === 'none') - (a[0] === 'none'));
@@ -171,7 +181,7 @@ function pintarCarrusel() {
     return b;
   }));
   marcarElegida();
-  mostrarEnTira(caja, caja.querySelector('[aria-pressed="true"]'));
+  if (lista.length) mostrarEnTira(caja, caja.querySelector('[aria-pressed="true"]'));
 }
 function marcarElegida() {
   const av = state.avatar, prop = parte[pestana];
@@ -223,6 +233,7 @@ export function syncAvatarUI() {
   if (!abierto) { armadoCon = ''; return; }
   pintarElenco();
   pintarAvatares();
+  pintarMedidas();
   if (!enElenco) marcarElegida();
   document.getElementById('btn-avatar-deshacer').disabled = !historial.length;
 }
@@ -230,6 +241,14 @@ export function syncAvatarUI() {
 export function conectarPanelAvatar() {
   personajeInicial();
   conectarMisAvatares(usarAvatar, syncAvatarUI);
+  conectarMedidas({
+    cambiar,
+    alEmpezar: recordar,
+    alTerminar() {
+      if (mismoAvatar(historial[historial.length - 1], state.avatar)) historial.pop(); // volvió a donde estaba
+      aplicar();
+    }
+  });
   const pestanas = [...document.querySelectorAll('.avatar-tab-btn')];
   pestanas.forEach((b, i) => {
     b.addEventListener('click', () => abrirPestana(b.dataset.avatarTab));
@@ -241,6 +260,7 @@ export function conectarPanelAvatar() {
     });
   });
   document.getElementById('btn-avatar-deshacer').addEventListener('click', () => {
+    soltarMedida();
     if (!historial.length) return;
     state.avatar = historial.pop();
     aplicar();

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { getSideSign } from '../../../comun/parque/medidas.js';
 import { state } from '../../../comun/estado/estado.js';
 import { smoothAt, smoothstep } from '../../../comun/util/matematica.js';
-import { pelvisGroup } from '../../../comun/avatar/esqueleto.js';
+import { pelvisGroup, talla } from '../../../comun/avatar/esqueleto.js';
 import { _upAxis } from '../equipo/patines.js';
 import { _segC1, _segC2, closestPointsBetweenSegments } from './rodillas.js';
 import {
@@ -231,7 +231,8 @@ export function giroRodillasEnTruco(p) {
     if (i > 0) desde = evaluateSwitchUpFrame(cortes[i], 0, getSideSign(), 0, items).pEnd;
     if (i < items.length - 1) hasta = evaluateSwitchUpFrame(cortes[i + 1], 0, getSideSign(), 0, items).pStart;
   }
-  if (Math.abs(p - enPose) < 1e-6) return null;
+  // La pose misma se resuelve al vuelo. Con otra talla usa el giro medido, como los momentos vecinos: así no salta al pausar ahí
+  if (Math.abs(p - enPose) < 1e-6 && (dodgeTrial || talla.pierna === 1)) return null;
   const key = dodgeKey('truco', enPose, enPose);
   if (!dodgeCache.has(key)) {
     const legs = medirPiernas(enPose);

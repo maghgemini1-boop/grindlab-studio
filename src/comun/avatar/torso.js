@@ -27,12 +27,30 @@ function medir(spec) {
     medidas.datos[i * 3 + 2] = smoothAt(cols[2], h) * fondo;
   }
 }
+export const olvidarMedidas = () => { medidas.de = null; }; // si cambió el cuerpo sin cambiar de objeto
 // Medio ancho, frente y espalda a una altura
 export function cuerpoEn(spec, h, out = [0, 0, 0]) {
   if (medidas.de !== spec) medir(spec);
   const f = THREE.MathUtils.clamp((h - ABAJO) / (ARRIBA - ABAJO), 0, 1) * CORTES, i = Math.min(CORTES - 1, Math.floor(f)), q = f - i, d = medidas.datos;
   for (let c = 0; c < 3; c++) out[c] = d[i * 3 + c] * (1 - q) + d[i * 3 + 3 + c] * q;
   return out;
+}
+/* Que una mano junto al cuerpo no quede adentro cuando el torso es más ancho que el de siempre: se corre lo mismo que
+   engordó el torso a esa altura, menos mientras más lejos está. Recibe y devuelve la muñeca en el mundo. */
+const _mano = new THREE.Vector3(), _medio = [0, 0, 0];
+export function apartarDelTorso(muneca, spec) {
+  const { pecho, cintura, cadera } = spec.talla;
+  if (pecho <= 1) return;
+  _mano.copy(muneca);
+  chestPivot.worldToLocal(_mano);
+  const h = _mano.y + 0.31, z = _mano.z - centroZ(h), r = Math.hypot(_mano.x, z);
+  if (h > 0.58 || h < -0.25 || r < 0.01) return;
+  cuerpoEn(spec, h, _medio);
+  const borde = 1 / Math.hypot(_mano.x / r / _medio[0], z / r / _medio[z > 0 ? 1 : 2]);
+  const gordo = borde * (1 - 1 / lerpN(lerpN(cadera, cintura, ease(-0.05, 0.10, h)), pecho, ease(0.18, 0.36, h)));
+  const k = 1 + gordo * (1 - ease(borde + 0.06, borde + 0.26, r)) * (1 - ease(0.46, 0.58, h)) * ease(-0.25, -0.10, h) / r;
+  _mano.x *= k; _mano.z += z * (k - 1);
+  muneca.copy(chestPivot.localToWorld(_mano));
 }
 // El centro del cuello va un poco atrás del centro del pecho
 export const centroZ = h => -0.012 * ease(0.52, 0.62, h);
@@ -64,7 +82,7 @@ export function addTorsoMesh(nu, nv, mat, restFn, closeU = false) {
   }
   pelvisGroup.add(m);
   const n = bajos.length ? rest.length * 3 : 0;
-  m.userData.parte = { m, rest, bajos, cols, filas: nv + 1, cierra: closeU, base: n ? new Float32Array(n) : null, mueve: null, guia: null, abierta: false };
+  m.userData.parte = { m, rest, fn: restFn, bajos, cols, filas: nv + 1, cierra: closeU, base: n ? new Float32Array(n) : null, mueve: null, guia: null, abierta: false };
   torsoParts.push(m.userData.parte);
   return m;
 }
@@ -73,12 +91,14 @@ const waistQ = new THREE.Quaternion(), chestQ = new THREE.Quaternion();
 const skinOut = new THREE.Vector3(), skinW = new THREE.Vector3(), skinC = new THREE.Vector3(), skinH = new THREE.Vector3();
 // sisa y asiento: superficies de donde nacen las mangas y las piernas. version cambia al rearmar la ropa.
 // rayas: { ruedo, alto } de la polera rayada, para que las mangas sigan la cuenta del torso.
+// interior: el corte de la prenda de adentro, para lo que se apoya en ella (la cadena).
+// alMedir: lo que una prenda calcula una vez y hay que repetir si el cuerpo cambia de medidas (ver amoldar.js).
 export const torsoActivo = {
-  pose: '', version: 0, sisa: null, asiento: null, rayas: null
+  pose: '', version: 0, sisa: null, asiento: null, rayas: null, interior: null, alMedir: []
 };
 export function updateOutfit() {
   const w = waistPivot.rotation, c = chestPivot.rotation, a = waistPivot.position, b = chestPivot.position, k = headPivot.rotation, l = headPivot.position;
-  const pose = `${w.x},${w.y},${w.z},${c.x},${c.y},${c.z},${a.x},${a.y},${a.z},${b.x},${b.y},${b.z},${k.x},${k.y},${k.z},${l.y},${l.z}`;
+  const pose = `${w.x},${w.y},${w.z},${c.x},${c.y},${c.z},${headPivot.scale.x},${a.x},${a.y},${a.z},${b.x},${b.y},${b.z},${k.x},${k.y},${k.z},${l.y},${l.z}`;
   if (pose === torsoActivo.pose) return;
   torsoActivo.pose = pose;
   waistQ.setFromEuler(w);
@@ -90,7 +110,7 @@ export function updateOutfit() {
       const p = rest[i];
       skinW.set(p.x, p.y - 0.09, p.z).applyQuaternion(waistQ).add(a);
       skinC.set(p.x, p.y - 0.31, p.z);
-      if (p.cabeza) skinC.lerp(skinH.copy(p.cabeza).applyQuaternion(headPivot.quaternion).add(l), p.cabeza.w);
+      if (p.cabeza) skinC.lerp(skinH.copy(p.cabeza).multiplyScalar(headPivot.scale.x).applyQuaternion(headPivot.quaternion).add(l), p.cabeza.w);
       skinC.applyQuaternion(chestQ).add(b).applyQuaternion(waistQ).add(a);
       skinOut.set(p.x, p.y, p.z).multiplyScalar(1 - p.wc - p.ww).addScaledVector(skinW, p.ww).addScaledVector(skinC, p.wc);
       pos[i * 3] = skinOut.x; pos[i * 3 + 1] = skinOut.y; pos[i * 3 + 2] = skinOut.z;
@@ -184,7 +204,7 @@ export function ajustarBajos(muslos) {
     _dir[i].copy(l.b).applyMatrix4(_inv).sub(_pa[i]);
     _largo[i] = _dir[i].length();
     _dir[i].divideScalar(_largo[i]);
-    _radio[i] = l.r;
+    _radio[i] = l.r / pelvisGroup.scale.x;
   });
   torsoParts.forEach(parte => {
     const { m, rest, bajos, base, mueve, guia } = parte;

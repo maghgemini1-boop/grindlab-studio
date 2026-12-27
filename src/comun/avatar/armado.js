@@ -13,7 +13,7 @@ import {
 } from './materiales.js';
 import { dress, paintInnerPrint, paintPlaid } from './telas.js';
 import {
-  eyesGroup, hairGroup, headBaseGroup, hipAnchorL, hipAnchorR, hoodGroup, maskGroup, seatGroup, shAnchorL,
+  cima, eyesGroup, hairGroup, headBaseGroup, hipAnchorL, hipAnchorR, hoodGroup, maskGroup, ponerTalla, seatGroup, shAnchorL,
   shAnchorR
 } from './esqueleto.js';
 import { cuerpoActivo, getActiveSleeveConfig, getAvatarBodySpec } from './cuerpos.js';
@@ -67,18 +67,33 @@ export function applyAvatarThemeMaterials() {
   skateWheelMat.color.set(normalizeHexColor(state.avatar.skateWheels, DEFAULT_SKATE_COLORS.skateWheels));
 }
 
-export function rebuildAvatar() {
-  const spec = getAvatarBodySpec();
+// Medidas del cuerpo elegido: talla, hombros, caderas y manos. No arma ninguna malla
+export function ponerCuerpo(spec = getAvatarBodySpec()) {
   cuerpoActivo.spec = spec;
-  cuerpoActivo.mangas = getActiveSleeveConfig();
-
-  applyAvatarThemeMaterials();
-
-  // Actualizar anclajes de hombros y caderas según género (sin alterar longitudes IK)
+  ponerTalla(spec.talla);
   shAnchorL.position.x = spec.shX;
   shAnchorR.position.x = -spec.shX;
   hipAnchorL.position.x = spec.hipX;
   hipAnchorR.position.x = -spec.hipX;
+  [armL, armR].forEach(arm => arm.hand.scale.setScalar(spec.hand));
+  return spec;
+}
+
+// Hasta dónde llega la cabeza hacia arriba, con lo que lleve puesto
+const _caja = new THREE.Box3();
+function medirCima() {
+  cima.y = Math.max(...[headBaseGroup, hairGroup, hoodGroup].flatMap(g => g.children).filter(m => m.isMesh).map(m => {
+    m.geometry.computeBoundingBox();
+    m.updateMatrix();
+    return _caja.copy(m.geometry.boundingBox).applyMatrix4(m.matrix).max.y;
+  }));
+}
+
+export function rebuildAvatar() {
+  const spec = ponerCuerpo();
+  cuerpoActivo.mangas = getActiveSleeveConfig();
+
+  applyAvatarThemeMaterials();
 
   // Configurar visibilidad y materiales de mangas y manos
   [armL, armR].forEach(arm => {
@@ -87,7 +102,6 @@ export function rebuildAvatar() {
     arm.cuff.visible = cuerpoActivo.mangas.mode !== 'bare';
     arm.cuff.material = cuerpoActivo.mangas.cuffMat;
     arm.skinMesh.visible = cuerpoActivo.mangas.mode !== 'long';
-    arm.hand.scale.setScalar(spec.hand);
     arm.hand.userData.guante.visible = state.avatar.gloves !== 'none';
   });
 
@@ -110,6 +124,7 @@ export function rebuildAvatar() {
   rebuildMask(spec);
   rebuildHairAndHood(spec);
   [seatGroup, headBaseGroup, eyesGroup, maskGroup, hairGroup, hoodGroup].forEach(group => mergeDirectMeshes(group));
+  medirCima();
 
   // Contorno de tinta: solo las piezas grandes, para no ensuciar los detalles
   [seatGroup, headBaseGroup, hairGroup, hoodGroup].forEach(g => contornearGrupo(g));

@@ -9,10 +9,11 @@ import { grindTrailMesh, haloLeft, haloRight, updateGrindTrailRibbon } from '../
 import { chispas } from '../../../comun/efectos/chispas.js';
 import { loma, smoothstep, sobrante } from '../../../comun/util/matematica.js';
 import {
-  chestPivot, FARM_LEN, headPivot, hipAnchorL, hipAnchorR, pelvisGroup, shAnchorL, shAnchorR, SHIN_LEN,
-  THIGH_LEN, UARM_LEN, waistPivot
+  alturaCadera, chestPivot, FARM_LEN, headPivot, hipAnchorL, hipAnchorR, pelvisGroup, shAnchorL, shAnchorR, SHIN_LEN,
+  talla, THIGH_LEN, UARM_LEN, waistPivot
 } from '../../../comun/avatar/esqueleto.js';
-import { updateOutfit } from '../../../comun/avatar/torso.js';
+import { cuerpoActivo } from '../../../comun/avatar/cuerpos.js';
+import { apartarDelTorso, updateOutfit } from '../../../comun/avatar/torso.js';
 import { vidaMano, vidaTorso } from '../../../comun/avatar/vida.js';
 import { armL, armR, legL, legR, updateArm, updateLeg } from '../../../comun/avatar/extremidades.js';
 import { _upAxis, highlightSkateSurface, skateL, skateR, updateSkateCuff } from '../equipo/patines.js';
@@ -74,7 +75,7 @@ export function rollBeforeTrick() {
 }
 
 // Altura de la cadera entre la de rodar y la del truco, con la carga, el salto y la caída
-const alturaCadera = () => THREE.MathUtils.lerp(fr.roll.pelvisPos.y, fr.grind.pelvisPos.y, fr.peso.mezcla) + fr.peso.extra;
+const cargaCadera = () => THREE.MathUtils.lerp(fr.roll.pelvisPos.y, fr.grind.pelvisPos.y, fr.peso.mezcla) + fr.peso.extra;
 
 // Fase 1: impulso y rodada
 export function poseApproach() {
@@ -87,7 +88,7 @@ export function poseApproach() {
   _animQuatL.copy(roll.quatL);
   _animQuatR.copy(roll.quatR);
   _animPelvisPos.copy(roll.pelvisPos);
-  _animPelvisPos.y = alturaCadera(); // empieza a estirarse antes de despegar
+  _animPelvisPos.y = cargaCadera(); // empieza a estirarse antes de despegar
   fr.pelvisYaw = roll.pelvisYaw;
   fr.pelvisPitch = roll.pelvisPitch;
   fr.pelvisRoll = roll.pelvisRoll;
@@ -116,7 +117,7 @@ export function poseEntryJump() {
   fr.turnedYaw = fr.pelvisYaw - targetYaw;
 
   _animPelvisPos.lerpVectors(roll.pelvisPos, fr.grind.pelvisPos, t);
-  _animPelvisPos.y = alturaCadera();
+  _animPelvisPos.y = cargaCadera();
 
   // Los pies viajan en el marco rotatorio del cuerpo (evita cruces de piernas en giros 180°-720°),
   // pero parten después que la cadera: hasta despegar siguen en el piso.
@@ -220,7 +221,7 @@ export function poseExit() {
     : THREE.MathUtils.lerp(fr.grindYaw, rollYaw, t);
 
   _animPelvisPos.lerpVectors(fr.grind.pelvisPos, roll.pelvisPos, t);
-  _animPelvisPos.y = alturaCadera();
+  _animPelvisPos.y = cargaCadera();
 
   // Posición de cada pie en el marco del cuerpo: de la pose de grind a la de rodaje
   const footWeight = smoothstep(0, 0.85, u);
@@ -284,14 +285,21 @@ export function applyDodge() {
   }
 }
 
-// Ubica la cadera y la acerca si alguna pierna no alcanza el patín
+/* Ubica la cadera y la acerca si alguna pierna no alcanza el patín. Hasta aquí todo va con los largos de siempre, y por
+   eso los patines hacen lo mismo con cualquier cuerpo; recién ahora la cadera sube o baja según quién patina.
+   El desvío (dodgeTrial) también se busca con el cuerpo de siempre: uno solo sirve para todos. */
+const DE_SIEMPRE = { pierna: 1, tronco: 1, brazo: 1 };
+const cuerpoDe = () => (dodgeTrial ? DE_SIEMPRE : talla);
 export function placePelvis() {
+  const de = cuerpoDe();
   _animPelvisPos.y -= fr.swLockCushion * 0.055 + fr.swWindup * 0.05;
+  pelvisGroup.scale.setScalar(de.tronco);
   pelvisGroup.position.copy(_animPelvisPos);
+  if (de === talla) pelvisGroup.position.y = alturaCadera(_animPelvisPos.y, (_animAnkleL.y + _animAnkleR.y) / 2);
   pelvisGroup.rotation.set(fr.pelvisPitch, fr.pelvisYaw + mirada.cadera, fr.pelvisRoll);
 
   const { x, y, z } = pelvisGroup.rotation;
-  acercarCadera(pelvisGroup.position, x, y, z, _animAnkleL, _animAnkleR, SUAVE * (1 - fr.enPose));
+  acercarCadera(pelvisGroup.position, x, y, z, _animAnkleL, _animAnkleR, SUAVE * (1 - fr.enPose), de);
   pelvisGroup.updateMatrixWorld(true);
 }
 
@@ -366,10 +374,11 @@ export function solveLegs() {
   addKneePole(_animHipL, _animAnkleL, _animFwdL, lPref, 1, _animPoleL);
   addKneePole(_animHipR, _animAnkleR, _animFwdR, rPref, -1, _animPoleR);
 
-  const effLenL1 = THIGH_LEN * (1 - lExt * 0.14);
-  const effLenL2 = SHIN_LEN * (1 - lExt * 0.14);
-  const effLenR1 = THIGH_LEN * (1 - rExt * 0.14);
-  const effLenR2 = SHIN_LEN * (1 - rExt * 0.14);
+  const { pierna } = cuerpoDe();
+  const effLenL1 = THIGH_LEN * pierna * (1 - lExt * 0.14);
+  const effLenL2 = SHIN_LEN * pierna * (1 - lExt * 0.14);
+  const effLenR1 = THIGH_LEN * pierna * (1 - rExt * 0.14);
+  const effLenR2 = SHIN_LEN * pierna * (1 - rExt * 0.14);
 
   solveTwoBoneIK(_animHipL, _animAnkleL, _animPoleL, effLenL1, effLenL2, _animKneeL);
   solveTwoBoneIK(_animHipR, _animAnkleR, _animPoleR, effLenR1, effLenR2, _animKneeR);
@@ -384,7 +393,7 @@ export function solveLegs() {
       swivelKnee(_animHipL, _animAnkleL, _animKneeL, fr.rodillas.l);
       swivelKnee(_animHipR, _animAnkleR, _animKneeR, fr.rodillas.r);
     } else {
-      resolveLegCollisionsInPlace(_animHipL, _animKneeL, _animAnkleL, _animHipR, _animKneeR, _animAnkleR);
+      resolveLegCollisionsInPlace(_animHipL, _animKneeL, _animAnkleL, _animHipR, _animKneeR, _animAnkleR, pierna);
     }
   }
 }
@@ -487,19 +496,24 @@ export function finishArms() {
 
   vidaMano(1, fr.finalHandOffsetL);
   vidaMano(-1, fr.finalHandOffsetR);
+  // Los gestos crecen con el largo del brazo
+  [fr.finalHandOffsetL, fr.finalHandOffsetR, fr.finalPoleOffsetL, fr.finalPoleOffsetR].forEach(v => v.multiplyScalar(talla.brazo));
+  const brazo = UARM_LEN * talla.brazo, antebrazo = FARM_LEN * talla.brazo;
   // Que el antebrazo no se estire más allá de su largo
   for (const mano of [fr.finalHandOffsetL, fr.finalHandOffsetR]) {
-    const largo = mano.length(), sobra = sobrante(largo - (UARM_LEN + FARM_LEN) * 0.985, 0.02);
+    const largo = mano.length(), sobra = sobrante(largo - (brazo + antebrazo) * 0.985, 0.02);
     if (sobra > 0) mano.multiplyScalar((largo - sobra) / largo);
   }
 
   _animHandPosL.addVectors(_animShL, fr.finalHandOffsetL);
   _animHandPosR.addVectors(_animShR, fr.finalHandOffsetR);
+  apartarDelTorso(_animHandPosL, cuerpoActivo.spec);
+  apartarDelTorso(_animHandPosR, cuerpoActivo.spec);
   _animEPolePosL.addVectors(_animShL, fr.finalPoleOffsetL);
   _animEPolePosR.addVectors(_animShR, fr.finalPoleOffsetR);
 
-  solveTwoBoneIK(_animShL, _animHandPosL, _animEPolePosL, UARM_LEN, FARM_LEN, _animElbowL);
-  solveTwoBoneIK(_animShR, _animHandPosR, _animEPolePosR, UARM_LEN, FARM_LEN, _animElbowR);
+  solveTwoBoneIK(_animShL, _animHandPosL, _animEPolePosL, brazo, antebrazo, _animElbowL);
+  solveTwoBoneIK(_animShR, _animHandPosR, _animEPolePosR, brazo, antebrazo, _animElbowR);
 
   _animChestRight.set(1, 0, 0).applyQuaternion(_animChestQuat);
   updateArm(armL, _animShL, _animElbowL, _animHandPosL, _animChestRight);

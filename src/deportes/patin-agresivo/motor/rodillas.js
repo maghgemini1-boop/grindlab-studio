@@ -61,6 +61,7 @@ function projectKneeToCircleInPlace(hip, ankle, knee, len1, len2) {
 }
 
 const _colDelta = new THREE.Vector3();
+let largo = 1; // talla de las piernas que se están separando
 function pushLegPair(a1, b1, a2, b2, minDist, hipL, kL, ankleL, hipR, kR, ankleR) {
   closestPointsBetweenSegments(a1, b1, a2, b2, _segC1, _segC2);
   _colDelta.subVectors(_segC1, _segC2);
@@ -71,12 +72,13 @@ function pushLegPair(a1, b1, a2, b2, minDist, hipL, kL, ankleL, hipR, kR, ankleR
     const push = (minDist - d) * 0.55;
     kL.addScaledVector(_colDelta, push);
     kR.addScaledVector(_colDelta, -push);
-    projectKneeToCircleInPlace(hipL, ankleL, kL, THIGH_LEN, SHIN_LEN);
-    projectKneeToCircleInPlace(hipR, ankleR, kR, THIGH_LEN, SHIN_LEN);
+    projectKneeToCircleInPlace(hipL, ankleL, kL, THIGH_LEN * largo, SHIN_LEN * largo);
+    projectKneeToCircleInPlace(hipR, ankleR, kR, THIGH_LEN * largo, SHIN_LEN * largo);
   }
 }
 
-export function resolveLegCollisionsInPlace(hipL, kL, ankleL, hipR, kR, ankleR) {
+export function resolveLegCollisionsInPlace(hipL, kL, ankleL, hipR, kR, ankleR, pierna = 1) {
+  largo = pierna;
   for (let iter = 0; iter < 4; iter++) {
     pushLegPair(hipL, kL, hipR, kR, 0.142, hipL, kL, ankleL, hipR, kR, ankleR);
     pushLegPair(kL, ankleL, kR, ankleR, 0.120, hipL, kL, ankleL, hipR, kR, ankleR);

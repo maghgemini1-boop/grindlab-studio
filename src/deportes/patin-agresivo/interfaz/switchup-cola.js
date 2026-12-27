@@ -7,6 +7,7 @@ import { showToast } from '../../../comun/interfaz/avisos.js';
 import { icono } from '../../../comun/interfaz/iconos.js';
 import { guardado } from '../estado/guardado.js';
 import { getTrickById } from '../estado/lista-trucos.js';
+import { nombreConPostura } from '../estado/nombres.js';
 import { state } from '../../../comun/estado/estado.js';
 import { trickSupportsVariation } from '../estado/pose-activa.js';
 import {
@@ -77,7 +78,7 @@ export function addTrickToSwitchUp(trickId, variation = 'normal') {
     elScrubber.value = Math.round(state.progress * 1000);
   }
   updateSceneForProgress(state.progress);
-  showToast(`${t.name} sumado al combo`);
+  showToast(`${nombreConPostura(t, effVar)} sumado al combo`);
 }
 
 function removeSwitchUpItem(idx) {

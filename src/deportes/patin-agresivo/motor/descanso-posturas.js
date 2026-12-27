@@ -6,9 +6,10 @@ import { BANCA } from '../../../comun/parque/banca.js';
 const pie = (x, z, abre, punta = 0, rodilla = 0.10) => [x, z, abre, punta, rodilla];
 /* mano: donde va la muñeca. apoyo 1 = el codo descansa en el muslo y `en` es hacia dónde apunta el antebrazo.
    dedos y palma = hacia dónde miran; suelta 1 = cuelga sola. muslo 1 = va apoyada sobre el pantalón.
-   afuera 1 = se separa hacia el costado si el pantalón es ancho (-1: hacia adentro). */
-const mano = (en, { apoyo = 0, codo = [0, 0, 0], dedos = [0, -0.5, 0.8], palma = [0, -1, 0], suelta = 0, muslo = 0, boca = 0, afuera = 0 } = {}) =>
-  ({ v: [apoyo, ...en, ...codo, suelta, muslo, boca, afuera], dedos, palma });
+   afuera 1 = se separa hacia el costado si el pantalón es ancho (-1: hacia adentro).
+   sigue = con qué se mueve si cambia la talla: el cuerpo, el patín o la banca (ahí espera la botella, y no se corre). */
+const mano = (en, { apoyo = 0, codo = [0, 0, 0], dedos = [0, -0.5, 0.8], palma = [0, -1, 0], suelta = 0, muslo = 0, boca = 0, afuera = 0, sigue = 'cuerpo' } = {}) =>
+  ({ v: [apoyo, ...en, ...codo, suelta, muslo, boca, afuera], dedos, palma, sigue });
 
 export const ADELANTE = {
   tronco: [0, BANCA.alto + 0.125, 0.02, 12, 38, 0, 0], // cadera x y z, inclina cadera, inclina torso, gira torso, ladea torso
@@ -32,8 +33,8 @@ const PATIN = {
   tronco: [0.03, BANCA.alto + 0.125, 0.05, 20, 52, 20, 0],
   cabeza: [-16, 0, 0.12],
   pieI: pie(0.27, 0.46, 20, 0, 0.30), pieD: pie(0.25, 0.36, 20, 0, 0.24),
-  manoI: mano([0.405, 0.40, 0.47], { afuera: 1, codo: [0.85, 0.72, 0.36], dedos: [-0.35, -0.90, 0.10], palma: [-1, 0.2, 0.1] }),
-  manoD: mano([0.150, 0.40, 0.56], { afuera: 1, codo: [-0.20, 0.62, 0.72], dedos: [0.35, -0.90, 0.0], palma: [1, 0.2, -0.2] }),
+  manoI: mano([0.405, 0.40, 0.47], { sigue: 'patin', afuera: 1, codo: [0.85, 0.72, 0.36], dedos: [-0.35, -0.90, 0.10], palma: [-1, 0.2, 0.1] }),
+  manoD: mano([0.150, 0.40, 0.56], { sigue: 'patin', afuera: 1, codo: [-0.20, 0.62, 0.72], dedos: [0.35, -0.90, 0.0], palma: [1, 0.2, -0.2] }),
   tira: 1
 };
 const BOLSILLO = {
@@ -46,7 +47,7 @@ const CELULAR = {
 };
 // Dónde espera la botella, y cómo se toma con la mano izquierda
 export const LUGAR_BOTELLA = [0.37, BANCA.alto, 0.03];
-const tomando = { dedos: [0, 0, 1], palma: [-1, 0, 0] };
+const tomando = { dedos: [0, 0, 1], palma: [-1, 0, 0], sigue: 'banca' };
 const ALCANZAR = {
   ...ADELANTE, tronco: [0.02, BANCA.alto + 0.125, 0.03, 8, 20, 14, -9], cabeza: [-6, 26, 0.1],
   manoI: mano([LUGAR_BOTELLA[0] + 0.035, BANCA.alto + 0.105, LUGAR_BOTELLA[2] - 0.07], { codo: [0.62, 0.86, -0.12], ...tomando })
@@ -65,7 +66,7 @@ const alReves = ([x, y, z]) => [-x, y, z];
 function manoEspejo(m) {
   const v = [...m.v];
   v[1] *= -1; v[4] *= -1;
-  return { v, dedos: alReves(m.dedos), palma: alReves(m.palma) };
+  return { ...m, v, dedos: alReves(m.dedos), palma: alReves(m.palma) };
 }
 function espejo(p) {
   const t = [...p.tronco], c = [...p.cabeza];

@@ -41,6 +41,13 @@ button.avatar-tab-btn[aria-selected="true"] { background-color: var(--papel); bo
 .parte { flex: none; min-height: 44px; padding: 0 10px; font-family: var(--letra); font-weight: 700; font-size: 17px; white-space: nowrap; color: var(--tinta-media); border-radius: var(--corte-chico); }
 button.parte[aria-pressed="true"] { color: var(--papel); background-color: var(--tinta); }
 #avatar-carrusel { padding-top: 6px; }
+/* Género y medidas: una fila por control, con una raya en el punto normal */
+#genero-elenco { margin-bottom: 9px; }
+#genero-elenco button, #genero-cuerpo button { font-size: 20px; }
+#avatar-medidas { padding-top: 6px; }
+.medida { display: grid; grid-template-columns: 82px 1fr 92px; align-items: center; gap: 8px; min-height: 48px; font-family: var(--letra); font-weight: 700; font-size: 17px; line-height: 1.05; }
+.medida > span { text-align: right; color: var(--tinta-media); }
+.medida input[type="range"].scrubber { width: 100%; min-width: 0; height: 44px; touch-action: pan-y; background: linear-gradient(var(--tinta) 0 0) center / 3px 20px no-repeat; }
 #avatar-tapado { display: flex; align-items: center; gap: 10px; margin: 4px 0; padding-left: 10px; background: var(--papel-hondo); border-radius: var(--corte-chico); font-size: 13px; line-height: 1.25; }
 #avatar-tapado span { flex: 1; }
 #avatar-tapado button { flex: none; min-height: 44px; padding: 0 12px; font-family: var(--letra); font-weight: 700; font-size: 17px; color: var(--spray-hondo); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
@@ -80,6 +87,15 @@ button.parte[aria-pressed="true"] { color: var(--papel); background-color: var(-
   #lista-elenco { grid-auto-columns: 64px; gap: 3px 9px; }
   #lista-elenco .ficha > span:last-child { height: 18px; padding-top: 1px; }
   #elenco-acciones { padding-top: 4px; }
+  #genero-elenco { margin-bottom: 5px; }
+  /* Un poco más de hoja: así entran "Cambiar a mi gusto" y los tres controles */
+  body.vestidor #side-panel { height: 53dvh; max-height: 53dvh; }
+  body.vestidor #toast-msg { bottom: calc(53dvh + 12px); }
+  body.vestidor #side-panel-scroll { padding-bottom: calc(6px + var(--abajo)); }
+  #avatar-tabs { margin-top: 0; }
+  #avatar-partes { margin-top: -4px; padding-top: 2px; }
+  #avatar-medidas { padding-top: 0; }
+  .medida { min-height: 44px; }
   body.vestidor #side-panel #hoja-cabeza { min-height: 48px; padding-top: 10px; }
   /* Para que se lean los nombres sin deslizar: el aviso va debajo de las fichas y los botones, en una sola fila */
   #avatar-caracteristica { display: flex; flex-direction: column; }

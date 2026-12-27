@@ -11,6 +11,7 @@ import { dodgeTrial, findDodge, getDodgeSegment, giroRodillasEnTruco, measureLeg
 import { computeFrame, fr } from './cuadro.js';
 import { dibujarDescanso } from './descanso.js';
 import { buscarMirada } from './mirada.js';
+import { dibujarPaseo } from './recorrido.js';
 import {
   applyDodge, blendSkatingArms, computeGrindArms, finishArms, placePelvis, placeSkates, placeSpotGuides,
   poseApproach, poseEntryJump, poseExit, poseGrind, poseTorso, rollBeforeTrick, solveLegs, syncGrindEffects,
@@ -41,6 +42,7 @@ const queSeVe = () => `${state.activeTrickId}|${state.variation}|${state.obstacl
    salvo que se redibuje el mismo momento recién pausado: ahí la vida termina de apagarse (ver bucle.js). */
 export function updateSceneForProgress(p, dt = 0) {
   if (state.descanso && !dodgeTrial) { isCurrentlyGrinding = false; dibujarDescanso(); return; }
+  if (state.recorrido && !dodgeTrial && dibujarPaseo(dt)) { isCurrentlyGrinding = false; return; }
   // El desvío se busca primero: la búsqueda llama a esta misma función y reutiliza los mismos datos.
   let dodge = dodgeTrial;
   if (!dodge) {

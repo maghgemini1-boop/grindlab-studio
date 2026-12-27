@@ -7,6 +7,7 @@ import './estado/estado-patin.js';
 import './estado/giros.js';
 import './estado/pose-activa.js';
 import './estado/nombres.js';
+import './estado/tipos.js';
 import './equipo/patines.js';
 import './motor/rodillas.js';
 import './motor/comunes.js';
@@ -43,6 +44,7 @@ import { conectarRespaldos } from './interfaz/respaldos.js';
 import './interfaz/aviso-choque.js';
 import { conectarRevision } from './interfaz/revision.js';
 import { conectarFreeRide } from './interfaz/free-ride.js';
+import { conectarSeguir } from './interfaz/seguir.js';
 import { conectarDescanso } from './interfaz/descanso.js';
 import { conectarAjustarTruco } from './interfaz/ajustar-truco.js';
 import { conectarHojaTrucos } from './interfaz/hoja-trucos.js';
@@ -52,6 +54,7 @@ import { conectarAjustes } from './interfaz/ajustes.js';
 import { conectarMirando } from './interfaz/mirando.js';
 import './interfaz/solo-lectura.js';
 import { conectarBucle } from './base/bucle.js';
+import { conectarGrabar } from './interfaz/grabar.js';
 import { init } from './base/inicio.js';
 
 export function iniciarPatinAgresivo() {
@@ -68,6 +71,7 @@ export function iniciarPatinAgresivo() {
   conectarDeshacer();
   conectarRespaldos();
   conectarRevision();
+  conectarSeguir();
   conectarFreeRide();
   conectarDescanso();
   conectarAjustarTruco();
@@ -77,6 +81,7 @@ export function iniciarPatinAgresivo() {
   conectarAjustes();
   conectarMirando();
   conectarBucle();
+  conectarGrabar();
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

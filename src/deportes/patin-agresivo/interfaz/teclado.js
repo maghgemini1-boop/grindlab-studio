@@ -1,4 +1,5 @@
 // Atajos de teclado
+import { hayNovedad } from '../../../comun/base/novedades.js';
 import { state } from '../../../comun/estado/estado.js';
 import { activeCamKeys, resetCameraPan } from '../../../comun/camara/camara.js';
 import { activePointers, gesto } from '../../../comun/camara/gestos.js';
@@ -17,17 +18,18 @@ import { elImportModal } from './importar.js';
 export function isAnyModalOpen() {
   return Boolean(
     (elTrickModal && !elTrickModal.classList.contains('hidden')) ||
-    (elImportModal && !elImportModal.classList.contains('hidden'))
+    (elImportModal && !elImportModal.classList.contains('hidden')) ||
+    document.getElementById('grabadora').open
   );
 }
 
-const TOMAS = { 1: '34', 2: 'feet', 3: 'front', 4: 'top', 5: 'ciudad', 6: 'cine', 7: 'dron' };
+const TOMAS = { 1: '34', 2: 'feet', 3: 'front', 4: 'top', 5: 'ciudad', 6: 'cine', ...(hayNovedad('dron') ? { 7: 'dron' } : {}) };
 export function conectarTeclado() {
   // Un botón tocado con mouse o dedo suelta el foco: así Espacio y las flechas vuelven a la escena
   document.addEventListener('click', e => { const b = e.detail > 0 && e.target.closest && e.target.closest('button'); if (b) b.blur(); });
 
   window.addEventListener('keydown', e => {
-    if (e.key !== 'Escape') return;
+    if (e.key !== 'Escape' || document.getElementById('grabadora').open) return; // el diálogo del video se ocupa solo
     const trickModalEl = document.getElementById('trick-modal');
     const importModalEl = document.getElementById('import-modal');
     if (trickModalEl && !trickModalEl.classList.contains('hidden')) { trickModalEl.classList.add('hidden'); return; }
@@ -65,6 +67,8 @@ export function conectarTeclado() {
     else if (k === 'v') document.getElementById('btn-sheet-avatar').click();
     else if (k === 'u') { if (state.sheet === 'switchup') setSheet('switchup'); else document.getElementById('btn-sheet-switchup').click(); }
     else if (k === 'f') document.getElementById('btn-free-ride').click();
+    else if (k === 'g') document.getElementById('btn-grabar').click();
+    else if (k === 't') document.getElementById('btn-al-terminar').click();
     else if (k === 'b') document.getElementById('btn-descanso').click();
     else if (k === 'p') siguienteParque();
     else if (k === 'h') mostrarControles(controlesOcultos());

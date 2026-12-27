@@ -8,6 +8,8 @@ import { getResolvedSwitchUpItems, normalizeTransitionSpin, ultimoGiroSU } from 
 
 const { clamp, lerp } = THREE.MathUtils;
 
+const VUELTAS_POR_SEGUNDO = 0.175; // a velocidad normal
+
 // Velocidad que corresponde al momento p. Entre una fase y otra pasa de a poco.
 function ritmoEn(p) {
   const trucos = state.switchUpActive ? getResolvedSwitchUpItems() : [], cuantos = trucos.length;
@@ -31,6 +33,14 @@ function ritmoEn(p) {
   return lerp(lerp(salto, grind, smoothstep(0.415, 0.465, p)), salida, smoothstep(0.765, 0.815, p));
 }
 
+// Segundos que toma ir de un momento a otro de la vuelta. ritmo(p): cuánto más lento se quiere en cada parte (1 = normal)
+export function segundosEntre(desde, hasta, ritmo = () => 1) {
+  const TRAMOS = 80, tramo = (hasta - desde) / TRAMOS;
+  let total = 0;
+  for (let i = 0; i < TRAMOS; i++) { const p = desde + (i + 0.5) * tramo; total += tramo / (VUELTAS_POR_SEGUNDO * ritmoEn(p) * ritmo(p)); }
+  return total;
+}
+
 /* Lo que avanza la vuelta en este cuadro. El ritmo sigue al que corresponde con un retardo corto (0.07 s),
    así tampoco hay tirones cuando un giro entre trucos lo cambia a mitad de camino. */
 const RETARDO = 0.07;
@@ -40,7 +50,7 @@ export function avanceDelCuadro(p, dt) {
   const corrido = Math.abs(p - ultimoP); // al dar la vuelta pasa de 1 a 0 y no cuenta como salto
   const salto = Math.min(corrido, Math.abs(corrido - 1)) > 0.0005; // el punto lo movió otro (barra, corte, línea nueva)
   actual = salto || !actual ? meta : actual + (meta - actual) * (1 - Math.exp(-dt / RETARDO));
-  const paso = dt * 0.175 * state.speed * actual;
+  const paso = dt * VUELTAS_POR_SEGUNDO * state.speed * actual;
   ultimoP = p + paso;
   return paso;
 }

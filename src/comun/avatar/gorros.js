@@ -87,7 +87,7 @@ function hoodPoint(giro, v, spec, holgura) {
   // Pliegues de tela, más marcados hacia el cuello
   const bajo = ease(0.10, -0.01, p.y), ola = Math.sin(giro * 9 + v * 5) * 0.0022 * (0.35 + bajo) * ease(0.05, 0.40, v) + Math.sin(p.y * 105 + Math.abs(p.x) * 45) * 0.0011 * ease(0.02, 0.10, -p.z) * ease(0.17, 0.05, p.y);
   const q = Math.hypot(p.x, p.z + 0.012) || 1, cx = p.x / q, cz = (p.z + 0.012) / q, k = ease(0.055, -0.012, p.y);
-  p.x = lerpN(p.x, cx * (spec.neck + 0.040), k) + cx * ola; p.z = lerpN(p.z, cz * (spec.neck + 0.030) - 0.010, k) + cz * ola;
+  p.x = lerpN(p.x, cx * (spec.cuello + 0.040), k) + cx * ola; p.z = lerpN(p.z, cz * (spec.cuello + 0.030) - 0.010, k) + cz * ola;
   return p;
 }
 function rebuildHood(spec) {

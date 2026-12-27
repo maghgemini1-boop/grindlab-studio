@@ -4,7 +4,7 @@ import { ease, lerpN } from '../util/matematica.js';
 import { tubeFn } from '../util/superficies.js';
 import * as THREE from 'three';
 import { ponerSisa, queMande, telaPunto } from './corte.js';
-import { addTorsoMesh, anguloEn, cuerpoEn } from './torso.js';
+import { addTorsoMesh, anguloEn, cuerpoEn, torsoActivo } from './torso.js';
 
 const PIEL = { aire: 0, caida: 0, pliegues: 0 };
 const AXILA = 0.415, CORTE = 0.60; // altura de la sisa; hasta qué columna llega el escote (el resto es tirante)
@@ -12,10 +12,16 @@ const MEDIA = Math.PI / 2;
 
 export function armarMusculosa(spec, o) {
   ponerSisa(spec, PIEL, 0.584, 0.452);
-  const ancho = h => telaPunto(spec, MEDIA, h, o).x, [hombro] = cuerpoEn(spec, 0.580);
-  const X0 = hombro * 0.52, X1 = hombro * 0.90; // el tirante, del cuello al hombro
+  const ancho = h => telaPunto(spec, MEDIA, h, o).x;
+  let X0, X1, cima; // el tirante, del cuello al hombro
   const sube = x => { let a = 0.52, b = 0.66; for (let i = 0; i < 14; i++) { const m = (a + b) / 2; if (ancho(m) > x) a = m; else b = m; } return (a + b) / 2; };
-  const cima = Array.from({ length: 21 }, (_, i) => sube(lerpN(X0, X1, i / 20)));
+  const medir = () => {
+    const [hombro] = cuerpoEn(spec, 0.580);
+    X0 = hombro * 0.52; X1 = hombro * 0.90;
+    cima = Array.from({ length: 21 }, (_, i) => sube(lerpN(X0, X1, i / 20)));
+  };
+  medir();
+  torsoActivo.alMedir.push(medir);
   const topeTirante = k => { const f = k * 20, i = Math.min(19, Math.floor(f)); return lerpN(cima[i], cima[i + 1], f - i); };
   // Borde de arriba en cada columna: el escote en U y después el tirante. [distancia al centro, altura]
   const borde = (c, fondo) => {
@@ -50,7 +56,13 @@ export function armarMusculosa(spec, o) {
   });
 
   // Vivo de color: sigue el borde entero del cuello y de cada sisa
-  const vivo = (curva, n) => addTorsoMesh(6, n, parkaTrimMat, tubeFn(curva, () => 0.0042, new THREE.Vector3(0, 0, 1)), true);
+  const vivo = (curva, n) => {
+    let tubo;
+    const trazar = () => { tubo = tubeFn(curva, () => 0.0042, new THREE.Vector3(0, 0, 1)); };
+    trazar();
+    torsoActivo.alMedir.push(trazar);
+    addTorsoMesh(6, n, parkaTrimMat, (u, v) => tubo(u, v), true);
+  };
   vivo(v => {
     const a = v * Math.PI * 2 - Math.PI, atras = Math.abs(a) > MEDIA; // empieza y termina en la nuca
     const c = CORTE * (atras ? Math.PI - Math.abs(a) : Math.abs(a)) / MEDIA * 0.9999, [x, h] = borde(c, atras ? espalda : frente);

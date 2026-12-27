@@ -37,8 +37,12 @@ export function buscarMirada() {
     mirada.gira = rumbo + fr.endYaw - fr.pelvisYaw + fr.hombro * Math.PI;
     mirada.baja = THREE.MathUtils.lerp(0.50, mirada.baja, smoothstep(fr.pLand, Math.min(0.998, fr.pLand + 0.075), fr.p));
   } else return;
+  repartirMirada(1 - 0.75 * (fr.p > 0.80 ? fr.air : 0));
+}
+// Lo que falta girar se reparte entre cadera, pecho y cuello
+export function repartirMirada(enAire) {
   mirada.atras = smoothstep(1.2, 2.3, Math.abs(mirada.gira));
-  const lado = Math.sign(mirada.gira), enAire = 1 - 0.75 * (fr.p > 0.80 ? fr.air : 0);
+  const lado = Math.sign(mirada.gira);
   mirada.cadera = lado * CADERA_ATRAS * mirada.atras * mirada.peso * enAire;
   mirada.pecho = THREE.MathUtils.lerp(topeSuave(mirada.gira, CUELLO) * 0.16, lado * PECHO_ATRAS * enAire, mirada.atras) * mirada.peso;
 }

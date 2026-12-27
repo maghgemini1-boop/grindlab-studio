@@ -33,7 +33,7 @@ async function copyTextSafely(text) {
   return ok;
 }
 const downloadsReady = (window.claude && window.claude.use) ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
-async function triggerDownload(filename, content, mime) {
+export async function triggerDownload(filename, content, mime) {
   try {
     const downloads = await downloadsReady;
     if (downloads) {
@@ -43,7 +43,7 @@ async function triggerDownload(filename, content, mime) {
       const a = document.createElement('a');
       a.href = url; a.download = filename;
       document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setTimeout(() => URL.revokeObjectURL(url), 60000); // un video grande tarda en copiarse, sobre todo en iPhone
     }
     showToast(`${filename} listo`);
   } catch (_) {
