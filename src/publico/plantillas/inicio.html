@@ -27,19 +27,19 @@
     <h1>Elige tu deporte</h1> <!-- no se ve: lo dicen los lectores de pantalla -->
   </header>
   <nav aria-label="Deportes">
-    <a class="i-deporte i-patin" href="/patin" data-deporte="patin" data-titulo="{{titulo:/patin}}" aria-label="Patín agresivo: ver trucos">
+    <a class="i-deporte i-patin" href="/patin" data-deporte="patin" data-titulo="{{titulo:/patin}}" aria-label="Patín agresivo: tricks">
       <span class="i-fondo">
         <svg class="i-ciudad" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#8a1f66" d="M0 300V98h35V77h64V83h63V145h70V103h69V119h42V140h55V51h47V54h68V71h18v-24h4V71h24V155h53V11h63V147h41V70h69V136h15V300z"/><path fill="#5a1f77" d="M0 300V213h32v-22h4V213h43V212h91V233h73V221h85V181h32v-16h4V181h45V197h35v-20h4V197h49V193h90V175h54V215h72V185h87V300z"/><path fill="#ffb300" d="M114 254h9v11h-9zM218 260h9v11h-9zM470 250h9v11h-9zM558 245h9v11h-9zM622 212h9v11h-9zM596 232h9v11h-9zM722 207h9v11h-9zM761 242h9v11h-9zM35 235h9v11h-9zM350 203h9v11h-9z"/></svg>
       </span>
       <span class="i-figura"><span class="i-chispas"><b></b><b></b><b></b></span><img class="i-mueve" data-src="inicio/patin.webp?v={{v}}" width="616" height="805" alt="" decoding="async" /></span>
-      <span class="i-letrero"><strong class="i-nombre">Patín<small>agresivo</small></strong><span class="i-ir">Ver trucos<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 16h21M17 6.500 26.500 16 17 25.500"/></svg></span></span>
+      <span class="i-letrero"><strong class="i-nombre">Patín<small>agresivo</small></strong><span class="i-ir">Tricks<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 16h21M17 6.500 26.500 16 17 25.500"/></svg></span></span>
     </a>
-    <a class="i-deporte i-skate" href="/skate" data-deporte="skate" data-titulo="{{titulo:/skate}}" aria-label="Skate: ver trucos">
+    <a class="i-deporte i-skate" href="/skate" data-deporte="skate" data-titulo="{{titulo:/skate}}" aria-label="Skate: tricks">
       <span class="i-fondo"><i class="i-luna"></i>
         <svg class="i-rampa" viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true"><path fill="#07768b" d="M800 300H0V262C330 262 560 200 640 0h160z"/><path fill="#5fe0ea" d="M628 0h172v12H623z"/><path fill="#07576b" d="M800 300H0v-22c380 0 640-40 800-150z"/></svg>
       </span>
       <span class="i-figura"><img class="i-mueve" data-src="inicio/skate.webp?v={{v}}" width="511" height="800" alt="" decoding="async" /></span>
-      <span class="i-letrero"><strong class="i-nombre">Skate</strong><span class="i-ir">Ver trucos<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 16h21M17 6.500 26.500 16 17 25.500"/></svg></span></span>
+      <span class="i-letrero"><strong class="i-nombre">Skate</strong><span class="i-ir">Tricks<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 16h21M17 6.500 26.500 16 17 25.500"/></svg></span></span>
     </a>
   </nav>
   <svg class="i-barandas i-de-pie" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -57,7 +57,6 @@
       <span><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M4 30V17M36 30V17M4 19q16 7 32 0M20 22l-3-6 3-6 4 6-3 6M10 8l10 3 10-3"/><circle cx="20" cy="4.500" r="2.500"/></svg>Slack</span>
       <span><svg viewBox="0 0 40 32" aria-hidden="true"><circle cx="9" cy="22" r="6.500"/><circle cx="31" cy="22" r="6.500"/><path d="M9 22 14 12h12L18.500 22zM18.500 22 13 9.500M10.500 9.500h5M31 22 25.500 7M22 6.500l7-1"/></svg>BMX</span>
       <span><svg viewBox="0 0 40 32" aria-hidden="true"><circle cx="26" cy="5" r="2.700"/><path d="M23 10 16 18l8 3-2 7M16 18l-9 3M23 10l7 4 4-4M22 10l-8-1-4 4M2 30h9M28 30h10"/></svg>Parkour</span></p>
-    <p class="i-mismos">Tu personaje y los parques son los mismos en todos</p>
   </footer>
 </main>
 <noscript><style>#inicio { display: none !important; } #inicio ~ #portada { display: block !important; visibility: visible !important; }</style></noscript>
@@ -97,12 +96,12 @@
   var directo = pedido();
   if (directo) { anotar(directo); inicio.remove(); return; }
   titular(inicio);
-  // El último deporte que se abrió en este navegador dice "Seguir aquí" en vez de "Ver trucos"
+  // El último deporte que se abrió en este navegador dice "Seguir aquí" en vez de "Tricks"
   var ultimo = '';
   try { ultimo = vale(localStorage.getItem('grindlab_deporte')); } catch (_) {}
   [].forEach.call(inicio.querySelectorAll('[data-deporte]'), function (a) {
     if (a.dataset.deporte !== ultimo) return;
-    a.setAttribute('aria-label', a.getAttribute('aria-label').replace('ver trucos', 'seguir aquí'));
+    a.setAttribute('aria-label', a.getAttribute('aria-label').replace('tricks', 'seguir aquí'));
     a.querySelector('.i-ir').firstChild.nodeValue = 'Seguir aquí';
   });
   // Recién aquí se piden las imágenes: quien entra directo a un deporte no las baja

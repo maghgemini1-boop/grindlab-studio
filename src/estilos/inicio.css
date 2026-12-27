@@ -60,7 +60,6 @@
   #inicio .i-rampa { left: 0; bottom: 9vh; width: 100%; height: 24vh; }
   #inicio .i-luna { width: 34vh; height: 34vh; left: -4vh; top: 52vh; }
   #inicio footer { height: 9.5vh; font-size: min(4vw, 2.2vh); justify-content: center; }
-  #inicio .i-mismos { display: none; }
 }
 /* Acostada y computador: lado a lado, sobre una sola baranda */
 @media (min-aspect-ratio: 1001/1000) {
@@ -76,10 +75,9 @@
   #inicio .i-skate .i-letrero { right: calc(2.8vw + var(--der)); bottom: 30vh; text-align: right; }
   #inicio .i-ciudad { left: 0; bottom: 12vh; width: 56%; height: 48vh; }
   #inicio .i-rampa { right: 0; left: auto; bottom: 12vh; width: 56%; height: 50vh; }
-  #inicio .i-cookin { flex-wrap: nowrap; gap: 0 min(14px, 1.3vw); }
-  #inicio .i-mismos { font-size: 0.86em; }
+  #inicio .i-cookin { flex-wrap: nowrap; gap: 0 min(30px, 2.4vw); }
   #inicio .i-luna { width: 74vh; height: 74vh; left: 48vw; top: 6vh; }
-  #inicio footer { left: calc(2.8vw + var(--izq)); right: calc(2.8vw + var(--der)); height: 13vh; font-size: clamp(14px, 2.3vh, 22px); justify-content: space-between; }
+  #inicio footer { left: calc(2.8vw + var(--izq)); right: calc(2.8vw + var(--der)); height: 13vh; font-size: clamp(16px, 2.9vh, 28px); justify-content: center; }
 }
 
 /* En pantallas grandes la baranda también engorda */
