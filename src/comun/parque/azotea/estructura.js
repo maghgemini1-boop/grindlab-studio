@@ -21,6 +21,7 @@ export const LUGARES = {
   down_rail: { x: PLATAFORMA.x + 3.7, z: -3.3, mira: PI / 2 },
   kink_ledge: { x: -PLATAFORMA.x - 3.7, z: -3.3, mira: -PI / 2 },
   kink_rail: { x: -PLATAFORMA.x - 3.7, z: 3.3, mira: -PI / 2 },
+  suelo: { x: 19.8, z: 1.8, mira: 0 }, // sin obstáculo: para los trucos en el piso
   descanso: { x: -2.6, z: PLATAFORMA.z + 0.28, mira: 0 }
 };
 

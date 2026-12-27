@@ -2,7 +2,7 @@
   "id": "/",
   "name": "GrindLab",
   "short_name": "GrindLab",
-  "description": "Trucos de patín agresivo en 3D, con tu propio patinador.",
+  "description": "{{descripcion}}",
   "lang": "es",
   "start_url": "/",
   "scope": "/",

@@ -1,7 +1,7 @@
 /* El plano para andar por cada parque: qué estorba, dónde suben las escaleras y dónde están los quarters.
    Va en las coordenadas propias del parque y se escribe a mano a partir de lo que arman los otros módulos: si allá se
    mueve algo, aquí también. No dibuja nada; lo usan el recorrido entre trucos (rutas.js) y su cámara. */
-import { DECK_H, KINK_MID_H, LEDGE_LEN, LEDGE_TOP_Y, LEDGE_WIDTH, OBSTACLE_META } from './medidas.js';
+import { DECK_H, KINK_MID_H, LEDGE_LEN, LEDGE_TOP_Y, LEDGE_WIDTH, LUGARES_LIBRES, OBSTACLE_META } from './medidas.js';
 
 // limites: por dónde se puede rodar. vista: hasta dónde puede ir la cámara.
 export const RADIO_QUARTER = 2.2;
@@ -94,7 +94,7 @@ function cajaDelSpot(id, { x, z, mira }) {
   const [ax, az] = esquina(-medio, atras), [bx, bz] = esquina(medio, frente);
   return [Math.min(ax, bx), Math.max(ax, bx), Math.min(az, bz), Math.max(az, bz), LEDGE_TOP_Y];
 }
-export const spotsDelNeon = () => Object.fromEntries(Object.entries(OBSTACLE_META).map(([id, m]) => [id, { x: m.centerX, z: 0, mira: 0 }]));
+export const spotsDelNeon = () => Object.fromEntries(Object.entries({ ...OBSTACLE_META, ...LUGARES_LIBRES }).map(([id, m]) => [id, { x: m.centerX, z: 0, mira: 0 }]));
 
 export const planoDe = parque => PLANOS[parque]; // tal como está escrito arriba: lo usa choques.js
 

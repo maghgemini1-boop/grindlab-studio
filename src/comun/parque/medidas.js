@@ -60,8 +60,14 @@ export const OBSTACLE_META = {
   kink_rail:  { label: 'Baranda Kink',   short: 'Baranda Kink', centerX:  26.2, isRail: true,  isDown: true,  isKink: true  }
 };
 
+/* Lugares sin obstáculo, para los trucos en el piso. Van aparte: OBSTACLE_META la recorren Sorpréndeme, Seguir patinando,
+   los choques y los botones del patín, y ahí solo va lo que se grindea. */
+export const LUGARES_LIBRES = {
+  suelo: { label: 'Piso', short: 'Piso', centerX: -6.4, isRail: false, isDown: false, isKink: false, libre: true }
+};
+export const infoDe = id => OBSTACLE_META[id] || LUGARES_LIBRES[id];
 export function getObstacleInfo(obsId = state.obstacle) {
-  return OBSTACLE_META[obsId] || OBSTACLE_META.ledge;
+  return infoDe(obsId) || OBSTACLE_META.ledge;
 }
 export function getDownGroundY(z) {
   if (z <= SLOPE_Z_START) return DECK_H;
@@ -100,11 +106,11 @@ export function getObstacleSlopeAngle(obsId, z) {
   return info.isDown ? SLOPE_ANGLE : 0;
 }
 export function getObstacleCopingY(obsId, z) {
-  return getActiveGroundY(z, obsId) + LEDGE_TOP_Y;
+  return getActiveGroundY(z, obsId) + (getObstacleInfo(obsId).libre ? 0 : LEDGE_TOP_Y);
 }
 export function getActiveCopingX(obsId = state.obstacle, sideSign = getSideSign()) {
   const info = getObstacleInfo(obsId);
-  return info.isRail ? info.centerX : (info.centerX - sideSign * (LEDGE_WIDTH * 0.5));
+  return info.isRail || info.libre ? info.centerX : (info.centerX - sideSign * (LEDGE_WIDTH * 0.5));
 }
 
 // Lado del obstáculo por el que se entra: 1 izquierda, -1 derecha

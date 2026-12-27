@@ -49,6 +49,18 @@ export function porPendientes(rows, t) {
   const k = THREE.MathUtils.clamp((t - x0) / d, 0, 1), k2 = k * k, k3 = k2 * k;
   return y0 + (y1 - y0) * (3 * k2 - 2 * k3) + m0 * d * (k3 - 2 * k2 + k) + m1 * d * (k3 - k2);
 }
+/* Columna `col` de una tabla de claves [t, ...] en t, con curva suave y sin pasarse de los valores escritos (una parte en 0 se queda en 0) */
+export function columnaEn(filas, col, t) {
+  let i = 0;
+  while (i < filas.length - 2 && t > filas[i + 1][0]) i++;
+  const x0 = filas[i][0], x1 = filas[i + 1][0], y0 = filas[i][col], y1 = filas[i + 1][col], d = x1 - x0, k = Math.min(1, Math.max(0, (t - x0) / d));
+  return y0 + (y1 - y0) * k * k * (3 - 2 * k) + pendiente(filas, i, col) * d * k * (1 - k) * (1 - k) - pendiente(filas, i + 1, col) * d * k * k * (1 - k);
+}
+function pendiente(filas, i, col) {
+  if (i <= 0 || i >= filas.length - 1) return 0;
+  const a = (filas[i][col] - filas[i - 1][col]) / (filas[i][0] - filas[i - 1][0]), b = (filas[i + 1][col] - filas[i][col]) / (filas[i + 1][0] - filas[i][0]);
+  return a * b <= 0 ? 0 : 2 * a * b / (a + b);
+}
 // Loma de 0 a 1 y de vuelta a 0: parte y termina sin velocidad (u de 0 a 1)
 export function loma(u) {
   const x = 4 * u * (1 - u);
