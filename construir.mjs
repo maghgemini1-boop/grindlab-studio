@@ -110,7 +110,8 @@ async function conPortada(html) {
   const marca = '<style data-grindlab>{{estilos}}</style>', cuerpo = html.match(/<body[^>]*>/);
   if (html.split(marca).length !== 2 || !cuerpo) throw new Error('No encontré dónde poner la portada en src/index.html');
   const { outputFiles } = await build({ entryPoints: [ruta('src/estilos/portada.css')], minify: !legible, write: false, outfile: 'p.css', logLevel: 'error' });
-  const portada = sinComentarios(await leer('src/publico/plantillas/portada.html')).trim();
+  const leaks = (await readFile(ruta('src/publico/plantillas/leaks.webp'))).toString('base64');
+  const portada = sinComentarios(await leer('src/publico/plantillas/portada.html')).trim().replace('{{leaks}}', `data:image/webp;base64,${leaks}`);
   return html.replace(marca, '').replace(cuerpo[0], () => `${cuerpo[0]}
 <style data-grindlab>${outputFiles[0].text}</style>
 ${portada}

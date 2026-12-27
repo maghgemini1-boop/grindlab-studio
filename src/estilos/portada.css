@@ -37,12 +37,23 @@
   position: absolute;
   z-index: 1;
   left: 50%;
-  top: 42%;
+  top: 55%; /* más abajo del medio: arriba va el personaje */
   width: min(82vw, 520px, 92vh);
   transform: translate(-50%, -50%);
   text-align: center;
 }
-#portada .p-logo { display: block; width: 100%; overflow: visible; }
+#portada .p-logo { display: block; position: relative; width: 100%; overflow: visible; }
+
+/* El personaje de portada va patinando sobre el logo */
+#portada .p-figura {
+  position: absolute;
+  left: 53%;
+  bottom: 100%;
+  height: min(36vh, 74vw);
+  margin-bottom: -10px;
+  transform: translateX(-50%);
+  animation: p-llega 0.5s cubic-bezier(0.2, 1.2, 0.4, 1) backwards;
+}
 
 /* La barra es una baranda, y el avance es un patín que la va moliendo */
 #portada .p-baranda {
@@ -118,6 +129,7 @@
 #portada.lista { opacity: 0; pointer-events: none; transform: translateY(-6%); }
 #portada.lista .p-avance { animation: none; transform: none; }
 
+@keyframes p-llega { from { opacity: 0; transform: translate(calc(-50% - 34vw), -14px) rotate(-7deg); } }
 @keyframes p-llenar {
   0% { transform: scaleX(0.04); } 12% { transform: scaleX(0.34); } 30% { transform: scaleX(0.62); }
   60% { transform: scaleX(0.84); } 100% { transform: scaleX(0.96); }
@@ -140,10 +152,12 @@
   #portada::after { inset: 92% 0 0; }
   #portada .p-centro { width: min(56vw, 400px); }
   #portada .p-baranda { margin: 56px 0 14px; }
-  #portada .p-centro { top: 36%; }
+  #portada .p-centro { top: 40%; left: 58%; }
+  #portada .p-figura { left: auto; right: 101%; bottom: -22px; height: 66vh; margin: 0; transform: none; animation: none; } /* no cabe arriba: va al lado */
   #portada .p-ciudad { height: 18.75vw; bottom: 7.9%; }
 }
 @media (prefers-reduced-motion: reduce) {
+  #portada .p-figura { animation: none; }
   #portada .p-patin b { display: none; }
   #portada .p-frases span { animation: none; }
   #portada .p-frases span:first-child { opacity: 1; }

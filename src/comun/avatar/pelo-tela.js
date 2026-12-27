@@ -24,8 +24,9 @@ export function vestirPelo() {
   if (pintado === hex + piel) return;
   pintado = hex + piel;
   const c = new THREE.Color(hex), luz = c.r * 0.30 + c.g * 0.59 + c.b * 0.11, mezcla = (b, k) => '#' + c.clone().lerp(new THREE.Color(b), k).getHexString();
-  const base = mezcla('#5a6090', luz < 0.03 ? 0.10 : 0), sombra = '#' + c.clone().multiply(new THREE.Color(0.46, 0.38, 0.58)).getHexString();
-  const brillo = mezcla(luz < 0.10 ? '#9fb4ff' : '#ffffff', luz < 0.03 ? 0.22 : luz < 0.2 ? 0.28 : 0.50), surco = '#' + c.clone().multiplyScalar(0.16).getHexString();
+  const neutro = state.avatar.hairColor === 'jet'; // negro sin nada de azul
+  const base = mezcla(neutro ? '#5c5c60' : '#5a6090', luz < 0.03 ? (neutro ? 0.05 : 0.10) : 0), sombra = '#' + c.clone().multiply(new THREE.Color(0.46, 0.38, 0.58)).getHexString();
+  const brillo = mezcla(neutro ? '#a9abb2' : luz < 0.10 ? '#9fb4ff' : '#ffffff', luz < 0.03 ? 0.22 : luz < 0.2 ? 0.28 : 0.50), surco = '#' + c.clone().multiplyScalar(0.16).getHexString();
   const X = a => a * MECHA * W, Y = l => (1 - l) * H;
   const forma = (color, pts) => { ctx.fillStyle = color; ctx.beginPath(); pts.forEach(([a, l]) => ctx.lineTo(X(a), Y(l))); ctx.closePath(); ctx.fill(); };
   ctx.fillStyle = base; ctx.fillRect(0, 0, W, H);

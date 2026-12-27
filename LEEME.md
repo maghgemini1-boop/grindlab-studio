@@ -61,7 +61,9 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
   `sw.js` (lo que permite abrir sin internet) y `plantillas/` con la portada de carga y la ficha para buscadores.
 - La página se pide siempre primero a internet, así que al publicar todos ven la versión nueva. No hay que cambiar ningún número:
   `construir.mjs` lo calcula del contenido.
-- Los iconos y `compartir.png` son imágenes fijas. Si cambia mucho el aspecto del personaje, reemplaza `compartir.png` por otra de
+- Leaks es el personaje de portada: sale en la portada de carga (`plantillas/leaks.webp`, que va dentro de la página) y en
+  `compartir.png`.
+- Los iconos y esas dos son imágenes fijas. Si cambia mucho el aspecto del personaje, reemplaza `compartir.png` por otra de
   1200 x 630 con el mismo nombre.
 - El enlace completo de esa imagen usa la dirección que entrega Vercel (`VERCEL_PROJECT_PRODUCTION_URL`).
 
