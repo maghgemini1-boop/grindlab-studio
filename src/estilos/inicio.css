@@ -154,12 +154,22 @@
 [data-deporte="skate"] #portada .p-figura { display: none; }
 [data-deporte="skate"] #portada .p-centro { top: 42%; left: 50%; }
 #portada { font-family: 'Chakra Inicio', system-ui, sans-serif; }
-#portada .p-otro { display: inline-flex; align-items: center; min-height: 48px; margin-top: 10px; padding: 0 14px; color: #fff; font-size: 17px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-shadow: 0 2px 0 #07060f; }
+#portada .p-otro { display: inline-flex; align-items: center; min-height: 48px; margin-top: 16px; padding: 0 20px; border-radius: 5px 3px 6px 3px; background: rgba(7, 6, 15, 0.78); box-shadow: -4px 0 0 #00e5ff, 4px 0 0 #ff1fa8; }
+#portada .p-otro svg { display: block; height: 25px; overflow: visible; }
+/* La señal del SWITCH falla cada tanto; al apretarlo, los colores se separan */
+#portada .p-otro g[color="#00e5ff"] { animation: p-switch 2.7s steps(1) infinite; --f: -15px; }
+#portada .p-otro g[color="#ff1fa8"] { animation: p-switch 2.7s steps(1) infinite; --f: 15px; }
+#portada .p-otro svg { animation: p-corte 2.7s steps(1) infinite; }
+#portada .p-otro:active { box-shadow: -10px 2px 0 #00e5ff, 10px -2px 0 #ff1fa8; }
+@media (hover: hover) { #portada .p-otro:hover { box-shadow: -8px 0 0 #00e5ff, 8px 0 0 #ff1fa8; } }
+@keyframes p-switch { 0%, 100% { transform: none; } 82% { transform: translateX(var(--f)); } 85% { transform: translateX(calc(var(--f) * -0.7)); } 88% { transform: translateX(calc(var(--f) * 0.5)); } 91% { transform: none; } }
+@keyframes p-corte { 0%, 100% { clip-path: none; transform: none; } 82% { clip-path: inset(-20% -20% 58% -20%); transform: translateX(-4px); } 85% { clip-path: inset(38% -20% -20% -20%); transform: translateX(5px); } 88% { clip-path: none; transform: skewX(-12deg); } 91% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { #portada .p-otro svg, #portada .p-otro g { animation: none; } }
 #portada .p-otro:focus-visible { outline: 4px solid #ffd23f; outline-offset: -2px; border-radius: 8px; }
 /* Acostada, con el enlace y el mensaje de error el logo se salía por arriba */
 @media (max-height: 500px) {
   [data-deporte] #portada .p-centro { top: 45%; width: min(42vw, 300px); }
-  #portada .p-otro { margin-top: 0; }
+  #portada .p-otro { margin-top: 6px; min-height: 44px; }
 }
 
 /* APP: el enlace "Deporte", junto al ojo y al engranaje */

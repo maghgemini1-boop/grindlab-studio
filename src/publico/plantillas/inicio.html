@@ -52,7 +52,7 @@
   function pedido() { return vale(location.hash.slice(1)) || enLaDireccion(); }
   // sw.js guarda una sola página para todas las direcciones: el título de la pestaña se pone aquí
   function titular(e) { document.title = e.dataset.titulo; }
-  function anotar(d) { raiz.dataset.deporte = d; titular(inicio.querySelector('[data-deporte="' + d + '"]')); try { localStorage.setItem('grindlab_deporte', d); } catch (_) {} }
+  function anotar(d) { raiz.dataset.deporte = d; titular(inicio.querySelector('[data-deporte="' + d + '"]')); }
   function conTecla(e) { return e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey; } // abrir en otra pestaña sigue funcionando
 
   // Atrás y Adelante: la escena no se desarma, así que si la dirección es de otro deporte se recarga
@@ -78,14 +78,6 @@
   var directo = pedido();
   if (directo) { anotar(directo); inicio.remove(); return; }
   titular(inicio);
-  // El último deporte que se abrió en este navegador dice "Seguir aquí" en vez de "Tricks"
-  var ultimo = '';
-  try { ultimo = vale(localStorage.getItem('grindlab_deporte')); } catch (_) {}
-  [].forEach.call(inicio.querySelectorAll('[data-deporte]'), function (a) {
-    if (a.dataset.deporte !== ultimo) return;
-    a.setAttribute('aria-label', a.getAttribute('aria-label').replace('tricks', 'seguir aquí'));
-    a.querySelector('.i-ir').firstChild.nodeValue = 'Seguir aquí';
-  });
   // Recién aquí se piden las imágenes: quien entra directo a un deporte no las baja
   [].forEach.call(inicio.querySelectorAll('img[data-src]'), function (i) {
     // Con doble clic en skate/index.html están una carpeta más arriba. Si tampoco (el archivo solo), el afiche va sin ellas

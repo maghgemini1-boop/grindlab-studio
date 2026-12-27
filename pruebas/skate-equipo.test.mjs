@@ -106,11 +106,8 @@ function afiche(localStorage) {
   assert.equal(document.documentElement.dataset.deporte, undefined, 'igual se elige: nadie queda encerrado en un deporte');
   return franjas.map(f => [f.querySelector().firstChild.nodeValue, f.getAttribute('aria-label')].join(' | '));
 }
-test('el afiche dice "Seguir aquí" en el último deporte; sin guardado, o con uno que no existe, en ninguno', () => {
-  const con = v => ({ getItem: k => (k === 'grindlab_deporte' ? v : null), setItem() {} }), NINGUNO = ['Tricks | patin: tricks', 'Tricks | skate: tricks'];
-  assert.deepEqual(afiche(con('skate')), [NINGUNO[0], 'Seguir aquí | skate: seguir aquí']);
-  assert.deepEqual(afiche(con('patin')), ['Seguir aquí | patin: seguir aquí', NINGUNO[1]]);
-  assert.deepEqual(afiche(con('bmx')), NINGUNO);
-  assert.deepEqual(afiche(con(null)), NINGUNO);
-  assert.deepEqual(afiche({ getItem() { throw new Error('bloqueado'); }, setItem() { throw new Error('bloqueado'); } }), NINGUNO);
+test('el afiche dice siempre "Tricks", también en el último deporte que se abrió o sin poder guardar', () => {
+  const con = v => ({ getItem: () => v, setItem() {} }), TODOS = ['Tricks | patin: tricks', 'Tricks | skate: tricks'];
+  ['skate', 'patin', 'bmx', null].forEach(v => assert.deepEqual(afiche(con(v)), TODOS));
+  assert.deepEqual(afiche({ getItem() { throw new Error('bloqueado'); }, setItem() { throw new Error('bloqueado'); } }), TODOS);
 });
