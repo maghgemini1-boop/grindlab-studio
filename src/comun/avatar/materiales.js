@@ -24,6 +24,7 @@ export const teeStrapMat = charMat(0x0b0c10, 0.90, 0.0, { ...TELA, side: THREE.D
 export const innerAccentMat = charMat(0x161a24, 0.78, 0.06, TELA);
 export const pantsMat = charMat(0x12141b, 0.82, 0.04, TELA);
 export const seatMat = charMat(0x12141b, 0.82, 0.04, { ...TELA, side: THREE.DoubleSide });
+export const unasMat = charMat(0x101014, 0.18, 0.10);
 export const sockMat = charMat(0xd6dae2, 0.90, 0.0, TELA);
 export const hairMat = charMat(0x15161f, 0.52, 0.04, { side: THREE.DoubleSide });
 export const hatMat = charMat(0x222734, 0.84, 0.04, { side: THREE.DoubleSide });
@@ -52,30 +53,27 @@ export const skateFrameMat  = charMat(0x1c2331, 0.32, 0.48);
 export const skateWheelMat  = charMat(0xe2e8f0, 0.28, 0.08);
 
 // Texturas procedurales en Canvas para prendas gráficas y cubrebocas (cero assets externos)
-function createBandanaTexture() {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#424c6c';
+// `color` es el de la tela; el dibujo va en claro, o en oscuro si la tela es clara. Sin color, la de siempre
+function dibujarBandana(ctx, color) {
+  const clara = color && new THREE.Color(color).getHSL({}, THREE.SRGBColorSpace).l > 0.6, linea = clara ? '16,18,26' : '226,232,240', detalle = color ? linea : '0,229,255';
+  ctx.fillStyle = color || '#424c6c';
   ctx.fillRect(0, 0, 256, 256);
-  ctx.strokeStyle = 'rgba(226,232,240,0.75)';
+  ctx.strokeStyle = `rgba(${linea},0.75)`;
   ctx.lineWidth = 3;
   // Patrón street paisley / geométrico simétrico en el frente de la bandana
   ctx.beginPath();
   ctx.moveTo(20, 40); ctx.lineTo(128, 128); ctx.lineTo(236, 40);
   ctx.moveTo(45, 70); ctx.lineTo(128, 152); ctx.lineTo(211, 70);
   ctx.stroke();
-  ctx.strokeStyle = 'rgba(0,229,255,0.68)';
+  ctx.strokeStyle = `rgba(${detalle},0.68)`;
   ctx.lineWidth = 2.5;
   for (let r = 14; r <= 34; r += 10) {
     ctx.beginPath(); ctx.arc(128, 118, r, 0, Math.PI * 2); ctx.stroke();
   }
   for (let i = -3; i <= 3; i++) {
-    ctx.fillStyle = i % 2 === 0 ? '#e2e8f0' : '#00e5ff';
+    ctx.fillStyle = `rgb(${i % 2 === 0 ? linea : detalle})`;
     ctx.beginPath(); ctx.arc(128 + i * 26, 56 + Math.abs(i) * 8, 3.2, 0, Math.PI * 2); ctx.fill();
   }
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
 }
 
 function createNeonMaskTexture() {
@@ -107,7 +105,17 @@ function createNeonMaskTexture() {
   return tex;
 }
 
-const bandanaTex = createBandanaTexture();
+const lienzoBandana = document.createElement('canvas'); lienzoBandana.width = lienzoBandana.height = 256;
+const ctxBandana = lienzoBandana.getContext('2d'), bandanaTex = new THREE.CanvasTexture(lienzoBandana);
+bandanaTex.colorSpace = THREE.SRGBColorSpace;
+let bandanaDe = null;
+export function pintarBandana(hex) {
+  const color = hex === undefined ? '' : `#${hex.toString(16).padStart(6, '0')}`;
+  if (color === bandanaDe) return;
+  dibujarBandana(ctxBandana, bandanaDe = color);
+  bandanaTex.needsUpdate = true;
+}
+pintarBandana();
 export const bandanaMat = charMat(0xffffff, 0.84, 0.04, { map: bandanaTex, side: THREE.DoubleSide });
 const neonMaskTex = createNeonMaskTexture();
 export const neonMaskMat = charMat(0xffffff, 0.55, 0.14, {
@@ -127,3 +135,18 @@ export const OUTFIT_THEMES = {
   sunset:   { outer: 0xb24a22, trim: 0x33405e, inner: 0xeee6d8, pants: 0x26304a, accent: 0xffc22e },
   black:    { outer: 0x1d1e23, trim: 0x34363e, inner: 0x202127, pants: 0x25262c, accent: 0xffae1f, mask: 0x17181d, maskTrim: 0x33353d, dark: 0x121317 }
 };
+/* La paleta del avatar, con los colores que eligió prenda por prenda encima. El ribete sale del mismo color: más claro si
+   la prenda es oscura y más oscuro si es clara. Gorro y casco traen su par aparte (hat, helmet). */
+const _tono = new THREE.Color(), _hacia = new THREE.Color();
+const mover = (hex, k) => { _tono.setHex(hex); const { l } = _tono.getHSL(_hsl, THREE.SRGBColorSpace); return _tono.lerp(_hacia.set(l < 0.28 ? 0xffffff : 0x10121a), l < 0.28 ? k * 0.12 : k * 1.5).getHex(); };
+export function paletaDe(av) {
+  const base = OUTFIT_THEMES[av.outfitTheme] || OUTFIT_THEMES.noir, th = { ...base, hat: base.trim, helmet: base.outer };
+  const propio = prop => (av[prop] && av[prop] !== 'auto' ? _tono.set(av[prop]).getHex() : null);
+  const outer = propio('colorOuter'), inner = propio('colorInner'), pants = propio('colorPants'), mask = propio('colorMask'), head = propio('colorHead');
+  if (outer !== null) Object.assign(th, { outer, trim: mover(outer, 0.26), plaid: outer, outerPropio: true });
+  if (inner !== null) Object.assign(th, { inner, innerTrim: mover(inner, 0.26) }); else th.innerTrim = base.trim;
+  if (pants !== null) Object.assign(th, { pants, pantsPropio: true });
+  if (mask !== null) Object.assign(th, { mask, maskTrim: mover(mask, 0.30) });
+  if (head !== null) th.hat = th.helmet = head;
+  return th;
+}

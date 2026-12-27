@@ -1,7 +1,7 @@
 // Cubrebocas
 import * as THREE from 'three';
 import { state } from '../estado/estado.js';
-import { OUTFIT_THEMES, bandanaMat, charMat, darkAccentMat, hardwareMetalMat, neonAccentMat, neonMaskMat } from './materiales.js';
+import { bandanaMat, charMat, darkAccentMat, hardwareMetalMat, neonAccentMat, neonMaskMat, pintarBandana } from './materiales.js';
 import { bell, ease, lerpN } from '../util/matematica.js';
 import { bezier, clearDynamicGroup, createSurface, ellipsoid, tubeFn } from '../util/superficies.js';
 import { maskGroup } from './esqueleto.js';
@@ -11,10 +11,14 @@ import { evalHeadPoint } from './cuerpos.js';
 const telaMat = charMat(0x474e68, 0.88, 0.02, { side: THREE.DoubleSide, emissive: 0x474e68, emissiveIntensity: 0.40 }), ribeteMat = charMat(0x6a7390, 0.80, 0.02);
 // La bandana lleva la misma luz propia que la tela: sin ella el frente queda como un hueco negro
 Object.assign(bandanaMat, { emissive: new THREE.Color(0xffffff), emissiveMap: bandanaMat.map, emissiveIntensity: 0.40 });
+// El color sale de la paleta o del que se eligió para el cubrebocas (ver paletaDe, en materiales.js)
+export function pintarCubrebocas(th) {
+  telaMat.color.setHex(th.mask ?? 0x474e68); telaMat.emissive.copy(telaMat.color); ribeteMat.color.setHex(th.maskTrim ?? 0x6a7390);
+  pintarBandana(th.mask);
+}
 export function rebuildMask(spec) {
   clearDynamicGroup(maskGroup);
-  const mStyle = state.avatar.mask, th = OUTFIT_THEMES[state.avatar.outfitTheme] || {};
-  telaMat.color.setHex(th.mask ?? 0x474e68); telaMat.emissive.copy(telaMat.color); ribeteMat.color.setHex(th.maskTrim ?? 0x6a7390);
+  const mStyle = state.avatar.mask;
   if (mStyle === 'none') return;
 
   const add = m => maskGroup.add(m), cinta = (fn, r, mat = ribeteMat, n = 32) => add(createSurface(6, n, mat, tubeFn(fn, () => r, new THREE.Vector3(0, 0, 1)), true));

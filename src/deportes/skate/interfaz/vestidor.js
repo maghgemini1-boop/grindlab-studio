@@ -36,7 +36,7 @@ const LUGAR = { x: BANCA.x + Math.sin(BANCA.mira) * 1.5, z: BANCA.z + Math.cos(B
 const CABEZA = 'cabeza';
 const TOMAS = {
   cara: [CABEZA, 0.09, 0.47, 0.46, 1.53, 0.16], pelo: [CABEZA, 0.10, 0.66, 0.60, 1.50, 0.36], cyber: [CABEZA, 0.06, 0.54, 0.50, 1.53, -0.30],
-  ropa: ['piso', 1.02, 1.98, 0.95, 1.50, 0.22], cuerpo: ['piso', 1.02, 2.38, 1.06, 1.52, 0.12], patines: ['piso', 0.16, 0.86, 1.30, 1.16, 0.50],
+  ropa: ['piso', 1.02, 1.98, 0.95, 1.50, 0.22], cuerpo: ['piso', 1.02, 2.38, 1.06, 1.52, 0.12], manos: ['piso', 0.95, 0.44, 0.40, 1.50, 1.25], patines: ['piso', 0.16, 0.86, 1.30, 1.16, 0.50],
   deCanto: ['piso', -0.13, 0.98, 1.10, 1.42, 0.12]
 };
 const QUIETO = window.matchMedia('(prefers-reduced-motion: reduce)');

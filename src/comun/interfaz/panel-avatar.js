@@ -5,9 +5,10 @@
    `deporte.equipo`: esa guarda lo suyo aparte y aquí nunca toca al personaje. */
 import { deporte } from '../base/deporte.js';
 import { BAKED_CONFIG, IS_READ_ONLY } from '../base/arranque.js';
+import { hayNovedad } from '../base/novedades.js';
 import {
-  AVATAR_OPTIONS, DEFAULT_AVATAR, DEFAULT_SKATE_COLORS, normalizeAvatarConfig, normalizeHexColor, SKATE_COLOR_PARTS,
-  SKATE_SWATCH_LABELS, VESTIDOR
+  AVATAR_OPTIONS, COLORES_PRENDA, DEFAULT_AVATAR, DEFAULT_SKATE_COLORS, normalizeAvatarConfig, normalizeHexColor, SKATE_COLOR_PARTS,
+  SKATE_SWATCH_LABELS, TONOS_PRENDA, TONOS_UNAS, VESTIDOR
 } from '../avatar/opciones.js';
 import { ELENCO, personajeAlAzar } from '../avatar/elenco.js';
 import { mismoAvatar } from '../avatar/guardados.js';
@@ -20,22 +21,34 @@ import { hayAvatarGuardado, saveAvatarConfig, state } from '../estado/estado.js'
 import { applyAvatarThemeMaterials, rebuildAvatar } from '../avatar/armado.js';
 import { talla } from '../avatar/esqueleto.js';
 
-// Lo reemplaza el deporte: recibe la pestaña abierta (null = cuerpo entero) y si la persona acaba de cambiarla
+// Lo reemplaza el deporte: recibe la pestaña abierta, o 'manos' (null = cuerpo entero) y si la persona acaba de cambiarla
 export const vestidor = { enfocar() {} };
 
 const LISTAS = {
   figura: [], // no se elige de una lista
+  nails: [['auto', 'Natural'], ...Object.entries(TONOS_UNAS)],
   ...Object.fromEntries(AVATAR_OPTIONS.map(o => [o.prop, Object.entries(o.options || o.colors).map(([v, n]) => [v, Array.isArray(n) ? n[0] : n])])),
   ...Object.fromEntries(SKATE_COLOR_PARTS.map(p => [p.prop, p.presets.map(hex => [hex, SKATE_SWATCH_LABELS[hex] || hex])]))
 };
 const esPatin = prop => prop in DEFAULT_SKATE_COLORS;
 let equipo = null; // el del deporte; se lee al conectar
 const enEquipo = () => Boolean(equipo) && pestana === 'patines';
-const partesDe = tab => (equipo && tab === 'patines' ? equipo.partes : VESTIDOR[tab]);
+const CON_COLORES = hayNovedad('coloresAvatar');
+const partesDe = tab => (equipo && tab === 'patines' ? equipo.partes : VESTIDOR[tab].filter(([p]) => p !== 'nails' || CON_COLORES));
+// El color propio de la prenda que se está mirando (colorOuter para outerTop…), si la prenda puesta se puede pintar
+const PINTA = Object.fromEntries(Object.entries(COLORES_PRENDA).map(([color, { de }]) => [de, color]));
+const colorDePrenda = prop => {
+  const color = CON_COLORES && !enEquipo() ? PINTA[prop] : null;
+  return color && !COLORES_PRENDA[color].menos.includes(state.avatar[prop]) ? color : null;
+};
+const SIN_PINTAR = Object.fromEntries(Object.keys(COLORES_PRENDA).map(p => [p, 'auto']));
 const listaDe = prop => (enEquipo() ? equipo.opciones(prop).map(o => [o.val, o.nombre, o.color]) : LISTAS[prop]);
 const valorDe = prop => (enEquipo() ? equipo.leer(prop) : state.avatar[prop]);
 // Otro color, fuera de los de la lista: solo donde lo que se elige es un color
-const aceptaColorLibre = prop => (enEquipo() ? listaDe(prop).every(([val]) => /^#[0-9a-f]{6}$/i.test(val)) : esPatin(prop));
+const aceptaColorLibre = prop => (enEquipo() ? listaDe(prop).every(([val]) => /^#[0-9a-f]{6}$/i.test(val)) : esPatin(prop) || prop === 'nails' || Boolean(colorDePrenda(prop)));
+// Qué se pinta con "Otro color", y de qué color está ahora
+const propLibre = () => colorDePrenda(parte[pestana]) || parte[pestana];
+const colorPuesto = prop => normalizeHexColor(state.avatar[prop], DEFAULT_SKATE_COLORS[prop] || '#808080');
 
 /* --- Lo que tapa lo que estás eligiendo se esconde solo en la vista previa; tu personaje no cambia
    hasta que toques "Quitar". Cada una: [qué se esconde, con qué valor, nombre, cuándo tapa] */
@@ -45,17 +58,19 @@ const COSAS = {
   glasses: ['none', 'los lentes', av => av.glasses !== 'none'],
   headwear: ['none', 'lo de la cabeza', av => !['none', 'headphones'].includes(av.headwear)],
   hoodUp: [false, 'la capucha', conCapucha],
-  outerTop: ['none', 'la chaqueta', av => av.outerTop !== 'none']
+  outerTop: ['none', 'la chaqueta', av => av.outerTop !== 'none'],
+  gloves: ['none', 'los guantes', av => av.gloves === 'full']
 };
 const TAPAN = {
   mouth: ['mask'], lips: ['mask'], facialHair: ['mask'], faceDetail: ['mask', 'glasses'], jewelry: ['mask', 'hoodUp'],
   eyeShape: ['glasses'], eyes: ['glasses'], eyeType: ['glasses'], brows: ['glasses', 'hoodUp'],
   hair: ['hoodUp', 'headwear'], hairColor: ['hoodUp', 'headwear'], headwear: ['hoodUp'],
-  innerTop: ['outerTop'], implant: ['mask', 'glasses', 'hoodUp'], circuit: ['mask'], implantColor: ['mask'], skin: ['mask']
+  innerTop: ['outerTop'], implant: ['mask', 'glasses', 'hoodUp'], circuit: ['mask'], implantColor: ['mask'], skin: ['mask'], nails: ['gloves']
 };
 
 let pestana = 'cuerpo', enElenco = true, abierto = false, armadoCon = '';
 const parte = Object.fromEntries(Object.entries(VESTIDOR).map(([t, l]) => [t, l[0][0]]));
+const tomaDe = () => (pestana === 'cuerpo' && parte.cuerpo === 'nails' ? 'manos' : pestana); // las uñas se eligen mirando la mano
 let historial = [];
 
 const tapando = () => (abierto && !enElenco ? (TAPAN[parte[pestana]] || []).filter(k => COSAS[k][2](state.avatar)) : []);
@@ -77,7 +92,7 @@ function rearmar() {
   armadoCon = clave;
   deporte.dibujar(state.progress);
   // Si cambió de estatura con la cámara de cerca, la cámara lo sigue
-  if (abierto && (pierna !== talla.pierna || tronco !== talla.tronco || cabeza !== talla.cabeza)) vestidor.enfocar(enElenco ? null : pestana);
+  if (abierto && (pierna !== talla.pierna || tronco !== talla.tronco || cabeza !== talla.cabeza)) vestidor.enfocar(enElenco ? null : tomaDe());
 }
 
 /* Con cuál parte la página pública: el que dejaste la última vez; si es tu primera visita, el primero del elenco. */
@@ -176,7 +191,7 @@ function pintarPartes() {
   caja.replaceChildren(...partesDe(pestana).map(([prop, nombre]) => {
     const b = crearBoton('parte', nombre);
     b.dataset.parte = prop;
-    b.addEventListener('click', () => { soltarMedida(); parte[pestana] = prop; pintarCarrusel(); rearmar(); vestidor.enfocar(pestana); });
+    b.addEventListener('click', () => { soltarMedida(); parte[pestana] = prop; pintarCarrusel(); rearmar(); vestidor.enfocar(tomaDe()); });
     return b;
   }));
   pintarCarrusel();
@@ -200,15 +215,35 @@ function pintarCarrusel() {
     b.dataset.avatarVal = val;
     const t = document.createElement('span');
     t.textContent = nombre;
-    b.append(suyo ? muestra(color) : miniatura(prop, val, i, lista.length, state.avatar), t);
+    b.append(suyo ? muestra(color) : prop === 'nails' && val !== 'auto' ? muestra(val) : miniatura(prop, val, i, lista.length, state.avatar), t);
     b.addEventListener('click', () => {
       if (valorDe(prop) === val) return;
-      if (suyo) cambiarEquipo(() => equipo.poner(prop, val)); else cambiar({ [prop]: val });
+      if (suyo) cambiarEquipo(() => equipo.poner(prop, val));
+      else cambiar({ [prop]: val, ...(prop === 'outfitTheme' ? SIN_PINTAR : {}) }); // elegir una paleta la pone en toda la ropa
     });
     return b;
   }));
   marcarElegida();
   if (lista.length) mostrarEnTira(caja, caja.querySelector('[aria-pressed="true"]'));
+}
+// Bajo la prenda, su color: el de la paleta o uno propio
+function pintarColores() {
+  const caja = document.getElementById('avatar-colores'), prop = colorDePrenda(parte[pestana]);
+  caja.classList.toggle('hidden', !prop);
+  if (!prop) { caja.dataset.prop = ''; return; }
+  if (caja.dataset.prop !== prop) {
+    caja.dataset.prop = prop;
+    caja.scrollLeft = 0;
+    caja.setAttribute('aria-label', `Color: ${COLORES_PRENDA[prop].nombre}`);
+    caja.replaceChildren(...[['auto', 'Paleta'], ...Object.entries(TONOS_PRENDA)].map(([val, nombre]) => {
+      const b = crearBoton('tono', val === 'auto' ? nombre : '');
+      b.dataset.tono = val;
+      if (val !== 'auto') { b.setAttribute('aria-label', nombre); b.title = nombre; b.style.setProperty('--tono', val); }
+      b.addEventListener('click', () => { if (state.avatar[prop] === val) return; cambiar({ [prop]: val }); pintarCarrusel(); }); // las miniaturas toman el color
+      return b;
+    }));
+  }
+  caja.querySelectorAll('.tono').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tono === state.avatar[prop])));
 }
 // Un color plano, para las fichas del equipo del deporte
 function muestra(color) {
@@ -230,18 +265,19 @@ function marcarElegida() {
   capucha.setAttribute('aria-pressed', String(av.hoodUp));
   capucha.textContent = av.hoodUp ? 'Bajar la capucha' : 'Subir la capucha';
   const libre = document.getElementById('color-libre');
+  pintarColores();
   libre.classList.toggle('hidden', !aceptaColorLibre(prop));
-  if (aceptaColorLibre(prop)) libre.querySelector('input').value = enEquipo() ? valorDe(prop) : normalizeHexColor(av[prop], DEFAULT_SKATE_COLORS[prop]);
+  if (aceptaColorLibre(prop)) libre.querySelector('input').value = enEquipo() ? valorDe(prop) : colorPuesto(propLibre());
   ['btn-skate-random', 'btn-skate-reset'].forEach(id => document.getElementById(id).classList.toggle('hidden', pestana !== 'patines'));
   // Muchas opciones y nada más que mostrar: dos filas, para verlas casi todas sin deslizar
-  document.getElementById('avatar-carrusel').classList.toggle('dos-filas', listaDe(prop).length > 5 && !ocultas.length && !conCapa && pestana !== 'patines');
+  document.getElementById('avatar-carrusel').classList.toggle('dos-filas', listaDe(prop).length > 5 && !ocultas.length && !conCapa && !colorDePrenda(prop) && pestana !== 'patines');
 }
 function abrirPestana(tab, foco = false) {
   pestana = tab;
   verElenco(false);
   pintarPartes();
   rearmar();
-  vestidor.enfocar(tab);
+  vestidor.enfocar(tomaDe());
   if (foco) document.getElementById(`avatar-tab-${tab}`).focus({ preventScroll: true });
 }
 
@@ -312,10 +348,10 @@ export function conectarPanelAvatar() {
   const color = () => {
     if (!eligiendo) recordar();
     eligiendo = true;
-    const prop = parte[pestana];
-    if (enEquipo()) { equipo.vista(prop, libre.value); return; }
-    state.avatar = { ...state.avatar, [prop]: normalizeHexColor(libre.value, DEFAULT_SKATE_COLORS[prop]) };
-    applyAvatarThemeMaterials();
+    if (enEquipo()) { equipo.vista(parte[pestana], libre.value); return; }
+    const prop = propLibre();
+    state.avatar = { ...state.avatar, [prop]: normalizeHexColor(libre.value, state.avatar[prop]) };
+    conVistaPrevia(prop === 'nails' ? rebuildAvatar : applyAvatarThemeMaterials);
   };
   libre.addEventListener('input', color);
   libre.addEventListener('change', () => {
