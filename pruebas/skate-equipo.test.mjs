@@ -97,7 +97,7 @@ test('la tabla y las zapatillas se dibujan en pocas piezas, y el calcetín tapa 
 const guion = (await readFile(new URL('../src/publico/plantillas/inicio.html', import.meta.url), 'utf8')).match(/<script[^>]*>([^]*)<\/script>/)[1];
 function afiche(localStorage) {
   const franjas = ['patin', 'skate'].map(d => {
-    const dice = { href: `/${d}`, 'aria-label': `${d}: ver trucos` }, ir = { firstChild: { nodeValue: 'Ver trucos' } };
+    const dice = { href: `/${d}`, 'aria-label': `${d}: tricks` }, ir = { firstChild: { nodeValue: 'Tricks' } };
     return { dataset: { deporte: d }, classList: { add() {} }, getAttribute: k => dice[k], setAttribute: (k, v) => { dice[k] = v; }, querySelector: () => ir };
   });
   const nada = () => {}, inicio = { dataset: {}, querySelector: () => ({ dataset: {} }), querySelectorAll: q => (q.startsWith('img') ? [] : franjas), remove: nada, addEventListener: nada, classList: { add: nada } };
@@ -107,7 +107,7 @@ function afiche(localStorage) {
   return franjas.map(f => [f.querySelector().firstChild.nodeValue, f.getAttribute('aria-label')].join(' | '));
 }
 test('el afiche dice "Seguir aquí" en el último deporte; sin guardado, o con uno que no existe, en ninguno', () => {
-  const con = v => ({ getItem: k => (k === 'grindlab_deporte' ? v : null), setItem() {} }), NINGUNO = ['Ver trucos | patin: ver trucos', 'Ver trucos | skate: ver trucos'];
+  const con = v => ({ getItem: k => (k === 'grindlab_deporte' ? v : null), setItem() {} }), NINGUNO = ['Tricks | patin: tricks', 'Tricks | skate: tricks'];
   assert.deepEqual(afiche(con('skate')), [NINGUNO[0], 'Seguir aquí | skate: seguir aquí']);
   assert.deepEqual(afiche(con('patin')), ['Seguir aquí | patin: seguir aquí', NINGUNO[1]]);
   assert.deepEqual(afiche(con('bmx')), NINGUNO);
