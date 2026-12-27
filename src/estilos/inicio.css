@@ -16,9 +16,12 @@
 #inicio .i-deporte { position: absolute; inset: 0; pointer-events: none; }
 #inicio .i-fondo { position: absolute; inset: 0; pointer-events: auto; cursor: pointer; clip-path: polygon(var(--corte)); }
 #inicio .i-fondo svg { position: absolute; }
-#inicio .i-patin .i-fondo { background: repeating-conic-gradient(from 3deg at 68% 30%, rgba(255, 255, 255, 0.11) 0 7.5deg, transparent 0 15deg), #cb1486; }
-#inicio .i-skate .i-fondo { background: #06a6c6; }
-#inicio .i-luna { position: absolute; border-radius: 50%; background: linear-gradient(#fbf8ff 0 56%, transparent 0 59%, #fbf8ff 0 68%, transparent 0 72.5%, #fbf8ff 0 79%, transparent 0 85%, #fbf8ff 0 90%, transparent 0); }
+#inicio .i-patin .i-fondo { background: #16061f; }
+#inicio .i-skate .i-fondo { background: #04101f; }
+#inicio .i-noche { position: absolute; }
+/* Detrás de cada uno, un sol de neón que se pone cortado */
+#inicio .i-luna { position: absolute; border-radius: 50%; background: linear-gradient(#1fc4df, #0b74b4 55%, #2a2fb8); animation: i-sol 7.3s steps(1) infinite; -webkit-mask: var(--tajos); mask: var(--tajos); --tajos: linear-gradient(#000 0 50%, transparent 0 53%, #000 0 63%, transparent 0 67.5%, #000 0 75%, transparent 0 81%, #000 0 87%, transparent 0 93%, #000 0); }
+#inicio .i-patin .i-luna { background: linear-gradient(#f0189c, #a3128f 50%, #5a18c0); animation-delay: -3.4s; }
 #inicio .i-figura { position: absolute; z-index: 2; pointer-events: none; rotate: var(--inclina, 0deg); }
 #inicio .i-figura img { display: block; width: 100%; height: auto; }
 
@@ -56,7 +59,10 @@
   /* Cabe entera bajo la baranda: más arriba la tapa el botón del patín, y tocar su cabeza abriría el patín */
   #inicio .i-skate .i-figura { width: min(52vw, 24.2vh); left: 0; bottom: 10.6vh; }
   #inicio .i-skate .i-letrero { right: calc(20px + var(--der)); bottom: 16vh; text-align: right; }
-  #inicio .i-ciudad { left: 0; bottom: 46vh; width: 100%; height: 25vh; }
+  #inicio .i-noche { left: 0; width: 100%; height: 46vh; }
+  #inicio .i-patin .i-noche { top: 8vh; }
+  #inicio .i-skate .i-noche { top: 45vh; }
+  #inicio .i-patin .i-luna { width: 31vh; height: 31vh; left: auto; right: 3vw; top: 14vh; }
   #inicio .i-rampa { left: 0; bottom: 9vh; width: 100%; height: 24vh; }
   #inicio .i-luna { width: 34vh; height: 34vh; left: -4vh; top: 52vh; }
   #inicio footer { height: 9.5vh; font-size: min(4vw, 2.2vh); justify-content: center; }
@@ -73,7 +79,10 @@
   #inicio .i-patin .i-letrero { left: calc(2.8vw + var(--izq)); bottom: 21vh; }
   #inicio .i-skate .i-figura { width: min(29vw, 52.3vh); left: 49.5vw; bottom: 15.5vh; }
   #inicio .i-skate .i-letrero { right: calc(2.8vw + var(--der)); bottom: 30vh; text-align: right; }
-  #inicio .i-ciudad { left: 0; bottom: 12vh; width: 56%; height: 48vh; }
+  #inicio .i-noche { top: 0; width: 56%; height: 88vh; }
+  #inicio .i-patin .i-noche { left: 0; }
+  #inicio .i-skate .i-noche { right: 0; }
+  #inicio .i-patin .i-luna { width: 68vh; height: 68vh; left: auto; right: 52vw; top: 9vh; }
   #inicio .i-rampa { right: 0; left: auto; bottom: 12vh; width: 56%; height: 50vh; }
   #inicio .i-cookin { flex-wrap: nowrap; gap: 0 min(30px, 2.4vw); }
   #inicio .i-luna { width: 74vh; height: 74vh; left: 48vw; top: 6vh; }
@@ -87,6 +96,12 @@
 #inicio .i-logo > g[color="#00e5ff"] { animation: i-falla-c 5.4s steps(1) infinite; }
 #inicio .i-logo > g[color="#ff1fa8"] { animation: i-falla-m 5.4s steps(1) infinite; }
 #inicio .i-logo > g[color="#fbf8ff"] { animation: i-falla-b 5.4s steps(1) infinite; }
+#inicio .i-fallas { position: absolute; inset: 0; z-index: 2; pointer-events: none; mix-blend-mode: screen; }
+#inicio .i-fallas b { position: absolute; left: -10%; width: 70%; height: 9px; opacity: 0; background: #00e5ff; animation: i-tira 6.2s steps(1) infinite; }
+#inicio .i-fallas b:nth-child(1) { top: 27%; } #inicio .i-fallas b:nth-child(2) { top: 41%; left: 34%; height: 4px; background: #ff1fa8; animation-delay: -1.3s; }
+#inicio .i-fallas b:nth-child(3) { top: 66%; left: 48%; height: 14px; background: #ff1fa8; animation-delay: -3.1s; } #inicio .i-fallas b:nth-child(4) { top: 78%; height: 5px; animation-delay: -4.6s; }
+@keyframes i-sol { 0%, 100% { transform: none; } 90% { transform: translateX(-14px) skewX(-5deg); } 91.5% { transform: translateX(18px) scaleY(0.97); } 93% { transform: translateX(-6px); } 94.5% { transform: none; } }
+@keyframes i-tira { 0%, 100% { opacity: 0; } 90% { opacity: 0.55; transform: translateX(6%); } 91.5% { opacity: 0.3; transform: translateX(-14%) scaleY(2.2); } 93% { opacity: 0.6; transform: translateX(22%) scaleX(0.5); } 94.5% { opacity: 0; } }
 @keyframes i-falla-c { 0%, 100% { transform: none; } 91% { transform: translate(-13px, 2px); } 93% { transform: translate(8px, -2px); } 95% { transform: translateX(-5px); } 97% { transform: none; } }
 @keyframes i-falla-m { 0%, 100% { transform: none; } 91% { transform: translate(12px, -2px); } 93% { transform: translate(-9px, 2px); } 95% { transform: translateX(5px); } 97% { transform: none; } }
 @keyframes i-falla-b { 0%, 100% { transform: none; } 91% { transform: translateX(3px); } 93% { transform: translateX(-4px); } 95% { transform: none; } }

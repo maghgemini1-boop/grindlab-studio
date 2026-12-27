@@ -9,7 +9,7 @@
      npm run trabajar             igual, pero se rehace sola cada vez que guardas un cambio
      npm run construir -- --publico   igual a lo que ve el público: con lo nuevo apagado (ver comun/base/novedades.js)
    Opciones: --legible (sin comprimir)  --three-externo (usa window.THREE; lo ocupan las pruebas) */
-import { build } from 'esbuild';
+import { build, transform } from 'esbuild';
 import postcss from 'postcss';
 import tailwind from 'tailwindcss';
 import { createHash } from 'node:crypto';
@@ -129,6 +129,13 @@ ${portada}
 ${marca}`);
 }
 const logo = async (clase, como) => sinComentarios(await leer('src/publico/plantillas/logo.svg')).trim().replaceAll('{{id}}', `${clase}-`).replace('{{clase}}', clase).replace('{{como}}', como);
+// La portada con la ciudad de noche en vez de la silueta. El guion va primero, para que también lo use la página de inicio
+const DIBUJA = '<script data-grindlab>window.grindlabCiudad && grindlabCiudad()</script>';
+async function ciudadDeNoche(html) {
+  const { code } = await transform(await leer('src/publico/plantillas/ciudad.js'), { minify: !legible });
+  return html.replace(/<svg class="p-ciudad"[^]*?<\/svg>/, () => `<canvas class="p-noche" data-ciudad="doble" data-semilla="7"></canvas><i class="p-tiras"><b></b><b></b><b></b></i>\n  ${DIBUJA}`)
+    .replace(/<body[^>]*>/, cuerpo => `${cuerpo}\n<script data-grindlab>${code}</script>`);
+}
 /* La página de inicio va todavía antes, también con sus propios estilos, y a la portada se le suman la tabla y el enlace para
    elegir otro deporte. Solo la lleva la página pública: Estudio abre siempre el patín. */
 async function conInicio(html, poner) {
@@ -137,7 +144,7 @@ async function conInicio(html, poner) {
   const marcaInicio = await logo('i-logo', 'role="img" aria-label="GrindLab"');
   const pieza = n => extra.match(new RegExp(`<template data-va="${n}">([^]*?)</template>`))[1].trim();
   return [
-    ['<div id="portada"', `<style data-grindlab>${outputFiles[0].text}</style>\n${poner(sinComentarios(inicio).trim()).replace('{{logo}}', () => marcaInicio).replace(/\{\{titulo:([^}]+)\}\}/g, (_, r) => FICHAS[r].titulo)}\n<div id="portada"`],
+    ['<div id="portada"', `<style data-grindlab>${outputFiles[0].text}</style>\n${poner(sinComentarios(inicio).trim()).replace('{{logo}}', () => marcaInicio).replace(/\{\{titulo:([^}]+)\}\}/g, (_, r) => FICHAS[r].titulo)}\n${DIBUJA}\n<div id="portada"`],
     ['<div class="p-patin">', `<div class="p-patin">${pieza('baranda')}`],
     ['<button type="button" class="p-recargar"', `${pieza('enlace')}\n    <button type="button" class="p-recargar"`]
   ].reduce((pagina, [marca, texto]) => {
@@ -197,7 +204,8 @@ async function publicar(html, css) {
   const esquivan = css.includes('safe-area-inset');
   if (!esquivan) console.warn('AVISO: los estilos no usan env(safe-area-inset-*); la página pública sale sin viewport-fit=cover');
   const suLogo = hayNovedad('logo', laboratorio) ? html.replace(/<svg class="p-logo"[^]*?<\/svg>/, await logo('p-logo', 'data-rayo aria-hidden="true"')) : html;
-  const base = (conSkate ? await conInicio(suLogo, poner) : suLogo)
+  const conNoche = hayNovedad('colores', laboratorio) ? await ciudadDeNoche(suLogo) : suLogo;
+  const base = (conSkate ? await conInicio(conNoche, poner) : conNoche)
     .replace('<html ', '<html data-publico ')
     .replace('initial-scale=1.0"', `initial-scale=1.0${esquivan ? ', viewport-fit=cover' : ''}"`);
   const para = ruta => base.replace(/<title>[^<]*<\/title>/, () => poner(Object.entries({ ...FICHAS[ruta], ruta }).reduce((t, [k, texto]) => t.replaceAll(`{{${k}}}`, texto), cabeza)));

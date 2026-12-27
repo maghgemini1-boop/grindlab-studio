@@ -9,27 +9,29 @@
   <nav aria-label="Deportes">
     <a class="i-deporte i-patin" href="/patin" data-deporte="patin" data-titulo="{{titulo:/patin}}" aria-label="Patín agresivo: tricks">
       <span class="i-fondo">
-        <svg class="i-ciudad" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#8a1f66" d="M0 300V98h35V77h64V83h63V145h70V103h69V119h42V140h55V51h47V54h68V71h18v-24h4V71h24V155h53V11h63V147h41V70h69V136h15V300z"/><path fill="#5a1f77" d="M0 300V213h32v-22h4V213h43V212h91V233h73V221h85V181h32v-16h4V181h45V197h35v-20h4V197h49V193h90V175h54V215h72V185h87V300z"/><path fill="#fbf8ff" d="M114 254h9v11h-9zM218 260h9v11h-9zM470 250h9v11h-9zM558 245h9v11h-9zM622 212h9v11h-9zM596 232h9v11h-9zM722 207h9v11h-9zM761 242h9v11h-9zM35 235h9v11h-9zM350 203h9v11h-9z"/></svg>
+        <canvas class="i-noche" data-ciudad="magenta" data-semilla="11" data-piso="1"></canvas>
+        <i class="i-luna"></i>
       </span>
       <span class="i-figura"><span class="i-chispas"><b></b><b></b><b></b></span><img class="i-mueve" data-src="inicio/patin.webp?v={{v}}" width="616" height="805" alt="" decoding="async" /></span>
       <span class="i-letrero"><strong class="i-nombre">Patín<small>agresivo</small></strong><span class="i-ir">Tricks<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 16h21M17 6.500 26.500 16 17 25.500"/></svg></span></span>
     </a>
     <a class="i-deporte i-skate" href="/skate" data-deporte="skate" data-titulo="{{titulo:/skate}}" aria-label="Skate: tricks">
-      <span class="i-fondo"><i class="i-luna"></i>
-        <svg class="i-rampa" viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true"><path fill="#07768b" d="M800 300H0V262C330 262 560 200 640 0h160z"/><path fill="#5fe0ea" d="M628 0h172v12H623z"/><path fill="#07576b" d="M800 300H0v-22c380 0 640-40 800-150z"/></svg>
+      <span class="i-fondo"><canvas class="i-noche" data-ciudad="celeste" data-semilla="23" data-piso="1"></canvas><i class="i-luna"></i>
+        <svg class="i-rampa" viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true"><path fill="#05303f" d="M800 300H0V262C330 262 560 200 640 0h160z"/><path fill="#5fe0ea" d="M628 0h172v12H623z"/><path fill="#03202c" d="M800 300H0v-22c380 0 640-40 800-150z"/></svg>
       </span>
       <span class="i-figura"><img class="i-mueve" data-src="inicio/skate.webp?v={{v}}" width="511" height="800" alt="" decoding="async" /></span>
       <span class="i-letrero"><strong class="i-nombre">Skate</strong><span class="i-ir">Tricks<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 16h21M17 6.500 26.500 16 17 25.500"/></svg></span></span>
     </a>
   </nav>
-  <svg class="i-barandas i-de-pie" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+  <svg class="i-barandas i-de-pie" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="i-riel" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="0"><stop stop-color="#00e5ff"/><stop offset="1" stop-color="#ff1fa8"/></linearGradient></defs>
     <path d="M-2 91.080 102 86.920V104H-2z" style="fill:#07060f"/>
-    <g><path d="M-2 54.120 102 47.880M-2 91.080 102 86.920" stroke="#07060f" stroke-width="19"/><path d="M-2 54.120 102 47.880M-2 91.080 102 86.920" stroke="#fbf8ff" stroke-width="11"/><path d="M-2 53.800 102 47.560M-2 90.760 102 86.600" stroke="#b7a8f5" stroke-width="3"/></g>
+    <g><path d="M-2 54.120 102 47.880M-2 91.080 102 86.920" stroke="#07060f" stroke-width="19"/><path d="M-2 54.120 102 47.880M-2 91.080 102 86.920" stroke="url(#i-riel)" stroke-width="11"/><path d="M-2 53.800 102 47.560M-2 90.760 102 86.600" stroke="#fbf8ff" stroke-width="3"/></g>
   </svg>
-  <svg class="i-barandas i-acostada" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+  <svg class="i-barandas i-acostada" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="i-riel2" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="0"><stop stop-color="#00e5ff"/><stop offset="1" stop-color="#ff1fa8"/></linearGradient></defs>
     <path d="M54 -1 46.500 101" stroke="#07060f" stroke-width="12" style="--w:12"/><path d="M-2 87.140 102 82.860V104H-2z" style="fill:#07060f"/>
-    <path d="M-2 87.140 102 82.860" stroke="#07060f" stroke-width="21" style="--w:21"/><path d="M-2 87.140 102 82.860" stroke="#fbf8ff" stroke-width="12" style="--w:12"/><path d="M-2 86.800 102 82.520" stroke="#b7a8f5" stroke-width="3" style="--w:3"/>
+    <path d="M-2 87.140 102 82.860" stroke="#07060f" stroke-width="21" style="--w:21"/><path d="M-2 87.140 102 82.860" stroke="url(#i-riel2)" stroke-width="12" style="--w:12"/><path d="M-2 86.800 102 82.520" stroke="#fbf8ff" stroke-width="3" style="--w:3"/>
   </svg>
+  <i class="i-fallas" aria-hidden="true"><b></b><b></b><b></b><b></b></i>
   <footer>
     <p class="i-cookin"><b>Cookin'</b>
       <span><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M15 5v14h10.500c3 0 5.500 1.500 5.500 4H11V5zM2 27h5M1 21h5"/><circle cx="14" cy="27.500" r="2"/><circle cx="21" cy="27.500" r="2"/><circle cx="28" cy="27.500" r="2"/></svg>Slide</span>
@@ -103,6 +105,7 @@
     // El 3D parte recién con el afiche quieto y la portada a la vista (ver esperarDeporte en src/deportes.js)
     setTimeout(function () {
       inicio.remove();
+      if (window.grindlabCiudad) window.grindlabCiudad(); // la de la portada, que recién ahora se ve
       setTimeout(function () { document.dispatchEvent(new Event('deporte')); }, 60);
     }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 380);
   });

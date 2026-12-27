@@ -88,7 +88,8 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 - `src/main.js`: carga lo común y arranca el deporte. Cuál, lo decide `src/deportes.js`.
 - `src/index.html`, `src/estilos/`, `src/letras/`: estructura de la pantalla, estilos y tipografías. Las letras de la app (Chakra Petch y
   Saira Condensed, interruptor `letras`) se eligen al final de `estilos/letras.css`; Estudio sigue con Barlow Condensed.
-  Los colores del logo (interruptor `colores`) están en `estilos/tema-rayo.css`, y el golpe de glitch de los títulos lo dispara
+  La ciudad de noche de la portada y de la página de inicio la dibuja `publico/plantillas/ciudad.js` (interruptor `colores`).
+  Los colores del logo (el mismo interruptor) están en `estilos/tema-rayo.css`, y el golpe de glitch de los títulos lo dispara
   `comun/interfaz/glitch.js`. Estudio sigue con el papel y el naranjo.
 
 | Quiero cambiar… | Dónde (dentro de `src/`) |
