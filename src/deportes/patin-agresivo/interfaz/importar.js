@@ -7,7 +7,7 @@ import { normalizeCategoryConfig } from '../datos/constantes.js';
 import { normalizeAvatarConfig } from '../../../comun/avatar/opciones.js';
 import { showToast } from '../../../comun/interfaz/avisos.js';
 import {
-  guardado, normalizeSwitchUpConfig, saveCategoryConfig, saveCustomTricksAndMeta, saveTrickLayout
+  guardado, guardarSuerte, normalizeSwitchUpConfig, saveCategoryConfig, saveCustomTricksAndMeta, saveTrickLayout
 } from '../estado/guardado.js';
 import { leerPaquete, normalizarQuitados } from '../estado/paquete.js';
 import { clonePose, getTrickById, getTrickIds, versionDisponible } from '../estado/lista-trucos.js';
@@ -22,6 +22,7 @@ import { syncUI } from './sincronizar.js';
 import { pruneSwitchUpQueue, refreshSwitchUpPanel } from './switchup-cola.js';
 import { syncAvatarUI } from '../../../comun/interfaz/panel-avatar.js';
 import { createBackup } from './respaldos.js';
+import { syncMalaSuerte } from './mala-suerte.js';
 
 export const elImportModal = document.getElementById('import-modal');
 const elImportInput = document.getElementById('import-json-input');
@@ -130,7 +131,7 @@ export function conectarImportar() {
       if (!raw) throw new Error('El contenido está vacío.');
       if (raw.length > 5 * 1024 * 1024) throw new Error('El JSON supera el límite de 5 MB.');
       const parsed = leerPaquete(raw);
-      if (!isPlainRecord(parsed) || !(parsed.customPoses || parsed.customTricks || parsed.trickMeta || parsed.activePose || parsed.ledgeFoot || parsed.avatar || parsed.avatares || parsed.trickOrder || parsed.hiddenTricks || parsed.categories || parsed.switchUp)) throw new Error('No se reconocieron datos de GrindLab.');
+      if (!isPlainRecord(parsed) || !(parsed.customPoses || parsed.customTricks || parsed.trickMeta || parsed.activePose || parsed.ledgeFoot || parsed.avatar || parsed.avatares || parsed.trickOrder || parsed.hiddenTricks || parsed.categories || parsed.switchUp || parsed.malaSuerte)) throw new Error('No se reconocieron datos de GrindLab.');
 
       // Validar todo antes de modificar el estado: una importación fallida no aplica cambios parciales.
       if (parsed.customPoses !== undefined) validateImportedMap(parsed.customPoses, 'customPoses');
@@ -179,6 +180,7 @@ export function conectarImportar() {
         renderCategoryFilterButtons();
         populateTrickFamilySelect();
       }
+      if (parsed.malaSuerte !== undefined) { guardarSuerte(parsed.malaSuerte); syncMalaSuerte(); }
       if (parsed.switchUp !== undefined) {
         if (!isPlainRecord(parsed.switchUp)) throw new Error('switchUp: se esperaba un objeto JSON.');
         const normSu = normalizeSwitchUpConfig(parsed.switchUp);

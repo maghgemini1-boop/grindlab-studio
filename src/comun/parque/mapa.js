@@ -29,14 +29,16 @@ const escalonDe = (tipo, u) => {
 
 /* caja: [x0, x1, z0, z1, alto desde el piso en que está, hasta dónde tapa la vista (en las orillas de una plataforma)] · redondo: [x, z, radio, alto]
    escalera: abajo y arriba dicen dónde empieza y dónde termina en su eje; de y hasta, su ancho; base, el piso de abajo
+   margenes: cajas más grandes que lo que hay de verdad, para pasar lejos: cuentan para andar, no para chocar (choques.js)
+   pisos: las plataformas, [x0, x1, z0, z1, altura]; sin contar las escaleras
    quarter: el centro del pie de la curva y hacia dónde mira (0 = +Z) · nivel(x, z): el piso, sin contar los quarters */
 const pie = alto => RADIO_QUARTER * Math.sin(Math.acos(1 - alto / RADIO_QUARTER));
 const PLANOS = {
   neon: {
     limites: [-15.1, 30.9, -21.6, 16.2], vista: [-17, 32.5, -22, 16.6],
-    nivel: (x, z) => (x > 1.4 && z < 0 ? DECK_H : 0),
+    nivel: (x, z) => (x > 1.4 && z < 0 ? DECK_H : 0), pisos: [[1.4, 32, -22.5, -3.7, DECK_H]],
+    margenes: [[1.25, 1.75, -22.4, 3.9, MURO, 1.5], [15.5, 16.2, -5.9, 3.9, 1.6]], // costado de la plataforma y muro entre las dos escaleras, con holgura
     cajas: [
-      [1.25, 1.75, -22.4, 3.9, MURO, 1.5], [15.5, 16.2, -5.9, 3.9, 1.6], // costado de la plataforma y muro entre las dos escaleras
       [-15.75, -13.85, -5.2, 0.2, 0.34], [0.85, 1.4, -8.55, -6.35, 0.5], // tarima baja y banca
       [-16.5, 32, 16.8, 20.4, 5], [-17.4, -15.9, -22.5, 20.2, 3], [31.6, 33, -22.5, 20.2, 3], [-16.5, 32, -23, -22.3, 3]
     ],
@@ -49,7 +51,7 @@ const PLANOS = {
   },
   azotea: {
     limites: [-30.2, 30.2, -21.2, 22.2], vista: [-34, 34, -24, 25],
-    nivel: (x, z) => (Math.abs(x) < 11.7 && Math.abs(z) < 7 ? DECK_H : 0),
+    nivel: (x, z) => (Math.abs(x) < 11.7 && Math.abs(z) < 7 ? DECK_H : 0), pisos: [[-8, 8, -7, 7, DECK_H]],
     cajas: [
       ...[-7, 7].map(z => [-15.4, 15.4, z - 0.12, z + 0.12, 1.5, 1.5]),              // orillas de la plataforma y de las escaleras
       [-21.15, 13.65, 18.75, 23, 0.2], [14.1, 20.7, 18.8, 22.8, 0.05],          // agua y tarima de madera
@@ -70,7 +72,7 @@ const PLANOS = {
   },
   subterraneo: {
     limites: [-7.1, 6.75, -57, 60.5], vista: [-12.6, 7.1, -57.2, 62],
-    nivel: (x, z) => (z < -16.3 ? 2.96 : z < 15.7 ? 1.48 : 0),
+    nivel: (x, z) => (z < -16.3 ? 2.96 : z < 15.7 ? 1.48 : 0), pisos: [[-8.4, 9, -58, 12, 1.48], [-8.4, 9, -58, -20, 2.96]],
     cajas: [[-8.4, -7.65, -58, 62, 1.1], [7.2, 9, -58, 62, MURO], [-8, 8, -58.5, -57.6, MURO], [-8, 8, 61.3, 62, 1.1]],
     redondos: [
       [7, -29.6, 0.75, 1.2], [6.75, 34.6, 0.88, 1.2], [7.1, 40.2, 0.65, 1.2], [6.9, -4.2, 0.73, 1.2], [-6.9, 33, 0.63, 1.2],
@@ -92,15 +94,17 @@ function cajaDelSpot(id, { x, z, mira }) {
   const [ax, az] = esquina(-medio, atras), [bx, bz] = esquina(medio, frente);
   return [Math.min(ax, bx), Math.max(ax, bx), Math.min(az, bz), Math.max(az, bz), LEDGE_TOP_Y];
 }
-const spotsDelNeon = () => Object.fromEntries(Object.entries(OBSTACLE_META).map(([id, m]) => [id, { x: m.centerX, z: 0, mira: 0 }]));
+export const spotsDelNeon = () => Object.fromEntries(Object.entries(OBSTACLE_META).map(([id, m]) => [id, { x: m.centerX, z: 0, mira: 0 }]));
+
+export const planoDe = parque => PLANOS[parque]; // tal como está escrito arriba: lo usa choques.js
 
 const hechos = {};
 /* lugares: dónde está cada spot (los del primer parque salen de medidas.js). Devuelve las preguntas que se le pueden
    hacer al plano. Todas trabajan con números sueltos: se llaman miles de veces por recorrido. */
 export function mapaDe(parque, lugares = spotsDelNeon()) {
   if (hechos[parque]) return hechos[parque];
-  const { limites, vista, nivel, redondos, escaleras, quarters, cajas: fijas } = PLANOS[parque];
-  const spots = Object.keys(OBSTACLE_META).map(id => cajaDelSpot(id, lugares[id])), cajas = [...fijas, ...spots];
+  const { limites, vista, nivel, redondos, escaleras, quarters, margenes = [], cajas: fijas } = PLANOS[parque];
+  const spots = Object.keys(OBSTACLE_META).map(id => cajaDelSpot(id, lugares[id])), cajas = [...margenes, ...fijas, ...spots];
   const subida = (e, x, z) => ((e.eje === 'z' ? z : x) - e.abajo) * Math.sign(e.arriba - e.abajo); // metros desde el primer escalón
   const escaleraEn = (x, z, margen = 0) => {
     for (const e of escaleras) {

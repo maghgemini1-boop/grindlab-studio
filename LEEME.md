@@ -139,6 +139,10 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Cámara Cine: tomas y cuándo cambian | `deportes/patin-agresivo/interfaz/cine.js` |
 | Cámara Dron: vuelos y vista amplia | `deportes/patin-agresivo/interfaz/dron.js` |
 | Cámara Dron: por dónde puede volar en cada parque | `comun/parque/parques.js` (VUELO) |
+| La caída: cuándo pasa y las maneras de caerse | `deportes/patin-agresivo/motor/caida.js` |
+| La caída: física del muñeco | `comun/avatar/muneco.js` |
+| La caída: con qué choca en cada parque | `comun/parque/choques.js` |
+| La caída: cuántas hay, si no se eligió otra cosa en Estudio | `deportes/patin-agresivo/datos/constantes.js` (SUERTE_DE_SIEMPRE) |
 | Cuándo se esconden los botones | `deportes/patin-agresivo/interfaz/mirando.js` |
 | Botón Grabar y pantalla "Tu video" | `deportes/patin-agresivo/interfaz/grabar.js` y `estilos/grabar.css` |
 | Video: qué parte de la vuelta se graba, encuadre y cámara lenta | `deportes/patin-agresivo/interfaz/toma-video.js` |

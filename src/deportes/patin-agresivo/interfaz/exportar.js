@@ -18,7 +18,7 @@ function buildFullExportPayload() {
     trickOrder: ensureFullTrickOrder(),
     hiddenTricks: [...guardado.hiddenTricks],
     categories: { order: [...getCategoryOrder()], labels: { ...guardado.categoryConfig.labels } },
-    switchUp: comboPropio()
+    switchUp: comboPropio(), malaSuerte: guardado.malaSuerte
   };
 }
 async function copyTextSafely(text) {
@@ -60,7 +60,7 @@ export function conectarExportar() {
     triggerDownload('grindlab-poses-base.json', JSON.stringify(buildFullExportPayload(), null, 2), 'application/json');
   });
   document.getElementById('btn-export-readonly').addEventListener('click', () => {
-    const baked = { readOnly: true, exportedAt: new Date().toISOString(), avatar: { ...state.avatar }, avatares: exportarAvatares(), customPoses: guardado.customPoses, customTricks: guardado.customTricks, trickMeta: guardado.trickMeta, trickOrder: ensureFullTrickOrder(), hiddenTricks: [...guardado.hiddenTricks], categories: { order: [...getCategoryOrder()], labels: { ...guardado.categoryConfig.labels } }, switchUp: comboPropio() };
+    const baked = { readOnly: true, exportedAt: new Date().toISOString(), avatar: { ...state.avatar }, avatares: exportarAvatares(), customPoses: guardado.customPoses, customTricks: guardado.customTricks, trickMeta: guardado.trickMeta, trickOrder: ensureFullTrickOrder(), hiddenTricks: [...guardado.hiddenTricks], categories: { order: [...getCategoryOrder()], labels: { ...guardado.categoryConfig.labels } }, switchUp: comboPropio(), malaSuerte: guardado.malaSuerte };
     const safeJson = JSON.stringify(baked).replace(/<\/script/gi, '<\\/script');
     const markerRe = /\/\*__GRINDLAB_BAKED_CONFIG_START__\*\/[\s\S]*?\/\*__GRINDLAB_BAKED_CONFIG_END__\*\//;
     const replacement = `/*__GRINDLAB_BAKED_CONFIG_START__*/window.__GRINDLAB_BAKED__ = ${safeJson};/*__GRINDLAB_BAKED_CONFIG_END__*/`;
