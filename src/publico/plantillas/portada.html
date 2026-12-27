@@ -45,6 +45,8 @@
     <noscript><style>#portada .p-frases { display: none; }</style><p class="p-texto">Activa JavaScript en tu navegador para ver GrindLab</p></noscript>
     <button type="button" class="p-recargar" onclick="location.reload()">Recargar</button>
   </div>
-  <!-- Los errores del arranque los avisa la app (ver src/comun/base/portada.js). Esto es por si se demora demasiado -->
-  <script data-grindlab>setTimeout(function(){var p=document.getElementById('portada');if(p&&!/lista|fallo/.test(p.className))p.classList.add('lenta')},25000)</script>
+  <!-- Los errores del arranque los avisa la app (ver src/comun/base/portada.js). Esto es por si se demora demasiado:
+       cuenta desde que se abre o, si está la página de inicio, desde que alguien elige -->
+  <script data-grindlab>(function(){function contar(){setTimeout(function(){var p=document.getElementById('portada');if(p&&!/lista|fallo/.test(p.className))p.classList.add('lenta')},25000)}
+  if(document.getElementById('inicio'))document.addEventListener('deporte',contar,{once:true});else contar()})()</script>
 </div>

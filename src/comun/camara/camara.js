@@ -1,6 +1,8 @@
 // Cámara: seguir, fija y encuadres
 import * as THREE from 'three';
-import { getSideSign, suelo } from '../parque/medidas.js';
+import { suelo } from '../parque/medidas.js';
+import { deporte } from '../base/deporte.js';
+import { ladoDeCamara } from './lado.js';
 import { state } from '../estado/estado.js';
 import { smoothstep } from '../util/matematica.js';
 import { camera, scene } from '../parque/escena.js';
@@ -117,8 +119,8 @@ export function applyCameraPreset(preset) {
   viaje = null;
   state.camPreset = preset;
   camPan.set(0, 0, 0); _sobra.set(0, 0, 0);
-  const sideSign = frente.giro === null ? getSideSign() : -1;
-  if (preset === '34') { cam.theta = -sideSign * 0.92; cam.phi = 1.16; cam.radius = 3.15; cam.yOffset = 0.02; }
+  const sideSign = frente.giro === null ? ladoDeCamara() : -1;
+  if (preset === '34') { cam.theta = -sideSign * (deporte.tresCuartos() ?? 0.92); cam.phi = 1.16; cam.radius = 3.15; cam.yOffset = 0.02; }
   // En pantallas angostas mira más de frente: de lado, los dos patines no entran sin alejarse demasiado
   else if (preset === 'feet') { cam.theta = -sideSign * (camera.aspect < 0.9 ? 0.62 : 1.05); cam.phi = 1.32; cam.radius = 1.48; cam.yOffset = -0.34; anchoPies = 0.5; }
   else if (preset === 'face') aimAtFace();
@@ -135,7 +137,7 @@ export function applyCameraPreset(preset) {
 export const alEncuadrar = []; // funciones que se enteran cuando cambia la toma
 /* Un cuerpo más alto, o con cresta, sobresale solo hacia arriba. En las tomas de cuerpo entero la cámara apunta la mitad de eso
    más arriba, y la imagen se achica lo justo para que la coronilla quede donde queda la del cuerpo de siempre: bajo el nombre.
-   En un video no hace falta: se acomoda solo en cada cuadro (interfaz/toma-video.js). */
+   En un video no hace falta: se acomoda solo en cada cuadro (video/toma-video.js). */
 const HASTA_LA_CIMA = 1.34; // metros de adonde apunta la cámara a la coronilla de siempre, en lo más alto del salto
 const deCuerpoEntero = () => frente.giro === null && !['face', 'feet', 'vestidor'].includes(state.camPreset);
 const apuntaMas = () => (deCuerpoEntero() && !encuadre.video ? loQueSobresale() / 2 : 0);

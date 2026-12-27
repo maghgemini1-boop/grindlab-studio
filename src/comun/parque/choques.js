@@ -7,7 +7,7 @@
 import { planoDe, spotsDelNeon } from './mapa.js';
 import {
   DECK_H, KINK_MID_H, KINK_SEGMENTS, KINK_Z0, KINK_Z1, KINK_Z2, KINK_Z3, KINK_Z4, LEDGE_LEN, LEDGE_TOP_Y, LEDGE_WIDTH,
-  OBSTACLE_META, SLOPE_LEN, SLOPE_Z_END, SLOPE_Z_START
+  infoDe, OBSTACLE_META, SLOPE_LEN, SLOPE_Z_END, SLOPE_Z_START
 } from './medidas.js';
 
 const LARGO = SLOPE_Z_END - SLOPE_Z_START, BARRA = 0.030, EJE = LEDGE_TOP_Y - BARRA + 0.008, PILAR = 0.03;
@@ -38,7 +38,7 @@ const hechos = {};
 export function choquesDe(parque, lugares = spotsDelNeon(), spot = 'ledge') {
   const clave = `${parque}|${spot}`;
   if (hechos[clave]) return hechos[clave];
-  const { nivel, pisos, cajas, redondos, escaleras } = planoDe(parque), aqui = lugares[spot], centro = OBSTACLE_META[spot].centerX, baja = aqui.y || 0;
+  const { nivel, pisos, cajas, redondos, escaleras } = planoDe(parque), aqui = lugares[spot], centro = infoDe(spot).centerX, baja = aqui.y || 0;
   const s = Math.round(Math.sin(aqui.mira)), c = Math.round(Math.cos(aqui.mira)); // todos los spots corren a lo largo de un eje
   const punto = (x, z) => [(x - aqui.x) * c - (z - aqui.z) * s + centro, (x - aqui.x) * s + (z - aqui.z) * c];
   const solidos = [];

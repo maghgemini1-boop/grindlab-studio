@@ -37,10 +37,13 @@ void RE_Relleno(const in IncidentLight luz, const in vec3 gPos, const in vec3 gN
 const luces = THREE.ShaderChunk.lights_fragment_begin.split('RE_Direct( directLight');
 const LUCES = luces[0] + 'RE_Relleno( directLight' + luces.slice(1, -1).join('RE_Relleno( directLight') + `if (UNROLLED_LOOP_INDEX > 0) RE_Relleno( directLight${luces.at(-1).split(';')[0]}; else RE_Direct( directLight` + luces.at(-1);
 export const filo = { value: new THREE.Color(0x00e5ff) }; // color de la luz de borde: lo pone el ambiente
+/* 1 = la luz de borde se pinta solo donde la forma da la vuelta de verdad. Con 0, también en lo que queda casi de canto entero (un
+   muslo que apunta a la cámara), y ahí parece una mancha. Lo enciende cada deporte. */
+export const angosto = { value: 0 };
 
 export function celMat({ color = 0xffffff, tinte = 0.34, brillo = 0, pulido = 24, borde = 0.55, corte = 0.66, piso = 0, relleno = 0, enfoque = 0, ...extra } = {}) {
   const mat = new THREE.MeshToonMaterial({ color, ...extra });
-  mat.userData.cel = { uTinte: { value: tinte }, uBrillo: { value: brillo }, uPulido: { value: pulido }, uBorde: { value: borde }, uCorte: { value: corte }, uPiso: { value: piso }, uRelleno: { value: relleno }, uEnfoque: { value: -enfoque }, uFilo: filo };
+  mat.userData.cel = { uTinte: { value: tinte }, uBrillo: { value: brillo }, uPulido: { value: pulido }, uBorde: { value: borde }, uCorte: { value: corte }, uPiso: { value: piso }, uRelleno: { value: relleno }, uEnfoque: { value: -enfoque }, uFilo: filo, uAngosto: angosto };
   mat.onBeforeCompile = s => {
     Object.assign(s.uniforms, mat.userData.cel);
     s.fragmentShader = s.fragmentShader
@@ -49,11 +52,12 @@ export function celMat({ color = 0xffffff, tinte = 0.34, brillo = 0, pulido = 24
       .replace('#include <lights_fragment_begin>', LUCES)
       .replace('#include <map_fragment>', '#ifdef USE_MAP\ndiffuseColor *= texture2D(map, vMapUv, uEnfoque);\n#endif')
       .replace('#include <emissivemap_fragment>', '#ifdef USE_EMISSIVEMAP\ntotalEmissiveRadiance *= texture2D(emissiveMap, vEmissiveMapUv, uEnfoque).rgb;\n#endif')
-      .replace('void main() {', 'uniform float uBorde, uCorte, uPiso, uEnfoque; uniform vec3 uFilo;\nvoid main() {')
+      .replace('void main() {', 'uniform float uBorde, uCorte, uPiso, uEnfoque, uAngosto; uniform vec3 uFilo;\nvoid main() {')
       .replace('vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;', /* glsl */`
         float canto = 1.0 - max(0.0, dot(normal, normalize(vViewPosition)));
         vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + reflectedLight.directSpecular + totalEmissiveRadiance + diffuseColor.rgb * uPiso;
-        outgoingLight += smoothstep(uCorte, uCorte + 0.08, canto) * uBorde * uFilo * (0.25 + diffuseColor.rgb);`);
+        float cambia = length(vec2(dFdx(canto), dFdy(canto))) / max(length(vec2(length(dFdx(vViewPosition)), length(dFdy(vViewPosition)))) * 0.7071, 1e-6); // cuánto gira la forma por metro
+        outgoingLight += smoothstep(uCorte, uCorte + 0.08, canto) * mix(1.0, smoothstep(3.0, 8.0, cambia), uAngosto) * uBorde * uFilo * (0.25 + diffuseColor.rgb);`);
   };
   mat.customProgramCacheKey = () => 'cel';
   return mat;

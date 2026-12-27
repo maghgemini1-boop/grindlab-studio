@@ -1,0 +1,145 @@
+/* Página de inicio: un solo afiche cortado por la baranda. Va incrustada al principio de la página, antes que la portada, y
+   solo con el interruptor "skate" encendido (ver conInicio en construir.mjs). Los cortes y las barandas usan los mismos
+   porcentajes, así calzan en toda pantalla. Al final está lo que agrega a la portada y a la app. */
+
+/* Su propia copia de la letra, con otro nombre: la de letras.css llega mucho después, y con el mismo nombre el título
+   saltaría al terminar de bajar la página */
+@font-face { font-family: 'Barlow Inicio'; font-weight: 800; src: url(../letras/barlow-condensed-800.woff2) format('woff2'); }
+
+#inicio {
+  --tinta: #07060f; --papel: #f4f0e4; --sol: #ffb300; --rosa: #ff2e93; --spray: #ff5a1f;
+  --arriba: env(safe-area-inset-top, 0px); --abajo: env(safe-area-inset-bottom, 0px); --izq: env(safe-area-inset-left, 0px); --der: env(safe-area-inset-right, 0px);
+  position: fixed; inset: 0; z-index: 95; overflow: hidden; background: var(--tinta); color: var(--papel);
+  font: 800 18px/1.1 'Barlow Inicio', 'Arial Narrow', sans-serif; -webkit-user-select: none; user-select: none;
+}
+#inicio a { color: inherit; text-decoration: none; -webkit-touch-callout: none; }
+#inicio .i-deporte { position: absolute; inset: 0; pointer-events: none; }
+#inicio .i-fondo { position: absolute; inset: 0; pointer-events: auto; cursor: pointer; clip-path: polygon(var(--corte)); }
+#inicio .i-fondo svg { position: absolute; }
+#inicio .i-patin .i-fondo { background: repeating-conic-gradient(from 3deg at 68% 30%, rgba(255, 255, 255, 0.11) 0 7.5deg, transparent 0 15deg), #d02c7a; }
+#inicio .i-skate .i-fondo { background: #0fa9bd; }
+#inicio .i-luna { position: absolute; border-radius: 50%; background: #ffd23f; }
+#inicio .i-figura { position: absolute; z-index: 2; pointer-events: none; rotate: var(--inclina, 0deg); }
+#inicio .i-figura img { display: block; width: 100%; height: auto; }
+
+/* Las dos barandas: la línea no se deforma aunque el dibujo se estire */
+#inicio .i-barandas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+#inicio .i-barandas path { fill: none; vector-effect: non-scaling-stroke; }
+#inicio .i-de-pie, #inicio .i-acostada { display: none; }
+
+#inicio .i-letrero { position: absolute; z-index: 3; pointer-events: none; transform: rotate(var(--giro)); }
+#inicio .i-nombre { display: block; font-size: var(--cuerpo); line-height: 0.84; letter-spacing: -0.005em; text-transform: uppercase; color: var(--papel); -webkit-text-stroke: calc(var(--cuerpo) * 0.13) var(--tinta); paint-order: stroke fill; text-shadow: calc(var(--cuerpo) * 0.055) calc(var(--cuerpo) * 0.065) 0 var(--sombra); }
+#inicio .i-nombre small { display: block; font-size: 0.565em; line-height: 0.98; -webkit-text-stroke-width: calc(var(--cuerpo) * 0.11); }
+#inicio .i-ir { display: inline-flex; align-items: center; gap: 7px; height: var(--boton); margin-top: calc(var(--cuerpo) * 0.17); padding: 0 11px 2px 14px; box-sizing: border-box; border: 3px solid var(--tinta); border-radius: 13px 6px 15px 7px; background: var(--spray); color: var(--tinta); box-shadow: 0 0 0 3px var(--papel); font-size: calc(var(--boton) * 0.48); line-height: 1; white-space: nowrap; transition: transform 0.16s cubic-bezier(0.2, 1.6, 0.4, 1); }
+#inicio .i-ir svg { width: 0.95em; height: 0.95em; fill: none; stroke: currentColor; stroke-width: 4.4; stroke-linecap: round; stroke-linejoin: round; }
+
+#inicio header { position: absolute; z-index: 3; pointer-events: none; }
+#inicio .i-logo { display: block; width: 100%; overflow: visible; }
+#inicio h1 { position: absolute; margin: 0; padding: 5px 13px 7px; border: 2.5px solid var(--tinta); border-radius: 11px 5px 13px 6px; background: var(--papel); color: var(--tinta); box-shadow: 0 0 0 3px var(--papel); font: inherit; line-height: 1; white-space: nowrap; transform: rotate(-2deg); }
+
+#inicio footer { position: absolute; z-index: 3; left: calc(16px + var(--izq)); right: calc(16px + var(--der)); bottom: var(--abajo); display: flex; align-items: center; font-weight: 800; color: #cdc1f1; }
+#inicio footer p { margin: 0; display: flex; align-items: center; gap: 0 8px; white-space: nowrap; }
+#inicio footer svg { width: 1.75em; height: 1.75em; flex: none; margin-left: 5px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* De pie: una franja sobre otra */
+@media (max-aspect-ratio: 1/1) {
+  #inicio .i-de-pie { display: block; }
+  #inicio .i-patin { --corte: 0 12.5%, 100% 9.5%, 100% 48%, 0 54%; --giro: -3.5deg; --sombra: #5a1f77; }
+  #inicio .i-skate { --corte: 0 54%, 100% 48%, 100% 87%, 0 91%; --giro: -3.5deg; --sombra: #07576b; }
+  #inicio { --cuerpo: min(21vw, 11.4vh); --boton: 46px; }
+  #inicio header { left: calc(16px + var(--izq)); top: calc(2.2vh + var(--arriba)); width: min(45vw, 24vh); }
+  #inicio h1 { left: calc(100% + 16px); top: 50%; margin-top: -19px; font-size: min(5.6vw, 23px); }
+  #inicio .i-patin .i-figura { width: min(65vw, 30.5vh); right: -2.5vw; bottom: 49.6vh; --inclina: -6deg; }
+  #inicio .i-patin .i-letrero { left: calc(18px + var(--izq)); bottom: 51.4vh; }
+  /* Cabe entera bajo la baranda: más arriba la tapa el botón del patín, y tocar su cabeza abriría el patín */
+  #inicio .i-skate .i-figura { width: min(52vw, 24.2vh); left: 0; bottom: 10.6vh; }
+  #inicio .i-skate .i-letrero { right: calc(20px + var(--der)); bottom: 16vh; text-align: right; }
+  #inicio .i-ciudad { left: 0; bottom: 46vh; width: 100%; height: 25vh; }
+  #inicio .i-rampa { left: 0; bottom: 9vh; width: 100%; height: 24vh; }
+  #inicio .i-luna { width: 34vh; height: 34vh; left: -4vh; top: 52vh; }
+  #inicio footer { height: 9.5vh; font-size: min(4.5vw, 2.5vh); justify-content: center; }
+  #inicio .i-mismos { display: none; }
+}
+/* Acostada y computador: lado a lado, sobre una sola baranda */
+@media (min-aspect-ratio: 1001/1000) {
+  #inicio .i-acostada { display: block; }
+  #inicio .i-patin { --corte: 0 0, 54% 0, 46.5% 100%, 0 100%; --giro: -3deg; --sombra: #5a1f77; }
+  #inicio .i-skate { --corte: 54% 0, 100% 0, 100% 100%, 46.5% 100%; --giro: -3deg; --sombra: #07576b; }
+  #inicio { --cuerpo: min(11.6vw, 21vh); --boton: max(46px, 6.6vh); }
+  #inicio header { left: calc(2.2vw + var(--izq)); top: calc(5vh + var(--arriba)); width: min(22vw, 48vh); z-index: 2; }
+  #inicio h1 { left: 3%; top: calc(100% + 2.2vh); font-size: clamp(20px, 4.2vh, 44px); }
+  #inicio .i-figura { bottom: 0; }
+  #inicio .i-patin .i-figura { width: min(34vw, 64vh); right: 49vw; bottom: 14.2vh; --inclina: -2deg; }
+  #inicio .i-patin .i-letrero { left: calc(2.8vw + var(--izq)); bottom: 21vh; }
+  #inicio .i-skate .i-figura { width: min(29vw, 52.3vh); left: 49.5vw; bottom: 15.5vh; }
+  #inicio .i-skate .i-letrero { right: calc(2.8vw + var(--der)); bottom: 30vh; text-align: right; }
+  #inicio .i-ciudad { left: 0; bottom: 12vh; width: 56%; height: 48vh; }
+  #inicio .i-rampa { right: 0; left: auto; bottom: 12vh; width: 56%; height: 50vh; }
+  #inicio .i-luna { width: 74vh; height: 74vh; left: 48vw; top: 6vh; }
+  #inicio footer { left: calc(2.8vw + var(--izq)); right: calc(2.8vw + var(--der)); height: 13vh; font-size: clamp(16px, 2.7vh, 26px); justify-content: space-between; }
+}
+
+/* En pantallas grandes la baranda también engorda */
+@media (min-aspect-ratio: 1001/1000) and (min-height: 600px) { #inicio .i-acostada path[stroke] { stroke-width: calc(var(--w) * 1.7px); } }
+
+/* Entrada: cada franja llega por su lado; después solo se mueve lo que anda. Todo con transform. */
+#inicio .i-mueve { animation: i-muele 2.6s ease-in-out infinite alternate; }
+#inicio .i-skate .i-mueve { animation: i-flota 1.9s ease-in-out infinite alternate; }
+#inicio .i-figura { animation: i-llega 0.55s cubic-bezier(0.2, 1.25, 0.4, 1) backwards 0.12s; --desde: 60vw; }
+#inicio .i-skate .i-figura { --desde: -60vw; animation-delay: 0.2s; }
+#inicio .i-letrero { animation: i-aparece 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) backwards 0.3s; }
+#inicio .i-skate .i-letrero { animation-delay: 0.38s; }
+#inicio .i-chispas { position: absolute; left: 24%; bottom: 5%; }
+#inicio .i-chispas b { position: absolute; width: 17px; height: 6px; border-radius: 3px; background: #ffe27a; animation: i-chispa 0.5s linear infinite; }
+#inicio .i-chispas b:nth-child(2) { background: #fff; animation-delay: -0.17s; --x: -58px; --y: -8px; }
+#inicio .i-chispas b:nth-child(3) { background: var(--sol); animation-delay: -0.33s; --x: -30px; --y: -38px; }
+@keyframes i-muele { from { transform: translate(-1.2%, 0.35%) rotate(-0.8deg); } to { transform: translate(1.8%, -0.4%) rotate(0.8deg); } }
+@keyframes i-flota { from { transform: translateY(1.4%) rotate(-1deg); } to { transform: translateY(-2.2%) rotate(1.4deg); } }
+@keyframes i-llega { from { transform: translateX(var(--desde)); } }
+@keyframes i-aparece { from { opacity: 0; transform: rotate(var(--giro)) scale(0.7); } }
+@keyframes i-chispa { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate(var(--x, -46px), var(--y, -22px)) scale(0.3); } }
+
+/* Señal de "esto se toca": el dedo, el mouse o el teclado encima */
+@media (hover: hover) { #inicio .i-deporte:hover .i-ir { transform: rotate(-1deg) scale(1.07); } #inicio:has(.i-patin:hover) .i-skate .i-fondo, #inicio:has(.i-skate:hover) .i-patin .i-fondo { filter: brightness(0.72); } }
+#inicio .i-deporte:active .i-ir { transform: scale(0.94); }
+#inicio .i-deporte:focus { outline: none; }
+#inicio .i-deporte:focus-visible .i-ir { outline: 4px solid #ffd23f; outline-offset: 5px; }
+
+/* Elegido: el personaje sale andando por su baranda, el otro lado se apaga y sube la portada de carga */
+#inicio.elegido { pointer-events: none; }
+#inicio.elegido .i-deporte:not(.va) { opacity: 0.25; transition: opacity 0.18s; }
+#inicio.elegido .va .i-figura { z-index: 4; transform: translate(110vw, -14vh); transition: transform 0.42s cubic-bezier(0.6, 0, 0.9, 0.5); animation: none; }
+#inicio.elegido .va .i-letrero { transform: rotate(var(--giro)) scale(1.08); transition: transform 0.2s; animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  #inicio *, #inicio.elegido * { animation: none !important; transition: none !important; }
+  #inicio .i-chispas { display: none; }
+  #inicio.elegido .va .i-figura { transform: none; }
+}
+
+/* Mientras está el afiche, lo que hay detrás no se ve ni recibe el teclado. Y la portada espera sin dibujarse: así su
+   avance parte de cero al aparecer. */
+#inicio ~ * { visibility: hidden; }
+#inicio ~ #portada { display: none; }
+
+/* PORTADA: con skate, la baranda la recorre una tabla. El enlace para elegir otro deporte */
+#portada .p-patin .p-tabla { display: none; left: -58px; height: 32px; }
+[data-deporte="skate"] #portada .p-patin svg { display: none; }
+[data-deporte="skate"] #portada .p-patin .p-tabla { display: block; }
+#portada .p-otro { display: inline-flex; align-items: center; min-height: 48px; margin-top: 10px; padding: 0 14px; color: #fff; font-size: 17px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-shadow: 0 2px 0 #07060f; }
+#portada .p-otro:focus-visible { outline: 4px solid #ffd23f; outline-offset: -2px; border-radius: 8px; }
+/* Acostada, con el enlace y el mensaje de error el logo se salía por arriba */
+@media (max-height: 500px) {
+  [data-deporte] #portada .p-centro { top: 45%; width: min(42vw, 300px); }
+  #portada .p-otro { margin-top: 0; }
+}
+
+/* APP: el enlace "Deporte", junto al ojo y al engranaje */
+#btn-deporte { pointer-events: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: var(--corte-chico); background: var(--tinta); color: var(--papel); box-shadow: 0 0 0 2px rgba(244, 240, 228, 0.2); font-family: var(--letra); font-weight: 700; font-size: 13.5px; line-height: 1; text-decoration: none; }
+#btn-deporte .icono { width: 22px; height: 22px; }
+/* Acostada: bajo los otros dos, porque la fila de arriba ya está llena */
+@media (max-height: 500px) and (min-width: 560px) {
+  #hud-botones { position: relative; }
+  #btn-deporte { position: absolute; right: 0; top: 56px; }
+  body.free-ride #btn-deporte { top: 112px; }
+}
+@media (min-width: 768px) and (min-height: 501px) { #btn-deporte { width: 52px; } }

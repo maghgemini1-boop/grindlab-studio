@@ -56,13 +56,16 @@ import { conectarCalidad } from './comun/base/calidad.js';
 import { conectarMenuParque } from './comun/interfaz/menu-parque.js';
 import { conectarSelectorParque } from './comun/interfaz/selector-parque.js';
 
-import { iniciarPatinAgresivo } from './deportes/patin-agresivo/index.js';
+import { conectarBotonDeporte } from './comun/interfaz/boton-deporte.js';
+import { arrancarDeporte, prepararDeporte } from './deportes.js';
 
-// Conecta lo común y arranca el deporte
+// Carga el deporte elegido, conecta lo común y lo arranca
+await prepararDeporte();
 conectarGestos();
 conectarPanelAvatar();
 conectarCalidad();
 conectarMenuParque();
 conectarSelectorParque();
+conectarBotonDeporte();
 
-iniciarPatinAgresivo();
+arrancarDeporte();

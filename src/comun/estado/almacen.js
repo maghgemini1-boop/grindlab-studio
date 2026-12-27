@@ -48,12 +48,14 @@ export function writeStorageRecord(key, value, label) {
    comparten todas el mismo espacio: cada archivo recuerda lo suyo, para que muestre lo que se exportó en él. */
 const DE_ARCHIVO = window.location && window.location.protocol === 'file:' && BAKED_CONFIG && BAKED_CONFIG.exportedAt ? `:${BAKED_CONFIG.exportedAt}` : '';
 export const clavePropia = (estudio, publica) => (IS_READ_ONLY ? publica + DE_ARCHIVO : estudio);
-export function escribir(key, value, label) {
+// enSilencio: para lo que es solo una comodidad. Si no se puede guardar queda en la consola, sin aviso en la pantalla
+export function escribir(key, value, label, enSilencio = false) {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
     return true;
   } catch (error) {
-    reportStorageFailure(label, error);
+    if (enSilencio) console.warn(`[GrindLab] No se pudo guardar ${label}:`, error);
+    else reportStorageFailure(label, error);
     return false;
   }
 }

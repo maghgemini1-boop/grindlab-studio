@@ -5,6 +5,7 @@
    Cuando lleve un tiempo lanzada y sin problemas, se borra de aquí y de donde se consulta. */
 export const NOVEDADES = {
   dron: false, // Cámara > Dron
+  skate: false, // la página de inicio para elegir deporte, y el skate
   grafitis: false, // Neon: murales y rayados nuevos
   dronesNeon: false, // Neon: drones que cruzan el parque
   showDrones: false, // Skyhood: shows de luces en el cielo
@@ -14,7 +15,7 @@ export const NOVEDADES = {
 };
 
 /* global __LABORATORIO__ */ // lo pone construir.mjs: false solo en lo que Vercel publica desde main
-const EN_LABORATORIO = typeof __LABORATORIO__ === 'undefined' || __LABORATORIO__;
+export const EN_LABORATORIO = typeof __LABORATORIO__ === 'undefined' || __LABORATORIO__;
 export const hayNovedad = (nombre, laboratorio = EN_LABORATORIO) => {
   if (!(nombre in NOVEDADES)) throw new Error(`No existe el interruptor "${nombre}" (ver comun/base/novedades.js)`);
   return NOVEDADES[nombre] || laboratorio;

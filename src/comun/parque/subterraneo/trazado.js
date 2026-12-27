@@ -17,6 +17,7 @@ export const LUGARES = {
   kink_ledge: { x: 3.3, y: 0, z: 15.7, mira: 0 },
   kink_rail: { x: -3.3, y: 0, z: 15.7, mira: 0 },
   rail: { x: -2.4, y: 0, z: 41, mira: PI },
+  suelo: { x: -2.1, y: 2.96, z: -37.5, mira: 0 }, // sin obstáculo, al lado del cajón: para los trucos en el piso
   descanso: { x: ESTE - 0.28, y: 0, z: 28.5, mira: -PI / 2 }
 };
 // Dónde empieza cada tienda. Entre una y otra hay una pilastra que sale 33 cm del muro: ahí la cámara pasa más afuera.

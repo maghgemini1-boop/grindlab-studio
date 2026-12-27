@@ -3,8 +3,8 @@
 import { deporte } from '../../../comun/base/deporte.js';
 import { IS_READ_ONLY } from '../../../comun/base/arranque.js';
 import { state } from '../../../comun/estado/estado.js';
+import { distanciaQueCabe } from '../../../comun/camara/cabe.js';
 import { encuadre } from '../../../comun/camara/camara.js';
-import { camera } from '../../../comun/parque/escena.js';
 import { updatePickerOpenState } from './selector.js';
 import { syncSwitchUpHeaderAndBtn } from './switchup-ficha.js';
 import { refreshSwitchUpPanel } from './switchup-cola.js';
@@ -42,9 +42,7 @@ export function updatePanelVisibility() {
 
 /* La cámara se aleja y corre la imagen para que el patinador quede al centro de lo que no está tapado.
    Con una hoja abajo queda poca escena: ahí tiene que entrar completo, de la cabeza a las ruedas, sin tocar el borde rasgado. */
-const CUERPO = 2.153, AIRE_ABAJO = 16, AIRE_ARRIBA = 26; // metros que ocupa de alto en toda la vuelta, y píxeles libres
-// A qué distancia el cuerpo de siempre, entero, ocupa `libre` puntos de una pantalla de `alto`. Lo que otro sobresale lo suma la cámara
-export const distanciaQueCabe = (libre, alto) => CUERPO * alto / (2 * Math.tan(camera.fov * Math.PI / 360) * libre);
+const AIRE_ABAJO = 16, AIRE_ARRIBA = 26; // píxeles libres
 function ajustarEncuadre() {
   const w = window.innerWidth, h = window.innerHeight, chica = window.matchMedia(PANTALLA_CHICA).matches;
   const depie = Math.min(1, Math.max(0, (0.9 - w / h) / 0.4)); // 0 = cuadrada, 1 = celular de pie
