@@ -1,24 +1,23 @@
 /* --- "Grabar": sticker de papel con el punto rojo, junto a "Sorpréndeme" --- */
-button#btn-grabar { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 50px; padding: 0 15px 2px 12px; background-color: var(--papel); color: var(--tinta); border: 3px solid var(--tinta); border-radius: 8px 15px 7px 16px; box-shadow: 0 0 0 4px var(--papel); font-family: var(--letra); font-weight: 800; font-size: 25px; line-height: 1; transform: rotate(2deg); transition: transform 0.16s cubic-bezier(0.2, 1.6, 0.4, 1), background-color 0.12s; }
-#btn-grabar i, #grabadora[data-paso="grabando"] #grabadora-titulo::before { flex: none; width: 19px; height: 19px; border: 3px solid var(--tinta); border-radius: 50%; background: #ff2e4c; }
+button#btn-grabar { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px 2px 9px; background-color: var(--papel); color: var(--tinta); border: 3px solid var(--tinta); border-radius: 7px 13px 6px 14px; box-shadow: 0 0 0 3px var(--papel); font-family: var(--letra); font-weight: 800; font-size: 20px; line-height: 1; transform: rotate(2deg); transition: transform 0.16s cubic-bezier(0.2, 1.6, 0.4, 1), background-color 0.12s; }
+#btn-grabar i, #grabadora[data-paso="grabando"] #grabadora-titulo::before { flex: none; width: 17px; height: 17px; border: 3px solid var(--tinta); border-radius: 50%; background: #ff2e4c; }
 button#btn-grabar:active { transform: rotate(2deg) scale(0.95); }
 @media (hover: hover) { button#btn-grabar:hover { transform: rotate(0.5deg) scale(1.03); } }
 body.descanso #btn-grabar { display: none; } /* en la banca no hay truco que grabar */
-@media (max-width: 379px) { button#btn-grabar { font-size: 23px; padding: 0 12px 2px 10px; } }
 /* Durante Sorpréndeme la fila lleva también quién patina: aquí va encima de "Parar" */
 @media (max-width: 559px), (max-width: 767px) and (orientation: portrait) {
   #fila-sorpresa { position: relative; }
-  body.free-ride button#btn-grabar { position: absolute; right: calc(16px + var(--der)); bottom: calc(100% + 6px); }
-}
-@media (max-height: 500px) and (min-width: 560px) {
-  button#btn-grabar { height: 42px; font-size: 21px; }
+  body.free-ride button#btn-grabar { position: absolute; right: calc(16px + var(--der)); bottom: calc(100% + 6px); transition: right 0.45s, bottom 0.45s, transform 0.16s; }
+  /* Quién patina se esconde y deja su lugar libre */
+  body.free-ride.mirando button#btn-grabar { right: calc(126px + var(--der)); bottom: 16px; }
 }
 /* Horizontal y angosto: no caben lado a lado sin pisar el nombre del truco */
 @media (max-height: 500px) and (min-width: 560px) and (max-width: 759px) {
   #fila-sorpresa { flex-direction: column-reverse; align-items: flex-end; gap: 14px; }
   body.free-ride button#btn-grabar { margin-top: 48px; } /* deja pasar la fila de quién patina */
+  body.free-ride.mirando button#btn-grabar { margin-top: 0; }
 }
-@media (min-width: 768px) and (min-height: 501px) { button#btn-grabar { height: 56px; font-size: 29px; padding: 0 19px 2px 16px; } #btn-grabar i { width: 22px; height: 22px; } }
+@media (min-width: 768px) and (min-height: 501px) { button#btn-grabar { height: 48px; font-size: 23px; padding: 0 15px 2px 12px; } #btn-grabar i { width: 19px; height: 19px; } }
 
 /* --- El video: arriba (o a la izquierda) lo que se graba; la hoja de papel lleva lo que se puede hacer --- */
 #grabadora { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--tinta); background: radial-gradient(circle, rgba(205, 193, 241, 0.13) 1.4px, transparent 1.9px) 0 0 / 9px 9px, var(--tinta); }
