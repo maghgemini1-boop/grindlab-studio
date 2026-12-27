@@ -11,6 +11,7 @@ export const NOVEDADES = {
   showDrones: false, // Skyhood: shows de luces en el cielo
   ratones: false, // Wiredville: ratones con neón
   letrerosAMano: false, // Wiredville: letreros pintados a mano
+  logo: false, // el logo con el rayo. Al lanzarlo hay que cambiar también src/publico/compartir.png
   letras: false, // las letras de la app: Chakra Petch y Saira Condensed (en Estudio, no)
   caida: true // la caída, y "Mala suerte" en Estudio
 };
