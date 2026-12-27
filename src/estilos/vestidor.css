@@ -52,16 +52,6 @@ button.parte[aria-pressed="true"] { color: var(--papel); background-color: var(-
 #avatar-tapado span { flex: 1; }
 #avatar-tapado button { flex: none; min-height: 44px; padding: 0 12px; font-family: var(--letra); font-weight: 700; font-size: 17px; color: var(--spray-hondo); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 #avatar-extra { display: flex; flex-wrap: wrap; gap: 8px; }
-/* Color de la prenda: se toca en 44 px aunque el círculo sea más chico */
-#avatar-colores { gap: 0; padding: 0 12px 4px; align-items: center; }
-.tono { position: relative; flex: none; width: 42px; height: 44px; font-family: var(--letra); font-weight: 700; font-size: 16px; }
-.tono::before { content: ""; position: absolute; inset: 6px 5px; border: 2px solid var(--tinta); border-radius: 50%; background: var(--tono); }
-.tono[data-tono="auto"] { width: auto; margin-right: 4px; padding: 0 12px; }
-.tono[data-tono="auto"]::before { inset: 5px 0; z-index: -1; border-radius: var(--corte-chico); background: #fff; }
-.tono[data-tono="auto"] { z-index: 0; }
-.tono[aria-pressed="true"]::before { box-shadow: 0 0 0 3px var(--spray); }
-.tono[data-tono="auto"][aria-pressed="true"]::before { background: var(--sol); }
-.tono:focus-visible { outline: 3px solid var(--spray-hondo); outline-offset: -2px; border-radius: 10px; }
 #color-libre { position: relative; }
 #color-libre input { width: 24px; height: 24px; padding: 0; border: 2px solid var(--tinta); border-radius: 50%; overflow: hidden; background: none; cursor: pointer; }
 #color-libre input::-webkit-color-swatch-wrapper { padding: 0; }
@@ -80,7 +70,7 @@ button.parte[aria-pressed="true"] { color: var(--papel); background-color: var(-
 /* Con espacio al costado, las opciones se ven todas juntas en vez de deslizarse */
 @media (min-width: 768px) and (min-height: 501px) {
   #avatar-carrusel, #lista-elenco { display: flex; flex-wrap: wrap; overflow: visible; gap: 8px 13px; }
-  #avatar-partes, #avatar-colores { flex-wrap: wrap; overflow: visible; }
+  #avatar-partes { flex-wrap: wrap; overflow: visible; }
 }
 @media (max-width: 379px) { .avatar-tab-btn { padding: 0 6px; font-size: 18px; } }
 /* Con la hoja baja no caben dos filas de opciones: queda una */
@@ -109,7 +99,7 @@ button.parte[aria-pressed="true"] { color: var(--papel); background-color: var(-
   body.vestidor #side-panel #hoja-cabeza { min-height: 48px; padding-top: 10px; }
   /* Para que se lean los nombres sin deslizar: el aviso va debajo de las fichas y los botones, en una sola fila */
   #avatar-caracteristica { display: flex; flex-direction: column; }
-  #avatar-tapado, #avatar-colores, #avatar-extra { order: 1; }
+  #avatar-tapado, #avatar-extra { order: 1; }
   #avatar-carrusel .mini { width: 60px; height: 60px; }
   #avatar-extra { flex-wrap: nowrap; margin: 0 -18px; padding: 0 18px; overflow: auto hidden; scrollbar-width: none; }
   #avatar-extra > * { flex: none; }

@@ -6,10 +6,10 @@ import { mergeDirectMeshes } from '../util/mallas.js';
 import { contornear, contornearGrupo } from './cel.js';
 import { torsoParts } from './torso.js';
 import {
-  darkAccentMat, fingerMat, hatMat, helmetMat, innerAccentMat, neonAccentMat, paletaDe,
+  darkAccentMat, fingerMat, hatMat, helmetMat, innerAccentMat, neonAccentMat, OUTFIT_THEMES,
   legible, paleSkinMat, palmMat, pantsMat, parkaCuffMat, parkaMat, parkaPlainMat, parkaSleeveMat, parkaTrimMat,
   seatMat, skateBootMat, skateBuckleMat, skateCuffMat, skateFrameMat, skateLacesMat, skateWheelMat, sockMat,
-  teeMat, teeStrapMat, unasMat, visorGlassMat
+  teeMat, teeStrapMat, visorGlassMat
 } from './materiales.js';
 import { dress, paintInnerPrint, paintPlaid } from './telas.js';
 import {
@@ -22,7 +22,7 @@ import { optionColor, paintSkin } from './rostro-pintura.js';
 import { implantNeonMat } from './implantes.js';
 import { rebuildHeadBase } from './cabeza.js';
 import { rebuildEyes } from './lentes.js';
-import { pintarCubrebocas, rebuildMask } from './cubrebocas.js';
+import { rebuildMask } from './cubrebocas.js';
 import { vestirPelo } from './pelo-tela.js';
 import { rebuildHairAndHood } from './gorros.js';
 import { armL, armR, calzarManga, LEG_CUFFS, LEG_REACH, legL, legR, PANTS_FABRIC } from './extremidades.js';
@@ -31,9 +31,9 @@ const OUTER_FABRIC = { parka: 'nylon', hoodie: 'fleece', bomber: 'nylon', vest: 
 const DENIM_BLUE = 0x2d4263;
 export function applyAvatarThemeMaterials() {
   const av = state.avatar;
-  const th = paletaDe(av);
+  const th = OUTFIT_THEMES[av.outfitTheme] || OUTFIT_THEMES.noir;
   const denim = new THREE.Color(DENIM_BLUE).lerp(new THREE.Color(th.pants), 0.28);
-  const outer = av.outerTop === 'denim' && !th.outerPropio ? denim : new THREE.Color(th.outer);
+  const outer = av.outerTop === 'denim' ? denim : new THREE.Color(th.outer);
   dress(parkaMat, OUTER_FABRIC[av.outerTop] || 'cotton', outer);
   dress(parkaSleeveMat, cuerpoActivo.mangas.fabric || 'sleeve', outer);
   parkaPlainMat.color.copy(outer);
@@ -41,19 +41,18 @@ export function applyAvatarThemeMaterials() {
   dress(parkaCuffMat, 'rib', th.trim);
   dress(teeMat, av.innerTop === 'turtleneck' ? 'ribWide' : 'cotton', th.inner);
   dress(teeStrapMat, 'cotton', th.inner);
-  dress(innerAccentMat, 'cotton', th.innerTrim);
-  const pants = DENIM_PANTS.includes(av.pants) && !th.pantsPropio ? denim : new THREE.Color(th.pants);
+  dress(innerAccentMat, 'cotton', th.trim);
+  const pants = DENIM_PANTS.includes(av.pants) ? denim : new THREE.Color(th.pants);
   dress(pantsMat, PANTS_FABRIC[av.pants], pants);
   dress(seatMat, DENIM_PANTS.includes(av.pants) ? 'seatDenim' : 'seat', pants);
-  dress(hatMat, av.headwear === 'beanie' ? 'ribWide' : 'cotton', th.hat);
-  helmetMat.color.setHex(th.helmet);
+  dress(hatMat, av.headwear === 'beanie' ? 'ribWide' : 'cotton', th.trim);
+  helmetMat.color.setHex(th.outer);
   darkAccentMat.color.setHex(th.dark ?? 0x2a3143);
   if (['graphic', 'stripes', 'jersey'].includes(av.innerTop)) paintInnerPrint(av.innerTop, th);
   if (av.outerTop === 'flannel') paintPlaid(th);
   neonAccentMat.color.setHex(th.accent);
   neonAccentMat.emissive.setHex(th.accent);
   visorGlassMat.emissive.setHex(th.accent);
-  pintarCubrebocas(th);
   vestirPelo();
   const skin = optionColor('skin', av.skin);
   const neon = optionColor('implantColor', av.implantColor);
@@ -61,7 +60,6 @@ export function applyAvatarThemeMaterials() {
   paintSkin(paleSkinMat, skin);
   paintSkin(palmMat, av.gloves === 'none' ? skin : '#1b1e28', av.gloves === 'none');
   paintSkin(fingerMat, av.gloves === 'full' ? '#1b1e28' : skin, av.gloves !== 'full');
-  if (av.nails !== 'auto') unasMat.color.set(av.nails);
   skateBootMat.color.set(normalizeHexColor(state.avatar.skateBoot, DEFAULT_SKATE_COLORS.skateBoot)); legible(skateBootMat.color, 0.14);
   skateCuffMat.color.set(normalizeHexColor(state.avatar.skateCuff, DEFAULT_SKATE_COLORS.skateCuff)); legible(skateCuffMat.color, 0.28);
   skateBuckleMat.color.set(normalizeHexColor(state.avatar.skateBuckle, DEFAULT_SKATE_COLORS.skateBuckle));
@@ -106,7 +104,6 @@ export function rebuildAvatar() {
     arm.cuff.material = cuerpoActivo.mangas.cuffMat;
     arm.skinMesh.visible = cuerpoActivo.mangas.mode !== 'long';
     arm.hand.userData.guante.visible = state.avatar.gloves !== 'none';
-    arm.hand.userData.unas.visible = state.avatar.nails !== 'auto' && state.avatar.gloves !== 'full';
   });
 
   // Configurar visibilidad de sub-mallas de piernas según pantalón activo

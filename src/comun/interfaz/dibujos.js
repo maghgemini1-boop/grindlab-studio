@@ -12,7 +12,6 @@ const mezclar = (hex, otro, u) => {
   const n = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), a = n(hex), b = n(otro);
   return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * u).toString(16).padStart(2, '0')).join('');
 };
-const colorRopa = av => (av.colorOuter && av.colorOuter !== 'auto' ? av.colorOuter : colorDe('outfitTheme', av.outfitTheme));
 const sombra = c => mezclar(c, '#1b1140', 0.38), claro = c => mezclar(c, '#ffffff', 0.3);
 
 const f = (d, relleno, extra = '') => `<path d="${d}" fill="${relleno}" ${extra}/>`;                    // forma con contorno
@@ -64,8 +63,8 @@ const LENTES = {
 };
 const BASE_CUBRE = 'M30 49c8-3 28-3 36 0 0 10-7 18-18 20-11-2-18-10-18-20Z';
 const CUBREBOCAS = {
-  cloth: (n, k) => f(BASE_CUBRE, k || '#241f38') + l('M34 55h28', '#5b5478', 1.4), bandana: (n, k) => f('M29 48c8-3 30-3 38 0L48 82Z', k || '#d8302f') + [[41, 55], [55, 55], [48, 61], [48, 70]].map(([x, y]) => c(x, y, 1.6, PAPEL, 'stroke="none"')).join(''),
-  respirator: (n, k) => f(BASE_CUBRE, k || '#4a4f63') + c(37, 60, 6, '#8d93a8') + c(59, 60, 6, '#8d93a8') + l('M34 60h6M56 60h6', TINTA, 1.4), gaiter: (n, k) => f('M29 48c8-3 30-3 38 0l-3 30H32Z', k || '#2f3a55') + l('M32 58c10 4 22 4 32 0M32 68c10 4 22 4 32 0', TINTA, 1.4),
+  cloth: () => f(BASE_CUBRE, '#241f38') + l('M34 55h28', '#5b5478', 1.4), bandana: () => f('M29 48c8-3 30-3 38 0L48 82Z', '#d8302f') + [[41, 55], [55, 55], [48, 61], [48, 70]].map(([x, y]) => c(x, y, 1.6, PAPEL, 'stroke="none"')).join(''),
+  respirator: () => f(BASE_CUBRE, '#4a4f63') + c(37, 60, 6, '#8d93a8') + c(59, 60, 6, '#8d93a8') + l('M34 60h6M56 60h6', TINTA, 1.4), gaiter: () => f('M29 48c8-3 30-3 38 0l-3 30H32Z', '#2f3a55') + l('M32 58c10 4 22 4 32 0M32 68c10 4 22 4 32 0', TINTA, 1.4),
   neon: n => f(BASE_CUBRE, '#181428') + l('M37 57l4 4 4-4 4 4 4-4 4 4', n, 2.2)
 };
 const GORROS = {
@@ -97,7 +96,7 @@ function ojos(av) {
   }).join('');
 }
 function cabeza(av) {
-  const piel = colorDe('skin', av.skin), k = colorDe('hairColor', av.hairColor), ropa = colorRopa(av), neon = colorDe('implantColor', av.implantColor);
+  const piel = colorDe('skin', av.skin), k = colorDe('hairColor', av.hairColor), ropa = colorDe('outfitTheme', av.outfitTheme), neon = colorDe('implantColor', av.implantColor);
   const [atras = '', adelante = '', extra = ''] = PELO[av.hair] || [], conPelo = extra.replaceAll('PELO', k), tapado = ['beanie', 'cap', 'capback', 'helmet'].includes(av.headwear);
   const capucha = av.hoodUp && ['parka', 'hoodie'].includes(av.outerTop);
   let d = '';
@@ -119,8 +118,8 @@ function cabeza(av) {
   if (adelante && !(tapado && ['mohawk', 'undercut'].includes(av.hair))) d += f(adelante, k, av.hair === 'buzz' ? 'fill-opacity=".8"' : '');
   if (av.hair !== 'bun') d += conPelo;
   const lentes = LENTES[av.glasses]; if (lentes) d += lentes(neon);
-  const cubre = CUBREBOCAS[av.mask]; if (cubre) d += cubre(neon, av.colorMask === 'auto' ? '' : av.colorMask);
-  const gorro = GORROS[av.headwear]; if (gorro && !capucha) d += gorro(av.colorHead === 'auto' ? mezclar(colorDe('outfitTheme', av.outfitTheme), '#ffffff', 0.16) : av.colorHead);
+  const cubre = CUBREBOCAS[av.mask]; if (cubre) d += cubre(neon);
+  const gorro = GORROS[av.headwear]; if (gorro && !capucha) d += gorro(mezclar(ropa, '#ffffff', 0.16));
   if (capucha) d += `<path d="M27 74C20 34 34 9 48 9s28 25 21 65" fill="none" stroke="${TINTA}" stroke-width="9"/><path d="M27 74C20 34 34 9 48 9s28 25 21 65" fill="none" stroke="${claro(ropa)}" stroke-width="4.6"/>`;
   return d;
 }
@@ -149,8 +148,8 @@ const ADENTRO = {
 const PIERNAS = (ancho, largo, pie) => `M26 10h44l${ancho} ${largo}H${52 + pie}L48 34 ${44 - pie} ${10 + largo}H${26 - ancho}Z`;
 const PANTALON = {
   cargo: k => f(PIERNAS(5, 76, 4), k) + f('M20 48h13v15H20ZM63 48h13v15H63Z', sombra(k), 'stroke-width="1.8"'), jogger: k => f(PIERNAS(-1, 70, 4), k) + f('M27 78h14v8H27ZM55 78h14v8H55Z', sombra(k), 'stroke-width="1.8"'), wide: k => f(PIERNAS(12, 78, 1), k),
-  skinny: k => f(PIERNAS(-7, 78, 8), k), shorts: k => f(PIERNAS(6, 36, 2), k), straps: k => f(PIERNAS(3, 76, 4), k) + l('M23 50l20 5M22 64l20 5M73 50l-20 5M74 64l-20 5', '#ff5a1f', 3), jeans: (k, propio) => f(PIERNAS(2, 76, 4), propio ? k : '#4f78b8') + l('M31 14v68M65 14v68', '#ffd23f', 1.4),
-  track: k => f(PIERNAS(3, 76, 4), k) + l('M28 12l-4 72M68 12l4 72', PAPEL, 3.4), jorts: (k, propio) => f(PIERNAS(7, 42, 2), propio ? k : '#4f78b8') + l('M22 50h22M52 50h22', '#cfe0ff', 1.8)
+  skinny: k => f(PIERNAS(-7, 78, 8), k), shorts: k => f(PIERNAS(6, 36, 2), k), straps: k => f(PIERNAS(3, 76, 4), k) + l('M23 50l20 5M22 64l20 5M73 50l-20 5M74 64l-20 5', '#ff5a1f', 3), jeans: () => f(PIERNAS(2, 76, 4), '#4f78b8') + l('M31 14v68M65 14v68', '#ffd23f', 1.4),
+  track: k => f(PIERNAS(3, 76, 4), k) + l('M28 12l-4 72M68 12l4 72', PAPEL, 3.4), jorts: () => f(PIERNAS(7, 42, 2), '#4f78b8') + l('M22 50h22M52 50h22', '#cfe0ff', 1.8)
 };
 const cintura = k => f('M26 7h44v7H26Z', sombra(k));
 
@@ -173,15 +172,15 @@ const ENCUADRES = {
 };
 // Dibujo de una opción sobre el personaje `av`. Devuelve el SVG como texto
 export function dibujar(prop, val, av) {
-  const a = { ...av, [prop]: val }, tema = prop === 'outfitTheme' ? colorDe(prop, val) : colorRopa(a);
+  const a = { ...av, [prop]: val }, tema = colorDe('outfitTheme', a.outfitTheme);
   if (prop === 'outerTop') return svg('0 0 96 98', val === 'none' ? (ADENTRO[a.innerTop] || ADENTRO.tee)() : AFUERA[val](tema));
   if (prop === 'innerTop') return svg('0 0 96 98', ADENTRO[val]());
   if (prop === 'outfitTheme') return svg('0 0 96 98', (AFUERA[a.outerTop] || AFUERA.hoodie)(tema));
   if (prop === 'pants') {
-    const tela = a.colorPants !== 'auto' ? a.colorPants : claro('#' + (OUTFIT_THEMES[a.outfitTheme] || OUTFIT_THEMES.noir).pants.toString(16).padStart(6, '0')); // cada paleta trae su propio pantalón
-    return svg('0 0 96 98', PANTALON[val](tela, a.colorPants !== 'auto') + cintura(['jeans', 'jorts'].includes(val) && a.colorPants === 'auto' ? '#4f78b8' : tela));
+    const tela = claro('#' + (OUTFIT_THEMES[a.outfitTheme] || OUTFIT_THEMES.noir).pants.toString(16).padStart(6, '0')); // cada paleta trae su propio pantalón
+    return svg('0 0 96 98', PANTALON[val](tela) + cintura(['jeans', 'jorts'].includes(val) ? '#4f78b8' : tela));
   }
-  if (prop === 'gloves' || prop === 'nails') return svg('0 0 92 96', mano(a));
+  if (prop === 'gloves') return svg('0 0 92 96', mano(a));
   if (prop.startsWith('skate')) return svg('6 2 88 92', patin(a));
   // De cerca se quita lo que taparía justo lo que se está eligiendo
   if (['mouth', 'lips', 'facialHair'].includes(prop)) a.mask = 'none';

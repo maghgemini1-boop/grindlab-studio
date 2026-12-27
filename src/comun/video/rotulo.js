@@ -10,7 +10,7 @@ export const FORMATOS = {
   horizontal: { nombre: 'Horizontal', medida: [1920, 1080], arriba: 0.045, abajo: 0.05, lado: 0.035, marca: 0 }
 };
 const SE_LEE = 14, LINEAS = 4; // cadena de un combo, de pie: letra más chica que se lee bien, y a cuántas líneas puede llegar
-const LETRA = 'px "Barlow Condensed", "Arial Narrow", sans-serif';
+const LETRA = `px ${globalThis.document?.documentElement?.dataset?.letras ? '"Saira Condensed", ' : ''}"Barlow Condensed", "Arial Narrow", sans-serif`; // la misma de la app
 
 // Rectángulo con cada esquina distinta, como cortado a mano
 function recorte(x, ox, oy, w, h, [a, b, c, d]) {

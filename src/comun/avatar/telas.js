@@ -151,7 +151,7 @@ export function paintInnerPrint(kind, th) {
 }
 export function paintPlaid(th) {
   const ctx = plaidCtx, S = 512, bar = (color, a, p, w) => { ctx.fillStyle = color; ctx.globalAlpha = a; ctx.fillRect(p, 0, w, S); ctx.fillRect(0, p, S, w); };
-  ctx.globalAlpha = 1; ctx.fillStyle = hexCss(th.plaid ?? new THREE.Color(th.outer).lerp(new THREE.Color(th.accent), 0.42).getHex()); ctx.fillRect(0, 0, S, S);
+  ctx.globalAlpha = 1; ctx.fillStyle = hexCss(new THREE.Color(th.outer).lerp(new THREE.Color(th.accent), 0.42).getHex()); ctx.fillRect(0, 0, S, S);
   for (let i = 0; i < 6; i++) { const p = i * S / 6; bar('#07080c', 0.42, p, 40); bar('#07080c', 0.30, p + 50, 8); bar('#f1f5f9', 0.50, p + 66, 4); }
   ctx.globalAlpha = 1;
   fabricOver(ctx, S);

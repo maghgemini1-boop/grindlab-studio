@@ -11,7 +11,7 @@ export const NOVEDADES = {
   showDrones: false, // Skyhood: shows de luces en el cielo
   ratones: false, // Wiredville: ratones con neón
   letrerosAMano: false, // Wiredville: letreros pintados a mano
-  coloresAvatar: false, // Patinador: color por prenda y uñas pintadas
+  letras: false, // las letras de la app: Chakra Petch y Saira Condensed (en Estudio, no)
   caida: true // la caída, y "Mala suerte" en Estudio
 };
 

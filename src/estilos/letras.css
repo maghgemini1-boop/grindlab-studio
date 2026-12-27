@@ -42,3 +42,26 @@
   font-display: swap;
   src: url(../letras/apurado.woff2) format('woff2');
 }
+/* Las letras "wired" (interruptor `letras`): Chakra Petch en los títulos y Saira Condensed en botones y nombres. Saira ocupa
+   lo mismo que Barlow; el alto se iguala aquí para que nada se corra. letras.js pone data-letras; Estudio sigue con las de antes. */
+@font-face {
+  font-family: 'Chakra Petch';
+  font-weight: 700 900;
+  font-display: swap;
+  src: url(../letras/chakra-petch-700.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Saira Condensed';
+  font-weight: 700 900;
+  font-display: swap;
+  ascent-override: 100%;
+  descent-override: 20%;
+  line-gap-override: 0%;
+  src: url(../letras/saira-condensed-700.woff2) format('woff2');
+}
+html[data-letras="wired"] { --letra: 'Saira Condensed', 'Barlow Condensed', 'Arial Narrow', sans-serif; --titulo: 'Chakra Petch', 'Saira Condensed', sans-serif; }
+html[data-letras="wired"] :is(#hud-brand-badge, #hud-trick-title, #sheet-title, #cartel-nombre, #bienvenida b, #grabadora-titulo) { font-family: var(--titulo); letter-spacing: -0.01em; }
+html[data-letras="wired"] #hud-trick-title { --nombre: 25px; }
+html[data-letras="wired"] :is(#sheet-title, #grabadora-titulo) { font-size: 26px; }
+html[data-letras="wired"] #cartel-nombre { font-size: 29px; }
+html[data-letras="wired"] #bienvenida b { font-size: 34px; }

@@ -1,3 +1,7 @@
+Chakra Petch. Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git)
+Saira Condensed. Copyright 2016 The Saira Project Authors (omnibus.type@gmail.com), with reserved font name "Saira".
+Las dos, sin cambios, bajo la licencia que aparece abajo, SIL Open Font License 1.1.
+
 Rayado, Pincel y Apurado son versiones recortadas, con otro nombre, de:
 - Sedgwick Ave Display. Copyright 2017 The Sedgwick Ave Project Authors (https://github.com/googlefonts/sedgwickave)
 - Caveat Brush. Copyright 2015 Google Inc. All Rights Reserved.
