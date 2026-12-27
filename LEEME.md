@@ -276,7 +276,7 @@ El skate sirve de ejemplo. Hoy hay que tocar todo esto:
 3. `src/deportes.js`: cómo se prepara y cómo se inicia, detrás de una constante como `__SKATE__`, para que apagado no entre a la página.
 4. `construir.mjs`: esa constante; su ficha en `FICHAS` (dirección, título y descripción); cómo se describe la app; dejar fuera sus clases y
    sus estilos si está apagado; y borrar su carpeta de `dist/`.
-5. `src/publico/plantillas/inicio.html`: su franja en la página de inicio, y quitarlo de "Más adelante".
+5. `src/publico/plantillas/inicio.html`: su franja en la página de inicio, y quitarlo de "Cookin'".
 6. `src/estilos/inicio.css`: dónde se corta cada franja, de pie y acostada. Los cortes de hoy son para dos: con tres hay que repartirlos de
    nuevo, o la franja nueva tapa a las otras.
 7. `src/estilos/<deporte>.css`, con cada línea bajo `body[data-deporte="<deporte>"]`.
