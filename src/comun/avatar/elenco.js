@@ -1,12 +1,14 @@
 /* Elenco: personajes listos para usar. Distintos en estatura, contextura, piel, pelo y estilo, y con la cara a la vista en casi todos.
    Solo se escribe lo que cambia: el resto sale del básico de opciones.js. */
+import { hayNovedad } from '../base/novedades.js';
 import { AVATAR_VALID, DEFAULT_AVATAR, normalizeAvatarConfig } from './opciones.js';
 
 // Lo básico trae cubrebocas, implantes y capucha; el elenco parte sin eso
 const LIMPIO = { ...DEFAULT_AVATAR, mask: 'none', implant: 'none', circuit: 'none', eyeType: 'human', hoodUp: false };
 // El primero es con quien abre la página la primera vez (personajeInicial, en panel-avatar.js)
+const UNAS_NEGRAS = hayNovedad('coloresAvatar') ? { nails: '#101014' } : {};
 const PERSONAJES = [
-  ['leaks', 'Leaks', { gender: 'male', estatura: 0.3, contextura: -0.8, cabeza: 0, skin: 'ash', hair: 'long', hairColor: 'jet', eyes: 'amber', eyeShape: 'narrow', brows: 'thick', mouth: 'neutral', faceDetail: 'smoky', mask: 'cloth', hoodUp: true, outfitTheme: 'black', outerTop: 'parka', innerTop: 'tee', pants: 'cargo', skateBoot: '#0e1118', skateCuff: '#e2e8f0', skateFrame: '#ff2e4c', skateLaces: '#00e5ff', skateWheels: '#00e5ff', skateBuckle: '#ff2e4c' }],
+  ['leaks', 'Leaks', { gender: 'male', estatura: 0.3, contextura: -0.8, cabeza: 0, skin: 'ash', hair: 'long', hairColor: 'jet', eyes: 'amber', eyeShape: 'narrow', brows: 'thick', mouth: 'neutral', faceDetail: 'smoky', mask: 'cloth', hoodUp: true, ...UNAS_NEGRAS, outfitTheme: 'black', outerTop: 'parka', innerTop: 'tee', pants: 'cargo', skateBoot: '#0e1118', skateCuff: '#e2e8f0', skateFrame: '#ff2e4c', skateLaces: '#00e5ff', skateWheels: '#00e5ff', skateBuckle: '#ff2e4c' }],
   ['bearing', 'Bearing', { gender: 'male', estatura: 0.75, contextura: 0.75, cabeza: 0, skin: 'brown', hair: 'buzz', hairColor: 'black', eyes: 'brown', eyeShape: 'sleepy', brows: 'thick', mouth: 'smile', facialHair: 'beard', outfitTheme: 'graphite', outerTop: 'vest', innerTop: 'tank', pants: 'jeans', gloves: 'full', skateBoot: '#2a3140', skateCuff: '#181e2c', skateFrame: '#e2e8f0', skateLaces: '#94a3b8', skateWheels: '#e2e8f0', skateBuckle: '#94a3b8' }],
   ['candlewax', 'Candlewax', { gender: 'female', estatura: 0.5, contextura: -0.15, cabeza: 0, skin: 'porcelain', hair: 'long', hairColor: 'silver', eyes: 'amber', eyeShape: 'sleepy', brows: 'thin', mouth: 'neutral', lips: 'black', faceDetail: 'liner', jewelry: 'hoops', outfitTheme: 'sand', outerTop: 'trench', innerTop: 'turtleneck', pants: 'wide', skateBoot: '#d4a259', skateCuff: '#e2e8f0', skateFrame: '#f59e0b', skateLaces: '#f8fafc', skateWheels: '#f59e0b', skateBuckle: '#111827' }],
   ['bolt', 'Bolt', { gender: 'female', estatura: -0.5, contextura: 0.1, cabeza: 0.05, skin: 'light', hair: 'undercut', hairColor: 'crimson', eyes: 'green', eyeShape: 'fierce', brows: 'slit', mouth: 'grin', faceDetail: 'freckles', jewelry: 'studs', outfitTheme: 'crimson', outerTop: 'bomber', innerTop: 'graphic', pants: 'skinny', gloves: 'fingerless', skateBoot: '#3b1622', skateCuff: '#ff2e4c', skateFrame: '#1c2331', skateLaces: '#f8fafc', skateWheels: '#ff2e4c', skateBuckle: '#94a3b8' }],

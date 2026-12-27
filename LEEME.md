@@ -119,6 +119,8 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Botella y celular | `comun/avatar/objetos.js` |
 | Lista de trucos, Estudio y botones | `deportes/patin-agresivo/interfaz/` |
 | Opciones del personaje y pestañas del vestidor | `comun/avatar/opciones.js` |
+| Color por prenda y uñas: qué se puede pintar y los tonos | `COLORES_PRENDA`, `TONOS_PRENDA` y `TONOS_UNAS`, en `comun/avatar/opciones.js` |
+| Cómo se junta la paleta con esos colores | `paletaDe()`, en `comun/avatar/materiales.js` |
 | Personajes listos (elenco) y personaje al azar | `comun/avatar/elenco.js` |
 | Personajes guardados | `comun/avatar/guardados.js` |
 | Hoja Patinador: elenco y pestañas | `comun/interfaz/panel-avatar.js` |
