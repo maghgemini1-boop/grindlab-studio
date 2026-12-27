@@ -57,6 +57,7 @@ import { conectarMenuParque } from './comun/interfaz/menu-parque.js';
 import { conectarSelectorParque } from './comun/interfaz/selector-parque.js';
 
 import { conectarBotonDeporte } from './comun/interfaz/boton-deporte.js';
+import { conectarGlitch } from './comun/interfaz/glitch.js';
 import { arrancarDeporte, prepararDeporte } from './deportes.js';
 
 // Carga el deporte elegido, conecta lo común y lo arranca
@@ -69,3 +70,4 @@ conectarSelectorParque();
 conectarBotonDeporte();
 
 arrancarDeporte();
+conectarGlitch(); // al final: así el primer nombre no cuenta como un cambio

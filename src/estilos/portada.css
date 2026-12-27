@@ -60,6 +60,17 @@
 @media (min-height: 501px) { #portada:has([data-rayo]) .p-figura { left: 60%; margin-bottom: -9%; } }
 @media (min-height: 501px) { #portada:has([data-rayo]) .p-baranda { margin-top: 52px; } }
 
+/* Y con sus colores: donde iba el amarillo va blanco o celeste */
+#portada:has([data-rayo]) .p-ciudad path[fill="#ffb300"] { fill: #fbf8ff; }
+#portada:has([data-rayo]) .p-avance { background: linear-gradient(90deg, #00e5ff, #fbf8ff 55%, #ff1fa8); }
+#portada:has([data-rayo]) .p-patin b { background: #fbf8ff; }
+#portada:has([data-rayo]) .p-patin g[fill="#ffb300"] { fill: #fbf8ff; }
+#portada:has([data-rayo]) .p-recargar { background: #fbf8ff; border-radius: 5px; box-shadow: -5px 0 0 #00e5ff, 5px 0 0 #ff1fa8; }
+#portada:has([data-rayo])::after { background: linear-gradient(90deg, transparent 21%, rgba(255, 31, 168, 0.5) 22% 28%, transparent 29% 41%, rgba(251, 248, 255, 0.3) 42% 47%, transparent 48% 65%, rgba(0, 229, 255, 0.45) 66% 68%, transparent 69%); }
+#portada [data-rayo] > g[color="#00e5ff"] { animation: p-falla 3.1s steps(1) infinite; --f: -11px; }
+#portada [data-rayo] > g[color="#ff1fa8"] { animation: p-falla 3.1s steps(1) infinite; --f: 11px; }
+@keyframes p-falla { 0%, 100% { transform: none; } 88% { transform: translateX(var(--f)); } 91% { transform: translateX(calc(var(--f) * -0.6)); } 94% { transform: none; } }
+
 /* La barra es una baranda, y el avance es un patín que la va moliendo */
 #portada .p-baranda {
   position: relative;
@@ -162,7 +173,7 @@
   #portada .p-ciudad { height: 18.75vw; bottom: 7.9%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #portada .p-figura { animation: none; }
+  #portada .p-figura, #portada [data-rayo] > g { animation: none; }
   #portada .p-patin b { display: none; }
   #portada .p-frases span { animation: none; }
   #portada .p-frases span:first-child { opacity: 1; }
