@@ -26,3 +26,19 @@
   font-display: swap;
   src: url(../letras/barlow-condensed-800.woff2) format('woff2');
 }
+/* Las de los rayados y letreros a mano de los parques */
+@font-face {
+  font-family: 'Rayado';
+  font-display: swap;
+  src: url(../letras/rayado.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Pincel';
+  font-display: swap;
+  src: url(../letras/pincel.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Apurado';
+  font-display: swap;
+  src: url(../letras/apurado.woff2) format('woff2');
+}

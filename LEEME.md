@@ -117,6 +117,11 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Rostro, pelo, ropa | `comun/avatar/` |
 | Obstáculos, piso, luces base | `comun/parque/` |
 | Publicidad de neón (textos y dibujos) | `comun/parque/letreros.js` |
+| Neon: murales y rayados (textos, monos, colores) | `comun/parque/grafitis.js` |
+| Neon: drones que cruzan el parque | `comun/parque/drones.js` |
+| Skyhood: shows de drones (figuras y tiempos) | `comun/parque/azotea/show.js` |
+| Wiredville: ratones con neón | `comun/parque/subterraneo/ratones.js` |
+| Wiredville: letreros pintados a mano (textos y dibujos) | `comun/parque/subterraneo/letreros.js` |
 | Banca del modo descanso, mochila y stickers | `comun/parque/banca.js` |
 | Cambiar de skatepark, y dónde queda cada spot | `comun/parque/parques.js` |
 | Wireless Skyhood: distribución (`LUGARES`), muros, quarters, agua, jardín | `comun/parque/azotea/estructura.js` |

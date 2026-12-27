@@ -16,6 +16,7 @@ import { arrowGroup } from './flechas.js';
 import { botella } from '../avatar/objetos.js';
 import { DECK_EDGE_X, getFloorY, OBSTACLE_META, suelo } from './medidas.js';
 import { oasis } from './neon.js';
+import { animarDrones } from './drones.js';
 
 export const PARQUES = {
   neon: { nombre: 'Neon Concrete Oasis', lema: 'Escondido en medio de la ciudad. Solo llegan los que saben.' },
@@ -158,5 +159,5 @@ export function mojarParque(llueve) {
 }
 // Lo que se mueve solo en el parque que se está viendo
 export function animarParque(seg) {
-  if (actual) actual.animar(seg);
+  if (actual) actual.animar(seg); else animarDrones(seg);
 }

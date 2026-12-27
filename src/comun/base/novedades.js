@@ -5,6 +5,11 @@
    Cuando lleve un tiempo lanzada y sin problemas, se borra de aquí y de donde se consulta. */
 export const NOVEDADES = {
   dron: false, // Cámara > Dron
+  grafitis: false, // Neon: murales y rayados nuevos
+  dronesNeon: false, // Neon: drones que cruzan el parque
+  showDrones: false, // Skyhood: shows de luces en el cielo
+  ratones: false, // Wiredville: ratones con neón
+  letrerosAMano: false, // Wiredville: letreros pintados a mano
   caida: true // la caída, y "Mala suerte" en Estudio
 };
 
