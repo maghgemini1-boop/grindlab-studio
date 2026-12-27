@@ -85,6 +85,11 @@ function esquivar(p) {
   }
   return arriba;
 }
+// Cuánto se ve el haz del vigilante: nada si su luz caería entre la cámara y el patinador, porque teñiría toda la imagen
+function hazLibre(p) {
+  const c = camera.position, dx = sceneFocus.x - c.x, dz = sceneFocus.z - c.z, k = THREE.MathUtils.clamp(((p.x - c.x) * dx + (p.z - c.z) * dz) / (dx * dx + dz * dz || 1), 0, 1);
+  return THREE.MathUtils.smoothstep(Math.hypot(p.x - c.x - dx * k, p.z - c.z - dz * k), 2.6, 4.4);
+}
 /* Lo llama animarParque en cada cuadro con el parque Neon a la vista. t: la hora, en segundos */
 export function animarDrones(t) {
   if (!hayNovedad('dronesNeon')) return;
@@ -116,6 +121,6 @@ export function animarDrones(t) {
     d.g.rotation.set(0.16 + Math.min(0.3, d.ruta.getLength() / d.dura * 0.02), rumbo, d.ladeo, 'YXZ');
     const tic = (t * 1.3 + d.desfase) % 1;
     d.roja.material.opacity = tic < 0.12 ? 1 : 0.15; d.verde.material.opacity = tic > 0.5 && tic < 0.62 ? 1 : 0.15;
-    if (d.haz.visible) { d.haz.rotation.set(-0.16 + Math.sin(t * 0.9 + d.desfase) * 0.28, 0, Math.cos(t * 0.7 + d.desfase) * 0.30 - d.ladeo); }
+    if (d.haz.visible) { d.haz.rotation.set(-0.16 + Math.sin(t * 0.9 + d.desfase) * 0.28, 0, Math.cos(t * 0.7 + d.desfase) * 0.30 - d.ladeo); d.haz.material.opacity = 0.20 * hazLibre(_p); }
   }
 }

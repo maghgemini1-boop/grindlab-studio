@@ -71,6 +71,18 @@
 #portada [data-rayo] > g[color="#ff1fa8"] { animation: p-falla 3.1s steps(1) infinite; --f: 11px; }
 @keyframes p-falla { 0%, 100% { transform: none; } 88% { transform: translateX(var(--f)); } 91% { transform: translateX(calc(var(--f) * -0.6)); } 94% { transform: none; } }
 
+/* La ciudad de noche: la dibuja plantillas/ciudad.js */
+#portada:has(.p-noche) { background: #07040f; }
+#portada:has(.p-noche)::after { content: none; }
+#portada .p-noche { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Un velo oscuro detrás de la barra y las frases, para que se lean sobre los letreros */
+#portada:has(.p-noche) .p-centro::before { content: ''; position: absolute; z-index: -1; left: -22%; right: -22%; top: 24%; bottom: -34%; background: radial-gradient(closest-side, rgba(5, 3, 12, 0.88) 35%, rgba(5, 3, 12, 0)); }
+#portada:has(.p-noche) .p-texto, #portada:has(.p-noche) .p-otro { text-shadow: 0 2px 0 #07060f, 0 0 8px #07060f; }
+#portada .p-tiras { position: absolute; inset: 0; mix-blend-mode: screen; }
+#portada .p-tiras b { position: absolute; left: -10%; width: 64%; height: 8px; opacity: 0; background: #00e5ff; animation: p-tira 4.7s steps(1) infinite; }
+#portada .p-tiras b:nth-child(1) { top: 22%; } #portada .p-tiras b:nth-child(2) { top: 63%; left: 40%; height: 13px; background: #ff1fa8; animation-delay: -1.9s; } #portada .p-tiras b:nth-child(3) { top: 74%; height: 4px; background: #ff1fa8; animation-delay: -3.2s; }
+@keyframes p-tira { 0%, 100% { opacity: 0; } 88% { opacity: 0.5; transform: translateX(8%); } 90% { opacity: 0.28; transform: translateX(-16%) scaleY(2.2); } 92% { opacity: 0.55; transform: translateX(26%) scaleX(0.5); } 94% { opacity: 0; } }
+
 /* La barra es una baranda, y el avance es un patín que la va moliendo */
 #portada .p-baranda {
   position: relative;
@@ -173,7 +185,7 @@
   #portada .p-ciudad { height: 18.75vw; bottom: 7.9%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #portada .p-figura, #portada [data-rayo] > g { animation: none; }
+  #portada .p-figura, #portada [data-rayo] > g, #portada .p-tiras b { animation: none; }
   #portada .p-patin b { display: none; }
   #portada .p-frases span { animation: none; }
   #portada .p-frases span:first-child { opacity: 1; }
