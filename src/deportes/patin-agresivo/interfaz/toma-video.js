@@ -14,6 +14,7 @@ import { dibujarEscena, pasoEscena } from '../base/bucle.js';
 import { empalme } from '../motor/cuadro.js';
 import { segundosEntre } from '../motor/ritmo.js';
 import { camaraQuieta, cineParaVideo, copiarCine, volverCine } from './cine.js';
+import { copiarDron, dronParaVideo, volverDron } from './dron.js';
 import { elHudDiff, elHudSubtitle, elHudTitle, elScrubber } from './elementos.js';
 import { distanciaQueCabe } from './paneles.js';
 import { seguir } from './seguir.js';
@@ -140,7 +141,7 @@ const seVe = ({ arriba, abajo, izq, der, delante }, cielo) => delante && izq > 0
 
 /* tomas: objeto donde quedan las tomas de Cine, para repetirlas si se graba de nuevo. alAvanzar(parte): de 0 a 1. */
 export function tomarEscena({ lienzo, formato, ancho, alto, lenta, tomas, alAvanzar }) {
-  const antes = { estado: {}, camara: copiarCamara(), cine: copiarCine(), empalme: { ...empalme }, seguir: seguir.activo };
+  const antes = { estado: {}, camara: copiarCamara(), cine: copiarCine(), dron: copiarDron(), empalme: { ...empalme }, seguir: seguir.activo };
   let acomodar = null;
   ['progress', 'playing', 'studyPose', 'speed', 'freeRide'].forEach(k => { antes.estado[k] = state[k]; });
   let freno = 1, seg = performance.now() / 1000, pasado = 0, total = 1, partio = false;
@@ -158,6 +159,7 @@ export function tomarEscena({ lienzo, formato, ancho, alto, lenta, tomas, alAvan
     seguir.activo = antes.seguir;
     Object.assign(encuadre, { video: null, achica: 1 });
     volverCine(antes.cine);
+    volverDron(antes.dron);
     volverCamara(antes.camara);
     devolverLienzo(); // calcula de nuevo el encuadre de la pantalla
     asentarEncuadre();
@@ -176,6 +178,7 @@ export function tomarEscena({ lienzo, formato, ancho, alto, lenta, tomas, alAvan
     const rotulo = crearRotulo({ formato, ancho, alto, leer: leerFicha, direccion: direccionWeb() });
     acomodar = crearEncuadre(formato, ancho, alto, rotulo);
     cineParaVideo(tomas);
+    dronParaVideo(tomas);
     asentarEncuadre();
     updateCamera(1); // un segundo de una vez: llega ya acomodada al punto de partida, sin deslizarse
     acomodar(0);

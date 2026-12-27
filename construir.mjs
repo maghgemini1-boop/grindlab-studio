@@ -4,6 +4,7 @@
    Junto a la página pública van sus iconos, el manifest y sw.js (ver src/publico), para poder instalarla en el teléfono.
      npm run construir            versión para usar y compartir
      npm run trabajar             igual, pero se rehace sola cada vez que guardas un cambio
+     npm run construir -- --publico   igual a lo que ve el público: con lo nuevo apagado (ver comun/base/novedades.js)
    Opciones: --legible (sin comprimir)  --three-externo (usa window.THREE; lo ocupan las pruebas) */
 import { build } from 'esbuild';
 import postcss from 'postcss';
@@ -18,6 +19,9 @@ const raiz = new URL('./', import.meta.url);
 const ruta = r => new URL(r, raiz).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const legible = opcion('--legible');
 const externo = opcion('--three-externo');
+/* Lo nuevo se enciende en tu computador y en los enlaces de prueba de Vercel. En Vercel, si no consta que es una prueba, queda
+   apagado: así nada se publica por error. */
+const laboratorio = !opcion('--publico') && (!opcion('--vercel') || process.env.VERCEL_ENV === 'preview');
 
 // Cambia import * as THREE por la variable global (solo para pruebas)
 const threeGlobal = { name: 'three-global', setup(b) {
@@ -59,7 +63,7 @@ async function estilos() {
 }
 async function codigo() {
   const { outputFiles } = await build({
-    entryPoints: [ruta('src/main.js')], bundle: true, format: 'iife', target: 'es2020', charset: 'utf8',
+    entryPoints: [ruta('src/main.js')], bundle: true, format: 'iife', target: 'es2020', charset: 'utf8', define: { __LABORATORIO__: String(laboratorio) },
     minify: !legible, legalComments: 'inline', write: false, loader: { '.webp': 'dataurl' }, plugins: externo ? [porTurnos, threeGlobal] : [porTurnos], logLevel: 'error'
   });
   return outputFiles[0].text;
@@ -166,7 +170,7 @@ async function construir() {
     await writeFile(ruta(nombre), texto);
     console.log(`${nombre}: ${Math.round(Buffer.byteLength(texto) / 1024)} KB`);
   }
-  console.log(`Listo en ${Math.round(performance.now() - t)} ms`);
+  console.log(`Listo en ${Math.round(performance.now() - t)} ms. Lo nuevo va ${laboratorio ? 'encendido (laboratorio)' : 'apagado (público)'}`);
 }
 
 await construir();

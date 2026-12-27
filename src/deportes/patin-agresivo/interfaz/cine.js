@@ -3,7 +3,7 @@
    Aquí también está "Dejar quieta": un trípode que mira al obstáculo y ve pasar el truco entero. */
 import * as THREE from 'three';
 import { IS_READ_ONLY } from '../../../comun/base/arranque.js';
-import { copiarCamara, encuadrar, encuadre, ponerTripode, resetCameraPan, setCameraFixed, syncCameraModeUI, volverCamara } from '../../../comun/camara/camara.js';
+import { copiarCamara, encuadrar, encuadre, ponerTripode, resetCameraPan, setCameraFixed, soltarPiloto, syncCameraModeUI, volverCamara } from '../../../comun/camara/camara.js';
 import { loQueSobresale } from '../../../comun/avatar/esqueleto.js';
 import { camera } from '../../../comun/parque/escena.js';
 import { gesto } from '../../../comun/camara/gestos.js';
@@ -54,7 +54,9 @@ export function cineParaVideo(tomas) {
   cortada = false;
   cortarA('inicio');
 }
+// La persona movió la cámara: desde aquí manda ella
 export function cineSuelto() {
+  soltarPiloto();
   if (state.camPreset === 'cine' && !state.camFixed) aMano = queSeVe();
 }
 // En cada cuadro que avanza
