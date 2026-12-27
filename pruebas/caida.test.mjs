@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { crearMuneco, P } from '../src/comun/avatar/muneco.js';
+import { SUERTE_DE_SIEMPRE } from '../src/deportes/patin-agresivo/datos/constantes.js';
 import { normalizarPaquete, normalizarSuerte } from '../src/deportes/patin-agresivo/estado/paquete.js';
 
 // De pie, con los brazos abiertos, al lado de un cajón
@@ -16,7 +17,7 @@ function caer(semilla, dt = 1 / 60, segundos = 3) {
   const m = crearMuneco();
   Object.entries(DE_PIE).forEach(([k, v]) => v.forEach((q, e) => { m.pos[P[k] * 3 + e] = q; }));
   for (let i = 0; i < m.vel.length; i++) m.vel[i] = azar();
-  m.soltar({ piso: 0, cajas: [CAJON] });
+  m.soltar({ piso: 0, solidos: [CAJON] });
   const largo = (a, b) => Math.hypot(...[0, 1, 2].map(e => m.pos[P[a] * 3 + e] - m.pos[P[b] * 3 + e]));
   const antes = largo('caderaI', 'rodillaI');
   for (let t = 0; t < segundos; t += dt) m.avanzar(dt);
@@ -41,6 +42,8 @@ test('a cualquier cantidad de cuadros por segundo también se cae', () => {
 });
 test('la mala suerte queda entre 0 y 5, y un paquete sin ella sigue sin tenerla', () => {
   assert.deepEqual([0, 1.1, 5, 80, -3, 'x', '2.5'].map(normalizarSuerte), [0, 1, 5, 5, 0, 0, 2.5]);
+  assert.equal(normalizarSuerte(SUERTE_DE_SIEMPRE), 4);
+  assert.equal(normalizarPaquete({ malaSuerte: 0 }).malaSuerte, 0);
   assert.equal(normalizarPaquete({ malaSuerte: 2 }).malaSuerte, 2);
   assert.equal('malaSuerte' in normalizarPaquete({ trickOrder: [] }), false);
 });

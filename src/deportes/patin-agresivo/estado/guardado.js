@@ -9,7 +9,7 @@ import {
   CATEGORY_CONFIG_KEY, cloneDefaultCategoryConfig, CUSTOM_TRICKS_KEY, DEFAULT_CATEGORY_LABELS,
   DEFAULT_CATEGORY_ORDER, DEFAULT_HUD_FAMILY_LABELS, DEFAULT_MODAL_FAMILY_LABELS, HIDDEN_TRICKS_KEY,
   normalizeCategoryConfig, STORAGE_KEY, SWITCHUP_PUBLICO_KEY, SWITCHUP_STORAGE_KEY, TRICK_META_KEY,
-  SUERTE_KEY, TRICK_ORDER_KEY
+  SUERTE_DE_SIEMPRE, SUERTE_KEY, TRICK_ORDER_KEY
 } from '../datos/constantes.js';
 
 export { normalizeSwitchUpConfig };
@@ -21,7 +21,7 @@ export const guardado = {
   trickOrder: [],
   hiddenTricks: [],
   categoryConfig: cloneDefaultCategoryConfig(),
-  malaSuerte: 0, // de cada 100 vueltas, en cuántas se cae (ver motor/caida.js)
+  malaSuerte: SUERTE_DE_SIEMPRE, // de cada 100 vueltas, en cuántas se cae (ver motor/caida.js)
   switchUp: { style: 'pop', startMode: 'regular', entryMode: 'direct', entrySpin: 180, exitSpin: 0, exitSpinDir: 1, queue: [] }
 };
 
@@ -40,7 +40,7 @@ if (BAKED_CONFIG && (IS_READ_ONLY || primeraVisita)) {
   if (Array.isArray(BAKED_CONFIG.trickOrder)) guardado.trickOrder = normalizeIdArray(BAKED_CONFIG.trickOrder);
   if (Array.isArray(BAKED_CONFIG.hiddenTricks)) guardado.hiddenTricks = normalizarQuitados(BAKED_CONFIG.hiddenTricks);
   if (BAKED_CONFIG.categories) guardado.categoryConfig = normalizeCategoryConfig(BAKED_CONFIG.categories);
-  if (BAKED_CONFIG.malaSuerte) guardado.malaSuerte = normalizarSuerte(BAKED_CONFIG.malaSuerte);
+  if (BAKED_CONFIG.malaSuerte !== undefined) guardado.malaSuerte = normalizarSuerte(BAKED_CONFIG.malaSuerte);
   if (BAKED_CONFIG.switchUp) guardado.switchUp = normalizeSwitchUpConfig(BAKED_CONFIG.switchUp);
 }
 

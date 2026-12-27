@@ -4,7 +4,7 @@
    - Al empezar cada vuelta hay un sorteo. No pasa en el primer minuto, ni dos vueltas seguidas, ni ajustando poses.
    - Si alguien mueve la barra, la caída desaparece y el truco sale completo.
    - Con Seguir patinando, después de una caída repite el mismo truco (ver seguir.js). Mientras se graba un video no se cae.
-   Por ahora se cae solo en el cajón. La física está en comun/avatar/muneco.js. */
+   Sirve en los seis spots y en todos los parques. La física está en comun/avatar/muneco.js, y con qué choca, en comun/parque/choques.js. */
 import * as THREE from 'three';
 import { hayNovedad } from '../../../comun/base/novedades.js';
 import { encuadre } from '../../../comun/camara/camara.js';
@@ -17,7 +17,9 @@ import { ponerSusto, prepararSusto } from '../../../comun/avatar/susto.js';
 import { updateOutfit } from '../../../comun/avatar/torso.js';
 import { grindTrailMesh, haloLeft, haloRight } from '../../../comun/efectos/contacto.js';
 import { contactLight } from '../../../comun/parque/escena.js';
-import { LEDGE_LEN, LEDGE_TOP_Y, LEDGE_WIDTH } from '../../../comun/parque/medidas.js';
+import { choquesDe } from '../../../comun/parque/choques.js';
+import { getActiveGroundY } from '../../../comun/parque/medidas.js';
+import { lugaresDelParque, parque } from '../../../comun/parque/parques.js';
 import { smoothstep } from '../../../comun/util/matematica.js';
 import { highlightSkateSurface, skateL, skateR, updateSkateCuff } from '../equipo/patines.js';
 import { guardado } from '../estado/guardado.js';
@@ -27,7 +29,6 @@ import { fr } from './cuadro.js';
 const ESPERA = 60000;           // ms desde que se abre la página
 const DESDE = 0.446, HASTA = 0.788; // el tramo de grind
 const encendida = hayNovedad('caida');
-export const seCaeAqui = () => encendida && state.obstacle === 'ledge';
 
 const muneco = crearMuneco(), { pos, vel } = muneco;
 const previa = new Float64Array(pos.length);
@@ -126,12 +127,11 @@ function soltar(p, dt) {
   suelto.mira.subVectors(punto(P.cabeza, _a), headPivot.getWorldPosition(_b)).normalize().applyQuaternion(_q.copy(qH).invert());
   patines.forEach(([{ root }, tobillo, punta, taco], i) => suelto.patin[i].copy(marcoPatin(tobillo, punta, taco, _q).invert()).multiply(root.quaternion));
 
-  // Casi siempre cae hacia el piso; a veces, sobre el cajón
-  const fuera = -fr.sideSign * (Math.random() < 0.78 ? 1 : -0.8), g = azar(0.85, 1.25);
+  // Casi siempre cae hacia el lado por donde venía; en el cajón, al otro lado queda el cajón
+  const fuera = -fr.sideSign * (Math.random() < (fr.obsInfo.isRail ? 0.6 : 0.78) ? 1 : fr.obsInfo.isRail ? -1 : -0.8), g = azar(0.85, 1.25);
   MANERAS[elegirManera((p - DESDE) / (HASTA - DESDE))](fuera, g);
   for (let i = 0; i < vel.length; i++) vel[i] += azar(-0.25, 0.25); // ninguna sale igual a otra
-  const { centerX: x } = fr.obsInfo;
-  muneco.soltar({ piso: 0, cajas: [{ x0: x - LEDGE_WIDTH / 2, x1: x + LEDGE_WIDTH / 2, y1: LEDGE_TOP_Y, z0: -LEDGE_LEN / 2, z1: LEDGE_LEN / 2 }] }, cuerpoActivo.spec.talla);
+  muneco.soltar(choquesDe(parque.id, lugaresDelParque(), state.obstacle), cuerpoActivo.spec.talla);
   corrido = fr.travelZ - pelvisGroup.position.z;
   rueda = 26;
   cayendo = true;
@@ -158,14 +158,14 @@ function sortear() {
   const descansa = recienCayo;
   recienCayo = probando = false;
   cuando = -1;
-  if (descansa || ajustando() || !seCaeAqui() || performance.now() < ESPERA) return;
+  if (descansa || ajustando() || !encendida || performance.now() < ESPERA) return;
   if (Math.random() * 100 < guardado.malaSuerte) marcar();
 }
 function marcar() {
   cuando = azar(DESDE, HASTA);
   prepararSusto();
 }
-// Botón de Estudio: la próxima pasada por el cajón termina en el suelo
+// Botón de Estudio: la próxima pasada termina en el suelo
 export function pedirCaida() { pedida = true; }
 
 /* Antes de dibujar el momento p. Devuelve true si este cuadro lo dibuja la caída.
@@ -176,7 +176,7 @@ export function caidaSigue(p, dt) {
   if (cayendo && !(mismo && clave === queSeVe() && !state.studyPose)) levantar();
   if (dt > 0) {
     if (p < ultimoJugado - 0.3) { if (tocada) cuando = -1; else sortear(); tocada = false; }
-    if (pedida && p < DESDE - 0.02 && seCaeAqui()) { pedida = false; probando = true; marcar(); }
+    if (pedida && p < DESDE - 0.02 && encendida) { pedida = false; probando = true; marcar(); }
     ultimoJugado = p;
   } else if (!mismo) { cuando = -1; if (!state.freeRide) tocada = true; }
   if (!mismo) hayPrevia = false;
@@ -240,4 +240,5 @@ export function dibujarCaida(dt) {
   contactLight.intensity = 0;
   fr.isGrinding = false;
   fr.travelZ = pelvisGroup.position.z + corrido * (1 - smoothstep(0, 0.8, muneco.tiempo));
+  fr.activeGroundY = getActiveGroundY(fr.travelZ); // en las bajadas el piso cambia con lo que avanzó él, no la vuelta
 }

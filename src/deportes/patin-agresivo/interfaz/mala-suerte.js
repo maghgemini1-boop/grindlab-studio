@@ -3,9 +3,8 @@
 import { IS_READ_ONLY } from '../../../comun/base/arranque.js';
 import { hayNovedad } from '../../../comun/base/novedades.js';
 import { state } from '../../../comun/estado/estado.js';
-import { showToast } from '../../../comun/interfaz/avisos.js';
 import { guardado, guardarSuerte } from '../estado/guardado.js';
-import { pedirCaida, seCaeAqui } from '../motor/caida.js';
+import { pedirCaida } from '../motor/caida.js';
 import { updatePlayUI } from './calibrador.js';
 
 const VUELTA = 5.9; // segundos que dura una vuelta a velocidad normal
@@ -36,7 +35,6 @@ export function conectarMalaSuerte() {
   slider.addEventListener('input', () => { guardarSuerte(slider.value); syncMalaSuerte(); });
   slider.addEventListener('pointerup', () => slider.blur());
   document.getElementById('btn-probar-caida').addEventListener('click', () => {
-    if (!seCaeAqui()) { showToast('Por ahora se cae solo en el cajón. Elígelo en Parque.'); return; }
     pedirCaida();
     Object.assign(state, { studyPose: false, playing: true, progress: 0.30 });
     updatePlayUI();

@@ -25,6 +25,7 @@ const compilar = () => (compilado ||= build({
       export * from './src/deportes/patin-agresivo/estado/tipos.js';
       export { composeTrickName } from './src/deportes/patin-agresivo/estado/nombres.js';
       export * from './src/comun/parque/mapa.js';
+      export * from './src/comun/parque/choques.js';
       export * from './src/comun/parque/medidas.js';
       export * from './src/comun/parque/rutas.js';
       export * from './src/deportes/patin-agresivo/motor/recorrido-guion.js';`,

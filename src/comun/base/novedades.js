@@ -4,7 +4,7 @@
    La función consulta `hayNovedad('nombre')` antes de mostrar su botón, su atajo o lo que tenga a la vista.
    Cuando lleve un tiempo lanzada y sin problemas, se borra de aquí y de donde se consulta. */
 export const NOVEDADES = {
-  caida: true // la caída en el cajón, y "Mala suerte" en Estudio
+  caida: true // la caída, y "Mala suerte" en Estudio
 };
 
 /* global __LABORATORIO__ */ // lo pone construir.mjs: false solo en lo que Vercel publica desde main
