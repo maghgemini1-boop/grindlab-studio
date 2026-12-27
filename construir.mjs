@@ -133,7 +133,10 @@ const logo = async (clase, como) => sinComentarios(await leer('src/publico/plant
 const DIBUJA = '<script data-grindlab>window.grindlabCiudad && grindlabCiudad()</script>';
 async function ciudadDeNoche(html) {
   const { code } = await transform(await leer('src/publico/plantillas/ciudad.js'), { minify: !legible });
-  return html.replace(/<svg class="p-ciudad"[^]*?<\/svg>/, () => `<canvas class="p-noche" data-ciudad="doble" data-semilla="7"></canvas><i class="p-tiras"><b></b><b></b><b></b></i>\n  ${DIBUJA}`)
+  // El rayo que avanza por la barra, y su estela: copias cortadas, líneas y pedazos sueltos (estilos en portada.css)
+  const rayo = '<svg viewBox="-24 -48 88 166"><path d="M22 -46L-20 32L-14 40H8L-22 116L48 26L42 18H22L62 -46z"/></svg>';
+  const senal = `<div class="p-patin p-senal"><i class="p-cola">${'<u></u>'.repeat(6)}${`<s>${rayo}</s>`.repeat(5)}${'<b></b>'.repeat(5)}</i><i class="p-rayo">${rayo.repeat(3)}</i></div>`;
+  return html.replace(/<div class="p-patin">[^]*?<\/svg>(<b><\/b>)+<\/div>/, () => senal).replace(/<svg class="p-ciudad"[^]*?<\/svg>/, () => `<canvas class="p-noche" data-ciudad="doble" data-semilla="7"></canvas><i class="p-tiras"><b></b><b></b><b></b></i>\n  ${DIBUJA}`)
     .replace(/<body[^>]*>/, cuerpo => `${cuerpo}\n<script data-grindlab>${code}</script>`);
 }
 /* La página de inicio va todavía antes, también con sus propios estilos, y a la portada se le suman la tabla y el enlace para
@@ -145,7 +148,7 @@ async function conInicio(html, poner) {
   const pieza = n => extra.match(new RegExp(`<template data-va="${n}">([^]*?)</template>`))[1].trim();
   return [
     ['<div id="portada"', `<style data-grindlab>${outputFiles[0].text}</style>\n${poner(sinComentarios(inicio).trim()).replace('{{logo}}', () => marcaInicio).replace(/\{\{titulo:([^}]+)\}\}/g, (_, r) => FICHAS[r].titulo)}\n${DIBUJA}\n<div id="portada"`],
-    ['<div class="p-patin">', `<div class="p-patin">${pieza('baranda')}`],
+    ...(html.includes('p-senal') ? [] : [['<div class="p-patin">', `<div class="p-patin">${pieza('baranda')}`]]), // con el rayo no hace falta la tabla
     ['<button type="button" class="p-recargar"', `${pieza('enlace')}\n    <button type="button" class="p-recargar"`]
   ].reduce((pagina, [marca, texto]) => {
     if (pagina.split(marca).length !== 2) throw new Error(`No encontré en la portada dónde poner la página de inicio: ${marca}`);
