@@ -4,11 +4,13 @@
    Un resorte sigue esa ruta con un poco de atraso: por eso acelera y frena suave, sin tirones.
    La zona donde puede volar en cada parque está en comun/parque/parques.js (VUELO). */
 import * as THREE from 'three';
+import { pelvisGroup } from '../../../comun/avatar/esqueleto.js';
 import { encuadre, piloto, setCameraFixed, syncCameraModeUI } from '../../../comun/camara/camara.js';
 import { state } from '../../../comun/estado/estado.js';
-import { getActiveGroundY, getObstacleCopingY, getObstacleInfo, getSideSign, suelo } from '../../../comun/parque/medidas.js';
+import { getActiveGroundY, getObstacleCopingY, getObstacleInfo, getSideSign, LEDGE_WIDTH, suelo } from '../../../comun/parque/medidas.js';
 import { parque, zonaDeVuelo } from '../../../comun/parque/parques.js';
 import { smoothstep } from '../../../comun/util/matematica.js';
+import { estaCayendo } from '../motor/caida.js';
 
 const { clamp, lerp, euclideanModulo } = THREE.MathUtils;
 const MENOS_MOVIMIENTO = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -37,6 +39,10 @@ const LUGAR_AMPLIA = 8.6; // metros libres que necesita al costado
 const ENTRADA_Z = -13.2, LUGAR_ATRAS = 4.8; // dónde empieza la vuelta y cuánto necesita detrás
 const LUGAR_CERCA = 3.5;  // con menos que esto, vuela siempre por el otro costado
 
+/* Si se cae, el dron se queda con él: no sube a la vista amplia, apunta al cuerpo y mira desde más arriba. Si el cajón quedó
+   entre los dos, sube todavía más, para verlo por encima. */
+const CAIDA = { phi: 1.10, porEncima: 0.66, radio: 3.5, llega: 0.45, suelta: 1.1 }; // llega y suelta, en segundos
+
 const ATRASO = 0.34;                                    // segundos que demora en alcanzar la ruta
 const TOPE = { theta: 0.85, phi: 0.7, radius: 6.5, yOffset: 1 }; // lo más rápido que cambia cada cosa, por segundo
 const GIRO_PAUSA = 0.17;                                // vueltas alrededor del patinador congelado, en radianes por segundo
@@ -52,12 +58,13 @@ function enRuta(filas, p, k) {
 }
 
 const v = { theta: 0, phi: 0, radius: 0, yOffset: 0 };  // velocidad de cada cosa
-const _resto = new THREE.Vector3(), _corre = new THREE.Vector3(), _quiere = new THREE.Vector3();
+const _resto = new THREE.Vector3(), _corre = new THREE.Vector3(), _quiere = new THREE.Vector3(), _alCuerpo = new THREE.Vector3(), _va = new THREE.Vector3();
 let volando = false, parte = false, antes = 0,         // parte = la toma empieza ya puesta en la ruta
   lugar = '';
 let sentido = 'atras', vuelo = 'cruza', lado = 1;
 let viene = false, va = false;                          // la vuelta empieza bajando de una vista amplia / termina subiendo a otra
 let faltan = 2;                                         // vueltas que quedan para la próxima vista amplia
+let cae = 0, tapa = 0, cayo = false;                    // cuánto se ocupa de una caída, cuánto lo tapa el cajón, y si se cayó en esta vuelta
 let quieto = 0, gira = 1, reloj = 0, ladeo = 0;         // gira = hacia dónde rodea en pausa
 
 const donde = () => `${parque.id}-${state.obstacle}-${state.ledgeSide}`;
@@ -78,6 +85,7 @@ function nuevaVuelta() {
   viene = va;
   va = false;
   faltan--;
+  if (cayo) { viene = cayo = false; faltan = Math.max(1, faltan); } // no alcanzó a subir: la vista amplia queda para después
   // Recién salido de una vista amplia sigue por el mismo costado. Para cambiar por detrás tiene que haber lugar ahí
   if (!viene && (sentido === 'atras' || ENTRADA_Z - zona.z[0] > LUGAR_ATRAS) && Math.random() < ESPEJO) lado = -lado;
   // Ni en el video, donde el patinador tiene que verse siempre, ni si al terminar sale a recorrer el parque
@@ -171,6 +179,16 @@ function elegirCercano(cam, p) {
   if (Math.sign(angulo) !== Math.sign(costado())) lado = -lado;
 }
 
+// Dónde quedó el cuerpo respecto del punto que sigue la cámara, y si el cajón se lo tapa al dron
+function seguirCaida(cam, sigue, cayendo, dt) {
+  const { x, y, z } = pelvisGroup.position, { centerX, isRail } = getObstacleInfo(), k = 1 - Math.exp(-dt / 0.3);
+  _va.set(0, 0, 0);
+  if (cayendo) _va.set(x - sigue.x, Math.min(0, y + 0.25 - sigue.y), z - sigue.z).clampLength(0, 1.8);
+  _alCuerpo.lerp(_va, k);
+  const alOtroLado = cayendo && !isRail ? smoothstep(-0.1, 0.25, -Math.sign(Math.sin(cam.theta)) * (x - centerX) - LEDGE_WIDTH / 2) * smoothstep(0.1, 0.5, Math.abs(Math.sin(cam.theta))) : 0;
+  tapa += (alOtroLado - tapa) * k;
+}
+
 /* Un cuadro de vuelo. `sigue` = punto del patinador que sigue la cámara; `pan` = cuánto se corre desde ahí. */
 function volar(dt, cam, sigue, pan, lejos) {
   if (state.descanso || state.recorrido) { volando = false; return null; } // en el recorrido entre trucos manda su propia cámara
@@ -194,7 +212,13 @@ function volar(dt, cam, sigue, pan, lejos) {
   reloj += dt;
   if (anda) gira = v.theta < 0 ? -1 : 1;
 
-  const filas = VUELOS[sentido][vuelo], amplia = cuantoAmplia(p) * (1 - q), hacia = costado();
+  const cayendo = estaCayendo();
+  if (cayendo) cayo = true;
+  cae = clamp(cae + (cayendo ? dt / CAIDA.llega : -dt / CAIDA.suelta), 0, 1);
+  const c = smoothstep(0, 1, cae);
+  if (cayendo || cae > 0) seguirCaida(cam, sigue, cayendo, dt);
+
+  const filas = VUELOS[sentido][vuelo], amplia = cuantoAmplia(p) * (1 - q) * (1 - c), hacia = costado();
   const ruta = {
     theta: hacia * lerp(enRuta(filas, p, 1), zona.angulo || AMPLIA.angulo, amplia),
     phi: lerp(enRuta(filas, p, 2), AMPLIA.phi, amplia),
@@ -205,9 +229,14 @@ function volar(dt, cam, sigue, pan, lejos) {
     ruta.phi = lerp(ruta.phi, 1.34 + 0.12 * Math.sin(reloj * 0.23), q);
     ruta.radius = lerp(ruta.radius, 3.0 + 0.25 * Math.sin(reloj * 0.31), q);
   }
+  if (c > 0) {
+    ruta.phi = lerp(ruta.phi, Math.min(ruta.phi, lerp(CAIDA.phi, CAIDA.porEncima, tapa)), c);
+    ruta.radius = lerp(ruta.radius, Math.max(ruta.radius, CAIDA.radio), c);
+  }
   // Hacia dónde mira: al patinador o, en la vista amplia, a un punto del parque
   const z = lerp(AMPLIA.mira[0], AMPLIA.mira[1], smoothstep(-0.2, 0.2, p > 0.5 ? p - 1 : p));
   _quiere.set(getObstacleInfo().centerX, getActiveGroundY(z) + AMPLIA.alto, z).sub(sigue).multiplyScalar(amplia);
+  if (c > 0) _quiere.addScaledVector(_alCuerpo, c);
 
   const otraToma = parte || (corte && (volando || state.freeRide)); // en otro lugar no viaja: corta y parte ya puesto en la ruta
   if (corte) {
@@ -241,20 +270,25 @@ export function ponerDron() {
   state.camPreset = 'dron';
   volando = false;
   faltan = 2;
+  cae = tapa = 0;
+  cayo = false;
+  _alCuerpo.set(0, 0, 0);
   syncCameraModeUI();
 }
 /* Para grabar un video: copia de por dónde va, y partir la vuelta ya puesto en un vuelo. En `tomas` queda cuál fue, para repetirlo
    al grabar de nuevo en otro formato. */
-export const copiarDron = () => ({ v: { ...v }, resto: _resto.clone(), volando, antes, lugar, sentido, vuelo, lado, viene, va, faltan, quieto, gira, reloj, ladeo, afuera });
+export const copiarDron = () => ({ v: { ...v }, resto: _resto.clone(), alCuerpo: _alCuerpo.clone(), cae, tapa, cayo, volando, antes, lugar, sentido, vuelo, lado, viene, va, faltan, quieto, gira, reloj, ladeo, afuera });
 export function volverDron(copia) {
   Object.assign(v, copia.v);
   _resto.copy(copia.resto);
-  ({ volando, antes, lugar, sentido, vuelo, lado, viene, va, faltan, quieto, gira, reloj, ladeo, afuera } = copia);
+  _alCuerpo.copy(copia.alCuerpo);
+  ({ cae, tapa, cayo, volando, antes, lugar, sentido, vuelo, lado, viene, va, faltan, quieto, gira, reloj, ladeo, afuera } = copia);
 }
 export function dronParaVideo(tomas) {
   if (state.camPreset !== 'dron' || state.camFixed) return;
-  viene = va = false;
-  quieto = 0;
+  viene = va = cayo = false;
+  quieto = cae = tapa = 0;
+  _alCuerpo.set(0, 0, 0);
   if (tomas.dron) ({ sentido, vuelo, lado } = tomas.dron);
   else { sentido = Math.random() < 0.5 ? 'atras' : 'alFrente'; elegirVuelo(); }
   tomas.dron = { sentido, vuelo, lado };
