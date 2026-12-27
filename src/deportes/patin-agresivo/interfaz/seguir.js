@@ -18,6 +18,7 @@ import { extractPoseFromEntry } from '../estado/lista-trucos.js';
 import { composeTrickName } from '../estado/nombres.js';
 import { buildDefaultPoseFor } from '../estado/pose-activa.js';
 import { filtro, hayFiltro, trucosDe } from '../estado/tipos.js';
+import { estaCayendo } from '../motor/caida.js';
 import { empalme, fr } from '../motor/cuadro.js';
 import { prepareDodges } from '../motor/esquive.js';
 import { armarLinea, revisarLinea } from '../motor/free-ride.js';
@@ -50,7 +51,8 @@ const ajustes = () => ({ startMode: state.startMode, entryMode: state.entryMode,
 // En Estudio, en Combos o en Variar se está trabajando en un truco: ese se repite hasta cerrar la hoja
 const hojaVariar = document.getElementById('trucos-este');
 const variando = () => state.sheet === 'trucos' && !hojaVariar.classList.contains('hidden');
-const puede = () => state.seguir && !state.freeRide && !state.poseDirty && !pendiente && state.sheet !== 'estudio' && state.sheet !== 'switchup' && !variando();
+// Si se cayó, no hay cómo salir rodando: lo intenta de nuevo
+const puede = () => state.seguir && !estaCayendo() && !state.freeRide && !state.poseDirty && !pendiente && state.sheet !== 'estudio' && state.sheet !== 'switchup' && !variando();
 
 // La punta de un truco en las coordenadas del parque: por dónde llega rodando (llega) o por dónde se va
 function puntaEnParque(lugar, id, lado, llega) {

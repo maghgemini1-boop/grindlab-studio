@@ -1,7 +1,7 @@
 {
   "framework": null,
   "installCommand": "npm ci",
-  "buildCommand": "npm run construir",
+  "buildCommand": "npm run construir -- --vercel",
   "outputDirectory": "dist",
   "headers": [
     {

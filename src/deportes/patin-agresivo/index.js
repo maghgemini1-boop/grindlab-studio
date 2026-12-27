@@ -19,6 +19,7 @@ import './motor/cuadro.js';
 import './motor/pasos.js';
 import './motor/descanso-posturas.js';
 import './motor/descanso.js';
+import './motor/caida.js';
 import './motor/mover.js';
 import './motor/free-ride.js';
 import './interfaz/elementos.js';
@@ -52,6 +53,7 @@ import { conectarHojaCamara } from './interfaz/hoja-camara.js';
 import { conectarObstaculos } from './interfaz/obstaculos.js';
 import { conectarAjustes } from './interfaz/ajustes.js';
 import { conectarMirando } from './interfaz/mirando.js';
+import { conectarMalaSuerte } from './interfaz/mala-suerte.js';
 import './interfaz/solo-lectura.js';
 import { conectarBucle } from './base/bucle.js';
 import { conectarGrabar } from './interfaz/grabar.js';
@@ -80,6 +82,7 @@ export function iniciarPatinAgresivo() {
   conectarObstaculos();
   conectarAjustes();
   conectarMirando();
+  conectarMalaSuerte();
   conectarBucle();
   conectarGrabar();
 

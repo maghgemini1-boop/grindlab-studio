@@ -50,6 +50,9 @@ const lista = raw => [...new Set((Array.isArray(raw) ? raw : []).filter(id => ty
 // Trucos quitados del menú: un id de fábrica ("mizou") o una versión ("mizou:topside")
 export const normalizarQuitados = raw => lista(raw).filter(id => Boolean(TRICKS[id]) || /.:(normal|topside|negative)$/.test(id));
 
+// Mala suerte: de 0 a 5 caídas por cada 100 vueltas
+export const normalizarSuerte = v => (Number.isFinite(Number(v)) ? Math.round(Math.min(5, Math.max(0, Number(v))) * 4) / 4 : 0);
+
 // Lo que llega a la página pública. Un dato nuevo que deba publicarse se agrega aquí
 const REVISAR = {
   avatar: normalizeAvatarConfig,
@@ -60,7 +63,8 @@ const REVISAR = {
   trickOrder: lista,
   hiddenTricks: normalizarQuitados,
   categories: normalizeCategoryConfig,
-  switchUp: normalizeSwitchUpConfig
+  switchUp: normalizeSwitchUpConfig,
+  malaSuerte: normalizarSuerte
 };
 export const CAMPOS_PUBLICOS = ['exportedAt', ...Object.keys(REVISAR)];
 

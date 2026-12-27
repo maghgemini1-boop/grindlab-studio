@@ -3,13 +3,13 @@ import {
   clavePropia, isPlainRecord, normalizeIdArray, readStorageArray, readStorageRecord, writeStorageRecord
 } from '../../../comun/estado/almacen.js';
 import { BAKED_CONFIG, IS_READ_ONLY } from '../../../comun/base/arranque.js';
-import { normalizarQuitados, normalizeSwitchUpConfig } from './paquete.js';
+import { normalizarQuitados, normalizarSuerte, normalizeSwitchUpConfig } from './paquete.js';
 import { normalizarFichas, normalizarPoses, normalizarTrucos } from './pose.js';
 import {
   CATEGORY_CONFIG_KEY, cloneDefaultCategoryConfig, CUSTOM_TRICKS_KEY, DEFAULT_CATEGORY_LABELS,
   DEFAULT_CATEGORY_ORDER, DEFAULT_HUD_FAMILY_LABELS, DEFAULT_MODAL_FAMILY_LABELS, HIDDEN_TRICKS_KEY,
   normalizeCategoryConfig, STORAGE_KEY, SWITCHUP_PUBLICO_KEY, SWITCHUP_STORAGE_KEY, TRICK_META_KEY,
-  TRICK_ORDER_KEY
+  SUERTE_DE_SIEMPRE, SUERTE_KEY, TRICK_ORDER_KEY
 } from '../datos/constantes.js';
 
 export { normalizeSwitchUpConfig };
@@ -21,6 +21,7 @@ export const guardado = {
   trickOrder: [],
   hiddenTricks: [],
   categoryConfig: cloneDefaultCategoryConfig(),
+  malaSuerte: SUERTE_DE_SIEMPRE, // de cada 100 vueltas, en cuántas se cae (ver motor/caida.js)
   switchUp: { style: 'pop', startMode: 'regular', entryMode: 'direct', entrySpin: 180, exitSpin: 0, exitSpinDir: 1, queue: [] }
 };
 
@@ -39,6 +40,7 @@ if (BAKED_CONFIG && (IS_READ_ONLY || primeraVisita)) {
   if (Array.isArray(BAKED_CONFIG.trickOrder)) guardado.trickOrder = normalizeIdArray(BAKED_CONFIG.trickOrder);
   if (Array.isArray(BAKED_CONFIG.hiddenTricks)) guardado.hiddenTricks = normalizarQuitados(BAKED_CONFIG.hiddenTricks);
   if (BAKED_CONFIG.categories) guardado.categoryConfig = normalizeCategoryConfig(BAKED_CONFIG.categories);
+  if (BAKED_CONFIG.malaSuerte !== undefined) guardado.malaSuerte = normalizarSuerte(BAKED_CONFIG.malaSuerte);
   if (BAKED_CONFIG.switchUp) guardado.switchUp = normalizeSwitchUpConfig(BAKED_CONFIG.switchUp);
 }
 
@@ -50,6 +52,8 @@ if (!IS_READ_ONLY) {
   if (storedOrder.length > 0) guardado.trickOrder = storedOrder;
   const storedHidden = readStorageArray(HIDDEN_TRICKS_KEY, 'trucos ocultos');
   if (storedHidden.length > 0) guardado.hiddenTricks = normalizarQuitados(storedHidden);
+  const suerte = readStorageRecord(SUERTE_KEY, 'la mala suerte');
+  if (suerte.valor !== undefined) guardado.malaSuerte = normalizarSuerte(suerte.valor);
   const storedCats = readStorageRecord(CATEGORY_CONFIG_KEY, 'categorías');
   if (Object.keys(storedCats).length > 0) {
     guardado.categoryConfig = normalizeCategoryConfig({
@@ -71,6 +75,10 @@ export function saveTrickLayout() {
   const orderSaved = writeStorageRecord(TRICK_ORDER_KEY, guardado.trickOrder, 'el orden de trucos');
   const hiddenSaved = writeStorageRecord(HIDDEN_TRICKS_KEY, guardado.hiddenTricks, 'los trucos ocultos');
   return orderSaved && hiddenSaved;
+}
+export function guardarSuerte(valor) {
+  guardado.malaSuerte = normalizarSuerte(valor);
+  return writeStorageRecord(SUERTE_KEY, { valor: guardado.malaSuerte }, 'la mala suerte');
 }
 export function saveCategoryConfig() {
   return writeStorageRecord(CATEGORY_CONFIG_KEY, guardado.categoryConfig, 'las categorías');
