@@ -125,6 +125,9 @@
 #portada .p-patin .p-tabla { display: none; left: -58px; height: 32px; }
 [data-deporte="skate"] #portada .p-patin svg { display: none; }
 [data-deporte="skate"] #portada .p-patin .p-tabla { display: block; }
+/* El dibujo de Leaks va en patines: con skate no sale, y el logo vuelve a su lugar */
+[data-deporte="skate"] #portada .p-figura { display: none; }
+[data-deporte="skate"] #portada .p-centro { top: 42%; left: 50%; }
 #portada .p-otro { display: inline-flex; align-items: center; min-height: 48px; margin-top: 10px; padding: 0 14px; color: #fff; font-size: 17px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-shadow: 0 2px 0 #07060f; }
 #portada .p-otro:focus-visible { outline: 4px solid #ffd23f; outline-offset: -2px; border-radius: 8px; }
 /* Acostada, con el enlace y el mensaje de error el logo se salía por arriba */

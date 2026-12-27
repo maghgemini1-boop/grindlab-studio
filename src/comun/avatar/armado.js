@@ -47,6 +47,7 @@ export function applyAvatarThemeMaterials() {
   dress(seatMat, DENIM_PANTS.includes(av.pants) ? 'seatDenim' : 'seat', pants);
   dress(hatMat, av.headwear === 'beanie' ? 'ribWide' : 'cotton', th.trim);
   helmetMat.color.setHex(th.outer);
+  darkAccentMat.color.setHex(th.dark ?? 0x2a3143);
   if (['graphic', 'stripes', 'jersey'].includes(av.innerTop)) paintInnerPrint(av.innerTop, th);
   if (av.outerTop === 'flannel') paintPlaid(th);
   neonAccentMat.color.setHex(th.accent);

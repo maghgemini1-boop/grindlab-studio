@@ -72,7 +72,9 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
   `construir.mjs` lo calcula del contenido.
 - `inicio/` tiene las dos figuras de la página para elegir deporte y la imagen para compartir el skate. Se copian solo con el
   interruptor `skate` encendido. Si cambia mucho la tabla o el personaje, hay que rehacerlas.
-- Los iconos y `compartir.png` son imágenes fijas. Si cambia mucho el aspecto del personaje, reemplaza `compartir.png` por otra de
+- Leaks es el personaje de portada: sale en la portada de carga (`plantillas/leaks.webp`, que va dentro de la página) y en
+  `compartir.png`.
+- Los iconos y esas dos son imágenes fijas. Si cambia mucho el aspecto del personaje, reemplaza `compartir.png` por otra de
   1200 x 630 con el mismo nombre.
 - El enlace completo de esa imagen usa la dirección que entrega Vercel (`VERCEL_PROJECT_PRODUCTION_URL`).
 
