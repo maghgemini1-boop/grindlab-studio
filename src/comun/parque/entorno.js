@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { DECK_EDGE_X, DECK_H, PARK_CENTER_X, PARK_MAX_X, PARK_MIN_X, SLOPE_Z_START } from './medidas.js';
 import { scene } from './escena.js';
 import { createGlowTexture, createGraffitiTexture, registerFontTextureRedraw } from './texturas.js';
+import { CON_GRAFITIS, matGrafiti } from './grafitis.js';
 
 // 4.4 SKATEPARK CYBER-NOIR AMPLIADO: MUROS, NEONES, QUARTER PIPE Y PLAZA DE ESCALERAS
 export const parkConcreteMat = new THREE.MeshStandardMaterial({
@@ -140,6 +141,13 @@ function createNeonSign(text, hexColor, w, h, vertical = false) {
   backWall.position.set(PARK_CENTER_X, 2.6, 20.2);
   qpGroup.add(backWall);
 
+  if (CON_GRAFITIS) ['fondoC', 'fondoA', 'fondoB'].forEach((nombre, i) => {
+    const mural = new THREE.Mesh(new THREE.PlaneGeometry(14.8, 2.9), matGrafiti(nombre));
+    mural.rotation.y = Math.PI;
+    mural.position.set(PARK_CENTER_X + (i - 1) * 15.4, 3.66, 19.95);
+    qpGroup.add(mural);
+  });
+  else {
   const qpMuralTex = createGraffitiTexture(1024, 256, 'quarter-mural');
   const qpMuralMat = new THREE.MeshStandardMaterial({
     map: qpMuralTex, transparent: true, roughness: 0.7, depthWrite: false
@@ -150,6 +158,7 @@ function createNeonSign(text, hexColor, w, h, vertical = false) {
     qpMural.position.set(mx, 3.55, 19.95);
     qpGroup.add(qpMural);
   });
+  }
 
   const overheadSign = createNeonSign('GRIND-LAB', 0xa855f7, 4.6, 1.12, false);
   overheadSign.group.position.set(PARK_CENTER_X, 5.8, 19.9);
@@ -191,6 +200,12 @@ function createNeonSign(text, hexColor, w, h, vertical = false) {
   [-19.5, -9.5, 0.5, 10.5, 18.2].forEach((pz, idx) => {
     addPillar(PARK_MIN_X - 0.9, pz, 1.6, 10.8 + (idx % 2) * 1.6, 2.1);
     addPillar(PARK_MAX_X + 0.9, pz, 1.6, 11.2 + ((idx + 1) % 2) * 1.6, 2.1);
+    if (CON_GRAFITIS) [[PARK_MIN_X - 0.09, 1, 0], [PARK_MAX_X + 0.09, -1, pz < SLOPE_Z_START ? DECK_H : 0]].forEach(([x, mira, piso], lado) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 3.6), matGrafiti(`pilar${'ABCD'[(idx + lado * 2) % 4]}`));
+      m.rotation.y = mira * Math.PI / 2;
+      m.position.set(x, piso + 2.35, pz);
+      scene.add(m);
+    });
   });
 
   [PARK_MIN_X, PARK_MAX_X].forEach(sideX => {

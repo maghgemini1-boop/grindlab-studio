@@ -1,5 +1,6 @@
 // Underground Wiredville: arma la calle subterránea completa la primera vez que se visita
 import * as THREE from 'three';
+import { hayNovedad } from '../../base/novedades.js';
 import { scene } from '../escena.js';
 import { azar, entre, sembrar, unir } from '../piezas/taller.js';
 import { armarCalle } from './calle.js';
@@ -7,6 +8,7 @@ import { brillos } from './hierro.js';
 import { apagarHorno, hornear } from './horno.js';
 import { LUCES_SUBTERRANEO } from './luces.js';
 import { G, M, prepararMateriales } from './materiales.js';
+import { armarRatones } from './ratones.js';
 import { aguaEn, LUGARES, nivelEn, piso } from './trazado.js';
 
 // Luz base antes de los faroles: sombra cálida abajo, verde cerca del agua y verdosa hacia el techo
@@ -58,6 +60,7 @@ export function armarSubterraneo() {
   polvo.renderOrder = 5; polvo.frustumCulled = false;
   grupo.add(polvo);
   scene.add(grupo);
+  const ratones = hayNovedad('ratones') ? armarRatones(grupo, M.T.punto) : null;
 
   const base = {}, conLuz = ['vidrios', 'vitrinas', 'letreros', 'globo'], horneados = ['ladrillo', 'ladrilloDentro', 'estuco', 'cobre', 'hierro', 'tubo', 'madera', 'reja', 'goma', 'bronce', 'cable'];
   [...horneados, ...conLuz].forEach(k => { base[k] = M[k].color.clone(); });
@@ -79,6 +82,7 @@ export function armarSubterraneo() {
     },
     mojar(cuanto) { M.calle.roughness = 0.92 - 0.42 * cuanto; M.calle.envMapIntensity = 1.1 + 0.6 * cuanto; },
     animar(t) {
+      if (ratones) ratones(t);
       M.agua.map.offset.y = t * 0.10; M.cascada.map.offset.y = t * 0.55;
       turbina.rotation.z = t * 0.35;
       G.pulsoVerde.map.offset.x = -t * 0.32; G.pulsoAmbar.map.offset.x = -t * 0.21;

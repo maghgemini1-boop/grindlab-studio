@@ -7,6 +7,7 @@ import { registerFontTextureRedraw } from '../texturas.js';
 import { edificio } from './fachadas.js';
 import { arco, brillos, caneria, farol, maranas, puente, reja, tuboPor, voluta } from './hierro.js';
 import { alumbrar, LUZ } from './horno.js';
+import { A_MANO, nombreAMano } from './letreros.js';
 import { G, M } from './materiales.js';
 import { aguaEn, BAJA1, BAJA2, CANAL, ESTE, LUGARES, NIVEL, nivelEn, OESTE, TECHO, TIENDAS, Z0, Z1 } from './trazado.js';
 
@@ -90,6 +91,7 @@ function porton(g) {
   for (let k = 0; k < 9; k++) { const p = [], a = PI * (0.1 + 0.8 * k / 8); for (let z = Z0 + 3; z > Z0 - 58; z -= 7) p.push(V(Math.cos(a) * (r - 0.6) + entre(-0.1, 0.1), y + sube + Math.sin(a) * (r - 0.6) - ((z - Z0) % 2 ? 0.3 : 0), z)); tuboPor(p, entre(0.06, 0.13), k % 3 ? M.goma : M.cable, poner, 40, 5); }
   // Nombre de la ciudad, en letras encendidas
   const nombre = cuadroLuz(2048, 256, x => {
+    if (A_MANO) { nombreAMano(x, 2048, 256); return; }
     x.clearRect(0, 0, 2048, 256); x.fillStyle = '#ffcf7a'; x.shadowColor = '#ff8a1e'; x.shadowBlur = 26; x.font = '800 176px "Barlow Condensed", serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
     if ('letterSpacing' in x) x.letterSpacing = '20px'; x.fillText('UNDERGROUND WIREDVILLE', 1034, 134, 1960); x.shadowBlur = 0;
   });
@@ -102,7 +104,7 @@ function porton(g) {
   const reloj = cuadroLuz(512, 512, x => {
     x.clearRect(0, 0, 512, 512); const f = x.createRadialGradient(256, 256, 20, 256, 256, 250); f.addColorStop(0, '#fff3c4'); f.addColorStop(0.6, '#ffc560'); f.addColorStop(1, '#c4631f'); x.fillStyle = f; x.beginPath(); x.arc(256, 256, 250, 0, 7); x.fill();
     x.strokeStyle = '#1a110b'; x.lineWidth = 14; x.beginPath(); x.arc(256, 256, 240, 0, 7); x.stroke(); x.lineWidth = 6; x.beginPath(); x.arc(256, 256, 176, 0, 7); x.stroke();
-    x.fillStyle = '#1a110b'; x.font = '800 46px "Barlow Condensed", serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'].forEach((t, i) => { const a = i * PI / 6 - PI / 2; x.fillText(t, 256 + Math.cos(a) * 208, 258 + Math.sin(a) * 208); });
+    x.fillStyle = '#1a110b'; x.font = A_MANO ? '62px "Pincel", serif' : '800 46px "Barlow Condensed", serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'].forEach((t, i) => { const a = i * PI / 6 - PI / 2; x.fillText(t, 256 + Math.cos(a) * 208, 258 + Math.sin(a) * 208); });
     x.lineCap = 'round'; [[-0.72, 150, 13], [1.02, 104, 18]].forEach(([a, l, w]) => { x.lineWidth = w; x.beginPath(); x.moveTo(256, 256); x.lineTo(256 + Math.cos(a - PI / 2) * l, 256 + Math.sin(a - PI / 2) * l); x.stroke(); }); x.beginPath(); x.arc(256, 256, 18, 0, 7); x.fill();
   });
   poner(new THREE.CylinderGeometry(2.7, 2.7, 2.2, 36), M.cobre, 0, y + 19.4, Z0 + 0.9, { rx: PI / 2 });

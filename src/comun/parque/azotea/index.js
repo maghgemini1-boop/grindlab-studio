@@ -1,10 +1,12 @@
 // Wireless Skyhood: arma la azotea completa la primera vez que se visita
 import * as THREE from 'three';
+import { hayNovedad } from '../../base/novedades.js';
 import { scene } from '../escena.js';
 import { armarEstructura, aros, LUGARES, piso } from './estructura.js';
 import { LUCES_AZOTEA } from './luces.js';
 import { M, prepararMateriales } from './materiales.js';
 import { sembrar, unir } from '../piezas/taller.js';
+import { armarShow } from './show.js';
 import { armarVista } from './vista.js';
 
 export function armarAzotea() {
@@ -23,6 +25,7 @@ export function armarAzotea() {
   dron.children[2].position.set(0, -0.02, 0.145);
   grupo.add(dron);
   scene.add(grupo);
+  const show = hayNovedad('showDrones') ? armarShow(grupo) : null;
 
   return {
     id: 'azotea', grupo, lugares: LUGARES, piso, ambientes: LUCES_AZOTEA, lejos: 1700, flechas: [0xe9dcc4, 0.55],
@@ -30,6 +33,7 @@ export function armarAzotea() {
     mojar(cuanto) { M.piso.roughness = 1.12 - 0.62 * cuanto; M.piso.envMapIntensity = 1 + 0.5 * cuanto; },
     animar(t) {
       vista.animar(t);
+      if (show) show(t);
       luz.position.y = 8.4 + Math.sin(t * 0.5) * 0.12;
       chico.rotation.set(Math.PI / 2 + Math.sin(t * 0.31) * 0.10, Math.cos(t * 0.27) * 0.10, 0);
       const u = (t % 7) / 3.4; // cada tanto, una señal

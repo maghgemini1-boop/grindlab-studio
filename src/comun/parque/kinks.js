@@ -6,6 +6,7 @@ import {
 } from './medidas.js';
 import { scene } from './escena.js';
 import { tagFloorGraf } from './suelo.js';
+import { CON_GRAFITIS, pedazoDeCajon } from './grafitis.js';
 import { darkSteelMat } from './entorno.js';
 import { angleTrimMat, copingMat, ledgeBodyMat, ledgeGrafMat } from './cajon-y-baranda.js';
 
@@ -113,6 +114,7 @@ scene.add(kinkLedgeGroup);
 
     if (segLen >= 1.55) {
       const grafGeo = new THREE.PlaneGeometry(Math.max(1.1, segLen - 0.24), LEDGE_TOP_Y - 0.12);
+      if (CON_GRAFITIS) pedazoDeCajon(grafGeo, sIdx);
       const gL = new THREE.Mesh(grafGeo, ledgeGrafMat);
       gL.rotation.y = -Math.PI / 2;
       gL.position.set(-LEDGE_WIDTH / 2 - 0.004, -LEDGE_TOP_Y * 0.50, 0);

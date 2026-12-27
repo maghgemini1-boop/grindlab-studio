@@ -4,6 +4,7 @@ import { LEDGE_LEN, LEDGE_TOP_Y, LEDGE_WIDTH, OBSTACLE_META } from './medidas.js
 import { scene } from './escena.js';
 import { createGraffitiTexture, createLedgePBRTextures } from './texturas.js';
 import { tagFloorGraf } from './suelo.js';
+import { CON_GRAFITIS, matGrafiti } from './grafitis.js';
 import { darkSteelMat, parkSteelMat } from './entorno.js';
 
 // Materiales compartidos para obstáculos (concreto PBR, grafitis, acero, trim)
@@ -17,8 +18,8 @@ export const ledgeBodyMat = new THREE.MeshStandardMaterial({
   metalness: 0.14,
   envMapIntensity: 1.05
 });
-const ledgeGrafTex = createGraffitiTexture(1024, 256, 'ledge-side');
-export const ledgeGrafMat = new THREE.MeshStandardMaterial({
+const ledgeGrafTex = CON_GRAFITIS ? null : createGraffitiTexture(1024, 256, 'ledge-side');
+export const ledgeGrafMat = CON_GRAFITIS ? matGrafiti('cajon') : new THREE.MeshStandardMaterial({
   map: ledgeGrafTex,
   transparent: true,
   opacity: 0.92,

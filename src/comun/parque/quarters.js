@@ -4,6 +4,7 @@ import { DECK_H } from './medidas.js';
 import { scene } from './escena.js';
 import { darkSteelMat, parkConcreteMat, parkSteelMat } from './entorno.js';
 import { createGraffitiTexture } from './texturas.js';
+import { CON_GRAFITIS, matGrafiti } from './grafitis.js';
 
 const RADIO = 2.2, TARIMA = 0.75, FONDO_Z = -22.4, TRAMOS = 18;
 
@@ -29,7 +30,9 @@ function texturaLaminas() {
   return t;
 }
 const laminaMat = new THREE.MeshStandardMaterial({ map: texturaLaminas(), roughness: 0.46, metalness: 0.22, envMapIntensity: 1.15 });
-const grafitiMats = ['CAE. LEVÁNTATE. REPITE.', 'SOLO RUEDAS // SIN LEY'].map(texto => new THREE.MeshStandardMaterial({
+// Los nuevos van de lado a lado de la rampa: [centro, ancho, cuál]
+const MURALES = { a: [[0, 14.4, 0]], b: [[0, 11, 1]], c: [[0, 13, 2]] };
+const grafitiMats = CON_GRAFITIS ? ['quarterA', 'quarterB', 'quarterC'].map(n => matGrafiti(n)) : ['CAE. LEVÁNTATE. REPITE.', 'SOLO RUEDAS // SIN LEY'].map(texto => new THREE.MeshStandardMaterial({
   map: createGraffitiTexture(1024, 256, 'quarter-mural', texto), transparent: true, roughness: 0.6, depthWrite: false,
   polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
 }));
@@ -76,7 +79,7 @@ function quarter({ x, base, ancho, alto, neon, murales = [] }) {
   poner(cuerpo, parkConcreteMat, -ancho / 2, 0, 0);
 
   poner(curva(ancho, 0, fin, 4.8), laminaMat, 0, 0, 0);
-  murales.forEach(([mx, w, cual]) => poner(curva(w, fin * 0.30, fin * 0.88, null, 0.008), grafitiMats[cual], mx, 0, 0));
+  murales.forEach(([mx, w, cual]) => poner(curva(w, fin * (CON_GRAFITIS ? 0.22 : 0.30), fin * (CON_GRAFITIS ? 0.90 : 0.88), null, 0.008), grafitiMats[cual], mx, 0, 0));
 
   tubo(0.038, ancho, parkSteelMat, 0, alto, -largo);
   tubo(0.013, ancho - 0.1, new THREE.MeshBasicMaterial({ color: neon }), 0, alto - 0.13, -largo + 0.045);
@@ -90,7 +93,7 @@ function quarter({ x, base, ancho, alto, neon, murales = [] }) {
   g.position.set(x, base, FONDO_Z + largo + TARIMA);
   scene.add(g);
 }
-quarter({ x: -7.6, base: 0, ancho: 16.4, alto: 1.65, neon: 0xe838ff, murales: [[-3.6, 6.2, 0], [4.6, 5.0, 1]] });
+quarter({ x: -7.6, base: 0, ancho: 16.4, alto: 1.65, neon: 0xe838ff, murales: CON_GRAFITIS ? MURALES.a : [[-3.6, 6.2, 0], [4.6, 5.0, 1]] });
 // Sobre la plataforma van dos, con un paso entre ellos
-quarter({ x: 8.35, base: DECK_H, ancho: 13.1, alto: 1.35, neon: 0x00e5ff, murales: [[1.8, 5.6, 1]] });
-quarter({ x: 24.2, base: DECK_H, ancho: 14.6, alto: 1.8, neon: 0xff2e4c, murales: [[-3.2, 6.0, 0]] });
+quarter({ x: 8.35, base: DECK_H, ancho: 13.1, alto: 1.35, neon: 0x00e5ff, murales: CON_GRAFITIS ? MURALES.b : [[1.8, 5.6, 1]] });
+quarter({ x: 24.2, base: DECK_H, ancho: 14.6, alto: 1.8, neon: 0xff2e4c, murales: CON_GRAFITIS ? MURALES.c : [[-3.2, 6.0, 0]] });
