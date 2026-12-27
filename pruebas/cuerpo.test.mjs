@@ -30,11 +30,11 @@ test('quien vuelve con un personaje guardado por la versión anterior conserva s
 });
 test('la barba vuelve al pasar a Hombre, pero solo a quien la tenía', () => {
   const de = id => ELENCO.find(e => e.id === id).avatar, pasar = (a, g) => normalizeAvatarConfig({ ...a, ...cambiosDeGenero(a, g) });
-  const mujer = pasar(de('toro'), 'female');
+  const mujer = pasar(de('bearing'), 'female');
   assert.deepEqual([mujer.gender, mujer.facialHair], ['female', 'none']);
-  assert.deepEqual(pasar(mujer, 'male'), de('toro'), 'ida y vuelta queda igual');
-  assert.deepEqual(pasar(JSON.parse(JSON.stringify(mujer)), 'male'), de('toro'), 'también después de guardar y recargar');
-  assert.equal(pasar(de('kira'), 'male').facialHair, 'none');
+  assert.deepEqual(pasar(mujer, 'male'), de('bearing'), 'ida y vuelta queda igual');
+  assert.deepEqual(pasar(JSON.parse(JSON.stringify(mujer)), 'male'), de('bearing'), 'también después de guardar y recargar');
+  assert.equal(pasar(de('candlewax'), 'male').facialHair, 'none');
   // Si en Cara le pone otra, o se la quita, manda eso
   const bigote = normalizeAvatarConfig({ ...mujer, facialHair: 'moustache' });
   assert.equal(pasar(bigote, 'male').facialHair, 'moustache');
@@ -94,7 +94,7 @@ test('cada control crece parejo de una punta a la otra', () => {
     }
   });
 });
-test('los ocho del elenco tienen siluetas distintas', () => {
+test('los diez del elenco tienen siluetas distintas', () => {
   ELENCO.forEach((a, i) => ELENCO.slice(i + 1).forEach(b => {
     const d = Math.hypot(a.avatar.estatura - b.avatar.estatura, a.avatar.contextura - b.avatar.contextura);
     assert.ok(d > 0.25, `${a.nombre} y ${b.nombre} se parecen (${d.toFixed(2)})`);

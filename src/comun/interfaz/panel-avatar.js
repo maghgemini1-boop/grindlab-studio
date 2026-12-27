@@ -71,11 +71,10 @@ function rearmar() {
   if (abierto && (pierna !== talla.pierna || tronco !== talla.tronco || cabeza !== talla.cabeza)) vestidor.enfocar(enElenco ? null : pestana);
 }
 
-/* Con cuál parte la página pública: el que dejaste la última vez; si es tu primera visita, el publicado,
-   salvo que tenga la cara tapada: a un personaje sin cara nadie le toma cariño, así que entra el primero del elenco. */
+/* Con cuál parte la página pública: el que dejaste la última vez; si es tu primera visita, el primero del elenco. */
 function personajeInicial() {
   if (!IS_READ_ONLY || hayAvatarGuardado) return;
-  if (state.avatar.mask !== 'none' && (state.avatar.glasses !== 'none' || conCapucha(state.avatar))) state.avatar = { ...ELENCO[0].avatar };
+  state.avatar = { ...ELENCO[0].avatar };
 }
 
 function cambiar(cambios) {
@@ -100,7 +99,7 @@ export function usarAvatar(avatar) {
   aplicar();
 }
 
-// --- El elenco: los que guardaste, los ocho listos y el publicado
+// --- El elenco: los que guardaste, los diez listos y el publicado
 let filaHecha = '';
 function pintarElenco() {
   const fila = document.getElementById('lista-elenco'), donde = fila.scrollLeft, guardados = fichasGuardadas();
