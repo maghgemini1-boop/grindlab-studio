@@ -4,13 +4,13 @@
 
 /* Su propia copia de la letra, con otro nombre: la de letras.css llega mucho después, y con el mismo nombre el título
    saltaría al terminar de bajar la página */
-@font-face { font-family: 'Barlow Inicio'; font-weight: 800; src: url(../letras/barlow-condensed-800.woff2) format('woff2'); }
+@font-face { font-family: 'Chakra Inicio'; font-weight: 700 900; src: url(../letras/chakra-petch-700.woff2) format('woff2'); }
 
 #inicio {
   --tinta: #07060f; --papel: #f4f0e4; --sol: #ffb300; --rosa: #ff2e93; --spray: #ff5a1f;
   --arriba: env(safe-area-inset-top, 0px); --abajo: env(safe-area-inset-bottom, 0px); --izq: env(safe-area-inset-left, 0px); --der: env(safe-area-inset-right, 0px);
   position: fixed; inset: 0; z-index: 95; overflow: hidden; background: var(--tinta); color: var(--papel);
-  font: 800 18px/1.1 'Barlow Inicio', 'Arial Narrow', sans-serif; -webkit-user-select: none; user-select: none;
+  font: 800 18px/1.1 'Chakra Inicio', 'Arial Narrow', sans-serif; -webkit-user-select: none; user-select: none;
 }
 #inicio a { color: inherit; text-decoration: none; -webkit-touch-callout: none; }
 #inicio .i-deporte { position: absolute; inset: 0; pointer-events: none; }
@@ -28,9 +28,9 @@
 #inicio .i-de-pie, #inicio .i-acostada { display: none; }
 
 #inicio .i-letrero { position: absolute; z-index: 3; pointer-events: none; transform: rotate(var(--giro)); }
-#inicio .i-nombre { display: block; font-size: var(--cuerpo); line-height: 0.84; letter-spacing: -0.005em; text-transform: uppercase; color: var(--papel); -webkit-text-stroke: calc(var(--cuerpo) * 0.13) var(--tinta); paint-order: stroke fill; text-shadow: calc(var(--cuerpo) * 0.055) calc(var(--cuerpo) * 0.065) 0 var(--sombra); }
-#inicio .i-nombre small { display: block; font-size: 0.565em; line-height: 0.98; -webkit-text-stroke-width: calc(var(--cuerpo) * 0.11); }
-#inicio .i-ir { display: inline-flex; align-items: center; gap: 7px; height: var(--boton); margin-top: calc(var(--cuerpo) * 0.17); padding: 0 11px 2px 14px; box-sizing: border-box; border: 3px solid var(--tinta); border-radius: 13px 6px 15px 7px; background: var(--spray); color: var(--tinta); box-shadow: 0 0 0 3px var(--papel); font-size: calc(var(--boton) * 0.48); line-height: 1; white-space: nowrap; transition: transform 0.16s cubic-bezier(0.2, 1.6, 0.4, 1); }
+#inicio .i-nombre { display: block; font-size: var(--cuerpo); line-height: 0.88; letter-spacing: -0.02em; text-transform: uppercase; color: var(--papel); -webkit-text-stroke: calc(var(--cuerpo) * 0.075) var(--tinta); paint-order: stroke fill; text-shadow: calc(var(--cuerpo) * -0.045) 0 0 #00e5ff, calc(var(--cuerpo) * 0.045) calc(var(--cuerpo) * 0.02) 0 #ff2e93; }
+#inicio .i-nombre small { display: block; font-size: 0.565em; line-height: 0.98; -webkit-text-stroke-width: calc(var(--cuerpo) * 0.065); }
+#inicio .i-ir { display: inline-flex; align-items: center; gap: 7px; height: var(--boton); margin-top: calc(var(--cuerpo) * 0.17); padding: 0 11px 2px 14px; box-sizing: border-box; border: 3px solid var(--tinta); border-radius: 13px 6px 15px 7px; background: var(--spray); color: var(--tinta); box-shadow: 0 0 0 3px var(--papel); font-size: calc(var(--boton) * 0.41); line-height: 1; white-space: nowrap; transition: transform 0.16s cubic-bezier(0.2, 1.6, 0.4, 1); }
 #inicio .i-ir svg { width: 0.95em; height: 0.95em; fill: none; stroke: currentColor; stroke-width: 4.4; stroke-linecap: round; stroke-linejoin: round; }
 
 #inicio header { position: absolute; z-index: 3; pointer-events: none; }
@@ -46,9 +46,9 @@
   #inicio .i-de-pie { display: block; }
   #inicio .i-patin { --corte: 0 12.5%, 100% 9.5%, 100% 48%, 0 54%; --giro: -3.5deg; --sombra: #5a1f77; }
   #inicio .i-skate { --corte: 0 54%, 100% 48%, 100% 87%, 0 91%; --giro: -3.5deg; --sombra: #07576b; }
-  #inicio { --cuerpo: min(21vw, 11.4vh); --boton: 46px; }
+  #inicio { --cuerpo: min(16.5vw, 9.6vh); --boton: 46px; }
   #inicio header { left: calc(16px + var(--izq)); top: calc(2.2vh + var(--arriba)); width: min(45vw, 24vh); }
-  #inicio h1 { left: calc(100% + 16px); top: 50%; margin-top: -19px; font-size: min(5.6vw, 23px); }
+  #inicio h1 { left: calc(100% + 16px); top: 50%; margin-top: -19px; font-size: min(4.5vw, 20px); }
   #inicio .i-patin .i-figura { width: min(65vw, 30.5vh); right: -2.5vw; bottom: 49.6vh; --inclina: -6deg; }
   #inicio .i-patin .i-letrero { left: calc(18px + var(--izq)); bottom: 51.4vh; }
   /* Cabe entera bajo la baranda: más arriba la tapa el botón del patín, y tocar su cabeza abriría el patín */
@@ -57,7 +57,7 @@
   #inicio .i-ciudad { left: 0; bottom: 46vh; width: 100%; height: 25vh; }
   #inicio .i-rampa { left: 0; bottom: 9vh; width: 100%; height: 24vh; }
   #inicio .i-luna { width: 34vh; height: 34vh; left: -4vh; top: 52vh; }
-  #inicio footer { height: 9.5vh; font-size: min(4.5vw, 2.5vh); justify-content: center; }
+  #inicio footer { height: 9.5vh; font-size: min(4vw, 2.2vh); justify-content: center; }
   #inicio .i-mismos { display: none; }
 }
 /* Acostada y computador: lado a lado, sobre una sola baranda */
@@ -65,9 +65,9 @@
   #inicio .i-acostada { display: block; }
   #inicio .i-patin { --corte: 0 0, 54% 0, 46.5% 100%, 0 100%; --giro: -3deg; --sombra: #5a1f77; }
   #inicio .i-skate { --corte: 54% 0, 100% 0, 100% 100%, 46.5% 100%; --giro: -3deg; --sombra: #07576b; }
-  #inicio { --cuerpo: min(11.6vw, 21vh); --boton: max(46px, 6.6vh); }
+  #inicio { --cuerpo: min(9vw, 17vh); --boton: max(46px, 6.6vh); }
   #inicio header { left: calc(2.2vw + var(--izq)); top: calc(5vh + var(--arriba)); width: min(22vw, 48vh); z-index: 2; }
-  #inicio h1 { left: 3%; top: calc(100% + 2.2vh); font-size: clamp(20px, 4.2vh, 44px); }
+  #inicio h1 { left: 3%; top: calc(100% + 2.2vh); font-size: clamp(17px, 3.6vh, 38px); }
   #inicio .i-figura { bottom: 0; }
   #inicio .i-patin .i-figura { width: min(34vw, 64vh); right: 49vw; bottom: 14.2vh; --inclina: -2deg; }
   #inicio .i-patin .i-letrero { left: calc(2.8vw + var(--izq)); bottom: 21vh; }
@@ -76,7 +76,7 @@
   #inicio .i-ciudad { left: 0; bottom: 12vh; width: 56%; height: 48vh; }
   #inicio .i-rampa { right: 0; left: auto; bottom: 12vh; width: 56%; height: 50vh; }
   #inicio .i-luna { width: 74vh; height: 74vh; left: 48vw; top: 6vh; }
-  #inicio footer { left: calc(2.8vw + var(--izq)); right: calc(2.8vw + var(--der)); height: 13vh; font-size: clamp(16px, 2.7vh, 26px); justify-content: space-between; }
+  #inicio footer { left: calc(2.8vw + var(--izq)); right: calc(2.8vw + var(--der)); height: 13vh; font-size: clamp(14px, 2.3vh, 22px); justify-content: space-between; }
 }
 
 /* En pantallas grandes la baranda también engorda */
@@ -128,6 +128,7 @@
 /* El dibujo de Leaks va en patines: con skate no sale, y el logo vuelve a su lugar */
 [data-deporte="skate"] #portada .p-figura { display: none; }
 [data-deporte="skate"] #portada .p-centro { top: 42%; left: 50%; }
+#portada { font-family: 'Chakra Inicio', system-ui, sans-serif; }
 #portada .p-otro { display: inline-flex; align-items: center; min-height: 48px; margin-top: 10px; padding: 0 14px; color: #fff; font-size: 17px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-shadow: 0 2px 0 #07060f; }
 #portada .p-otro:focus-visible { outline: 4px solid #ffd23f; outline-offset: -2px; border-radius: 8px; }
 /* Acostada, con el enlace y el mensaje de error el logo se salía por arriba */

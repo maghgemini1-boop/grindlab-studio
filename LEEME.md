@@ -85,7 +85,8 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 - `src/deportes/skate/`: lo propio del skate (trucos, tabla, zapatillas, movimientos y sus paneles).
 - `src/deportes.js`: qué deportes hay y cómo se carga cada uno. Solo se arma el que se eligió.
 - `src/main.js`: carga lo común y arranca el deporte. Cuál, lo decide `src/deportes.js`.
-- `src/index.html`, `src/estilos/`, `src/letras/`: estructura de la pantalla, estilos y tipografías.
+- `src/index.html`, `src/estilos/`, `src/letras/`: estructura de la pantalla, estilos y tipografías. Las letras de la app (Chakra Petch y
+  Saira Condensed, interruptor `letras`) se eligen al final de `estilos/letras.css`; Estudio sigue con Barlow Condensed.
 
 | Quiero cambiar… | Dónde (dentro de `src/`) |
 |---|---|
