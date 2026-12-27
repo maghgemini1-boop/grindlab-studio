@@ -172,9 +172,12 @@
   #portada .p-otro { margin-top: 6px; min-height: 44px; }
 }
 
-/* APP: el enlace "Deporte", junto al ojo y al engranaje */
+/* APP: el enlace "Switch", junto al ojo y al engranaje */
 #btn-deporte { pointer-events: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: var(--corte-chico); background: var(--tinta); color: var(--papel); box-shadow: 0 0 0 2px rgba(244, 240, 228, 0.2); font-family: var(--letra); font-weight: 700; font-size: 13.5px; line-height: 1; text-decoration: none; }
 #btn-deporte .icono { width: 22px; height: 22px; }
+/* Al apretarlo, los colores se separan como en los otros */
+html[data-tema="rayo"] #btn-deporte:active { box-shadow: -5px 0 0 #00e5ff, 5px 0 0 #ff1fa8; }
+html[data-tema="rayo"] #btn-deporte:active span { text-shadow: -2px 0 0 #00e5ff, 2px 0 0 #ff1fa8; }
 /* Acostada: bajo los otros dos, porque la fila de arriba ya está llena */
 @media (max-height: 500px) and (min-width: 560px) {
   #hud-botones { position: relative; }

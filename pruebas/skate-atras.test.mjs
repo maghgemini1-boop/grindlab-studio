@@ -62,7 +62,7 @@ test('al recargar con algo abierto no queda una entrada suelta', async () => {
   const p = await abrir([{ desdeInicio: true }, { desdeInicio: true, capa: 1 }]);
   assert.equal(p.quedan(), 0);
 });
-test('"Deporte" con algo abierto lo cierra, y recién entonces vuelve al inicio', async () => {
+test('"Switch" con algo abierto lo cierra, y recién entonces vuelve al inicio', async () => {
   const p = await abrir();
   assert.equal(await p.tocarDeporte(), false, 'sin nada abierto no se mete');
   p.abre('hoja');

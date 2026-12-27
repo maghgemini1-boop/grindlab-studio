@@ -33,7 +33,7 @@ export function conectarAtras() {
     espera = false;
     calzar();
   });
-  /* "Deporte" vuelve al inicio con una sola entrada hacia atrás (ver publico/plantillas/inicio.html): si hay algo abierto se cierra
+  /* "Switch" vuelve al inicio con una sola entrada hacia atrás (ver publico/plantillas/inicio.html): si hay algo abierto se cierra
      primero, y el toque se repite */
   document.addEventListener('click', e => {
     const enlace = e.target.closest && e.target.closest('a[data-ir-inicio]');
