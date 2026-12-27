@@ -34,6 +34,7 @@ export function updatePanelVisibility() {
   document.body.classList.toggle('panel-closed', !state.panelOpen);
   elSidePanel.inert = !state.panelOpen;
   document.body.style.setProperty('--dock-h', `${$('playback-dock').offsetHeight}px`);
+  document.body.style.setProperty('--barra-alto', `${$('dock-barra').offsetHeight}px`); // lo que bajan Grabar y Sorpréndeme al quedarse solos
   ajustarNombre();
   if (state.sheet === 'avatar') encuadrarVestidor(false);
   else ajustarEncuadre();
@@ -56,7 +57,7 @@ function ajustarEncuadre() {
   encuadre.cabe = distanciaQueCabe(Math.max(120, libre), h);
   encuadre.escala = hoja ? Math.max(0.34, libre / (h * 0.72)) : 1;
   encuadre.sube = limpio ? 0 : Math.round((tapado + (hoja ? AIRE_ABAJO - AIRE_ARRIBA : -56)) / 2);
-  encuadre.piso = !limpio && abajo && !hoja ? h - $('fila-sorpresa').getBoundingClientRect().top + 8 : 0; // 8: están inclinados y con orilla
+  encuadre.piso = !limpio && abajo && !hoja ? h - $('playback-dock').getBoundingClientRect().top + 8 : 0; // lo primero ahí son Grabar y Sorpréndeme; 8: están inclinados y con orilla
   encuadre.corre = state.panelOpen && !abajo ? Math.round(elSidePanel.offsetWidth / 2) : 0;
 }
 

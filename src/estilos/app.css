@@ -88,7 +88,8 @@ button.enlace { min-height: 44px; padding: 0 2px; font-family: var(--letra); fon
 }
 #toast-msg.visible { opacity: 1; visibility: visible; transform: translate(-50%, 0) rotate(-1.2deg); transition-delay: 0s; }
 /* El primer aviso va junto a "Sorpréndeme", para no tapar la cara */
-@media (orientation: portrait) { body.mirando.primera-vez #toast-msg { top: auto; bottom: calc(var(--dock-h, 190px) + 10px); } }
+@media (orientation: portrait) { body.mirando.primera-vez #toast-msg { top: auto; bottom: calc(var(--dock-h, 190px) - var(--barra-alto, 130px) + var(--abajo) + 14px); } }
+@media (orientation: portrait) and (min-width: 768px) { body.mirando.primera-vez #toast-msg { bottom: calc(var(--dock-h, 190px) - var(--barra-alto, 130px) + 34px); } }
 #toast-msg.con-error { background: #ff7a7a; }
 
 /* Cambio de skatepark: fundido y cartel con el nombre del lugar */

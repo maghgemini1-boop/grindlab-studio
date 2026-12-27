@@ -24,10 +24,10 @@ button#btn-nombre-truco { position: relative; max-width: 100%; min-height: 44px;
 
 /* "Sorpréndeme": sticker troquelado, inclinado, al alcance del pulgar */
 #fila-sorpresa { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 0 calc(14px + var(--der)) 16px calc(10px + var(--izq)); }
-button#btn-free-ride { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 50px; padding: 0 18px 2px 13px; background-color: var(--spray); color: var(--tinta); border: 3px solid var(--tinta); border-radius: 15px 7px 17px 8px; box-shadow: 0 0 0 4px var(--papel); font-family: var(--letra); font-weight: 800; font-size: 25px; line-height: 1; transform: rotate(-3deg); transition: transform 0.16s cubic-bezier(0.2, 1.6, 0.4, 1), background-color 0.12s; }
-button#btn-free-ride .icono { width: 28px; height: 28px; }
+button#btn-free-ride { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 13px 2px 9px; background-color: var(--spray); color: var(--tinta); border: 3px solid var(--tinta); border-radius: 13px 6px 15px 7px; box-shadow: 0 0 0 3px var(--papel); font-family: var(--letra); font-weight: 800; font-size: 20px; line-height: 1; transform: rotate(-3deg); transition: transform 0.16s cubic-bezier(0.2, 1.6, 0.4, 1), background-color 0.12s; }
+button#btn-free-ride .icono { width: 23px; height: 23px; }
 button#btn-free-ride:active { transform: rotate(-3deg) scale(0.95); }
-button#btn-free-ride[aria-pressed="true"] { background-color: var(--papel); box-shadow: 0 0 0 4px var(--tinta); }
+button#btn-free-ride[aria-pressed="true"] { background-color: var(--papel); box-shadow: 0 0 0 3px var(--tinta); }
 @media (hover: hover) { button#btn-free-ride:hover { transform: rotate(-1deg) scale(1.03); } }
 #free-ride-avatar { display: none; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; border-radius: var(--corte-chico); }
 body.free-ride #free-ride-avatar { display: flex; }
@@ -77,10 +77,18 @@ button.su-cut-tick { position: absolute; top: 4px; bottom: 4px; width: 26px; mar
 
 /* --- Los controles se retiran: queda el nombre del truco --- */
 #hud-botones, #btn-step-prev, #btn-step-next, #dock-barra, #fila-sorpresa { transition: opacity 0.22s, visibility 0s, transform 0.22s; }
-:is(body.mirando, body.hud-oculto) :is(#hud-botones, #btn-step-prev, #btn-step-next, #dock-barra, #fila-sorpresa) { opacity: 0; visibility: hidden; transition: opacity 0.45s, visibility 0s 0.45s, transform 0.45s; }
-:is(body.mirando, body.hud-oculto) :is(#dock-barra, #fila-sorpresa) { transform: translateY(14px); }
-/* La primera vez que se van, "Sorpréndeme" se queda como invitación */
-body.mirando.primera-vez #fila-sorpresa { opacity: 1; visibility: visible; transform: none; }
+:is(body.mirando, body.hud-oculto) :is(#hud-botones, #btn-step-prev, #btn-step-next, #dock-barra), body.hud-oculto #fila-sorpresa { opacity: 0; visibility: hidden; transition: opacity 0.45s, visibility 0s 0.45s, transform 0.45s; }
+:is(body.mirando, body.hud-oculto) #dock-barra { transform: translateY(14px); }
+/* "Grabar" y "Sorpréndeme" no se van: bajan al borde, donde estaba la barra. Con el ojo sí se van, como todo lo demás */
+:is(body.mirando, body.hud-oculto) #fila-sorpresa { transform: translateY(calc(var(--barra-alto, 0px) - var(--abajo))); }
+body.mirando #fila-sorpresa { transition: transform 0.45s cubic-bezier(0.3, 0, 0.2, 1); }
+#free-ride-avatar { transition: opacity 0.22s, visibility 0s; }
+body.mirando #free-ride-avatar { opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0s 0.3s; }
+/* Con mouse se esconden también, salvo la primera vez: al acercarse, los controles vuelven y los botones se escaparían del clic */
+@media (hover: hover) and (pointer: fine) {
+  body.mirando:not(.primera-vez) #fila-sorpresa { opacity: 0; visibility: hidden; transform: translateY(14px); transition: opacity 0.45s, visibility 0s 0.45s, transform 0.45s; }
+  body.mirando.primera-vez #fila-sorpresa { transform: none; }
+}
 body.descanso #dock-tiempo { display: none; }
 
 /* En el vestidor manda el personaje */
@@ -107,7 +115,6 @@ body.vestidor #barra-arriba, body.vestidor #fila-sorpresa, body.vestidor #dock-t
 @media (max-width: 379px) {
   #trick-info-hud { gap: 6px; }
   #hud-trick-title { --nombre: 26px; }
-  button#btn-free-ride { font-size: 23px; }
   #free-ride-avatar button { padding: 0 9px; }
 }
 
@@ -124,7 +131,8 @@ body.vestidor #barra-arriba, body.vestidor #fila-sorpresa, body.vestidor #dock-t
   #dock-tabs button { min-width: 62px; min-height: 46px; font-size: 14px; }
   #dock-tabs .icono { width: 23px; height: 23px; }
   #fila-sorpresa { position: fixed; top: calc(8px + var(--arriba)); right: calc(118px + var(--der)); padding: 0; }
-  button#btn-free-ride { height: 42px; font-size: 21px; }
+  /* Aquí van arriba, junto al ojo: al quedarse solos bajan a la esquina */
+  :is(body.mirando, body.hud-oculto) #fila-sorpresa { transform: translate(104px, calc(100dvh - 100% - 22px - var(--arriba) - var(--abajo))); }
   body.free-ride #free-ride-avatar { position: absolute; top: 56px; right: -104px; }
   body.panel-open #fila-sorpresa, body.panel-open #hud-botones { display: none; }
   body.panel-open #playback-dock { right: var(--hoja-lado); }
@@ -152,7 +160,8 @@ body.vestidor #barra-arriba, body.vestidor #fila-sorpresa, body.vestidor #dock-t
   body.panel-open #barra-arriba, body.panel-open #playback-dock { right: calc(var(--hoja-lado) + 8px); }
   #fila-sorpresa { width: 100%; max-width: 900px; padding: 0 18px 18px; }
   #free-ride-avatar { flex: 0 1 auto; }
-  button#btn-free-ride { height: 56px; font-size: 29px; padding-right: 22px; }
+  button#btn-free-ride { height: 48px; font-size: 23px; padding-right: 17px; }
+  button#btn-free-ride .icono { width: 26px; height: 26px; }
   button#btn-velocidad { min-width: 58px; }
   #dock-barra { width: 100%; max-width: 980px; border: 3px solid var(--papel); border-radius: 18px 7px 20px 8px; }
   #dock-tiempo { padding: 9px 14px 0; }

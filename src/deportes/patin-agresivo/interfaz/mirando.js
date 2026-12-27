@@ -1,7 +1,8 @@
-/* Los controles se retiran solos: si nadie toca nada por unos segundos, queda el truco y su nombre.
+/* Los controles se retiran solos: si nadie toca nada por unos segundos, queda el truco y su nombre, y "Grabar" y
+   "Sorpréndeme" bajan al borde de la pantalla.
    Vuelven con un toque, moviendo el mouse o con cualquier tecla. La cámara no se mueve cuando se van.
    La primera vez se espera más: hasta que la escena se vea fluida y la persona toque algo o vea una vuelta entera del
-   truco. Ese día "Sorpréndeme" se queda y un aviso dice cómo traer los botones. */
+   truco. Esa vez un aviso dice cómo traer los botones. */
 import { IS_READ_ONLY } from '../../../comun/base/arranque.js';
 import { gesto } from '../../../comun/camara/gestos.js';
 import { state } from '../../../comun/estado/estado.js';
