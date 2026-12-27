@@ -35,11 +35,14 @@
 
 #inicio header { position: absolute; z-index: 3; pointer-events: none; }
 #inicio .i-logo { display: block; width: 100%; overflow: visible; }
-#inicio h1 { position: absolute; margin: 0; padding: 5px 13px 7px; border: 2.5px solid var(--tinta); border-radius: 11px 5px 13px 6px; background: var(--papel); color: var(--tinta); box-shadow: 0 0 0 3px var(--papel); font: inherit; line-height: 1; white-space: nowrap; transform: rotate(-2deg); }
+#inicio h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 #inicio footer { position: absolute; z-index: 3; left: calc(16px + var(--izq)); right: calc(16px + var(--der)); bottom: var(--abajo); display: flex; align-items: center; font-weight: 800; color: #cdc1f1; }
 #inicio footer p { margin: 0; display: flex; align-items: center; gap: 0 8px; white-space: nowrap; }
-#inicio footer svg { width: 1.75em; height: 1.75em; flex: none; margin-left: 5px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+#inicio .i-cookin { flex-wrap: wrap; justify-content: center; gap: 2px 14px; }
+#inicio .i-cookin b { color: #ffb300; }
+#inicio .i-cookin span { display: inline-flex; align-items: center; gap: 5px; }
+#inicio footer svg { width: 1.75em; height: 1.4em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* De pie: una franja sobre otra */
 @media (max-aspect-ratio: 1/1) {
@@ -47,8 +50,7 @@
   #inicio .i-patin { --corte: 0 12.5%, 100% 9.5%, 100% 48%, 0 54%; --giro: -3.5deg; --sombra: #5a1f77; }
   #inicio .i-skate { --corte: 0 54%, 100% 48%, 100% 87%, 0 91%; --giro: -3.5deg; --sombra: #07576b; }
   #inicio { --cuerpo: min(16.5vw, 9.6vh); --boton: 46px; }
-  #inicio header { left: calc(16px + var(--izq)); top: calc(2.2vh + var(--arriba)); width: min(45vw, 24vh); }
-  #inicio h1 { left: calc(100% + 16px); top: 50%; margin-top: -19px; font-size: min(4.5vw, 20px); }
+  #inicio header { left: calc(16px + var(--izq)); top: calc(2vh + var(--arriba)); width: min(56vw, 28vh); }
   #inicio .i-patin .i-figura { width: min(65vw, 30.5vh); right: -2.5vw; bottom: 49.6vh; --inclina: -6deg; }
   #inicio .i-patin .i-letrero { left: calc(18px + var(--izq)); bottom: 51.4vh; }
   /* Cabe entera bajo la baranda: más arriba la tapa el botón del patín, y tocar su cabeza abriría el patín */
@@ -66,8 +68,7 @@
   #inicio .i-patin { --corte: 0 0, 54% 0, 46.5% 100%, 0 100%; --giro: -3deg; --sombra: #5a1f77; }
   #inicio .i-skate { --corte: 54% 0, 100% 0, 100% 100%, 46.5% 100%; --giro: -3deg; --sombra: #07576b; }
   #inicio { --cuerpo: min(9vw, 17vh); --boton: max(46px, 6.6vh); }
-  #inicio header { left: calc(2.2vw + var(--izq)); top: calc(5vh + var(--arriba)); width: min(22vw, 48vh); z-index: 2; }
-  #inicio h1 { left: 3%; top: calc(100% + 2.2vh); font-size: clamp(17px, 3.6vh, 38px); }
+  #inicio header { left: calc(2.2vw + var(--izq)); top: calc(5vh + var(--arriba)); width: min(25vw, 54vh); z-index: 2; }
   #inicio .i-figura { bottom: 0; }
   #inicio .i-patin .i-figura { width: min(34vw, 64vh); right: 49vw; bottom: 14.2vh; --inclina: -2deg; }
   #inicio .i-patin .i-letrero { left: calc(2.8vw + var(--izq)); bottom: 21vh; }
@@ -75,6 +76,8 @@
   #inicio .i-skate .i-letrero { right: calc(2.8vw + var(--der)); bottom: 30vh; text-align: right; }
   #inicio .i-ciudad { left: 0; bottom: 12vh; width: 56%; height: 48vh; }
   #inicio .i-rampa { right: 0; left: auto; bottom: 12vh; width: 56%; height: 50vh; }
+  #inicio .i-cookin { flex-wrap: nowrap; gap: 0 min(14px, 1.3vw); }
+  #inicio .i-mismos { font-size: 0.86em; }
   #inicio .i-luna { width: 74vh; height: 74vh; left: 48vw; top: 6vh; }
   #inicio footer { left: calc(2.8vw + var(--izq)); right: calc(2.8vw + var(--der)); height: 13vh; font-size: clamp(14px, 2.3vh, 22px); justify-content: space-between; }
 }
