@@ -128,14 +128,16 @@ async function conPortada(html) {
 ${portada}
 ${marca}`);
 }
+const logo = async (clase, como) => sinComentarios(await leer('src/publico/plantillas/logo.svg')).trim().replaceAll('{{id}}', `${clase}-`).replace('{{clase}}', clase).replace('{{como}}', como);
 /* La página de inicio va todavía antes, también con sus propios estilos, y a la portada se le suman la tabla y el enlace para
    elegir otro deporte. Solo la lleva la página pública: Estudio abre siempre el patín. */
 async function conInicio(html, poner) {
   const { outputFiles } = await build({ entryPoints: [ruta('src/estilos/inicio.css')], bundle: true, minify: !legible, write: false, outfile: 'i.css', loader: { '.woff2': 'dataurl' }, logLevel: 'error' });
   const [inicio, extra] = await Promise.all(['inicio', 'portada-skate'].map(n => leer(`src/publico/plantillas/${n}.html`)));
+  const marcaInicio = await logo('i-logo', 'role="img" aria-label="GrindLab"');
   const pieza = n => extra.match(new RegExp(`<template data-va="${n}">([^]*?)</template>`))[1].trim();
   return [
-    ['<div id="portada"', `<style data-grindlab>${outputFiles[0].text}</style>\n${poner(sinComentarios(inicio).trim()).replace(/\{\{titulo:([^}]+)\}\}/g, (_, r) => FICHAS[r].titulo)}\n<div id="portada"`],
+    ['<div id="portada"', `<style data-grindlab>${outputFiles[0].text}</style>\n${poner(sinComentarios(inicio).trim()).replace('{{logo}}', () => marcaInicio).replace(/\{\{titulo:([^}]+)\}\}/g, (_, r) => FICHAS[r].titulo)}\n<div id="portada"`],
     ['<div class="p-patin">', `<div class="p-patin">${pieza('baranda')}`],
     ['<button type="button" class="p-recargar"', `${pieza('enlace')}\n    <button type="button" class="p-recargar"`]
   ].reduce((pagina, [marca, texto]) => {
@@ -194,7 +196,8 @@ async function publicar(html, css) {
   // Ocupar toda la pantalla solo sirve si los paneles esquivan la muesca: van juntos o no van
   const esquivan = css.includes('safe-area-inset');
   if (!esquivan) console.warn('AVISO: los estilos no usan env(safe-area-inset-*); la página pública sale sin viewport-fit=cover');
-  const base = (conSkate ? await conInicio(html, poner) : html)
+  const suLogo = hayNovedad('logo', laboratorio) ? html.replace(/<svg class="p-logo"[^]*?<\/svg>/, await logo('p-logo', 'data-rayo aria-hidden="true"')) : html;
+  const base = (conSkate ? await conInicio(suLogo, poner) : suLogo)
     .replace('<html ', '<html data-publico ')
     .replace('initial-scale=1.0"', `initial-scale=1.0${esquivan ? ', viewport-fit=cover' : ''}"`);
   const para = ruta => base.replace(/<title>[^<]*<\/title>/, () => poner(Object.entries({ ...FICHAS[ruta], ruta }).reduce((t, [k, texto]) => t.replaceAll(`{{${k}}}`, texto), cabeza)));

@@ -55,6 +55,11 @@
   animation: p-llega 0.5s cubic-bezier(0.2, 1.2, 0.4, 1) backwards;
 }
 
+#portada [data-rayo] { filter: drop-shadow(3px 4px 0 #07060f); }
+/* Con el logo del rayo, los patines pisan las letras, a la derecha del rayo */
+@media (min-height: 501px) { #portada:has([data-rayo]) .p-figura { left: 60%; margin-bottom: -9%; } }
+@media (min-height: 501px) { #portada:has([data-rayo]) .p-baranda { margin-top: 52px; } }
+
 /* La barra es una baranda, y el avance es un patín que la va moliendo */
 #portada .p-baranda {
   position: relative;
