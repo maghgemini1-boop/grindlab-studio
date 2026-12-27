@@ -34,7 +34,7 @@ export const AVATAR_OPTIONS = [
 /* Orden del vestidor: qué va en cada pestaña y con qué nombre corto. Manda sobre el `tab` de la tabla de arriba,
    que solo dice a qué parte del cuerpo pertenece cada cosa. */
 export const VESTIDOR = {
-  cuerpo: [['figura', 'Figura'], ['skin', 'Piel'], ['gloves', 'Guantes'], ['nails', 'Uñas']], // figura: género y medidas, no es una lista (ver interfaz/medidas-avatar.js)
+  cuerpo: [['figura', 'Figura'], ['skin', 'Piel'], ['gloves', 'Guantes']], // figura: género y medidas, no es una lista (ver interfaz/medidas-avatar.js)
   cara: [['eyeShape', 'Ojos'], ['eyes', 'Color de ojos'], ['brows', 'Cejas'], ['mouth', 'Boca'], ['lips', 'Labios'], ['facialHair', 'Barba'], ['faceDetail', 'Detalles'], ['glasses', 'Lentes'], ['mask', 'Cubrebocas'], ['jewelry', 'Aros']],
   pelo: [['hair', 'Peinado'], ['hairColor', 'Color'], ['headwear', 'Gorros']],
   ropa: [['outerTop', 'Chaqueta'], ['innerTop', 'Camiseta'], ['pants', 'Pantalón'], ['outfitTheme', 'Colores']],
@@ -77,18 +77,6 @@ export const SKATE_COLOR_PARTS = [
   { prop: 'skateFrame',  label: 'Frame',    presets: ['#1c2331', '#475569', '#e2e8f0', '#ff2e4c', '#00e5ff', '#f59e0b'] },
   { prop: 'skateWheels', label: 'Ruedas',   presets: ['#e2e8f0', '#111827', '#f59e0b', '#00e5ff', '#ff2e4c', '#a855f7'] }
 ];
-/* Colores por prenda: 'auto' sigue la paleta de ropa. Uno propio es un #rrggbb. Las uñas en 'auto' van al natural.
-   `de`: la prenda que pintan, y con qué valores de ella no hay nada que pintar. */
-export const COLORES_PRENDA = {
-  colorOuter: { de: 'outerTop', menos: ['none'], nombre: 'chaqueta' },
-  colorInner: { de: 'innerTop', menos: [], nombre: 'camiseta' },
-  colorPants: { de: 'pants', menos: [], nombre: 'pantalón' },
-  colorMask: { de: 'mask', menos: ['none', 'neon'], nombre: 'cubrebocas' },
-  colorHead: { de: 'headwear', menos: ['none', 'headphones'], nombre: 'gorro' }
-};
-export const COLORES_SUELTOS = [...Object.keys(COLORES_PRENDA), 'nails'];
-export const TONOS_PRENDA = { '#1d1e23': 'Negro', '#5b6270': 'Gris', '#e9e6df': 'Blanco', '#a32638': 'Rojo', '#d9652b': 'Naranjo', '#e0b03a': 'Mostaza', '#3f6b45': 'Verde', '#1f6f8b': 'Petróleo', '#2f4a9c': 'Azul', '#5b3a94': 'Morado', '#d9679c': 'Rosado', '#7a5136': 'Café' };
-export const TONOS_UNAS = { '#101014': 'Negro', '#f4f1ea': 'Blanco', '#c8142e': 'Rojo', '#ff4fa3': 'Rosado', '#7c3fd6': 'Violeta', '#00d5ea': 'Cian', '#8dff1f': 'Verde ácido', '#c9ced8': 'Plata' };
 export function normalizeHexColor(raw, fallback) {
   if (typeof raw !== 'string') return fallback;
   const clean = raw.trim().toLowerCase();
@@ -100,7 +88,6 @@ export const DEFAULT_AVATAR = {
   ...Object.fromEntries(AVATAR_OPTIONS.map(o => [o.prop, AVATAR_VALID[o.prop][0]])),
   barbaGuardada: 'none',
   hoodUp: true,
-  ...Object.fromEntries(COLORES_SUELTOS.map(p => [p, 'auto'])),
   ...DEFAULT_SKATE_COLORS
 };
 // Lo que cambia al pasar a otro género: la barba se va al pasar a Mujer y vuelve al pasar a Hombre. En Cara se le puede poner a cualquiera
@@ -122,7 +109,6 @@ export function normalizeAvatarConfig(raw) {
   // Archivos anteriores: sin estatura ni cabeza, y con la contextura en tres pasos. Se escribe también en tres, para que ellos abran los de ahora
   MEDIDAS.forEach(m => { out[m] = medidaSana(raw[m], m === 'contextura' ? contexturaDe(out.build) : 0); });
   out.build = buildDe(out.contextura);
-  COLORES_SUELTOS.forEach(prop => { out[prop] = normalizeHexColor(raw[prop], 'auto'); });
   SKATE_COLOR_PARTS.forEach(({ prop }) => {
     out[prop] = normalizeHexColor(raw[prop], DEFAULT_SKATE_COLORS[prop]);
   });

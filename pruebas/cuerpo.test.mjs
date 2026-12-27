@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { ELENCO, personajeAlAzar } from '../src/comun/avatar/elenco.js';
-import { COLORES_SUELTOS, AVATAR_VALID, cambiosDeGenero, DEFAULT_AVATAR, normalizeAvatarConfig } from '../src/comun/avatar/opciones.js';
+import { AVATAR_VALID, cambiosDeGenero, DEFAULT_AVATAR, normalizeAvatarConfig } from '../src/comun/avatar/opciones.js';
 import { MEDIDAS, proporciones } from '../src/comun/avatar/proporciones.js';
 import { normalizarPaquete } from '../src/deportes/patin-agresivo/estado/paquete.js';
 import { abrir, crearNavegador } from './base.mjs';
@@ -62,7 +62,7 @@ test('las medidas se limpian: números en rango y en pasos parejos', () => {
 test('la versión anterior abre lo exportado ahora: solo hay campos de más y `build` dice la contextura más parecida', () => {
   [[-1, 'slim'], [-0.3, 'slim'], [-0.25, 'medium'], [0, 'medium'], [0.25, 'medium'], [0.3, 'strong'], [1, 'strong']].forEach(([contextura, build]) => assert.equal(normalizeAvatarConfig({ contextura }).build, build));
   ELENCO.forEach(({ avatar, id }) => Object.entries(AVATAR_VALID).forEach(([k, v]) => assert.ok(v.includes(avatar[k]), `${id}: ${k}`)));
-  assert.deepEqual(Object.keys(DEFAULT_AVATAR).filter(k => !(k in AVATAR_VALID) && !k.startsWith('skate') && k !== 'hoodUp').sort(), [...MEDIDAS, ...COLORES_SUELTOS, 'barbaGuardada'].sort());
+  assert.deepEqual(Object.keys(DEFAULT_AVATAR).filter(k => !(k in AVATAR_VALID) && !k.startsWith('skate') && k !== 'hoodUp').sort(), [...MEDIDAS, 'barbaGuardada'].sort());
 });
 test('las medidas sobreviven a exportar, importar y volver a entrar', async () => {
   const avatar = normalizeAvatarConfig({ gender: 'female', estatura: -0.45, contextura: 0.8, cabeza: 0.15 });
