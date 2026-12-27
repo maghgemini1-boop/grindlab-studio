@@ -175,6 +175,41 @@
   4%, 30% { opacity: 1; transform: none; }
   33.3%, 100% { opacity: 0; transform: translateX(-18px); }
 }
+/* El rayo que avanza por la barra: tres capas que se separan, y detrás una estela de señal rota */
+#portada .p-senal { height: 58px; bottom: -17px; }
+#portada .p-senal svg { display: block !important; position: absolute; inset: 0; left: 0; width: 100%; height: 100%; transform: none; overflow: visible; }
+#portada .p-rayo, #portada .p-cola s { position: absolute; left: -26px; bottom: 0; width: 31px; height: 58px; }
+#portada .p-rayo { filter: drop-shadow(2px 3px 0 #07060f) drop-shadow(0 0 9px rgba(190, 120, 255, 0.9)); }
+#portada .p-rayo svg { fill: #fbf8ff; }
+#portada .p-rayo svg:nth-child(1) { fill: #00e5ff; animation: p-capa 0.9s steps(1) infinite; --f: -3px; }
+#portada .p-rayo svg:nth-child(2) { fill: #ff1fa8; animation: p-capa 0.9s steps(1) infinite; --f: 3px; }
+#portada .p-cola { position: absolute; left: 0; bottom: 0; width: 0; height: 100%; transform-origin: 100% 50%; animation: p-cola 1.8s ease-out backwards; }
+/* Copias del rayo, cada una cortada en otra parte y más apagada mientras más atrás */
+#portada .p-cola s { opacity: calc(0.9 - var(--n) * 0.14); left: calc(-40px - var(--n) * 24px); fill: #00e5ff; animation: p-copia 0.62s steps(1) infinite; animation-delay: calc(var(--n) * -0.17s); }
+#portada .p-cola s:nth-of-type(1) { --n: 0; fill: #ff1fa8; clip-path: polygon(-20% 0, 120% 0, 120% 26%, -20% 26%, -20% 34%, 120% 34%, 120% 71%, -20% 71%, -20% 78%, 120% 78%, 120% 100%, -20% 100%); }
+#portada .p-cola s:nth-of-type(2) { --n: 1; clip-path: polygon(-20% 9%, 120% 9%, 120% 31%, -20% 31%, -20% 45%, 120% 45%, 120% 63%, -20% 63%, -20% 74%, 120% 74%, 120% 92%, -20% 92%); }
+#portada .p-cola s:nth-of-type(3) { --n: 2; fill: #ff1fa8; clip-path: polygon(-20% 16%, 120% 16%, 120% 28%, -20% 28%, -20% 47%, 120% 47%, 120% 61%, -20% 61%, -20% 70%, 120% 70%, 120% 76%, -20% 76%); }
+#portada .p-cola s:nth-of-type(4) { --n: 3; clip-path: polygon(-20% 21%, 120% 21%, 120% 30%, -20% 30%, -20% 50%, 120% 50%, 120% 59%, -20% 59%, -20% 81%, 120% 81%, 120% 86%, -20% 86%); }
+#portada .p-cola s:nth-of-type(5) { --n: 4; fill: #9d5cff; clip-path: polygon(-20% 24%, 120% 24%, 120% 29%, -20% 29%, -20% 52%, 120% 52%, 120% 57%, -20% 57%); }
+/* Líneas que se desvanecen hacia atrás */
+#portada .p-cola u { position: absolute; right: 12px; height: 2px; width: 92px; background: linear-gradient(270deg, #00e5ff, transparent); transform-origin: 100% 50%; animation: p-linea 0.8s steps(4) infinite; }
+#portada .p-cola u:nth-of-type(1) { bottom: 47px; width: 70px; } #portada .p-cola u:nth-of-type(2) { bottom: 38px; width: 124px; height: 3px; background: linear-gradient(270deg, #ff1fa8, transparent); animation-delay: -0.3s; }
+#portada .p-cola u:nth-of-type(3) { bottom: 31px; width: 88px; background: linear-gradient(270deg, #fbf8ff, transparent); animation-delay: -0.5s; } #portada .p-cola u:nth-of-type(4) { bottom: 24px; width: 146px; animation-delay: -0.15s; }
+#portada .p-cola u:nth-of-type(5) { bottom: 11px; width: 104px; background: linear-gradient(270deg, #ff1fa8, transparent); animation-delay: -0.62s; } #portada .p-cola u:nth-of-type(6) { bottom: 5px; width: 62px; height: 3px; animation-delay: -0.4s; }
+/* Pedazos que quedan flotando */
+#portada .p-senal b { left: auto; right: 34px; width: 8px; height: 4px; border-radius: 0; background: #00e5ff; animation: p-pedazo 0.95s steps(6) infinite; }
+#portada .p-senal b:nth-of-type(1) { bottom: 44px; --x: -70px; } #portada .p-senal b:nth-of-type(2) { bottom: 34px; width: 13px; height: 3px; background: #ff1fa8; --x: -104px; animation-delay: -0.2s; } #portada .p-senal b:nth-of-type(3) { bottom: 26px; width: 5px; height: 5px; background: #fbf8ff; --x: -86px; animation-delay: -0.45s; }
+#portada .p-senal b:nth-of-type(4) { bottom: 14px; width: 11px; background: #ff1fa8; --x: -120px; animation-delay: -0.6s; } #portada .p-senal b:nth-of-type(5) { bottom: 6px; width: 6px; --x: -64px; animation-delay: -0.78s; }
+@keyframes p-capa { 0%, 100% { transform: translateX(var(--f)); } 42% { transform: translate(calc(var(--f) * 2.6), 1px); } 54% { transform: translate(calc(var(--f) * -1.2), -1px); } 64% { transform: translateX(var(--f)); } }
+@keyframes p-cola { from { transform: scaleX(0.1); } }
+@keyframes p-copia { 0%, 100% { transform: none; } 30% { transform: translateX(-7px); } 55% { transform: translate(4px, 1px); } 78% { transform: translateX(-3px) scaleX(1.12); } }
+@keyframes p-linea { 0% { transform: scaleX(0.35); } 50% { transform: scaleX(1); } 100% { transform: scaleX(0.55); opacity: 0.35; } }
+@keyframes p-pedazo { from { transform: none; opacity: 1; } to { transform: translateX(var(--x)); opacity: 0; } }
+/* Al terminar, el rayo sale disparado */
+#portada.lista .p-senal { animation: none; transform: translateX(100%); }
+#portada.lista .p-rayo, #portada.lista .p-cola { transform: translateX(60vw) skewX(-18deg); transition: transform 0.4s cubic-bezier(0.6, 0, 0.9, 0.5); animation: none; }
+#portada.fallo .p-cola { display: none; }
+
 @media (max-height: 500px) {
   #portada { background-size: 100% 112%, auto, auto; }
   #portada::after { inset: 92% 0 0; }
@@ -185,7 +220,7 @@
   #portada .p-ciudad { height: 18.75vw; bottom: 7.9%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #portada .p-figura, #portada [data-rayo] > g, #portada .p-tiras b { animation: none; }
+  #portada .p-figura, #portada [data-rayo] > g, #portada .p-tiras b, #portada .p-senal * { animation: none; }
   #portada .p-patin b { display: none; }
   #portada .p-frases span { animation: none; }
   #portada .p-frases span:first-child { opacity: 1; }
