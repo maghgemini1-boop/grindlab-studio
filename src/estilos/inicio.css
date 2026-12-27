@@ -16,9 +16,9 @@
 #inicio .i-deporte { position: absolute; inset: 0; pointer-events: none; }
 #inicio .i-fondo { position: absolute; inset: 0; pointer-events: auto; cursor: pointer; clip-path: polygon(var(--corte)); }
 #inicio .i-fondo svg { position: absolute; }
-#inicio .i-patin .i-fondo { background: repeating-conic-gradient(from 3deg at 68% 30%, rgba(255, 255, 255, 0.11) 0 7.5deg, transparent 0 15deg), #d02c7a; }
-#inicio .i-skate .i-fondo { background: #0fa9bd; }
-#inicio .i-luna { position: absolute; border-radius: 50%; background: #ffd23f; }
+#inicio .i-patin .i-fondo { background: repeating-conic-gradient(from 3deg at 68% 30%, rgba(255, 255, 255, 0.11) 0 7.5deg, transparent 0 15deg), #cb1486; }
+#inicio .i-skate .i-fondo { background: #06a6c6; }
+#inicio .i-luna { position: absolute; border-radius: 50%; background: linear-gradient(#fbf8ff 0 56%, transparent 0 59%, #fbf8ff 0 68%, transparent 0 72.5%, #fbf8ff 0 79%, transparent 0 85%, #fbf8ff 0 90%, transparent 0); }
 #inicio .i-figura { position: absolute; z-index: 2; pointer-events: none; rotate: var(--inclina, 0deg); }
 #inicio .i-figura img { display: block; width: 100%; height: auto; }
 
@@ -30,7 +30,7 @@
 #inicio .i-letrero { position: absolute; z-index: 3; pointer-events: none; transform: rotate(var(--giro)); }
 #inicio .i-nombre { display: block; font-size: var(--cuerpo); line-height: 0.88; letter-spacing: -0.02em; text-transform: uppercase; color: var(--papel); -webkit-text-stroke: calc(var(--cuerpo) * 0.075) var(--tinta); paint-order: stroke fill; text-shadow: calc(var(--cuerpo) * -0.045) 0 0 #00e5ff, calc(var(--cuerpo) * 0.045) calc(var(--cuerpo) * 0.02) 0 #ff2e93; }
 #inicio .i-nombre small { display: block; font-size: 0.565em; line-height: 0.98; -webkit-text-stroke-width: calc(var(--cuerpo) * 0.065); }
-#inicio .i-ir { display: inline-flex; align-items: center; gap: 7px; height: var(--boton); margin-top: calc(var(--cuerpo) * 0.17); padding: 0 11px 2px 14px; box-sizing: border-box; border: 3px solid var(--tinta); border-radius: 13px 6px 15px 7px; background: var(--spray); color: var(--tinta); box-shadow: 0 0 0 3px var(--papel); font-size: calc(var(--boton) * 0.41); line-height: 1; white-space: nowrap; transition: transform 0.16s cubic-bezier(0.2, 1.6, 0.4, 1); }
+#inicio .i-ir { display: inline-flex; align-items: center; gap: 7px; height: var(--boton); margin-top: calc(var(--cuerpo) * 0.17); padding: 0 11px 2px 14px; box-sizing: border-box; border: 3px solid var(--tinta); border-radius: 5px 3px 6px 3px; background: #fbf8ff; color: var(--tinta); box-shadow: -5px 0 0 #00e5ff, 5px 0 0 #ff1fa8; font-size: calc(var(--boton) * 0.41); line-height: 1; white-space: nowrap; transition: transform 0.16s cubic-bezier(0.2, 1.6, 0.4, 1); }
 #inicio .i-ir svg { width: 0.95em; height: 0.95em; fill: none; stroke: currentColor; stroke-width: 4.4; stroke-linecap: round; stroke-linejoin: round; }
 
 #inicio header { position: absolute; z-index: 3; pointer-events: none; }
@@ -40,7 +40,7 @@
 #inicio footer { position: absolute; z-index: 3; left: calc(16px + var(--izq)); right: calc(16px + var(--der)); bottom: var(--abajo); display: flex; align-items: center; font-weight: 800; color: #cdc1f1; }
 #inicio footer p { margin: 0; display: flex; align-items: center; gap: 0 8px; white-space: nowrap; }
 #inicio .i-cookin { flex-wrap: wrap; justify-content: center; gap: 2px 14px; }
-#inicio .i-cookin b { color: #ffb300; }
+#inicio .i-cookin b { color: #00e5ff; }
 #inicio .i-cookin span { display: inline-flex; align-items: center; gap: 5px; }
 #inicio footer svg { width: 1.75em; height: 1.4em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -83,6 +83,15 @@
 /* En pantallas grandes la baranda también engorda */
 @media (min-aspect-ratio: 1001/1000) and (min-height: 600px) { #inicio .i-acostada path[stroke] { stroke-width: calc(var(--w) * 1.7px); } }
 
+/* Glitch: cada tanto la señal del logo se corre un instante; y al pasar por un deporte, sus letras y su botón */
+#inicio .i-logo > g[color="#00e5ff"] { animation: i-falla-c 5.4s steps(1) infinite; }
+#inicio .i-logo > g[color="#ff1fa8"] { animation: i-falla-m 5.4s steps(1) infinite; }
+#inicio .i-logo > g[color="#fbf8ff"] { animation: i-falla-b 5.4s steps(1) infinite; }
+@keyframes i-falla-c { 0%, 100% { transform: none; } 91% { transform: translate(-13px, 2px); } 93% { transform: translate(8px, -2px); } 95% { transform: translateX(-5px); } 97% { transform: none; } }
+@keyframes i-falla-m { 0%, 100% { transform: none; } 91% { transform: translate(12px, -2px); } 93% { transform: translate(-9px, 2px); } 95% { transform: translateX(5px); } 97% { transform: none; } }
+@keyframes i-falla-b { 0%, 100% { transform: none; } 91% { transform: translateX(3px); } 93% { transform: translateX(-4px); } 95% { transform: none; } }
+#inicio .i-deporte:active .i-ir { box-shadow: -10px 2px 0 #00e5ff, 10px -2px 0 #ff1fa8; }
+
 /* Entrada: cada franja llega por su lado; después solo se mueve lo que anda. Todo con transform. */
 #inicio .i-mueve { animation: i-muele 2.6s ease-in-out infinite alternate; }
 #inicio .i-skate .i-mueve { animation: i-flota 1.9s ease-in-out infinite alternate; }
@@ -91,9 +100,9 @@
 #inicio .i-letrero { animation: i-aparece 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) backwards 0.3s; }
 #inicio .i-skate .i-letrero { animation-delay: 0.38s; }
 #inicio .i-chispas { position: absolute; left: 24%; bottom: 5%; }
-#inicio .i-chispas b { position: absolute; width: 17px; height: 6px; border-radius: 3px; background: #ffe27a; animation: i-chispa 0.5s linear infinite; }
+#inicio .i-chispas b { position: absolute; width: 17px; height: 6px; border-radius: 3px; background: #00e5ff; animation: i-chispa 0.5s linear infinite; }
 #inicio .i-chispas b:nth-child(2) { background: #fff; animation-delay: -0.17s; --x: -58px; --y: -8px; }
-#inicio .i-chispas b:nth-child(3) { background: var(--sol); animation-delay: -0.33s; --x: -30px; --y: -38px; }
+#inicio .i-chispas b:nth-child(3) { background: #ff1fa8; animation-delay: -0.33s; --x: -30px; --y: -38px; }
 @keyframes i-muele { from { transform: translate(-1.2%, 0.35%) rotate(-0.8deg); } to { transform: translate(1.8%, -0.4%) rotate(0.8deg); } }
 @keyframes i-flota { from { transform: translateY(1.4%) rotate(-1deg); } to { transform: translateY(-2.2%) rotate(1.4deg); } }
 @keyframes i-llega { from { transform: translateX(var(--desde)); } }

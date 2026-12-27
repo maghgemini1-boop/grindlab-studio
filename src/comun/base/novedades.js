@@ -12,6 +12,7 @@ export const NOVEDADES = {
   ratones: false, // Wiredville: ratones con neón
   letrerosAMano: false, // Wiredville: letreros pintados a mano
   logo: false, // el logo con el rayo. Al lanzarlo hay que cambiar también src/publico/compartir.png
+  colores: false, // las pantallas con los colores del logo, y el glitch en los títulos (en Estudio, no)
   letras: false, // las letras de la app: Chakra Petch y Saira Condensed (en Estudio, no)
   caida: true // la caída, y "Mala suerte" en Estudio
 };

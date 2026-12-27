@@ -1,0 +1,83 @@
+/* Los colores del logo (interruptor `colores`): negro violeta, blanco, celeste para lo elegido y magenta para lo que se toca.
+   letras.js pone data-tema="rayo" en la página pública; Estudio sigue con el papel y el naranjo.
+   Las hojas usan las mismas variables que antes, pero dadas vuelta: --papel es el fondo oscuro y --tinta el texto claro.
+   Lo que era #fff o una tinta fija se corrige más abajo. */
+html[data-tema="rayo"] {
+  --celeste: #00e5ff; --magenta: #ff1fa8; --noche: #07060f; --hueso: #fbf8ff;
+  --tinta: var(--noche); --papel: var(--hueso); --papel-hondo: #e4def6;
+  --spray: #ff3db4; --spray-hondo: #b80d78; --sol: var(--celeste); --lila: #c3b5ff;
+}
+html[data-tema="rayo"] :is(#side-panel, #grabadora-hoja) {
+  color-scheme: dark;
+  --tinta: var(--hueso); --tinta-media: #b9b0d6; --papel: #110c20; --papel-hondo: #231a42;
+  --spray: #cf1285; --spray-hondo: #5ceeff; --sol: #07596b; --lila: #2c2154;
+  --borde: 2.5px solid var(--tinta); /* otra vez aquí: si no, queda con la tinta de afuera */
+}
+
+/* La orilla rasgada es la señal: celeste de un lado, magenta del otro. En la esquina, líneas de pantalla */
+html[data-tema="rayo"] :is(#side-panel, #grabadora-hoja)::before { background: linear-gradient(90deg, var(--celeste), var(--magenta)); }
+html[data-tema="rayo"] :is(#side-panel, #grabadora-hoja)::after { background: linear-gradient(215deg, transparent 40px, var(--papel) 190px), repeating-linear-gradient(rgba(0, 229, 255, 0.16) 0 1.5px, transparent 1.5px 5px), var(--papel); }
+@media (min-width: 768px), (min-width: 560px) and (orientation: landscape) { html[data-tema="rayo"] :is(#side-panel, #grabadora-hoja)::before { background: linear-gradient(var(--celeste), var(--magenta)); } }
+
+/* Lo que tenía el blanco o la tinta escritos a mano */
+html[data-tema="rayo"] body :is(.buscador, .mini-quitar, .su-fila, #form-avatar input, .interruptor, button.toma, #spot-opciones button, #parque-opciones button, #opciones-luces button, .pies) { background-color: #1c1435; }
+html[data-tema="rayo"] #side-panel #nivel-truco option { background-color: #1c1435; color: var(--hueso); }
+html[data-tema="rayo"] #side-panel .buscador input:not([type="range"]):not([type="color"]):not([type="checkbox"]) { background: transparent; }
+html[data-tema="rayo"] #grabadora-hoja { color: var(--tinta); }
+html[data-tema="rayo"] #video-avance { background-color: #1c1435; }
+html[data-tema="rayo"] #video-avance i { background: linear-gradient(90deg, var(--celeste), var(--magenta)); }
+html[data-tema="rayo"] .mini-quitar svg { stroke: var(--hueso); color: var(--hueso); }
+html[data-tema="rayo"] .mini-quitar svg * { stroke: var(--hueso); }
+html[data-tema="rayo"] #side-panel input::placeholder { color: #a59bc6; }
+html[data-tema="rayo"] :is(button.truco, #glosario div, button.fila-interruptor, #btn-quality) { border-bottom-color: rgba(251, 248, 255, 0.16); }
+html[data-tema="rayo"] #side-panel { --riel: rgba(251, 248, 255, 0.28); }
+html[data-tema="rayo"] #side-panel-scroll { scrollbar-color: rgba(251, 248, 255, 0.4) transparent; }
+html[data-tema="rayo"] .huella .suela { fill: #1c1435; }
+html[data-tema="rayo"] .huella .zona { fill: var(--magenta); }
+html[data-tema="rayo"] body :is(.pies, .cara) .borde { stroke: var(--magenta); }
+html[data-tema="rayo"] .su-fila.en-pantalla { background-color: var(--sol); }
+
+/* Lo elegido: celeste, con texto oscuro o sobre un celeste hondo */
+html[data-tema="rayo"] :is(.segmentos button[aria-pressed="true"], .segmentos button[aria-selected="true"], button.chip[aria-pressed="true"], button.parte[aria-pressed="true"]) { background-color: var(--celeste); color: var(--noche); }
+html[data-tema="rayo"] #side-panel .puesto #nivel-truco { background-color: var(--celeste); color: var(--noche); }
+html[data-tema="rayo"] #campo-nivel.puesto .icono { color: var(--noche); }
+html[data-tema="rayo"] button.truco[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--celeste), inset 6px 0 0 0 var(--celeste); padding-left: 12px; }
+html[data-tema="rayo"] body :is(#side-panel button.toma, #spot-opciones button, #parque-opciones button, #opciones-luces button)[aria-pressed="true"] { background-color: var(--celeste); color: var(--noche); box-shadow: 0 0 0 2px var(--celeste); }
+html[data-tema="rayo"] :is(.toma, #spot-opciones button)[aria-pressed="true"] svg { background: var(--sol); }
+/* Las caritas y prendas están dibujadas con línea negra: necesitan fondo claro */
+html[data-tema="rayo"] .mini { background-color: #a897ec; }
+html[data-tema="rayo"] .ficha[aria-pressed="true"] .mini { background-color: var(--celeste); box-shadow: 0 0 0 3px var(--magenta); }
+html[data-tema="rayo"] .ficha[aria-pressed="true"]::after { background-color: var(--spray); }
+html[data-tema="rayo"] [aria-checked="true"] > .interruptor, html[data-tema="rayo"] #btn-quality[aria-pressed="true"] > .interruptor { background-color: var(--spray); }
+
+/* Los niveles, del celeste al magenta */
+html[data-tema="rayo"] .nivel { border-color: var(--noche); background: #6af0ff; color: var(--noche); }
+html[data-tema="rayo"] .nivel[data-nivel="intermedio"] { background: #b9a6ff; }
+html[data-tema="rayo"] .nivel[data-nivel="avanzado"] { background: #ff86cf; }
+html[data-tema="rayo"] .nivel[data-nivel="pro"] { background: var(--hueso); }
+
+/* Los stickers de la escena: blancos, con la señal corrida a los lados */
+html[data-tema="rayo"] :is(button#btn-nombre-truco, button#btn-grabar, button#btn-free-ride, #bienvenida, #cartel-parque) { border-radius: 5px 3px 6px 3px; box-shadow: -4px 0 0 var(--celeste), 4px 0 0 var(--magenta); }
+html[data-tema="rayo"] button#btn-free-ride[aria-pressed="true"] { box-shadow: -4px 0 0 var(--celeste), 4px 0 0 var(--magenta); }
+html[data-tema="rayo"] #btn-grabar i { background: var(--magenta); }
+html[data-tema="rayo"] #dock-barra { border-color: transparent; border-image: linear-gradient(90deg, var(--celeste), var(--magenta)) 1; }
+@media (min-width: 768px) and (min-height: 501px) { html[data-tema="rayo"] #dock-barra { border-radius: 0; } }
+html[data-tema="rayo"] #dock-tabs button[aria-expanded="true"] { background-color: var(--celeste); }
+html[data-tema="rayo"] #sheet-title, html[data-tema="rayo"] #btn-volver-elenco { text-shadow: -1.5px 0 0 rgba(0, 229, 255, 0.85), 1.5px 0 0 rgba(255, 31, 168, 0.9); }
+@media (hover: hover) {
+  html[data-tema="rayo"] button.boton-spray:hover { background-color: #e81c98; }
+  html[data-tema="rayo"] .ficha:not([aria-pressed="true"]):hover .mini { background-color: #c3b5ff; }
+}
+
+/* --- Glitch: un golpe corto cuando algo cambia. Lo dispara comun/interfaz/glitch.js --- */
+html[data-tema="rayo"] .falla { animation: falla 0.34s steps(1) 1; }
+@keyframes falla {
+  0% { clip-path: inset(0 -9px 62% -9px); transform: translateX(-6px); text-shadow: 5px 0 0 var(--magenta), -5px 0 0 var(--celeste); }
+  22% { clip-path: inset(44% -9px 12% -9px); transform: translateX(6px); text-shadow: -6px 0 0 var(--magenta), 6px 0 0 var(--celeste); }
+  44% { clip-path: inset(18% -9px 30% -9px); transform: translateX(-3px); text-shadow: 4px 0 0 var(--celeste), -3px 0 0 var(--magenta); }
+  66% { clip-path: none; transform: translateX(2px); text-shadow: 3px 0 0 var(--magenta), -3px 0 0 var(--celeste); }
+  100% { clip-path: none; transform: none; }
+}
+/* Al apretar un sticker, los colores se separan */
+html[data-tema="rayo"] :is(button#btn-nombre-truco, button#btn-grabar, button#btn-free-ride):active { box-shadow: -9px 2px 0 var(--celeste), 9px -2px 0 var(--magenta); }
+html[data-tema="rayo"] #telon.visible { background: repeating-linear-gradient(rgba(0, 229, 255, 0.07) 0 2px, transparent 2px 6px), #04050a; }
