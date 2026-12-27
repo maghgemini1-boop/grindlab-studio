@@ -8,6 +8,7 @@ import { ubicarParque } from '../../../comun/parque/parques.js';
 import { pelvisGroup } from '../../../comun/avatar/esqueleto.js';
 import { apagarVida, empezarVida, terminarVida } from '../../../comun/avatar/vida.js';
 import { dodgeTrial, findDodge, getDodgeSegment, giroRodillasEnTruco, measureLegGap, NO_DODGE } from './esquive.js';
+import { caidaMira, caidaSigue, dibujarCaida, levantar, vueltaNueva } from './caida.js';
 import { computeFrame, fr } from './cuadro.js';
 import { dibujarDescanso } from './descanso.js';
 import { buscarMirada } from './mirada.js';
@@ -41,8 +42,19 @@ const queSeVe = () => `${state.activeTrickId}|${state.variation}|${state.obstacl
    dt: segundos desde el cuadro anterior, solo al reproducir; suma la vida del cuerpo. Sin él sale la pose exacta,
    salvo que se redibuje el mismo momento recién pausado: ahí la vida termina de apagarse (ver bucle.js). */
 export function updateSceneForProgress(p, dt = 0) {
-  if (state.descanso && !dodgeTrial) { isCurrentlyGrinding = false; dibujarDescanso(); return; }
-  if (state.recorrido && !dodgeTrial && dibujarPaseo(dt)) { isCurrentlyGrinding = false; return; }
+  if (state.descanso && !dodgeTrial) { isCurrentlyGrinding = false; levantar(); dibujarDescanso(); return; }
+  if (state.recorrido && !dodgeTrial && dibujarPaseo(dt)) { isCurrentlyGrinding = false; vueltaNueva(); return; }
+  if (!dodgeTrial && caidaSigue(p, dt)) {
+    ubicarParque(state.obstacle);
+    computeFrame(p, NO_DODGE);
+    dibujarCaida(dt);
+    placeSpotGuides();
+    syncTimePercent();
+    if (fr.suFrame) alMover.switchUp(fr.suItems, fr.suFrame);
+    apagarVida();
+    updateSceneFocus();
+    return;
+  }
   // El desvío se busca primero: la búsqueda llama a esta misma función y reutiliza los mismos datos.
   let dodge = dodgeTrial;
   if (!dodge) {
@@ -86,6 +98,7 @@ export function updateSceneForProgress(p, dt = 0) {
   terminarVida();
   syncGrindEffects();
   updateSceneFocus();
+  caidaMira(p, dt);
 }
 
 export const sparkOrigin = new THREE.Vector3(0.35, LEDGE_TOP_Y, 0);

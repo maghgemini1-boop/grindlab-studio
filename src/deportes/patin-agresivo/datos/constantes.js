@@ -5,6 +5,7 @@ export const TRICK_META_KEY = 'grindlab_trick_meta_v1';
 export const TRICK_ORDER_KEY = 'grindlab_trick_order_v1';
 export const HIDDEN_TRICKS_KEY = 'grindlab_hidden_tricks_v1';
 export const CATEGORY_CONFIG_KEY = 'grindlab_categories_v1';
+export const SUERTE_KEY = 'grindlab_mala_suerte_v1';
 export const SWITCHUP_STORAGE_KEY = 'grindlab_switchup_v1';
 export const SWITCHUP_PUBLICO_KEY = 'grindlab_switchup_publico_v1'; // la secuencia de la página pública va aparte de la de Estudio
 export const SWITCHUP_MAX_ITEMS = 20;

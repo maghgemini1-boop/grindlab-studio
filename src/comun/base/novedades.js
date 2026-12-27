@@ -1,0 +1,15 @@
+/* Interruptores de lo nuevo: cada función en prueba tiene el suyo.
+   false = en laboratorio: se ve en los enlaces de prueba y en tu computador, pero no en la página pública.
+   true  = lanzada: la ve todo el mundo. Para lanzarla o para apagarla se cambia solo esta línea.
+   La función consulta `hayNovedad('nombre')` antes de mostrar su botón, su atajo o lo que tenga a la vista.
+   Cuando lleve un tiempo lanzada y sin problemas, se borra de aquí y de donde se consulta. */
+export const NOVEDADES = {
+  caida: true // la caída en el cajón, y "Mala suerte" en Estudio
+};
+
+/* global __LABORATORIO__ */ // lo pone construir.mjs: false solo en lo que Vercel publica desde main
+const EN_LABORATORIO = typeof __LABORATORIO__ === 'undefined' || __LABORATORIO__;
+export const hayNovedad = (nombre, laboratorio = EN_LABORATORIO) => {
+  if (!(nombre in NOVEDADES)) throw new Error(`No existe el interruptor "${nombre}" (ver comun/base/novedades.js)`);
+  return NOVEDADES[nombre] || laboratorio;
+};

@@ -26,10 +26,30 @@ El código está repartido en `src/`. Un comando junta todo y genera ese archivo
 
 Estudio también parte con esos trucos en un navegador nuevo. Si el navegador ya tiene trucos guardados, se quedan los suyos.
 
+## Laboratorio y versión pública
+
+| Rama | Qué es | Dirección |
+|---|---|---|
+| `main` | Lo que ve el público | https://grindlab-studio.vercel.app |
+| `laboratorio` | Donde se juntan las funciones nuevas para probarlas | https://grindlab-studio-git-laboratorio-urbantrickopedia.vercel.app |
+
+1. **Una idea, una rama.** Cada función nueva parte de `laboratorio`, en su propia rama, y vuelve a `laboratorio` con una propuesta (PR).
+2. **`main` no se toca** hasta que el dueño del proyecto diga "publícalo".
+3. **Cada función nueva lleva su interruptor** en `src/comun/base/novedades.js`. En el laboratorio está siempre encendida; en `main`
+   puede estar guardada y apagada, sin que nadie la vea.
+4. **Lanzar una función:** se pasa a `main` y su interruptor cambia de `false` a `true`. Las demás siguen apagadas.
+5. **Arreglo urgente de lo público:** se hace desde `main`, se publica, y enseguida se copia a `laboratorio`.
+6. **Contra los choques:** cada vez que cambie `main`, se une a `laboratorio` ese mismo día. Dos personas no trabajan a la vez en el
+   mismo archivo sin avisarse.
+7. **Los trucos** (`mis-trucos.json`) los sube solo su autor.
+
+`npm run construir` arma la versión de laboratorio, y `npm run construir -- --publico` la misma que ve el público.
+
 ## Publicar en Vercel
 
-`vercel.json` ya trae la configuración: Vercel instala, corre `npm run construir` y publica la carpeta `dist/`.
+`vercel.json` ya trae la configuración: Vercel instala, corre `npm run construir -- --vercel` y publica la carpeta `dist/`.
 Cada vez que subes un cambio a la rama principal en GitHub, Vercel publica la versión nueva sola, en la misma dirección.
+Las demás ramas reciben su propio enlace de prueba, con lo nuevo encendido; no cambian la página pública.
 `dist/` y `node_modules/` no se suben: se generan solos.
 
 ## Instalar la página en el teléfono
@@ -54,6 +74,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 
 | Quiero cambiar… | Dónde (dentro de `src/`) |
 |---|---|
+| Encender o apagar una función nueva para el público | `comun/base/novedades.js` |
 | Poses y textos de los trucos base | `deportes/patin-agresivo/datos/trucos.js` |
 | Trucos que ve el público | `deportes/patin-agresivo/datos/mis-trucos.json` |
 | Filtros de la lista: qué trucos van en cada tipo y nivel | `deportes/patin-agresivo/estado/tipos.js` |
@@ -116,6 +137,8 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Menú de lluvia y luces | `comun/interfaz/menu-parque.js` |
 | Cámara | `comun/camara/` |
 | Cámara Cine: tomas y cuándo cambian | `deportes/patin-agresivo/interfaz/cine.js` |
+| La caída: cuándo pasa y las maneras de caerse | `deportes/patin-agresivo/motor/caida.js` |
+| La caída: física del muñeco | `comun/avatar/muneco.js` |
 | Cuándo se esconden los botones | `deportes/patin-agresivo/interfaz/mirando.js` |
 | Botón Grabar y pantalla "Tu video" | `deportes/patin-agresivo/interfaz/grabar.js` y `estilos/grabar.css` |
 | Video: qué parte de la vuelta se graba, encuadre y cámara lenta | `deportes/patin-agresivo/interfaz/toma-video.js` |
