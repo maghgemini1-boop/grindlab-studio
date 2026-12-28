@@ -73,6 +73,7 @@ export function resolveSwitchUpItem(item) {
     key,
     spinOut: VALID_SU_TRANS_SPINS.has(item.spinOut) ? item.spinOut : 0,
     dirOut: item.dirOut === -1 ? -1 : 1,
+    ladoDelTruco: Boolean(item.ladoDelTruco) && hayNovedad('giro90'),
     pose: savedPose || buildDefaultPoseFor(t.id, effVar)
   };
 }

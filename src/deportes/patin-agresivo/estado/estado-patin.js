@@ -69,7 +69,8 @@ export function serializeSwitchUpConfig() {
       trickId: it.trickId,
       variation: it.variation || 'normal',
       spinOut: VALID_SU_TRANS_SPINS.has(it.spinOut) ? it.spinOut : 0,
-      dirOut: it.dirOut === -1 ? -1 : 1
+      dirOut: it.dirOut === -1 ? -1 : 1,
+      ...(it.ladoDelTruco && { ladoDelTruco: true })
     })),
     cuts: state.switchUpCuts.slice()
   };

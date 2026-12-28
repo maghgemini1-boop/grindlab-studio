@@ -172,7 +172,7 @@ function planKneeTrack(dodge, pStart, pEnd, legMin, seeds = KNEE_SEEDS) {
 function dodgeKey(segment, pStart, pEnd) {
   const su = state.switchUpActive;
   return JSON.stringify([segment, pStart, pEnd, state.obstacle, state.ledgeSide, state.legCollision, su, su
-    ? [getResolvedSwitchUpItems().map(i => [i.key, i.spinOut, i.dirOut, i.pose]), state.switchUpStyle, state.switchUpStartMode, state.switchUpEntryMode, state.switchUpEntrySpin, state.switchUpExitSpin, state.switchUpExitSpinDir]
+    ? [getResolvedSwitchUpItems().map(i => [i.key, i.spinOut, i.dirOut, i.ladoDelTruco, i.pose]), state.switchUpStyle, state.switchUpStartMode, state.switchUpEntryMode, state.switchUpEntrySpin, state.switchUpExitSpin, state.switchUpExitSpinDir]
     : [state.activeTrickId, state.activePose, state.startMode, state.entryMode, state.entrySpin, state.exitSpin, state.exitSpinDir]]);
 }
 export function findDodge(segment, pStart, pEnd) {

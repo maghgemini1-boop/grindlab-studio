@@ -14,7 +14,7 @@ import {
   getResolvedSwitchUpItems, getValidTransitionSpins, normalizeSwitchUpSpins, normalizeTransitionSpin
 } from '../motor/switchup-giros.js';
 import {
-  dirOutDe90, getSwitchUpCutCenters, getSwitchUpTrickCenterProgress, normalizeSwitchUpCuts, sentidoDelCambio, sentidoDelGiro,
+  dirOutDe90, getSwitchUpCutCenters, gradosPorElOtroLado, getSwitchUpTrickCenterProgress, normalizeSwitchUpCuts, sentidoDelCambio,
   SU_GRIND_END, SU_GRIND_START
 } from '../motor/switchup.js';
 import { updateSceneForProgress } from '../motor/mover.js';
@@ -47,9 +47,10 @@ const parejas = () => state.switchUpQueue.slice(1).map((it, i) => `${state.switc
 function ponerGirosDe90(antes) {
   parejas().forEach((pareja, i) => {
     const item = state.switchUpQueue[i];
-    if (antes.includes(pareja) || item.spinOut > 90) return;
+    if (antes.includes(pareja)) return;
+    if (item.spinOut > 90) { item.ladoDelTruco = true; return; }
     const [a, b] = [i, i + 1].map(k => getTrickById(state.switchUpQueue[k].trickId));
-    if (a && b && getValidTransitionSpins(a, b).includes(90)) Object.assign(item, { spinOut: 90, dirOut: dirOutDe90(getResolvedSwitchUpItems(), i, ladoDelCajon()) });
+    if (a && b && getValidTransitionSpins(a, b).includes(90)) Object.assign(item, { spinOut: 90, dirOut: dirOutDe90(getResolvedSwitchUpItems(), i, ladoDelCajon()), ladoDelTruco: true });
   });
 }
 
@@ -270,8 +271,9 @@ function buildSwitchUpConnector(item, nextItem, idx, count) {
   /* Al entrar o salir de Frame no hay "No": siempre son 90°. Un combo de antes, guardado sin giro, se muestra con el lado
      hacia el que de verdad gira, y se sigue moviendo igual mientras no lo cambien. */
   const curSpin = con90 && !puesto ? 90 : puesto;
-  const curDir = curSpin === 90 ? sentidoDelCambio(todos, idx, lado) * lado : item.dirOut === -1 ? -1 : 1;
-  const validTrans = opciones.filter(deg => deg || !con90), ladoFijo = curSpin === 90 && nextItem.trick.family === 'groove';
+  const sentido = curSpin ? sentidoDelCambio(todos, idx, lado) : item.dirOut; // 1 = hacia la izquierda del patinador
+  const validTrans = opciones.filter(deg => deg || !con90), entra = con90 && nextItem.trick.family === 'groove';
+  const poner = (grados, hacia) => Object.assign(state.switchUpQueue[idx], { spinOut: grados, dirOut: hacia * (grados === 90 ? lado : 1), ladoDelTruco: true });
 
   const conn = document.createElement('div');
   conn.className = 'su-union';
@@ -290,8 +292,7 @@ function buildSwitchUpConnector(item, nextItem, idx, count) {
     b.setAttribute('aria-pressed', String(curSpin === deg));
     b.addEventListener('click', e => {
       e.stopPropagation();
-      const dirOut = curSpin === deg ? curDir : deg === 90 ? dirOutDe90(todos, idx, lado) : sentidoDelGiro(curSpin, curDir, lado);
-      Object.assign(state.switchUpQueue[idx], { spinOut: deg, dirOut });
+      poner(deg, deg === 90 && curSpin !== 90 ? dirOutDe90(todos, idx, lado) * lado : sentido);
       commitSwitchUpQueueEdit();
       syncSwitchUpScrubberTicks();
       previewSwitchUpChange(idx, count, deg > 0 ? 0.28 : 0.16);
@@ -302,15 +303,17 @@ function buildSwitchUpConnector(item, nextItem, idx, count) {
 
   const dirBtn = document.createElement('button');
   dirBtn.type = 'button';
-  dirBtn.disabled = curSpin === 0 || ladoFijo;
-  dirBtn.title = curSpin === 0 ? 'Elige primero cuánto gira' : ladoFijo ? 'El lado lo decide el truco: Frontside mira al obstáculo, Backside hacia afuera' : 'Cambiar hacia dónde gira';
-  dirBtn.textContent = sentidoDelGiro(curSpin, curDir, lado) === 1 ? 'Izq.' : 'Der.'; // la izquierda y la derecha del patinador
+  dirBtn.disabled = curSpin === 0;
+  dirBtn.title = curSpin === 0 ? 'Elige primero cuánto gira' : 'Cambiar hacia dónde gira';
+  dirBtn.textContent = sentido === 1 ? 'Izq.' : 'Der.';
   dirBtn.className = 'su-sentido';
   dirBtn.addEventListener('click', e => {
     e.stopPropagation();
     if (dirBtn.disabled) return;
-    Object.assign(state.switchUpQueue[idx], { spinOut: curSpin, dirOut: curDir * -1 });
+    // Al entrar a Frame, por el otro lado se llega al mismo truco dando la vuelta larga
+    poner(entra ? gradosPorElOtroLado(todos, idx, lado, curSpin, -sentido) : curSpin, -sentido);
     commitSwitchUpQueueEdit();
+    syncSwitchUpScrubberTicks();
     previewSwitchUpChange(idx, count, 0.28);
   });
   conn.appendChild(dirBtn);
