@@ -12,10 +12,24 @@ import {
   _suTargetsB, _suTargetsBlend, _suToVec, _suYawQuat, alturaSpot, pisoSuave, solveGrindFootInto
 } from './comunes.js';
 import {
-  getSwitchUpTransHalfFrac, isPoseCrossed, makeCtxForFlip, normalizeTransitionSpin, ultimoGiroSU
+  esGiroPropio, getSwitchUpTransHalfFrac, isPoseCrossed, makeCtxForFlip, normalizeTransitionSpin, ultimoGiroSU
 } from './switchup-giros.js';
 
 const TIEMPO_CRUCE_DOBLE = 1.5;
+const CASI_MEDIA_VUELTA = 2.3, BASTANTE_MAS_DE_MEDIA = 4.5;
+
+/* Entrar o salir de Frame es un giro de 90°, aunque la pose quede un poco antes o después. Para decidirlo el cuerpo mira
+   a uno de cuatro lados, en cuartos de vuelta: 0 = de frente, 1 = a su izquierda, 2 = de espaldas (alley-oop), -1 = a su
+   derecha. Con el cajón a la izquierda, Frontside es 1 y Backside es -1. */
+const esFrame = item => item.trick.family === 'groove';
+const cuartoDe = (item, flip, sideSign) => (esFrame(item) ? -sideSign * Math.sign(item.pose.body.torsoYaw || -1) : 0) + flip * 2;
+const cuartosEntre = (a, b) => THREE.MathUtils.euclideanModulo(b - a + 1, 4) - 1; // de -1 a 2
+const seSigue = grados => Math.round((grados - 90) / 180) % 2 === 0; // 90° y 450° llegan por un lado; 270° y 630°, por el otro
+/* Al entrar a Frame, a cada truco se llega con 90° o 450° por un lado, y con 270° o 630° por el otro. Los cambios marcados
+   con `ladoDelTruco` giran siempre hacia el que calza. Los guardados antes no tienen la marca y quedan como estaban. */
+const ladoQueCalza = (grados, desde, hasta) => Math.sign(cuartosEntre(desde, hasta)) * (seSigue(grados) ? 1 : -1);
+// En el de 90°, dirOut se guarda según el lado del cajón: al pasarlo al otro lado, el combo queda en espejo
+const sentidoDelGiro = (grados, dirOut, sideSign) => (dirOut === -1 ? -1 : 1) * (grados === 90 ? sideSign : 1);
 
 function computeSwitchUpSequencePlan(resolved, sideSign) {
   const N = resolved.length;
@@ -39,7 +53,9 @@ function computeSwitchUpSequencePlan(resolved, sideSign) {
     const itemA = resolved[i];
     const itemB = resolved[i + 1];
     const transDeg = normalizeTransitionSpin(itemA.trick, itemB.trick, itemA.spinOut || 0);
-    const transDir = itemA.dirOut === -1 ? -1 : 1;
+    const aqui = cuartoDe(itemA, prev.flip, sideSign), entra = !esFrame(itemA) && esFrame(itemB);
+    const calza = entra && transDeg > 0 && (transDeg === 90 || itemA.ladoDelTruco);
+    const transDir = calza ? ladoQueCalza(transDeg, aqui, cuartoDe(itemB, 0, sideSign)) : sentidoDelGiro(transDeg, itemA.dirOut, sideSign);
 
     const ctxB0 = makeCtxForFlip(itemB.trick, sideSign, false, transDir, baseCtx);
     const ctxB1 = makeCtxForFlip(itemB.trick, sideSign, true, transDir, baseCtx);
@@ -52,6 +68,16 @@ function computeSwitchUpSequencePlan(resolved, sideSign) {
       flipB = prev.flip;
       const baseYaw = flipB ? yawB1 : yawB0;
       targetYawB = prev.yaw + wrapAngleRad(baseYaw - prev.yaw);
+    } else if (transDeg === 90) {
+      // Al entrar a Frame el lado lo pone el truco: Frontside mira al cajón y Backside hacia afuera. Al salir se elige:
+      // seguir de largo o devolverse. De eso depende que el truco que viene quede de frente o en alley-oop.
+      flipB = entra || cuartosEntre(aqui, 0) === transDir ? 0 : 1;
+      const baseYaw = flipB ? yawB1 : yawB0, meta = prev.yaw + cuartosEntre(aqui, cuartoDe(itemB, flipB, sideSign)) * Math.PI / 2;
+      targetYawB = meta + wrapAngleRad(baseYaw - meta);
+    } else if (calza || (itemA.ladoDelTruco && esFrame(itemA) && esFrame(itemB))) {
+      flipB = calza ? 0 : prev.flip;
+      const meta = prev.yaw + transDir * THREE.MathUtils.degToRad(transDeg);
+      targetYawB = meta + wrapAngleRad((flipB ? yawB1 : yawB0) - meta);
     } else {
       const desiredYaw = prev.yaw + transDir * THREE.MathUtils.degToRad(transDeg);
       const d0 = Math.abs(wrapAngleRad(desiredYaw - yawB0));
@@ -67,19 +93,49 @@ function computeSwitchUpSequencePlan(resolved, sideSign) {
       targetYawB = baseYaw + Math.round((desiredYaw - baseYaw) / twoPi) * twoPi;
     }
 
+    // El giro propio de un cambio solo despega como uno grande si la pose lo deja dando bastante más de lo que le toca
+    const propio = esGiroPropio(itemA, itemB, transDeg) && Math.abs(targetYawB - prev.yaw) < (transDeg === 90 ? CASI_MEDIA_VUELTA : BASTANTE_MAS_DE_MEDIA);
+    const spinDeg = propio ? 0 : transDeg;
     steps[i + 1] = { flip: flipB, yaw: targetYawB, ctx: flipB ? ctxB1 : ctxB0 };
     transitions[i] = {
-      spinDeg: transDeg,
+      spinDeg,
       dir: transDir,
       deltaYaw: targetYawB - prev.yaw,
       // Descruzar las piernas toma lo mismo en una secuencia larga que en una de dos trucos.
-      halfFrac: getSwitchUpTransHalfFrac(transDeg) * (N > 2 && (isPoseCrossed(itemA.pose) || isPoseCrossed(itemB.pose)) ? N / 2 : 1)
+      halfFrac: getSwitchUpTransHalfFrac(spinDeg) * (N > 2 && (isPoseCrossed(itemA.pose) || isPoseCrossed(itemB.pose)) ? N / 2 : 1)
         // De cruzado a cruzado dando media vuelta (FS Unity <-> BS Unity) las piernas recorren más: necesitan más tiempo.
-        * (transDeg === 0 && isPoseCrossed(itemA.pose) && isPoseCrossed(itemB.pose) && Math.abs(targetYawB - prev.yaw) > 1.6 ? TIEMPO_CRUCE_DOBLE : 1)
+        * (spinDeg === 0 && transDeg !== 90 && isPoseCrossed(itemA.pose) && isPoseCrossed(itemB.pose) && Math.abs(targetYawB - prev.yaw) > 1.6 ? TIEMPO_CRUCE_DOBLE : 1)
     };
   }
 
   return { baseCtx, steps, transitions };
+}
+
+// Hacia dónde gira el cambio idx tal como está puesto. 1 = a la izquierda del patinador
+export function sentidoDelCambio(resolved, idx, sideSign) {
+  const { steps, transitions } = computeSwitchUpSequencePlan(resolved, sideSign);
+  if (normalizeTransitionSpin(resolved[idx].trick, resolved[idx + 1].trick, resolved[idx].spinOut)) return transitions[idx].dir;
+  const [a, b] = [idx, idx + 1].map(i => cuartoDe(resolved[i], steps[i].flip, sideSign));
+  const cuartos = cuartosEntre(a, b);
+  return Math.sign(cuartos === 2 ? transitions[idx].deltaYaw : cuartos) || 1; // media vuelta: para cualquiera de los dos lados
+}
+
+/* Al entrar a Frame: cuántos grados quedan al elegir el otro lado, para caer en el mismo truco. 90° pasa a 270° y 450° a
+   630°, y al revés. Si lo guardado iba por el lado que no calza, los grados se mantienen. */
+export function gradosPorElOtroLado(resolved, idx, sideSign, grados, sentido) {
+  const { steps } = computeSwitchUpSequencePlan(resolved, sideSign), desde = cuartoDe(resolved[idx], steps[idx].flip, sideSign);
+  if (ladoQueCalza(grados, desde, cuartoDe(resolved[idx + 1], 0, sideSign)) === sentido) return grados;
+  return seSigue(grados) ? grados + 180 : grados - 180;
+}
+
+/* El dirOut con que parte un giro de 90°: sigue de largo hacia donde el cuerpo ya viene girando, en vez de devolverse
+   (Makio > FS Backslide > Top Makio en alley-oop). Si todavía no ha girado, queda de frente. */
+const YA_GIRO = 0.7;
+export function dirOutDe90(resolved, idx, sideSign) {
+  const { baseCtx, steps, transitions } = computeSwitchUpSequencePlan(resolved, sideSign);
+  const entrada = baseCtx.aoDir * Math.PI || wrapAngleRad(steps[0].yaw - (baseCtx.startMode === 'fakie' ? Math.PI : 0));
+  const antes = [entrada, ...transitions.slice(0, idx).map(t => t.deltaYaw)].reverse().find(g => Math.abs(g) > YA_GIRO);
+  return (Math.sign(antes || cuartosEntre(cuartoDe(resolved[idx], steps[idx].flip, sideSign), 0)) || 1) * sideSign;
 }
 
 export function fillArmStyleOffsets(armStyle, armY, outHandL, outHandR, outPoleL, outPoleR) {

@@ -37,12 +37,51 @@
   position: absolute;
   z-index: 1;
   left: 50%;
-  top: 42%;
+  top: 55%; /* más abajo del medio: arriba va el personaje */
   width: min(82vw, 520px, 92vh);
   transform: translate(-50%, -50%);
   text-align: center;
 }
-#portada .p-logo { display: block; width: 100%; overflow: visible; }
+#portada .p-logo { display: block; position: relative; width: 100%; overflow: visible; }
+
+/* El personaje de portada va patinando sobre el logo */
+#portada .p-figura {
+  position: absolute;
+  left: 53%;
+  bottom: 100%;
+  height: min(36vh, 74vw);
+  margin-bottom: -10px;
+  transform: translateX(-50%);
+  animation: p-llega 0.5s cubic-bezier(0.2, 1.2, 0.4, 1) backwards;
+}
+
+#portada [data-rayo] { filter: drop-shadow(3px 4px 0 #07060f); }
+/* Con el logo del rayo, los patines pisan las letras, a la derecha del rayo */
+@media (min-height: 501px) { #portada:has([data-rayo]) .p-figura { left: 60%; margin-bottom: -9%; } }
+@media (min-height: 501px) { #portada:has([data-rayo]) .p-baranda { margin-top: 52px; } }
+
+/* Y con sus colores: donde iba el amarillo va blanco o celeste */
+#portada:has([data-rayo]) .p-ciudad path[fill="#ffb300"] { fill: #fbf8ff; }
+#portada:has([data-rayo]) .p-avance { background: linear-gradient(90deg, #00e5ff, #fbf8ff 55%, #ff1fa8); }
+#portada:has([data-rayo]) .p-patin b { background: #fbf8ff; }
+#portada:has([data-rayo]) .p-patin g[fill="#ffb300"] { fill: #fbf8ff; }
+#portada:has([data-rayo]) .p-recargar { background: #fbf8ff; border-radius: 5px; box-shadow: -5px 0 0 #00e5ff, 5px 0 0 #ff1fa8; }
+#portada:has([data-rayo])::after { background: linear-gradient(90deg, transparent 21%, rgba(255, 31, 168, 0.5) 22% 28%, transparent 29% 41%, rgba(251, 248, 255, 0.3) 42% 47%, transparent 48% 65%, rgba(0, 229, 255, 0.45) 66% 68%, transparent 69%); }
+#portada [data-rayo] > g[color="#00e5ff"] { animation: p-falla 3.1s steps(1) infinite; --f: -11px; }
+#portada [data-rayo] > g[color="#ff1fa8"] { animation: p-falla 3.1s steps(1) infinite; --f: 11px; }
+@keyframes p-falla { 0%, 100% { transform: none; } 88% { transform: translateX(var(--f)); } 91% { transform: translateX(calc(var(--f) * -0.6)); } 94% { transform: none; } }
+
+/* La ciudad de noche: la dibuja plantillas/ciudad.js */
+#portada:has(.p-noche) { background: #07040f; }
+#portada:has(.p-noche)::after { content: none; }
+#portada .p-noche { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Un velo oscuro detrás de la barra y las frases, para que se lean sobre los letreros */
+#portada:has(.p-noche) .p-centro::before { content: ''; position: absolute; z-index: -1; left: -22%; right: -22%; top: 24%; bottom: -34%; background: radial-gradient(closest-side, rgba(5, 3, 12, 0.88) 35%, rgba(5, 3, 12, 0)); }
+#portada:has(.p-noche) .p-texto, #portada:has(.p-noche) .p-otro { text-shadow: 0 2px 0 #07060f, 0 0 8px #07060f; }
+#portada .p-tiras { position: absolute; inset: 0; mix-blend-mode: screen; }
+#portada .p-tiras b { position: absolute; left: -10%; width: 64%; height: 8px; opacity: 0; background: #00e5ff; animation: p-tira 4.7s steps(1) infinite; }
+#portada .p-tiras b:nth-child(1) { top: 22%; } #portada .p-tiras b:nth-child(2) { top: 63%; left: 40%; height: 13px; background: #ff1fa8; animation-delay: -1.9s; } #portada .p-tiras b:nth-child(3) { top: 74%; height: 4px; background: #ff1fa8; animation-delay: -3.2s; }
+@keyframes p-tira { 0%, 100% { opacity: 0; } 88% { opacity: 0.5; transform: translateX(8%); } 90% { opacity: 0.28; transform: translateX(-16%) scaleY(2.2); } 92% { opacity: 0.55; transform: translateX(26%) scaleX(0.5); } 94% { opacity: 0; } }
 
 /* La barra es una baranda, y el avance es un patín que la va moliendo */
 #portada .p-baranda {
@@ -118,6 +157,7 @@
 #portada.lista { opacity: 0; pointer-events: none; transform: translateY(-6%); }
 #portada.lista .p-avance { animation: none; transform: none; }
 
+@keyframes p-llega { from { opacity: 0; transform: translate(calc(-50% - 34vw), -14px) rotate(-7deg); } }
 @keyframes p-llenar {
   0% { transform: scaleX(0.04); } 12% { transform: scaleX(0.34); } 30% { transform: scaleX(0.62); }
   60% { transform: scaleX(0.84); } 100% { transform: scaleX(0.96); }
@@ -135,15 +175,52 @@
   4%, 30% { opacity: 1; transform: none; }
   33.3%, 100% { opacity: 0; transform: translateX(-18px); }
 }
+/* El rayo que avanza por la barra: tres capas que se separan, y detrás una estela de señal rota */
+#portada .p-senal { height: 58px; bottom: -17px; }
+#portada .p-senal svg { display: block !important; position: absolute; inset: 0; left: 0; width: 100%; height: 100%; transform: none; overflow: visible; }
+#portada .p-rayo, #portada .p-cola s { position: absolute; left: -26px; bottom: 0; width: 31px; height: 58px; }
+#portada .p-rayo { filter: drop-shadow(2px 3px 0 #07060f) drop-shadow(0 0 9px rgba(190, 120, 255, 0.9)); }
+#portada .p-rayo svg { fill: #fbf8ff; }
+#portada .p-rayo svg:nth-child(1) { fill: #00e5ff; animation: p-capa 0.9s steps(1) infinite; --f: -3px; }
+#portada .p-rayo svg:nth-child(2) { fill: #ff1fa8; animation: p-capa 0.9s steps(1) infinite; --f: 3px; }
+#portada .p-cola { position: absolute; left: 0; bottom: 0; width: 0; height: 100%; transform-origin: 100% 50%; animation: p-cola 1.8s ease-out backwards; }
+/* Copias del rayo, cada una cortada en otra parte y más apagada mientras más atrás */
+#portada .p-cola s { opacity: calc(0.9 - var(--n) * 0.14); left: calc(-40px - var(--n) * 24px); fill: #00e5ff; animation: p-copia 0.62s steps(1) infinite; animation-delay: calc(var(--n) * -0.17s); }
+#portada .p-cola s:nth-of-type(1) { --n: 0; fill: #ff1fa8; clip-path: polygon(-20% 0, 120% 0, 120% 26%, -20% 26%, -20% 34%, 120% 34%, 120% 71%, -20% 71%, -20% 78%, 120% 78%, 120% 100%, -20% 100%); }
+#portada .p-cola s:nth-of-type(2) { --n: 1; clip-path: polygon(-20% 9%, 120% 9%, 120% 31%, -20% 31%, -20% 45%, 120% 45%, 120% 63%, -20% 63%, -20% 74%, 120% 74%, 120% 92%, -20% 92%); }
+#portada .p-cola s:nth-of-type(3) { --n: 2; fill: #ff1fa8; clip-path: polygon(-20% 16%, 120% 16%, 120% 28%, -20% 28%, -20% 47%, 120% 47%, 120% 61%, -20% 61%, -20% 70%, 120% 70%, 120% 76%, -20% 76%); }
+#portada .p-cola s:nth-of-type(4) { --n: 3; clip-path: polygon(-20% 21%, 120% 21%, 120% 30%, -20% 30%, -20% 50%, 120% 50%, 120% 59%, -20% 59%, -20% 81%, 120% 81%, 120% 86%, -20% 86%); }
+#portada .p-cola s:nth-of-type(5) { --n: 4; fill: #9d5cff; clip-path: polygon(-20% 24%, 120% 24%, 120% 29%, -20% 29%, -20% 52%, 120% 52%, 120% 57%, -20% 57%); }
+/* Líneas que se desvanecen hacia atrás */
+#portada .p-cola u { position: absolute; right: 12px; height: 2px; width: 92px; background: linear-gradient(270deg, #00e5ff, transparent); transform-origin: 100% 50%; animation: p-linea 0.8s steps(4) infinite; }
+#portada .p-cola u:nth-of-type(1) { bottom: 47px; width: 70px; } #portada .p-cola u:nth-of-type(2) { bottom: 38px; width: 124px; height: 3px; background: linear-gradient(270deg, #ff1fa8, transparent); animation-delay: -0.3s; }
+#portada .p-cola u:nth-of-type(3) { bottom: 31px; width: 88px; background: linear-gradient(270deg, #fbf8ff, transparent); animation-delay: -0.5s; } #portada .p-cola u:nth-of-type(4) { bottom: 24px; width: 146px; animation-delay: -0.15s; }
+#portada .p-cola u:nth-of-type(5) { bottom: 11px; width: 104px; background: linear-gradient(270deg, #ff1fa8, transparent); animation-delay: -0.62s; } #portada .p-cola u:nth-of-type(6) { bottom: 5px; width: 62px; height: 3px; animation-delay: -0.4s; }
+/* Pedazos que quedan flotando */
+#portada .p-senal b { left: auto; right: 34px; width: 8px; height: 4px; border-radius: 0; background: #00e5ff; animation: p-pedazo 0.95s steps(6) infinite; }
+#portada .p-senal b:nth-of-type(1) { bottom: 44px; --x: -70px; } #portada .p-senal b:nth-of-type(2) { bottom: 34px; width: 13px; height: 3px; background: #ff1fa8; --x: -104px; animation-delay: -0.2s; } #portada .p-senal b:nth-of-type(3) { bottom: 26px; width: 5px; height: 5px; background: #fbf8ff; --x: -86px; animation-delay: -0.45s; }
+#portada .p-senal b:nth-of-type(4) { bottom: 14px; width: 11px; background: #ff1fa8; --x: -120px; animation-delay: -0.6s; } #portada .p-senal b:nth-of-type(5) { bottom: 6px; width: 6px; --x: -64px; animation-delay: -0.78s; }
+@keyframes p-capa { 0%, 100% { transform: translateX(var(--f)); } 42% { transform: translate(calc(var(--f) * 2.6), 1px); } 54% { transform: translate(calc(var(--f) * -1.2), -1px); } 64% { transform: translateX(var(--f)); } }
+@keyframes p-cola { from { transform: scaleX(0.1); } }
+@keyframes p-copia { 0%, 100% { transform: none; } 30% { transform: translateX(-7px); } 55% { transform: translate(4px, 1px); } 78% { transform: translateX(-3px) scaleX(1.12); } }
+@keyframes p-linea { 0% { transform: scaleX(0.35); } 50% { transform: scaleX(1); } 100% { transform: scaleX(0.55); opacity: 0.35; } }
+@keyframes p-pedazo { from { transform: none; opacity: 1; } to { transform: translateX(var(--x)); opacity: 0; } }
+/* Al terminar, el rayo sale disparado */
+#portada.lista .p-senal { animation: none; transform: translateX(100%); }
+#portada.lista .p-rayo, #portada.lista .p-cola { transform: translateX(60vw) skewX(-18deg); transition: transform 0.4s cubic-bezier(0.6, 0, 0.9, 0.5); animation: none; }
+#portada.fallo .p-cola { display: none; }
+
 @media (max-height: 500px) {
   #portada { background-size: 100% 112%, auto, auto; }
   #portada::after { inset: 92% 0 0; }
   #portada .p-centro { width: min(56vw, 400px); }
   #portada .p-baranda { margin: 56px 0 14px; }
-  #portada .p-centro { top: 36%; }
+  #portada .p-centro { top: 40%; left: 58%; }
+  #portada .p-figura { left: auto; right: 101%; bottom: -22px; height: 66vh; margin: 0; transform: none; animation: none; } /* no cabe arriba: va al lado */
   #portada .p-ciudad { height: 18.75vw; bottom: 7.9%; }
 }
 @media (prefers-reduced-motion: reduce) {
+  #portada .p-figura, #portada [data-rayo] > g, #portada .p-tiras b, #portada .p-senal * { animation: none; }
   #portada .p-patin b { display: none; }
   #portada .p-frases span { animation: none; }
   #portada .p-frases span:first-child { opacity: 1; }

@@ -1,22 +1,31 @@
 # GrindLab v2
 
-La app se usa con un solo archivo: `dist/GrindLab_v2.html`. Se abre con doble clic y funciona sin internet.
-En la web hay dos direcciones:
+Se abre con doble clic y funciona sin internet. Al construir quedan dos archivos que se abren solos:
+
+- `dist/index.html`: la página que ve la gente. En el laboratorio parte eligiendo deporte: patín agresivo o skate.
+- `dist/GrindLab_v2.html`: Estudio, para configurar los trucos del patín. No lleva el skate adentro.
+
+En el laboratorio salen además `dist/patin/` y `dist/skate/` (la misma página, para esas direcciones) y `dist/inicio/` (los dibujos de la
+página de inicio).
+
+En la web hay estas direcciones:
 
 | Dirección | Qué es |
 |---|---|
-| `/` | La página pública, de solo lectura: ver trucos, armar Switch-Ups, cambiar spot, cámara y avatar. |
+| `/` | La página pública, de solo lectura: ver trucos, armar Switch-Ups, cambiar spot, cámara y avatar. Con el interruptor `skate` encendido, primero se elige el deporte. |
+| `/patin` y `/skate` | Directo a cada deporte. Existen solo con ese interruptor encendido. |
 | `/estudio` | Estudio completo, para configurar. No es secreta, pero lo que alguien edite ahí queda solo en su navegador. |
 
-El código está repartido en `src/`. Un comando junta todo y genera ese archivo.
+El código está repartido en `src/`. Un comando junta todo y genera esos archivos.
 
 ## Para cambiar el código
 
 1. Instala [Node.js](https://nodejs.org) (versión 20 o más nueva). Una sola vez.
 2. Abre una terminal en esta carpeta y escribe `npm install`. Una sola vez, con internet.
-3. `npm run construir` genera `dist/GrindLab_v2.html`.
+3. `npm run construir` genera la carpeta `dist/`, con lo de arriba.
    `npm run trabajar` hace lo mismo y lo rehace solo cada vez que guardas un cambio; recarga la página para verlo.
-4. `npm run probar` revisa en un segundo, sin abrir el navegador, que guardar, exportar e importar siga funcionando.
+4. `npm run probar` revisa en cerca de medio minuto, sin abrir el navegador, que guardar, exportar e importar siga funcionando y que
+   los trucos del skate estén bien hechos.
    Úsalo antes de subir un cambio.
 
 ## Cambiar los trucos que ve el público
@@ -30,7 +39,7 @@ Estudio también parte con esos trucos en un navegador nuevo. Si el navegador ya
 
 | Rama | Qué es | Dirección |
 |---|---|---|
-| `main` | Lo que ve el público | https://grindlab-studio.vercel.app |
+| `main` | Lo que ve el público | https://grindlab.tech |
 | `laboratorio` | Donde se juntan las funciones nuevas para probarlas | https://grindlab-studio-git-laboratorio-urbantrickopedia.vercel.app |
 
 1. **Una idea, una rama.** Cada función nueva parte de `laboratorio`, en su propia rama, y vuelve a `laboratorio` con una propuesta (PR).
@@ -61,7 +70,12 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
   `sw.js` (lo que permite abrir sin internet) y `plantillas/` con la portada de carga y la ficha para buscadores.
 - La página se pide siempre primero a internet, así que al publicar todos ven la versión nueva. No hay que cambiar ningún número:
   `construir.mjs` lo calcula del contenido.
-- Los iconos y `compartir.png` son imágenes fijas. Si cambia mucho el aspecto del personaje, reemplaza `compartir.png` por otra de
+- `inicio/` tiene las dos figuras de la página para elegir deporte y la imagen para compartir el skate. Se copian solo con el
+  interruptor `skate` encendido. Si cambia mucho la tabla o el personaje, hay que rehacerlas.
+- El logo está en `plantillas/logo.svg` (interruptor `logo`). `portada.html` guarda el de antes, que sigue usando Estudio.
+- Leaks es el personaje de portada: sale en la portada de carga (`plantillas/leaks.webp`, que va dentro de la página) y en
+  `compartir.png`.
+- Los iconos y esas dos son imágenes fijas. Si cambia mucho el aspecto del personaje, reemplaza `compartir.png` por otra de
   1200 x 630 con el mismo nombre.
 - El enlace completo de esa imagen usa la dirección que entrega Vercel (`VERCEL_PROJECT_PRODUCTION_URL`).
 
@@ -69,8 +83,14 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 
 - `src/comun/`: lo que sirve para cualquier deporte (personajes, parque, cámara, efectos, guardado).
 - `src/deportes/patin-agresivo/`: lo propio del patín (trucos, patines, movimientos, Switch-Up y sus paneles).
-- `src/main.js`: carga lo común y arranca el deporte.
-- `src/index.html`, `src/estilos/`, `src/letras/`: estructura de la pantalla, estilos y tipografías.
+- `src/deportes/skate/`: lo propio del skate (trucos, tabla, zapatillas, movimientos y sus paneles).
+- `src/deportes.js`: qué deportes hay y cómo se carga cada uno. Solo se arma el que se eligió.
+- `src/main.js`: carga lo común y arranca el deporte. Cuál, lo decide `src/deportes.js`.
+- `src/index.html`, `src/estilos/`, `src/letras/`: estructura de la pantalla, estilos y tipografías. Las letras de la app (Chakra Petch y
+  Saira Condensed, interruptor `letras`) se eligen al final de `estilos/letras.css`; Estudio sigue con Barlow Condensed.
+  La ciudad de noche de la portada y de la página de inicio la dibuja `publico/plantillas/ciudad.js` (interruptor `colores`).
+  Los colores del logo (el mismo interruptor) están en `estilos/tema-rayo.css`, y el golpe de glitch de los títulos lo dispara
+  `comun/interfaz/glitch.js`. Estudio sigue con el papel y el naranjo.
 
 | Quiero cambiar… | Dónde (dentro de `src/`) |
 |---|---|
@@ -90,8 +110,9 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Versiones Topside y Negative: quitar, ordenar y ficha propia | `deportes/patin-agresivo/estado/lista-trucos.js` |
 | Cambios entre trucos (Switch-Up) | `deportes/patin-agresivo/motor/switchup.js` |
 | Combos listos | `deportes/patin-agresivo/interfaz/combos.js` |
+| Combos: el giro de 90° al entrar o salir de Frame (interruptor `giro90`) | `cuartoDe`, `sentidoDelCambio` y `dirOutDe90`, en `deportes/patin-agresivo/motor/switchup.js` |
 | Desvío para que las piernas no choquen | `deportes/patin-agresivo/motor/esquive.js` |
-| Free ride: líneas al azar y tomas de cámara | `deportes/patin-agresivo/motor/free-ride.js` |
+| Free ride: líneas al azar | `deportes/patin-agresivo/motor/free-ride.js` |
 | "Al terminar": repetir o seguir patinando; cómo elige el truco que viene | `deportes/patin-agresivo/interfaz/seguir.js` |
 | Recorrido entre trucos: cuerpo, luces y empalmes | `deportes/patin-agresivo/motor/recorrido.js` |
 | Recorrido: zancadas, curvas, pasos en la escalera, vueltas y 360 | `deportes/patin-agresivo/motor/recorrido-guion.js` |
@@ -117,6 +138,11 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Rostro, pelo, ropa | `comun/avatar/` |
 | Obstáculos, piso, luces base | `comun/parque/` |
 | Publicidad de neón (textos y dibujos) | `comun/parque/letreros.js` |
+| Neon: murales y rayados (textos, monos, colores) | `comun/parque/grafitis.js` |
+| Neon: drones que cruzan el parque | `comun/parque/drones.js` |
+| Skyhood: shows de drones (figuras y tiempos) | `comun/parque/azotea/show.js` |
+| Wiredville: ratones con neón | `comun/parque/subterraneo/ratones.js` |
+| Wiredville: letreros pintados a mano (textos y dibujos) | `comun/parque/subterraneo/letreros.js` |
 | Banca del modo descanso, mochila y stickers | `comun/parque/banca.js` |
 | Cambiar de skatepark, y dónde queda cada spot | `comun/parque/parques.js` |
 | Wireless Skyhood: distribución (`LUGARES`), muros, quarters, agua, jardín | `comun/parque/azotea/estructura.js` |
@@ -136,14 +162,17 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Ambientes de luz (Neón, Noir, Ocaso, Luna clara) | `comun/parque/ambientes.js` |
 | Menú de lluvia y luces | `comun/interfaz/menu-parque.js` |
 | Cámara | `comun/camara/` |
-| Cámara Cine: tomas y cuándo cambian | `deportes/patin-agresivo/interfaz/cine.js` |
+| Cámara Cine: cuándo cambia de toma | `comun/camara/cine.js` |
+| Tomas de Cine y de Sorpréndeme: ángulo, distancia y cuáles salen más | `comun/camara/tomas.js` |
+| Cámara Dron: vuelos y vista amplia | `comun/camara/dron.js` |
+| Cámara Dron: por dónde puede volar en cada parque | `comun/parque/parques.js` (VUELO) |
 | La caída: cuándo pasa y las maneras de caerse | `deportes/patin-agresivo/motor/caida.js` |
 | La caída: física del muñeco | `comun/avatar/muneco.js` |
 | La caída: con qué choca en cada parque | `comun/parque/choques.js` |
 | La caída: cuántas hay, si no se eligió otra cosa en Estudio | `deportes/patin-agresivo/datos/constantes.js` (SUERTE_DE_SIEMPRE) |
 | Cuándo se esconden los botones | `deportes/patin-agresivo/interfaz/mirando.js` |
-| Botón Grabar y pantalla "Tu video" | `deportes/patin-agresivo/interfaz/grabar.js` y `estilos/grabar.css` |
-| Video: qué parte de la vuelta se graba, encuadre y cámara lenta | `deportes/patin-agresivo/interfaz/toma-video.js` |
+| Botón Grabar y pantalla "Tu video" | `comun/video/grabar.js` y `estilos/grabar.css` |
+| Video: qué parte de la vuelta se graba, encuadre y cámara lenta | `comun/video/toma-video.js` |
 | Video: nombre, marca, formatos y zonas libres | `comun/video/rotulo.js` |
 | Video: codificar (tamaño, calidad) y armar el MP4 | `comun/video/grabador.js` y `mp4.js` |
 | Portada de carga (logo, barra y frases) | `publico/plantillas/portada.html` y `estilos/portada.css` |
@@ -153,6 +182,32 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Qué se guarda y se comparte de los trucos | `deportes/patin-agresivo/estado/paquete.js` |
 | Completar poses incompletas | `deportes/patin-agresivo/estado/pose.js` |
 | Chispas, lluvia, halos | `comun/efectos/` |
+
+### Skate (dentro de `src/deportes/skate/`)
+
+| Quiero cambiar… | Dónde |
+|---|---|
+| Los trucos: nombre, nivel, dónde se hacen, ángulos sobre el obstáculo y si se muestran (`listo`) | `datos/trucos.js` |
+| Dónde va cada pie en cada truco | `datos/puestas.js` |
+| Descripciones, otros nombres y glosario | `datos/textos.js` |
+| Cuándo pasa cada cosa: carga, pop, vuelo, caída | `motor/fases.js` |
+| La tabla en el aire, y sobre el obstáculo | `motor/vuelo.js` y `apoyos.js` |
+| Los pies: raspar, patear, atrapar, empujar | `motor/pies.js` |
+| Hacia qué lado gira cada cosa | `motor/signos.js`. Ningún otro archivo decide un signo |
+| Altura de la cadera | `cuerpo/caderas.js` |
+| Brazos, y el toque propio de cada truco | `cuerpo/estilo.js` |
+| Dibujos y colores de la tabla y las zapatillas | `equipo/dibujos.js` y `colores.js` |
+| Cómo se elige en Sorpréndeme, y qué entiende el buscador | `estado/sorteo.js` y `buscador.js` |
+| Pantallas y botones | `interfaz/` y `estilos/skate.css` |
+| Desde qué lado se mira, y qué tan de frente (`ladoCamara` y `tresCuartos`) | `motor/dibujar.js` |
+| Que nada del parque tape la cámara | `base/despejado.js` |
+| Qué cierra el botón Atrás del teléfono | `interfaz/atras.js` |
+| Página para elegir deporte | `publico/plantillas/inicio.html` y `estilos/inicio.css` |
+
+- En el skate manda la tabla: primero se calcula ella, después los pies y al final el cuerpo. Un truco nuevo es una fila más en `datos/trucos.js`; el motor no conoce nombres.
+- Goofy es el espejo exacto de regular, y Frontside o Backside cambia por qué lado del obstáculo se llega. Eso lo revisan las pruebas.
+- `listo: true` se pone solo después de mirar el truco de costado y de frente, en regular y en goofy. Los que faltan se ven solo en el laboratorio, agregando `?borradores=1` a `/skate`.
+- Los colores de la tabla se guardan en su propia clave, nunca dentro del personaje. El personaje y el parque son los mismos en todos los deportes.
 
 ## Reglas para que siga ordenado
 
@@ -172,6 +227,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 - Qué trucos y qué versiones se pueden elegir lo decide un solo lugar: `trucosParaElegir()`, en `estado/lista-trucos.js`. De ahí salen la lista, sus filtros, Seguir patinando y Sorpréndeme.
 - Un truco Soul aparece además en Topside o en Negative solo si esa versión tiene su pose guardada y no se quitó de ese tipo en Estudio. La versión tiene su nombre y su nivel; lo que no tenga propio lo toma de su truco Soul.
 - Custom son los trucos creados en Estudio, que además salen en su tipo.
+- **Los giros entre trucos de un combo** (`giro90`): entrar o salir de Frame cuenta como 90°, aunque la pose quede un poco antes o después. Al entrar, el truco manda (Frontside mira al obstáculo, Backside hacia afuera): se llega con 90° o 450° por un lado, y con 270° o 630° por el otro. Los cambios guardados antes de esta regla no tienen la marca `ladoDelTruco` y se mueven como antes, hasta que se toca su giro. Al salir se elige el lado, y de eso depende si el que viene queda de frente o en alley-oop. Entre Soul y Topside no hay 90°: solo cambian los pies. Entre dos de Frame, Frontside con Frontside (o Backside con Backside) va sin giro o con 360°, y de Frontside a Backside son 180° o 540°. El panel muestra los tres giros: si se toca uno que no calza, el truco que sigue pasa a su otra versión (FS Royale a BS Royale), o el botón sale apagado si no la tiene (`girosEntreFrames` y `otraVersion`, en `motor/switchup-giros.js`). La entrada con giro sigue la misma regla, en el truco solo, en los combos y en Free ride: si deja el truco mirando al otro lado, pasa a su otra versión, porque con los pies fijos un Royale girado 180° queda con los bordes de un Farv (`caeAlOtroLado`, en `estado/giros.js`).
 - Con un filtro puesto, los botones anterior y siguiente, y también Seguir patinando, pasan solo por los trucos filtrados. Sin filtro, anterior y siguiente van por los trucos en el orden de Estudio, y mantienen Topside o Negative si el que viene también está ahí. Si el truco en pantalla no es de esa lista, siguiente entra por el primero y anterior por el último.
 - El truco que se marca en la lista es también desde donde parten anterior y siguiente: los dos usan `filaEnPantalla`.
 - El buscador mira todos los tipos y niveles; un nivel elegido con algo escrito se suma a la búsqueda. Entiende además el nivel, otros nombres de cada tipo ("negativo", "groove") y "frontside" o "backside": están en `TAMBIEN` y `LADO`, en `palabras.js`.
@@ -216,11 +272,26 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 - Si el navegador no puede codificar así, se graba en vivo con `MediaRecorder`; si tampoco puede, el botón no aparece.
 - La dirección que sale en el video es la de la página abierta. Con doble clic en el archivo no sale ninguna.
 
-## Cuando llegue el segundo deporte
+## Cómo agregar otro deporte
 
-1. Crear `src/deportes/<deporte>/` con sus datos, equipo, motor e interfaz, y una función que lo inicie.
-2. Lo que ambos necesiten (por ejemplo la lista de trucos o los paneles, que hoy viven en el patín) se pasa a `comun/` en ese momento, no antes.
-3. `main.js` elige qué deporte arrancar.
+El skate sirve de ejemplo. Hoy hay que tocar todo esto:
+
+1. `src/deportes/<deporte>/`: sus datos, equipo, motor e interfaz, con un `preparar.js` y un `index.js`. Lo que necesiten varios deportes
+   se pasa a `comun/` en ese momento, no antes. Lo común nunca importa un deporte: usa los enganches de `comun/base/deporte.js`.
+2. `src/comun/base/novedades.js`: su interruptor, en `false`.
+3. `src/deportes.js`: cómo se prepara y cómo se inicia, detrás de una constante como `__SKATE__`, para que apagado no entre a la página.
+4. `construir.mjs`: esa constante; su ficha en `FICHAS` (dirección, título y descripción); cómo se describe la app; dejar fuera sus clases y
+   sus estilos si está apagado; y borrar su carpeta de `dist/`.
+5. `src/publico/plantillas/inicio.html`: su franja en la página de inicio, y quitarlo de "Cookin'".
+6. `src/estilos/inicio.css`: dónde se corta cada franja, de pie y acostada. Los cortes de hoy son para dos: con tres hay que repartirlos de
+   nuevo, o la franja nueva tapa a las otras.
+7. `src/estilos/<deporte>.css`, con cada línea bajo `body[data-deporte="<deporte>"]`.
+8. `vercel.json`: sumar su dirección a la lista `patin|skate`.
+9. `src/publico/plantillas/portada-skate.html`: si su portada de carga lleva otro dibujo.
+10. `src/publico/inicio/`: su figura para el afiche.
+
+Antes del tercero conviene juntar en una sola lista el nombre, el interruptor, los textos y los estilos de cada deporte, y que
+`construir.mjs` saque de ahí los puntos 3, 4 y 8. También decidir si cada uno va en su propio archivo: hoy viajan todos en la misma página.
 
 La tecla **P** cambia de skatepark.
 

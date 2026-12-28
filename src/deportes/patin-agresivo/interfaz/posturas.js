@@ -3,11 +3,12 @@ import { showToast } from '../../../comun/interfaz/avisos.js';
 import { getCategoryLabel } from '../estado/guardado.js';
 import { getAllTricksList, getTrickById, inferFeetMetaFromPose, todosLosIds, versionDisponible } from '../estado/lista-trucos.js';
 import { state } from '../../../comun/estado/estado.js';
-import { getEffectiveSideSign } from '../estado/giros.js';
+import { caeAlOtroLado, getEffectiveSideSign, usarGradosDeSuFamilia } from '../estado/giros.js';
 import { loadPoseForCurrentTrick } from '../estado/pose-activa.js';
 import {
   getGrooveStance, getSoulBaseKey, isGrooveFamily, isSoulGroupFamily, normalizeGrooveBaseName
 } from '../estado/nombres.js';
+import { otraVersion } from '../motor/switchup-giros.js';
 import { clearDeleteConfirm } from './acciones-truco.js';
 import { categoryButtonClass } from './categorias.js';
 
@@ -130,6 +131,20 @@ export function switchGrooveStance(targetStance) {
   } else {
     showToast(`No hay trucos ${stanceLabel} en Frame/H-Block`, true);
   }
+}
+
+/* Al elegir cómo entra el truco solo: si queda mirando al otro lado, pasa a su otra versión (FS Royale a BS Royale). Si no la
+   tiene, o hay una pose sin guardar, el truco se queda y se acomodan los grados. */
+export function cambiarPorEntrada() {
+  const t = getTrickById(state.activeTrickId);
+  usarGradosDeSuFamilia(t);
+  const otro = !state.poseDirty && caeAlOtroLado(t, state.activePose) && otraVersion({ trick: t, pose: state.activePose });
+  if (!otro) return;
+  const { startMode, entryMode, entrySpin } = state;
+  Object.assign(state, { activeTrickId: otro.id, variation: 'normal' });
+  loadPoseForCurrentTrick();
+  Object.assign(state, { startMode, entryMode, entrySpin });
+  showToast(`${t.name} ahora es ${otro.name}`);
 }
 
 export function applyTrickToFeet() {

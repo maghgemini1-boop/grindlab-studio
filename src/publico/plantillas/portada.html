@@ -8,6 +8,8 @@
     <path fill="#00e5ff" d="M252 248h6v7h-6zM304 248h6v7h-6zM252 263h6v7h-6zM278 263h6v7h-6zM265 278h6v7h-6zM291 278h6v7h-6zM676 272h6v7h-6zM1466 194h6v7h-6zM1466 209h6v7h-6zM1505 209h6v7h-6zM1518 209h6v7h-6zM1479 224h6v7h-6zM1479 239h6v7h-6zM1479 269h6v7h-6zM1466 284h6v7h-6zM1479 284h6v7h-6z"/>
   </svg>
   <div class="p-centro">
+    <!-- Leaks, el personaje de portada: leaks.webp está al lado de este archivo y construir.mjs lo pone adentro -->
+    <img class="p-figura" src="{{leaks}}" alt="" decoding="sync">
     <svg class="p-logo" viewBox="-10 -9 508 124" aria-hidden="true">
       <defs>
         <g id="p-letras" transform="skewX(-9) translate(14 0)" fill-rule="evenodd">
@@ -45,6 +47,8 @@
     <noscript><style>#portada .p-frases { display: none; }</style><p class="p-texto">Activa JavaScript en tu navegador para ver GrindLab</p></noscript>
     <button type="button" class="p-recargar" onclick="location.reload()">Recargar</button>
   </div>
-  <!-- Los errores del arranque los avisa la app (ver src/comun/base/portada.js). Esto es por si se demora demasiado -->
-  <script data-grindlab>setTimeout(function(){var p=document.getElementById('portada');if(p&&!/lista|fallo/.test(p.className))p.classList.add('lenta')},25000)</script>
+  <!-- Los errores del arranque los avisa la app (ver src/comun/base/portada.js). Esto es por si se demora demasiado:
+       cuenta desde que se abre o, si está la página de inicio, desde que alguien elige -->
+  <script data-grindlab>(function(){function contar(){setTimeout(function(){var p=document.getElementById('portada');if(p&&!/lista|fallo/.test(p.className))p.classList.add('lenta')},25000)}
+  if(document.getElementById('inicio'))document.addEventListener('deporte',contar,{once:true});else contar()})()</script>
 </div>

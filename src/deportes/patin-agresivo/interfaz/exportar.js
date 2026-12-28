@@ -1,6 +1,7 @@
 // Copiar, descargar y HTML de solo lectura
 import { comboPropio } from '../estado/estado-patin.js';
 import { CLEAN_HTML_TEMPLATE } from '../../../comun/base/arranque.js';
+import { triggerDownload } from '../../../comun/base/descargar.js';
 import { exportarAvatares } from '../../../comun/avatar/guardados.js';
 import { showToast } from '../../../comun/interfaz/avisos.js';
 import { getCategoryOrder, guardado } from '../estado/guardado.js';
@@ -31,24 +32,6 @@ async function copyTextSafely(text) {
   let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
   document.body.removeChild(ta);
   return ok;
-}
-const downloadsReady = (window.claude && window.claude.use) ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
-export async function triggerDownload(filename, content, mime) {
-  try {
-    const downloads = await downloadsReady;
-    if (downloads) {
-      await downloads.save({ filename, data: content });
-    } else {
-      const url = URL.createObjectURL(new Blob([content], { type: mime }));
-      const a = document.createElement('a');
-      a.href = url; a.download = filename;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60000); // un video grande tarda en copiarse, sobre todo en iPhone
-    }
-    showToast(`${filename} listo`);
-  } catch (_) {
-    showToast('No se pudo descargar el archivo', true);
-  }
 }
 
 export function conectarExportar() {

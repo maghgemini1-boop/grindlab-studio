@@ -1,8 +1,9 @@
 // Giros y cruces entre trucos de un Switch-Up
 import * as THREE from 'three';
-import { TRANS_SPINS_CROSS, TRANS_SPINS_SAME, VALID_SU_TRANS_SPINS } from '../datos/constantes.js';
+import { hayNovedad } from '../../../comun/base/novedades.js';
+import { TRANS_SPINS_CROSS, TRANS_SPINS_CROSS_90, TRANS_SPINS_SAME, VALID_SU_TRANS_SPINS } from '../datos/constantes.js';
 import { guardado } from '../estado/guardado.js';
-import { extractPoseFromEntry, getTrickById, getTrickVersion } from '../estado/lista-trucos.js';
+import { extractPoseFromEntry, getAllTricksList, getTrickById, getTrickVersion } from '../estado/lista-trucos.js';
 import { state } from '../../../comun/estado/estado.js';
 import { getValidEntrySpinsForTrick, getValidExitSpinsForTrick } from '../estado/giros.js';
 import { buildDefaultPoseFor, trickSupportsVariation } from '../estado/pose-activa.js';
@@ -15,8 +16,32 @@ function isSwitchUpCrossGroup(trickA, trickB) {
   return Boolean(trickA && trickB && ((trickA.family === 'groove') !== (trickB.family === 'groove')));
 }
 export function getValidTransitionSpins(trickA, trickB) {
-  return isSwitchUpCrossGroup(trickA, trickB) ? TRANS_SPINS_CROSS : TRANS_SPINS_SAME;
+  if (!isSwitchUpCrossGroup(trickA, trickB)) return TRANS_SPINS_SAME;
+  return hayNovedad('giro90') ? TRANS_SPINS_CROSS_90 : TRANS_SPINS_CROSS;
 }
+/* Entre dos trucos de Frame: si los dos son Frontside, o los dos Backside, el cuerpo termina mirando al mismo lado (sin giro
+   o 360°). De Frontside a Backside, o al revés, da media vuelta (180° o 540°). `null` = no son dos de Frame. */
+const haciaDonde = item => Math.sign(item.pose.body.torsoYaw || -1);
+export function girosEntreFrames(a, b) {
+  if (!hayNovedad('giro90') || a.trick.family !== 'groove' || b.trick.family !== 'groove') return null;
+  return haciaDonde(a) === haciaDonde(b) ? [0, 360] : [180, 540];
+}
+// FS Royale <-> BS Royale: el mismo truco de Frame mirando al otro lado; `null` si la lista no lo tiene
+export function otraVersion(item) {
+  const partes = /^(FS|BS) (.+)$/i.exec(item.trick.name.trim());
+  if (!partes || item.trick.family !== 'groove') return null;
+  const nombre = `${partes[1].toUpperCase() === 'FS' ? 'BS' : 'FS'} ${partes[2]}`.toLowerCase();
+  const otro = getAllTricksList().find(t => t.family === 'groove' && t.name.trim().toLowerCase() === nombre);
+  return otro && haciaDonde(resolveSwitchUpItem({ trickId: otro.id })) !== haciaDonde(item) ? otro : null;
+}
+// Los cambios marcados con `ladoDelTruco` solo usan giros que calzan; sin la marca quedan como se guardaron
+function ajustarGiro(item, sigue) {
+  const calzan = sigue && item.ladoDelTruco && item.spinOut ? girosEntreFrames(item, sigue) : null;
+  if (calzan && !calzan.includes(item.spinOut)) item.spinOut = item.spinOut === 540 ? 360 : calzan[0];
+}
+// El giro propio de pasar de un truco al otro: se mueve como un cambio simple, sin el salto de los giros grandes
+export const esGiroPropio = (a, b, grados) => grados === 90 || (grados === 180 && a.ladoDelTruco && Boolean(girosEntreFrames(a, b)));
+
 export function normalizeTransitionSpin(trickA, trickB, rawDeg) {
   const valid = getValidTransitionSpins(trickA, trickB);
   if (valid.includes(rawDeg)) return rawDeg;
@@ -71,6 +96,7 @@ export function resolveSwitchUpItem(item) {
     key,
     spinOut: VALID_SU_TRANS_SPINS.has(item.spinOut) ? item.spinOut : 0,
     dirOut: item.dirOut === -1 ? -1 : 1,
+    ladoDelTruco: Boolean(item.ladoDelTruco) && hayNovedad('giro90'),
     pose: savedPose || buildDefaultPoseFor(t.id, effVar)
   };
 }
@@ -81,6 +107,7 @@ export function getResolvedSwitchUpItems() {
     const r = resolveSwitchUpItem(state.switchUpQueue[i]);
     if (r) out.push(r);
   }
+  out.forEach((r, i) => ajustarGiro(r, out[i + 1]));
   return out;
 }
 

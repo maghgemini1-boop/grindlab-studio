@@ -4,11 +4,22 @@
    La función consulta `hayNovedad('nombre')` antes de mostrar su botón, su atajo o lo que tenga a la vista.
    Cuando lleve un tiempo lanzada y sin problemas, se borra de aquí y de donde se consulta. */
 export const NOVEDADES = {
+  dron: false, // Cámara > Dron. Guardado a propósito: solo en el laboratorio
+  skate: true, // la página de inicio para elegir deporte, y el skate
+  grafitis: true, // Neon: murales y rayados nuevos
+  dronesNeon: true, // Neon: drones que cruzan el parque
+  showDrones: true, // Skyhood: shows de luces en el cielo
+  ratones: true, // Wiredville: ratones con neón
+  letrerosAMano: true, // Wiredville: letreros pintados a mano
+  logo: true, // el logo con el rayo (en Estudio, no)
+  colores: true, // las pantallas con los colores del logo, y el glitch en los títulos (en Estudio, no)
+  letras: true, // las letras de la app: Chakra Petch y Saira Condensed (en Estudio, no)
+  giro90: true, // giros que calzan con Frontside y Backside, en los combos y en la entrada
   caida: true // la caída, y "Mala suerte" en Estudio
 };
 
 /* global __LABORATORIO__ */ // lo pone construir.mjs: false solo en lo que Vercel publica desde main
-const EN_LABORATORIO = typeof __LABORATORIO__ === 'undefined' || __LABORATORIO__;
+export const EN_LABORATORIO = typeof __LABORATORIO__ === 'undefined' || __LABORATORIO__;
 export const hayNovedad = (nombre, laboratorio = EN_LABORATORIO) => {
   if (!(nombre in NOVEDADES)) throw new Error(`No existe el interruptor "${nombre}" (ver comun/base/novedades.js)`);
   return NOVEDADES[nombre] || laboratorio;

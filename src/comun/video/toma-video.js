@@ -1,25 +1,30 @@
 /* Una vuelta para grabar: toma prestada la escena tal como está (truco o combo, patinador, parque, luces y cámara), la hace
    correr una vez con la forma del video y al soltarla deja todo donde estaba. Va de la aproximación a la salida, sin llegar
-   al cambio de vuelta. Quien codifica está en comun/video/grabador.js. */
+   al cambio de vuelta. Quien codifica está en grabador.js. */
 import * as THREE from 'three';
-import { deporte } from '../../../comun/base/deporte.js';
-import { devolverLienzo, prestarLienzo } from '../../../comun/base/calidad.js';
-import { altoDeTalla, headPivot, talla } from '../../../comun/avatar/esqueleto.js';
-import { activeCamKeys, asentarEncuadre, copiarCamara, encuadre, pies, updateCamera, volverCamara } from '../../../comun/camara/camara.js';
-import { state } from '../../../comun/estado/estado.js';
-import { camera, canvas } from '../../../comun/parque/escena.js';
-import { smoothstep } from '../../../comun/util/matematica.js';
-import { crearRotulo, FORMATOS } from '../../../comun/video/rotulo.js';
-import { dibujarEscena, pasoEscena } from '../base/bucle.js';
-import { empalme } from '../motor/cuadro.js';
-import { segundosEntre } from '../motor/ritmo.js';
-import { camaraQuieta, cineParaVideo, copiarCine, volverCine } from './cine.js';
-import { elHudDiff, elHudSubtitle, elHudTitle, elScrubber } from './elementos.js';
-import { distanciaQueCabe } from './paneles.js';
-import { seguir } from './seguir.js';
+import { deporte } from '../base/deporte.js';
+import { devolverLienzo, prestarLienzo } from '../base/calidad.js';
+import { altoDeTalla, headPivot, talla } from '../avatar/esqueleto.js';
+import { activeCamKeys, asentarEncuadre, copiarCamara, encuadre, pies, updateCamera, volverCamara } from '../camara/camara.js';
+import { distanciaQueCabe } from '../camara/cabe.js';
+import { camaraQuieta, cineParaVideo, copiarCine, volverCine } from '../camara/cine.js';
+import { copiarDron, dronParaVideo, volverDron } from '../camara/dron.js';
+import { state } from '../estado/estado.js';
+import { camera, canvas, renderer, scene } from '../parque/escena.js';
+import { smoothstep } from '../util/matematica.js';
+import { crearRotulo, FORMATOS } from './rotulo.js';
+
+/* Lo que pone el deporte (ver conectarGrabar en grabar.js):
+   pasoEscena(dt, seg, ritmo)          avanza la escena un cuadro, sin dibujarla
+   segundosEntre(desde, hasta, ritmo)  cuánto demora ese tramo de la vuelta
+   leerFicha()                         { nombre, nivel, cadena }, lo que dice la ficha en este momento
+   prestar()                           apaga lo que no debe pasar en un video; devuelve cómo dejarlo igual que antes */
+export const enVideo = { pasoEscena() {}, segundosEntre: () => 1, leerFicha: () => ({ nombre: '', nivel: null, cadena: [] }), prestar: () => () => {} };
+const dibujarEscena = () => renderer.render(scene, camera);
 
 const DESDE = 0.06, HASTA = 0.965;           // parte de la vuelta que se graba
-const LLEGA_TARDE = 0.27, SE_VA = 0.86;      // con la cámara quieta parte cuando el patinador entra al cuadro y termina cuando sale
+// Los momentos de la vuelta (cámara lenta, y con la cámara quieta cuándo entra y sale del cuadro) son de cada deporte: deporte.momentos()
+const BORDE = 0.07;                          // en cuánto se frena y en cuánto se suelta la cámara lenta
 const LENTO = 0.4, MENOS_LENTO = 0.85, TOPE = 12; // cámara lenta: cuánto baja, y segundos que no conviene pasar (un combo largo se frena menos)
 const BAJA = 0.05;                           // con la cámara quieta y de pie, cuánto se baja la imagen (parte del alto)
 const AIRE = 0.012;                          // aire bajo el nombre (parte del alto)
@@ -69,14 +74,14 @@ function crearEncuadre(formato, ancho, alto, rotulo) {
      que sirva para toda: la cabeza bajo el nombre, los patines sobre la orilla y nada fuera por los lados. De pie, al salir puede pasar por la
      franja de abajo: dejarlo entero sobre ella lo haría ver demasiado chico. */
   function acomodarQuieta() {
-    const base = depie ? BAJADA : fondo;
+    const base = depie ? BAJADA : fondo, { entra, sale } = deporte.momentos();
     const todo = { arriba: 9, abajo: -9, izq: 9, der: -9 };
     let alto0 = 0;
-    for (let p = DESDE; p <= SE_VA; p += 0.02) {
+    for (let p = DESDE; p <= sale; p += 0.02) {
       deporte.dibujar(p);
       const c = medirCuerpo();
       alto0 = Math.max(alto0, techo());
-      if (!c.delante || (p < LLEGA_TARDE && (c.izq < 0 || c.der > 1))) continue; // al llegar puede venir de fuera del cuadro
+      if (!c.delante || (p < entra && (c.izq < 0 || c.der > 1))) continue; // al llegar puede venir de fuera del cuadro
       ['arriba', 'izq'].forEach(k => { todo[k] = Math.min(todo[k], c[k]); });
       ['abajo', 'der'].forEach(k => { todo[k] = Math.max(todo[k], c[k]); });
     }
@@ -113,15 +118,6 @@ function crearEncuadre(formato, ancho, alto, rotulo) {
   }
   return Object.assign(acomodar, { techo });
 }
-// Lo que dice la ficha de la app en este momento: en un combo cambia con cada truco
-function leerFicha() {
-  const combo = state.switchUpActive && !elHudSubtitle.classList.contains('hidden');
-  return {
-    nombre: elHudTitle.textContent,
-    nivel: elHudDiff.classList.contains('hidden') ? null : { texto: elHudDiff.textContent, color: getComputedStyle(elHudDiff).backgroundColor },
-    cadena: combo ? [...elHudSubtitle.children].map(p => ({ texto: p.textContent, giro: p.dataset.giro || '', actual: p.tagName === 'B' })) : []
-  };
-}
 const direccionWeb = () => (/^https?:$/.test(window.location.protocol) && !window.claude ? window.location.host.replace(/^www\./, '') : '');
 
 // Lo que se ve ahora mismo, recortado a la forma del video: ocupa el avance mientras se prepara la grabación
@@ -140,54 +136,54 @@ const seVe = ({ arriba, abajo, izq, der, delante }, cielo) => delante && izq > 0
 
 /* tomas: objeto donde quedan las tomas de Cine, para repetirlas si se graba de nuevo. alAvanzar(parte): de 0 a 1. */
 export function tomarEscena({ lienzo, formato, ancho, alto, lenta, tomas, alAvanzar }) {
-  const antes = { estado: {}, camara: copiarCamara(), cine: copiarCine(), empalme: { ...empalme }, seguir: seguir.activo };
+  const antes = { estado: {}, camara: copiarCamara(), cine: copiarCine(), dron: copiarDron(), devolver: enVideo.prestar() };
   let acomodar = null;
   ['progress', 'playing', 'studyPose', 'speed', 'freeRide'].forEach(k => { antes.estado[k] = state[k]; });
   let freno = 1, seg = performance.now() / 1000, pasado = 0, total = 1, partio = false;
   // Se frena durante el salto y se suelta al bajarse
-  const ritmo = p => 1 - (1 - freno) * smoothstep(0.31, 0.38, p) * (1 - smoothstep(0.80, 0.87, p));
+  const { entra, sale, lentoDesde, lentoHasta } = deporte.momentos();
+  const ritmo = p => 1 - (1 - freno) * smoothstep(lentoDesde, lentoDesde + BORDE, p) * (1 - smoothstep(lentoHasta - BORDE, lentoHasta, p));
   const paso = dt => {
     const r = ritmo(state.progress);
     state.speed = r;
-    pasoEscena(dt, seg += dt * r, r);
+    enVideo.pasoEscena(dt, seg += dt * r, r);
     acomodar(dt);
   };
   const soltar = () => {
     Object.assign(state, antes.estado);
-    Object.assign(empalme, antes.empalme);
-    seguir.activo = antes.seguir;
+    antes.devolver();
     Object.assign(encuadre, { video: null, achica: 1 });
     volverCine(antes.cine);
+    volverDron(antes.dron);
     volverCamara(antes.camara);
     devolverLienzo(); // calcula de nuevo el encuadre de la pantalla
     asentarEncuadre();
-    elScrubber.value = Math.round(state.progress * 1000);
+    document.getElementById('time-scrubber').value = Math.round(state.progress * 1000);
     deporte.dibujar(state.progress);
-    pasoEscena(0, seg);
+    enVideo.pasoEscena(0, seg);
     dibujarEscena();
   };
   try {
     activeCamKeys.clear();
     Object.assign(state, { progress: 0, playing: true, studyPose: false, speed: 1, freeRide: false });
-    // El video es una vuelta de este truco: mientras se graba no sale a recorrer el parque
-    seguir.activo = empalme.sale = empalme.llega = false;
     prestarLienzo(ancho, alto);
     deporte.dibujar(0); // también pone el nombre con que parte un combo
-    const rotulo = crearRotulo({ formato, ancho, alto, leer: leerFicha, direccion: direccionWeb() });
+    const rotulo = crearRotulo({ formato, ancho, alto, leer: enVideo.leerFicha, direccion: direccionWeb() });
     acomodar = crearEncuadre(formato, ancho, alto, rotulo);
     cineParaVideo(tomas);
+    dronParaVideo(tomas);
     asentarEncuadre();
     updateCamera(1); // un segundo de una vez: llega ya acomodada al punto de partida, sin deslizarse
     acomodar(0);
     // Unos pasos sin grabar, para que la cámara y el cuerpo ya vengan en movimiento
     while (state.progress < DESDE) paso(1 / 30);
-    while (state.camFixed && state.progress < LLEGA_TARDE && !seVe(medirCuerpo(), 0)) paso(1 / 30);
+    while (state.camFixed && state.progress < entra && !seVe(medirCuerpo(), 0)) paso(1 / 30);
     const parte = state.progress;
     if (lenta) {
-      const grind = segundosEntre(0.35, 0.83);
-      freno = THREE.MathUtils.clamp(grind / Math.max(0.1, TOPE - segundosEntre(parte, HASTA) + grind), LENTO, MENOS_LENTO);
+      const grind = enVideo.segundosEntre(lentoDesde + 0.04, lentoHasta - 0.04);
+      freno = THREE.MathUtils.clamp(grind / Math.max(0.1, TOPE - enVideo.segundosEntre(parte, HASTA) + grind), LENTO, MENOS_LENTO);
     }
-    total = segundosEntre(parte, HASTA, ritmo);
+    total = enVideo.segundosEntre(parte, HASTA, ritmo);
     const ctx = lienzo.getContext('2d', { alpha: false });
     return {
       avanzar(dt) {
@@ -195,7 +191,7 @@ export function tomarEscena({ lienzo, formato, ancho, alto, lenta, tomas, alAvan
         partio = true;
         pasado += dt;
         alAvanzar(Math.min(0.99, pasado / total));
-        return state.progress < HASTA && !(state.camFixed && state.progress > SE_VA && !seVe(medirCuerpo(), acomodar.techo()));
+        return state.progress < HASTA && !(state.camFixed && state.progress > sale && !seVe(medirCuerpo(), acomodar.techo()));
       },
       pintar() {
         dibujarEscena();

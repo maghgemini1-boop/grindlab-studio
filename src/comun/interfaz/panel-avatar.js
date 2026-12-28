@@ -1,6 +1,8 @@
 /* Vestidor: la hoja Patinador. Abre solo con el elenco; al pedir "Cambiar a mi gusto" pasa a las pestañas, con una sola
    característica a la vez. "Elenco", en la cabecera, vuelve al principio.
-   Aquí se decide qué se muestra; dónde se para el personaje y desde dónde se lo mira lo pone el deporte (ver `vestidor`). */
+   Aquí se decide qué se muestra; dónde se para el personaje y desde dónde se lo mira lo pone el deporte (ver `vestidor`).
+   La pestaña de equipo son los patines, que van dentro del personaje, salvo que el deporte ponga la suya en
+   `deporte.equipo`: esa guarda lo suyo aparte y aquí nunca toca al personaje. */
 import { deporte } from '../base/deporte.js';
 import { BAKED_CONFIG, IS_READ_ONLY } from '../base/arranque.js';
 import {
@@ -27,6 +29,13 @@ const LISTAS = {
   ...Object.fromEntries(SKATE_COLOR_PARTS.map(p => [p.prop, p.presets.map(hex => [hex, SKATE_SWATCH_LABELS[hex] || hex])]))
 };
 const esPatin = prop => prop in DEFAULT_SKATE_COLORS;
+let equipo = null; // el del deporte; se lee al conectar
+const enEquipo = () => Boolean(equipo) && pestana === 'patines';
+const partesDe = tab => (equipo && tab === 'patines' ? equipo.partes : VESTIDOR[tab]);
+const listaDe = prop => (enEquipo() ? equipo.opciones(prop).map(o => [o.val, o.nombre, o.color]) : LISTAS[prop]);
+const valorDe = prop => (enEquipo() ? equipo.leer(prop) : state.avatar[prop]);
+// Otro color, fuera de los de la lista: solo donde lo que se elige es un color
+const aceptaColorLibre = prop => (enEquipo() ? listaDe(prop).every(([val]) => /^#[0-9a-f]{6}$/i.test(val)) : esPatin(prop));
 
 /* --- Lo que tapa lo que estás eligiendo se esconde solo en la vista previa; tu personaje no cambia
    hasta que toques "Quitar". Cada una: [qué se esconde, con qué valor, nombre, cuándo tapa] */
@@ -83,9 +92,25 @@ function cambiar(cambios) {
   state.avatar = normalizeAvatarConfig({ ...state.avatar, ...cambios });
   aplicar();
 }
+// Un cambio en el equipo del deporte: se puede deshacer, y el personaje guardado queda igual
+function cambiarEquipo(hacer) {
+  soltarMedida();
+  recordar();
+  hacer();
+  syncAvatarUI();
+}
 function recordar() {
-  historial.push({ ...state.avatar });
+  historial.push({ avatar: { ...state.avatar }, equipo: equipo && equipo.copiar() });
   if (historial.length > 60) historial.shift();
+}
+function deshacer() {
+  soltarMedida();
+  if (!historial.length) return;
+  const antes = historial.pop();
+  if (equipo) equipo.volver(antes.equipo);
+  if (equipo && mismoAvatar(antes.avatar, state.avatar)) syncAvatarUI(); // solo cambió el equipo
+  else { state.avatar = antes.avatar; aplicar(); }
+  if (!enElenco) pintarCarrusel();
 }
 function aplicar() {
   saveAvatarConfig();
@@ -148,7 +173,7 @@ function pintarPartes() {
   const caja = document.getElementById('avatar-partes');
   document.getElementById('avatar-caracteristica').setAttribute('aria-labelledby', `avatar-tab-${pestana}`);
   caja.scrollLeft = 0;
-  caja.replaceChildren(...VESTIDOR[pestana].map(([prop, nombre]) => {
+  caja.replaceChildren(...partesDe(pestana).map(([prop, nombre]) => {
     const b = crearBoton('parte', nombre);
     b.dataset.parte = prop;
     b.addEventListener('click', () => { soltarMedida(); parte[pestana] = prop; pintarCarrusel(); rearmar(); vestidor.enfocar(pestana); });
@@ -157,34 +182,44 @@ function pintarPartes() {
   pintarCarrusel();
 }
 function pintarCarrusel() {
-  const prop = parte[pestana], caja = document.getElementById('avatar-carrusel'), lista = LISTAS[prop];
+  const prop = parte[pestana], caja = document.getElementById('avatar-carrusel'), lista = listaDe(prop), suyo = enEquipo();
   document.querySelectorAll('#avatar-partes .parte').forEach(b => {
     const activa = b.dataset.parte === prop;
     b.setAttribute('aria-pressed', String(activa));
     if (activa) mostrarEnTira(b.parentElement, b);
   });
-  caja.setAttribute('aria-label', VESTIDOR[pestana].find(([p]) => p === prop)[1]);
+  caja.setAttribute('aria-label', partesDe(pestana).find(([p]) => p === prop)[1]);
   document.getElementById('avatar-medidas').classList.toggle('hidden', prop !== 'figura');
   caja.classList.toggle('hidden', prop === 'figura');
   caja.scrollLeft = 0;
   // "No llevar nada" va primero, para quitárselo sin buscar; cada una conserva su lugar en la tira de miniaturas
-  const orden = lista.map(([val, nombre], i) => [val, nombre, i]).sort((a, b) => (b[0] === 'none') - (a[0] === 'none'));
-  caja.replaceChildren(...orden.map(([val, nombre, i]) => {
+  const orden = lista.map(([val, nombre, color], i) => [val, nombre, i, color]).sort((a, b) => (b[0] === 'none') - (a[0] === 'none'));
+  caja.replaceChildren(...orden.map(([val, nombre, i, color]) => {
     const b = crearBoton('ficha');
     b.dataset.avatarProp = prop;
     b.dataset.avatarVal = val;
     const t = document.createElement('span');
     t.textContent = nombre;
-    b.append(miniatura(prop, val, i, lista.length, state.avatar), t);
-    b.addEventListener('click', () => { if (state.avatar[prop] !== val) cambiar({ [prop]: val }); });
+    b.append(suyo ? muestra(color) : miniatura(prop, val, i, lista.length, state.avatar), t);
+    b.addEventListener('click', () => {
+      if (valorDe(prop) === val) return;
+      if (suyo) cambiarEquipo(() => equipo.poner(prop, val)); else cambiar({ [prop]: val });
+    });
     return b;
   }));
   marcarElegida();
   if (lista.length) mostrarEnTira(caja, caja.querySelector('[aria-pressed="true"]'));
 }
+// Un color plano, para las fichas del equipo del deporte
+function muestra(color) {
+  const cuadro = document.createElement('span');
+  cuadro.className = 'mini';
+  cuadro.style.background = color;
+  return cuadro;
+}
 function marcarElegida() {
   const av = state.avatar, prop = parte[pestana];
-  document.querySelectorAll('#avatar-carrusel .ficha').forEach(b => b.setAttribute('aria-pressed', String(String(av[prop]).toLowerCase() === b.dataset.avatarVal)));
+  document.querySelectorAll('#avatar-carrusel .ficha').forEach(b => b.setAttribute('aria-pressed', String(String(valorDe(prop)).toLowerCase() === b.dataset.avatarVal.toLowerCase())));
   // Lo que se escondió para que veas
   const ocultas = tapando(), aviso = document.getElementById('avatar-tapado');
   aviso.classList.toggle('hidden', !ocultas.length);
@@ -195,11 +230,11 @@ function marcarElegida() {
   capucha.setAttribute('aria-pressed', String(av.hoodUp));
   capucha.textContent = av.hoodUp ? 'Bajar la capucha' : 'Subir la capucha';
   const libre = document.getElementById('color-libre');
-  libre.classList.toggle('hidden', !esPatin(prop));
-  if (esPatin(prop)) libre.querySelector('input').value = normalizeHexColor(av[prop], DEFAULT_SKATE_COLORS[prop]);
+  libre.classList.toggle('hidden', !aceptaColorLibre(prop));
+  if (aceptaColorLibre(prop)) libre.querySelector('input').value = enEquipo() ? valorDe(prop) : normalizeHexColor(av[prop], DEFAULT_SKATE_COLORS[prop]);
   ['btn-skate-random', 'btn-skate-reset'].forEach(id => document.getElementById(id).classList.toggle('hidden', pestana !== 'patines'));
   // Muchas opciones y nada más que mostrar: dos filas, para verlas casi todas sin deslizar
-  document.getElementById('avatar-carrusel').classList.toggle('dos-filas', LISTAS[prop].length > 5 && !ocultas.length && !conCapa && pestana !== 'patines');
+  document.getElementById('avatar-carrusel').classList.toggle('dos-filas', listaDe(prop).length > 5 && !ocultas.length && !conCapa && pestana !== 'patines');
 }
 function abrirPestana(tab, foco = false) {
   pestana = tab;
@@ -238,13 +273,18 @@ export function syncAvatarUI() {
 }
 
 export function conectarPanelAvatar() {
+  equipo = deporte.equipo;
+  if (equipo) {
+    parte.patines = equipo.partes[0][0];
+    document.getElementById('avatar-tab-patines').textContent = equipo.pestana;
+  }
   personajeInicial();
   conectarMisAvatares(usarAvatar, syncAvatarUI);
   conectarMedidas({
     cambiar,
     alEmpezar: recordar,
     alTerminar() {
-      if (mismoAvatar(historial[historial.length - 1], state.avatar)) historial.pop(); // volvió a donde estaba
+      if (mismoAvatar(historial[historial.length - 1].avatar, state.avatar)) historial.pop(); // volvió a donde estaba
       aplicar();
     }
   });
@@ -258,13 +298,7 @@ export function conectarPanelAvatar() {
       abrirPestana(pestanas[(i + paso + pestanas.length) % pestanas.length].dataset.avatarTab, true);
     });
   });
-  document.getElementById('btn-avatar-deshacer').addEventListener('click', () => {
-    soltarMedida();
-    if (!historial.length) return;
-    state.avatar = historial.pop();
-    aplicar();
-    if (!enElenco) pintarCarrusel();
-  });
+  document.getElementById('btn-avatar-deshacer').addEventListener('click', deshacer);
   document.getElementById('btn-avatar-random').addEventListener('click', () => usarAvatar(personajeAlAzar()));
   document.getElementById('btn-a-mi-gusto').addEventListener('click', e => abrirPestana(pestana, e.detail === 0));
   document.getElementById('btn-volver-elenco').addEventListener('click', e => { irAlElenco(); if (e.detail === 0) document.getElementById('btn-a-mi-gusto').focus({ preventScroll: true }); });
@@ -279,19 +313,28 @@ export function conectarPanelAvatar() {
     if (!eligiendo) recordar();
     eligiendo = true;
     const prop = parte[pestana];
+    if (enEquipo()) { equipo.vista(prop, libre.value); return; }
     state.avatar = { ...state.avatar, [prop]: normalizeHexColor(libre.value, DEFAULT_SKATE_COLORS[prop]) };
     applyAvatarThemeMaterials();
   };
   libre.addEventListener('input', color);
-  libre.addEventListener('change', () => { color(); eligiendo = false; aplicar(); });
+  libre.addEventListener('change', () => {
+    color();
+    eligiendo = false;
+    if (!enEquipo()) { aplicar(); return; }
+    equipo.poner(parte[pestana], libre.value);
+    syncAvatarUI();
+  });
 
   document.getElementById('btn-skate-random').addEventListener('click', () => {
-    cambiar(Object.fromEntries(SKATE_COLOR_PARTS.map(p => [p.prop, p.presets[Math.floor(Math.random() * p.presets.length)]])));
+    if (equipo) cambiarEquipo(() => equipo.azar());
+    else cambiar(Object.fromEntries(SKATE_COLOR_PARTS.map(p => [p.prop, p.presets[Math.floor(Math.random() * p.presets.length)]])));
     pintarCarrusel();
   });
   document.getElementById('btn-skate-reset').addEventListener('click', () => {
-    cambiar(DEFAULT_SKATE_COLORS);
+    if (equipo) cambiarEquipo(() => equipo.fabrica());
+    else cambiar(DEFAULT_SKATE_COLORS);
     pintarCarrusel();
-    showToast('Patines como venían');
+    showToast(equipo ? `${equipo.pestana} con los colores de fábrica` : 'Patines como venían');
   });
 }

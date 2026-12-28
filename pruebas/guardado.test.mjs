@@ -73,3 +73,8 @@ test('con poses dañadas en el navegador, Estudio abre con poses sanas', async (
   assert.equal(app.guardado.customPoses['acid:normal'], undefined);
   assert.ok(app.getAllTricksList().every(t => typeof t.name === 'string' && t.name));
 });
+
+test('el giro de 90° de un combo se guarda y se comparte', () => {
+  const cola = [{ trickId: 'backslide', variation: 'normal', spinOut: 90, dirOut: -1, ladoDelTruco: true }, { trickId: 'makio', variation: 'normal', spinOut: 0, dirOut: 1 }];
+  assert.deepEqual(normalizarPaquete({ switchUp: { queue: cola } }).switchUp.queue, cola);
+});

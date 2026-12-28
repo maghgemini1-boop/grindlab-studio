@@ -1,0 +1,109 @@
+/* Lo propio del skate en la app. Todo va bajo body[data-deporte="skate"], para no tocar el patín.
+   construir.mjs lo suma después de todo lo demás, y solo con el interruptor "skate" encendido. */
+
+/* Lo que es del patín y aquí no aplica: Estudio, combos, seguir patinando, la banca y qué toca cada patín */
+body[data-deporte="skate"] :is(
+  #btn-sheet-studio, #panel-studio-content, #studio-tabs, #pose-actions, #import-modal, #trick-modal, #panel-custom-tag, #btn-ajustar-truco,
+  #btn-sheet-switchup, #panel-switchup-content, #switchup-btn-dot, #switchup-scrubber-ticks,
+  #btn-al-terminar, #al-terminar, #btn-descanso, #free-ride-avatar, #hud-telemetry, #hud-etiquetas, #hud-trick-subtitle, #trick-description
+) { display: none !important; }
+
+/* Trucos > Variar */
+body[data-deporte="skate"] #lugar-variaciones .opcion { margin-top: 16px; }
+body[data-deporte="skate"] #lugar-variaciones .ayuda { margin-top: 6px; }
+body[data-deporte="skate"] #lugar-variaciones .ayuda:empty { display: none; }
+body[data-deporte="skate"] #lugar-variaciones .de-dos button.hidden { display: none; }
+/* Siete lugares: el piso ocupa su propia fila */
+body[data-deporte="skate"] #spot-opciones [data-val="suelo"] { grid-column: 1 / -1; }
+
+/* --- Avisos: bajo el nombre del truco y a la izquierda, sin llegar a la cara ni a los botones --- */
+body[data-deporte="skate"] #toast-msg { left: calc(14px + var(--izq)); top: calc(82px + var(--arriba)); max-width: min(calc(100vw - 84px), 360px); padding: 7px 14px 8px; font-size: 16px; transform: translateY(-10px) rotate(-1.2deg); transform-origin: 0 50%; }
+body[data-deporte="skate"] #toast-msg.visible { transform: rotate(-1.2deg); }
+@media (min-width: 768px) and (min-height: 501px) {
+  body[data-deporte="skate"] #toast-msg { left: 22px; top: 100px; font-size: 18px; }
+  /* De pie queda poco lugar al lado de la cara */
+  @media (orientation: portrait) { body[data-deporte="skate"] #bienvenida { max-width: 280px; } }
+}
+@media (max-height: 500px) and (min-width: 560px) {
+  body[data-deporte="skate"] #toast-msg { max-width: 260px; }
+  body[data-deporte="skate"].panel-open #toast-msg { max-width: 150px; }
+  /* Con la hoja abierta el nombre va a la izquierda y las flechas juntas a la derecha: al medio está la cara */
+  body[data-deporte="skate"].panel-open #barra-arriba { right: var(--hoja-lado); }
+  body[data-deporte="skate"].panel-open #trick-info-hud { flex: 1 1 auto; max-width: none; grid-template-columns: minmax(0, 1fr) 44px 44px; }
+  body[data-deporte="skate"].panel-open #trick-info-hud h1 { order: -1; justify-content: flex-start; max-width: 170px; }
+  body[data-deporte="skate"].panel-open #hud-trick-title { --nombre: 21px; }
+}
+/* De pie con una hoja abierta queda poca escena: el aviso va en la orilla de la hoja */
+@media (max-width: 559px), (max-width: 767px) and (orientation: portrait) {
+  body[data-deporte="skate"].panel-open #toast-msg { top: auto; bottom: calc(var(--dock-h, 66px) + var(--hoja-alto, 50dvh) - 20px); max-width: calc(100vw - 28px); }
+  body[data-deporte="skate"].panel-open #cartel-parque { top: auto; bottom: calc(var(--dock-h, 66px) + var(--hoja-alto, 50dvh) - 12px); }
+}
+/* La primera vez, junto a "Sorpréndeme" y al centro */
+@media (orientation: portrait) {
+  body[data-deporte="skate"].mirando.primera-vez #toast-msg { top: auto; left: 0; right: 0; margin: 0 auto; }
+}
+/* En teléfono, el saludo va sin la marca, que se acaba de ver en la portada; y en uno corto, en una línea: así no llega a la cara */
+body[data-deporte="skate"] #bienvenida :is(i, em) { font-style: normal; }
+@media (max-width: 559px) {
+  body[data-deporte="skate"] #bienvenida { top: calc(80px + var(--arriba)); left: calc(12px + var(--izq)); max-width: min(262px, calc(100vw - 84px)); padding: 5px 12px 7px; }
+  body[data-deporte="skate"] #bienvenida b { display: none; }
+  body[data-deporte="skate"] #bienvenida span { line-height: 1.08; }
+}
+@media (max-width: 559px) and (max-height: 760px) {
+  body[data-deporte="skate"] #bienvenida i { display: none; }
+  body[data-deporte="skate"] #bienvenida em { display: inline-block; font-size: 16px; }
+  body[data-deporte="skate"] #bienvenida em::first-letter { text-transform: uppercase; }
+}
+
+/* --- Trucos > Lista --- */
+body[data-deporte="skate"] button.truco { padding: 8px; }
+body[data-deporte="skate"] #filtros-truco .chip.hidden { display: none; }
+/* --- Trucos > Variar --- */
+body[data-deporte="skate"] #lugar-variaciones .segmentos button { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5px 4px 6px; }
+body[data-deporte="skate"] #lugar-variaciones small { margin-top: 1px; font-family: 'Inter', sans-serif; font-weight: 500; font-size: 12px; line-height: 1.2; }
+body[data-deporte="skate"] .cara { width: 82px; height: 54px; margin-bottom: 2px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+body[data-deporte="skate"] .cara .borde { stroke: var(--spray); stroke-width: 5; stroke-linecap: round; }
+body[data-deporte="skate"] .cara .madera { fill: #35bfb2; }
+body[data-deporte="skate"] .cara .cuerpo { fill: #8f82c4; }
+body[data-deporte="skate"] .cara .cabeza { fill: var(--sol); }
+body[data-deporte="skate"] .cara .visera { fill: var(--spray); }
+/* Dónde va cada pie: la tabla desde arriba. En chico, siempre a la vista */
+body[data-deporte="skate"] #pies-a-mano { display: flex; align-items: center; gap: 12px; margin-top: 10px; cursor: pointer; }
+body[data-deporte="skate"] #pies-a-mano.hidden { display: none; }
+body[data-deporte="skate"] #pies-a-mano > :first-child { flex: 1 1 0; min-width: 0; }
+body[data-deporte="skate"] #pies-a-mano > :last-child { flex: none; width: min(214px, 62%); }
+body[data-deporte="skate"] #pies-a-mano h3 { font-size: 18px; line-height: 1.1; }
+body[data-deporte="skate"] #pies-a-mano p { margin-top: 3px; font-size: 14px; line-height: 1.25; color: var(--tinta-media); }
+body[data-deporte="skate"] #pies-a-mano .pies text { font-size: 6.3px; }
+body[data-deporte="skate"] #nota-tecnica { margin: 0; font-size: 14px; }
+body[data-deporte="skate"] .momento { margin-bottom: 14px; }
+body[data-deporte="skate"] .momento h4 { margin: 0 0 5px; font-family: var(--letra); font-weight: 800; font-size: 18px; line-height: 1.1; color: var(--tinta); }
+body[data-deporte="skate"] .momento ul { margin: 7px 0 0; padding: 0; list-style: none; }
+body[data-deporte="skate"] .momento li { position: relative; margin-bottom: 3px; padding-left: 21px; }
+body[data-deporte="skate"] .momento li::before { content: ""; position: absolute; left: 0; top: 3px; width: 11px; height: 11px; border: 2px solid var(--tinta); border-radius: 50%; background: var(--sol); }
+body[data-deporte="skate"] .momento li.atras::before { background: var(--lila); }
+body[data-deporte="skate"] .momento b { font-weight: 700; color: var(--tinta); }
+body[data-deporte="skate"] .momento p { margin: 4px 0 0; }
+body[data-deporte="skate"] .pies { display: block; width: 100%; max-height: 210px; background: #fff; border: 2px solid var(--tinta); border-radius: var(--corte-chico); }
+body[data-deporte="skate"] .pies .madera { fill: #35bfb2; stroke: var(--tinta); stroke-width: 0.9; }
+body[data-deporte="skate"] .pies .tornillos { fill: var(--tinta); }
+body[data-deporte="skate"] .pies .borde { fill: none; stroke: var(--spray); stroke-width: 4; }
+body[data-deporte="skate"] .pies .encima { stroke-width: 1.5; stroke-dasharray: 3 2; }
+body[data-deporte="skate"] .pies .pie { stroke: var(--tinta); stroke-width: 0.9; stroke-linejoin: round; fill: var(--sol); }
+body[data-deporte="skate"] .pies .atras { fill: var(--lila); }
+body[data-deporte="skate"] .pies text { font-family: var(--letra); font-weight: 800; font-size: 5px; text-anchor: middle; fill: var(--tinta); }
+body[data-deporte="skate"] .pies .avance { fill: none; stroke: var(--tinta); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Parque: el piso, en una fila baja */
+body[data-deporte="skate"] #spot-opciones [data-val="suelo"] { flex-direction: row; align-items: center; min-height: 54px; }
+body[data-deporte="skate"] #spot-opciones [data-val="suelo"] svg { width: 34%; height: 54px; aspect-ratio: auto; border-bottom: 0; border-right: 2px solid var(--tinta); }
+
+/* Teléfono muy angosto */
+@media (max-width: 339px) {
+  body[data-deporte="skate"].panel-closed #toast-msg { left: 8px; top: calc(87px + var(--arriba)); padding: 6px 10px 7px; font-size: 15px; }
+  body[data-deporte="skate"] #hoja-cabeza { gap: 5px; padding-left: 14px; padding-right: 4px; }
+  body[data-deporte="skate"][data-sheet="avatar"] :is(#sheet-title, #btn-volver-elenco) { font-size: 23px; }
+  body[data-deporte="skate"] .buscador { gap: 6px; padding: 0 8px; }
+  body[data-deporte="skate"] #pies-a-mano { gap: 8px; }
+  body[data-deporte="skate"] #hoja-cabeza .segmentos { margin-left: 2px; }
+}

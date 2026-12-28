@@ -114,6 +114,7 @@ export const neonMaskMat = charMat(0xffffff, 0.55, 0.14, {
   map: neonMaskTex, emissive: 0xffffff, emissiveMap: neonMaskTex, emissiveIntensity: 0.95, side: THREE.DoubleSide
 });
 
+// mask, maskTrim y dark (cubrebocas, su ribete y el cinturón) solo los trae la que los cambia
 export const OUTFIT_THEMES = {
   noir:     { outer: 0x283049, trim: 0x6273a0, inner: 0xb4bfd2, pants: 0x4b546c, accent: 0x00e5ff },
   graphite: { outer: 0x3f4b61, trim: 0x64748f, inner: 0x2a303d, pants: 0x2f3747, accent: 0xf59e0b },
@@ -123,5 +124,6 @@ export const OUTFIT_THEMES = {
   olive:    { outer: 0x4a5434, trim: 0x6d7850, inner: 0xcfc7b0, pants: 0x34382a, accent: 0xf5b20b },
   sand:     { outer: 0xb89a70, trim: 0x8a6f4c, inner: 0xeae2d2, pants: 0x5a4a38, accent: 0xff7a2f },
   violet:   { outer: 0x43307a, trim: 0x6d52b4, inner: 0x2a2347, pants: 0x30284b, accent: 0xe838ff },
-  sunset:   { outer: 0xb24a22, trim: 0x33405e, inner: 0xeee6d8, pants: 0x26304a, accent: 0xffc22e }
+  sunset:   { outer: 0xb24a22, trim: 0x33405e, inner: 0xeee6d8, pants: 0x26304a, accent: 0xffc22e },
+  black:    { outer: 0x1d1e23, trim: 0x34363e, inner: 0x202127, pants: 0x25262c, accent: 0xffae1f, mask: 0x17181d, maskTrim: 0x33353d, dark: 0x121317 }
 };

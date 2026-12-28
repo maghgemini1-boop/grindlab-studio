@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { envolver, grano, lienzo, manchas } from '../piezas/lienzos.js';
 import { azar, entre } from '../piezas/taller.js';
 import { registerFontTextureRedraw } from '../texturas.js';
+import { A_MANO, letreroAMano } from './letreros.js';
 
 export const M = {}, G = {};
 const PI = Math.PI;
@@ -164,8 +165,8 @@ export function prepararMateriales() {
     for (let c = 0; c < 8; c++) for (let f = 0; f < 2; f++) { x.save(); x.translate(c * 256, f * 512); x.beginPath(); x.rect(0, 0, 256, 512); x.clip(); f ? ventana(x, 256, 512, c < 5 ? 1 : 0, c) : vitral(x, 256, 512, c); x.restore(); }
   }, { repetir: false });
   T.vitrinas = lienzo(1024, 768, x => { for (let i = 0; i < 4; i++) { x.save(); x.translate((i % 2) * 512, Math.floor(i / 2) * 384); vitrina(x, 512, 384, i); x.restore(); } }, { repetir: false });
-  const dibujarLetreros = x => { x.clearRect(0, 0, 1024, 512); LETREROS.forEach((t, i) => { x.save(); x.translate((i % 2) * 512, Math.floor(i / 2) * 128); letrero(x, 512, 128, t, i); x.restore(); }); };
-  T.letreros = lienzo(1024, 512, dibujarLetreros, { repetir: false });
+  const dibujarLetreros = x => { const k = A_MANO ? 2 : 1; x.clearRect(0, 0, 1024 * k, 512 * k); LETREROS.forEach((t, i) => { x.save(); x.translate((i % 2) * 512 * k, Math.floor(i / 2) * 128 * k); (A_MANO ? letreroAMano : letrero)(x, 512 * k, 128 * k, t, i); x.restore(); }); };
+  T.letreros = lienzo(...(A_MANO ? [2048, 1024] : [1024, 512]), dibujarLetreros, { repetir: false });
   registerFontTextureRedraw(() => { dibujarLetreros(T.letreros.image.getContext('2d')); T.letreros.needsUpdate = true; });
   T.agua = lienzo(512, 512, (x, w, h) => { // espuma verde que corre; el largo de la textura sigue la corriente
     x.fillStyle = '#1f9a34'; x.fillRect(0, 0, w, h);

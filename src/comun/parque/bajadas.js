@@ -7,6 +7,7 @@ import {
 } from './medidas.js';
 import { scene } from './escena.js';
 import { floorMat, tagFloorGraf } from './suelo.js';
+import { CON_GRAFITIS, matGrafiti } from './grafitis.js';
 import { darkSteelMat, parkConcreteMat, parkSteelMat } from './entorno.js';
 import { angleTrimMat, copingMat, ledgeBodyMat, ledgeGrafMat } from './cajon-y-baranda.js';
 
@@ -59,7 +60,7 @@ scene.add(stairPlazaGroup);
   // Mural de graffiti en la pared vertical de la plataforma mirando hacia la zona plana
   const deckWallGraf = new THREE.Mesh(
     new THREE.PlaneGeometry(11.5, DECK_H - 0.26),
-    ledgeGrafMat
+    CON_GRAFITIS ? matGrafiti('muro') : ledgeGrafMat
   );
   deckWallGraf.rotation.y = -Math.PI / 2;
   deckWallGraf.position.set(DECK_EDGE_X - 0.008, DECK_H * 0.52, -10.5);

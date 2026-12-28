@@ -1,6 +1,8 @@
 // Cámara: seguir, fija y encuadres
 import * as THREE from 'three';
-import { getSideSign, suelo } from '../parque/medidas.js';
+import { suelo } from '../parque/medidas.js';
+import { deporte } from '../base/deporte.js';
+import { ladoDeCamara } from './lado.js';
 import { state } from '../estado/estado.js';
 import { smoothstep } from '../util/matematica.js';
 import { camera, scene } from '../parque/escena.js';
@@ -64,7 +66,7 @@ export function panCameraByScreenDelta(dx, dy) {
   moveCamera(-dx * k, dy * k, 0);
 }
 export function resetCameraPan() {
-  camPan.set(0, 0, 0);
+  camPan.set(0, 0, 0); _sobra.set(0, 0, 0);
   centerCameraOnSkater();
 }
 export function updateCameraFreeMove(dt) {
@@ -116,9 +118,9 @@ const abertura = () => Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
 export function applyCameraPreset(preset) {
   viaje = null;
   state.camPreset = preset;
-  camPan.set(0, 0, 0);
-  const sideSign = frente.giro === null ? getSideSign() : -1;
-  if (preset === '34') { cam.theta = -sideSign * 0.92; cam.phi = 1.16; cam.radius = 3.15; cam.yOffset = 0.02; }
+  camPan.set(0, 0, 0); _sobra.set(0, 0, 0);
+  const sideSign = frente.giro === null ? ladoDeCamara() : -1;
+  if (preset === '34') { cam.theta = -sideSign * (deporte.tresCuartos() ?? 0.92); cam.phi = 1.16; cam.radius = 3.15; cam.yOffset = 0.02; }
   // En pantallas angostas mira más de frente: de lado, los dos patines no entran sin alejarse demasiado
   else if (preset === 'feet') { cam.theta = -sideSign * (camera.aspect < 0.9 ? 0.62 : 1.05); cam.phi = 1.32; cam.radius = 1.48; cam.yOffset = -0.34; anchoPies = 0.5; }
   else if (preset === 'face') aimAtFace();
@@ -135,7 +137,7 @@ export function applyCameraPreset(preset) {
 export const alEncuadrar = []; // funciones que se enteran cuando cambia la toma
 /* Un cuerpo más alto, o con cresta, sobresale solo hacia arriba. En las tomas de cuerpo entero la cámara apunta la mitad de eso
    más arriba, y la imagen se achica lo justo para que la coronilla quede donde queda la del cuerpo de siempre: bajo el nombre.
-   En un video no hace falta: se acomoda solo en cada cuadro (interfaz/toma-video.js). */
+   En un video no hace falta: se acomoda solo en cada cuadro (video/toma-video.js). */
 const HASTA_LA_CIMA = 1.34; // metros de adonde apunta la cámara a la coronilla de siempre, en lo más alto del salto
 const deCuerpoEntero = () => frente.giro === null && !['face', 'feet', 'vestidor'].includes(state.camPreset);
 const apuntaMas = () => (deCuerpoEntero() && !encuadre.video ? loQueSobresale() / 2 : 0);
@@ -146,7 +148,7 @@ export function encuadrar({ theta, phi, radius, yOffset }, centro = null) {
   Object.assign(cam, { theta, phi, radius, yOffset });
   radioToma = radius;
   alTiro = true;
-  camPan.set(0, 0, 0);
+  camPan.set(0, 0, 0); _sobra.set(0, 0, 0);
   if (state.camFixed && centro) camFollow.set(centro.x, centro.y + yOffset, centro.z);
   else camFollow.set(sceneFocus.x, Math.max(apunta.minimo, sceneFocus.y + yOffset + apuntaMas()), sceneFocus.z);
 }
@@ -251,6 +253,9 @@ export function volverCamara(copia) {
   Object.assign(cam, copia.cam);
   radioToma = copia.toma;
   camPan.copy(copia.pan);
+  _sobra.set(0, 0, 0);
+  volaba = false;
+  ladeo = 0;
   camFollow.copy(copia.sigue);
   alMedio.copy(copia.suave.medio);
   _focoAntes.copy(copia.suave.foco);
@@ -357,6 +362,37 @@ function medirCuerpo(dt) {
   }
   if (_medio.length() < 1.5) alMedio.lerp(_medio, 1 - Math.pow(0.80, dt * 60));
 }
+/* Piloto: una función que mueve la cámara sola mientras la toma es 'dron' (la pone el deporte). Recibe `cam`, el punto
+   que se sigue y cuánto correrse de él, y devuelve cuánto se ladea la cámara, o null si ahora no vuela. */
+export const piloto = { volar: null };
+let ladeo = 0, vuelve = 0, volaba = false; // volaba = en el cuadro anterior la llevó el piloto
+const _sobra = new THREE.Vector3(), VUELTA = 1.8; // segundos que demora en volver a mirar al patinador
+/* Tomar el control: la cámara queda donde va. Si en ese momento no la llevaba el piloto (en el recorrido entre trucos, en la
+   banca), no hay nada que soltar: el cambio se queda y el piloto la retoma después. */
+export function soltarPiloto() {
+  if (state.camPreset !== 'dron' || state.camFixed || !volaba) return;
+  state.camPreset = 'libre';
+  alEncuadrar.forEach(f => f());
+}
+function pilotar(dt) {
+  const vuela = state.camPreset === 'dron' && !state.camFixed && piloto.volar, meta = vuela ? piloto.volar(dt, cam, camFollow, camPan, alejada(cam.radius) / cam.radius) : null;
+  if (meta !== null) {
+    volaba = true;
+    _sobra.set(0, 0, 0);
+    // Con la hoja abierta queda poco alto: ahí se cuenta con holgura. Donde hay poco lugar pasa más cerca, y se abre la imagen
+    radioToma = Math.min(encuadre.escala < 1 ? 2.55 : 3.1, cam.radius + 0.2);
+  } else {
+    // Recién lo soltó: si no estaba mirando al patinador, vuelve a él de a poco
+    if (volaba) { volaba = false; vuelve = 0; if (!state.camFixed) _sobra.copy(camPan); }
+    if (_sobra.lengthSq() > 1e-6) {
+      const antes = smoothstep(0, 1, vuelve);
+      vuelve = Math.min(1, vuelve + dt / VUELTA);
+      camPan.addScaledVector(_sobra, antes - smoothstep(0, 1, vuelve));
+      if (vuelve === 1) _sobra.set(0, 0, 0);
+    }
+  }
+  ladeo = meta === null ? ladeo * Math.exp(-dt / 0.25) : meta;
+}
 const _camDesired = new THREE.Vector3(), _focoAntes = new THREE.Vector3(), _avance = new THREE.Vector3();
 const SALTO = 1; // si el patinador se mueve más que esto en un cuadro es un corte, no un avance
 // Manda que se vea el cuerpo completo: ninguna toma apunta más abajo del medio, y con la hoja abierta tampoco más arriba
@@ -377,6 +413,7 @@ export function updateCamera(dt = 1 / 60) {
   else if (state.camPreset === 'feet' && pies.leer) seguirPies(dt);
   else if (camFollow.distanceTo(_camDesired) > 5.5) camFollow.copy(_camDesired);
   else camFollow.lerp(_camDesired, 1 - Math.pow(0.80, dt * 60)); // misma velocidad a 60 y 120 Hz
+  pilotar(dt);
   cam.target.copy(camFollow).add(camPan);
   quedarAlFrente();
   aplicarSubida(dt);
@@ -396,4 +433,5 @@ export function updateCamera(dt = 1 / 60) {
   // Desde abajo apunta más hacia los pies: ahí está el apoyo del truco
   _mira.copy(cam.target).y -= 0.27 * radio * cerca * smoothstep(1.68, 2.15, cam.phi);
   camera.lookAt(_mira);
+  if (Math.abs(ladeo) > 1e-4) camera.rotateZ(ladeo);
 }

@@ -1,7 +1,7 @@
 // Cubrebocas
 import * as THREE from 'three';
 import { state } from '../estado/estado.js';
-import { bandanaMat, charMat, darkAccentMat, hardwareMetalMat, neonAccentMat, neonMaskMat } from './materiales.js';
+import { OUTFIT_THEMES, bandanaMat, charMat, darkAccentMat, hardwareMetalMat, neonAccentMat, neonMaskMat } from './materiales.js';
 import { bell, ease, lerpN } from '../util/matematica.js';
 import { bezier, clearDynamicGroup, createSurface, ellipsoid, tubeFn } from '../util/superficies.js';
 import { maskGroup } from './esqueleto.js';
@@ -13,7 +13,8 @@ const telaMat = charMat(0x474e68, 0.88, 0.02, { side: THREE.DoubleSide, emissive
 Object.assign(bandanaMat, { emissive: new THREE.Color(0xffffff), emissiveMap: bandanaMat.map, emissiveIntensity: 0.40 });
 export function rebuildMask(spec) {
   clearDynamicGroup(maskGroup);
-  const mStyle = state.avatar.mask;
+  const mStyle = state.avatar.mask, th = OUTFIT_THEMES[state.avatar.outfitTheme] || {};
+  telaMat.color.setHex(th.mask ?? 0x474e68); telaMat.emissive.copy(telaMat.color); ribeteMat.color.setHex(th.maskTrim ?? 0x6a7390);
   if (mStyle === 'none') return;
 
   const add = m => maskGroup.add(m), cinta = (fn, r, mat = ribeteMat, n = 32) => add(createSurface(6, n, mat, tubeFn(fn, () => r, new THREE.Vector3(0, 0, 1)), true));

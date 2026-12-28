@@ -37,7 +37,7 @@ export function normalizeSwitchUpConfig(raw) {
       const v = (typeof entry.variation === 'string' && VALID_VARIATIONS_SET.has(entry.variation)) ? entry.variation : 'normal';
       const sp = (Number.isFinite(entry.spinOut) && VALID_SU_TRANS_SPINS.has(entry.spinOut)) ? entry.spinOut : 0;
       const dr = entry.dirOut === -1 ? -1 : 1;
-      out.queue.push({ trickId: id, variation: v, spinOut: sp, dirOut: dr });
+      out.queue.push({ trickId: id, variation: v, spinOut: sp, dirOut: dr, ...(entry.ladoDelTruco === true && { ladoDelTruco: true }) });
     }
   }
   if (Array.isArray(raw.cuts)) {

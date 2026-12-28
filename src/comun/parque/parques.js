@@ -14,8 +14,9 @@ import { BANCA } from './banca.js';
 import { camera, domo, scene } from './escena.js';
 import { arrowGroup } from './flechas.js';
 import { botella } from '../avatar/objetos.js';
-import { DECK_EDGE_X, getFloorY, OBSTACLE_META, suelo } from './medidas.js';
+import { DECK_EDGE_X, getFloorY, infoDe, OBSTACLE_META, suelo } from './medidas.js';
 import { oasis } from './neon.js';
+import { animarDrones } from './drones.js';
 
 export const PARQUES = {
   neon: { nombre: 'Neon Concrete Oasis', lema: 'Escondido en medio de la ciudad. Solo llegan los que saben.' },
@@ -26,8 +27,8 @@ export const PARQUES = {
    voltear = spots de las orillas donde la toma lejana va por el otro lado. Clave: spot-lado. */
 const TOMAS = {
   neon: { espacio: { 'rail-right': DECK_EDGE_X - OBSTACLE_META.rail.centerX - 1.1 }, voltear: ['ledge-left', 'kink_rail-right'] },
-  azotea: { espacio: { 'ledge-right': 4.1 }, voltear: [] },
-  subterraneo: { espacio: { 'ledge-right': 4.2, 'down_ledge-right': 3.3, 'kink_ledge-right': 3.3, 'down_rail-left': 3.9, 'kink_rail-left': 3.9, 'rail-right': 4.4 }, voltear: ['down_ledge-right', 'kink_ledge-right'] }
+  azotea: { espacio: { 'ledge-right': 4.1, 'suelo-left': 3.7, 'suelo-right': 3.7 }, voltear: [] },
+  subterraneo: { espacio: { 'ledge-right': 4.2, 'down_ledge-right': 3.3, 'kink_ledge-right': 3.3, 'down_rail-left': 3.9, 'kink_rail-left': 3.9, 'rail-right': 4.4, 'suelo-left': 3.4, 'suelo-right': 3.4 }, voltear: ['down_ledge-right', 'kink_ledge-right'] }
 };
 export const tomasDelParque = () => TOMAS[parque.id];
 export const parque = { id: 'neon', lugar: '' };
@@ -37,8 +38,35 @@ const armados = {}; // cada uno se arma la primera vez que alguien lo visita
 let actual = null;  // el que se está viendo; null = el primero, que siempre está listo
 
 // Dónde ocurre cada cosa en las coordenadas de los trucos
-const destino = lugar => (lugar === 'descanso' ? { x: BANCA.x, z: BANCA.z, mira: BANCA.mira } : { x: OBSTACLE_META[lugar].centerX, z: 0, mira: 0 });
+const destino = lugar => (lugar === 'descanso' ? { x: BANCA.x, z: BANCA.z, mira: BANCA.mira } : { x: infoDe(lugar).centerX, z: 0, mira: 0 });
 const _p = new THREE.Vector3(), _eje = new THREE.Vector3(0, 1, 0), _inversa = new THREE.Matrix4(), _paso = new THREE.Matrix4();
+
+/* Zona de vuelo del dron, en las coordenadas de cada parque: la caja donde no hay postes, muros, árboles ni vitrinas.
+   techo = lo más alto que sube; sobre = lo mismo, pero contado desde el piso de ahí (la calle baja por niveles);
+   borde = altura de la baranda de vidrio, para pasar por encima al salir a mirar la ciudad;
+   angulo = desde dónde mira la vista amplia, cuando de costado no hay lugar. */
+const VUELO = {
+  neon: { x: [-14.9, 30.3], z: [-21.6, 15.4], techo: 6.1 },
+  azotea: { x: [-24.3, 33], z: [-17.6, 25], techo: 7.2, borde: 1.3 },
+  subterraneo: { x: [-5.6, 5.6], z: [-52.4, 56.5], sobre: 4.8, angulo: 1.22 }
+};
+let zona = null, zonaDe = '';
+// La misma zona vista desde el spot actual, con el lugar, el giro y el nivel de cada spot del parque
+export function zonaDeVuelo() {
+  if (actual && !parque.lugar) return null; // el parque todavía no se acomoda
+  const clave = `${parque.id}-${parque.lugar}`;
+  if (zona && zonaDe === clave) return zona;
+  const v = VUELO[parque.id], m = actual && actual.grupo.matrixWorld, giro = actual ? actual.grupo.rotation.y : 0, base = actual ? actual.grupo.position.y : 0;
+  const aqui = (x, z) => { _p.set(x, 0, z); if (m) _p.applyMatrix4(m); return [_p.x, _p.z]; };
+  const [a, b] = [aqui(v.x[0], v.z[0]), aqui(v.x[1], v.z[1])], orden = k => [Math.min(a[k], b[k]), Math.max(a[k], b[k])];
+  zona = { ...v, x: orden(0), z: orden(1), borde: v.borde === undefined ? 0 : v.borde + base };
+  zona.spots = Object.keys(OBSTACLE_META).map(id => {
+    const l = actual ? actual.lugares[id] : destino(id), [x, z] = aqui(l.x, l.z), mira = giro + l.mira;
+    return { id, x, z, y: base + (l.y || 0), s: Math.sin(mira), c: Math.cos(mira) };
+  });
+  zonaDe = clave;
+  return zona;
+}
 
 // Acomoda el parque para el spot (o la banca) que se va a dibujar
 export function ubicarParque(lugar) {
@@ -131,5 +159,5 @@ export function mojarParque(llueve) {
 }
 // Lo que se mueve solo en el parque que se está viendo
 export function animarParque(seg) {
-  if (actual) actual.animar(seg);
+  if (actual) actual.animar(seg); else animarDrones(seg);
 }

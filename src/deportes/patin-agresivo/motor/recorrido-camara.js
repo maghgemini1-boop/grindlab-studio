@@ -32,8 +32,8 @@ export function planearCamara(modo, llegada, de = 0) {
   // Gira con él, pero más lento: se adelanta a la curva y no copia cada quiebre. En las puntas parte y termina quieta.
   const lento = redondear(crudo, 11), rumbo = crudo.map((h, i) => (i < m / 2 ? h + (lento[i] - h) * smoothstep(0, 24, i) : h + (lento[i] - h) * smoothstep(0, 24, m - 1 - i))), desde = { theta: cam.theta, phi: cam.phi, radius: cam.radius, yOffset: cam.yOffset };
   const rel = corta(desde.theta - rumbo[Math.min(m - 1, Math.round(de / FINO))]);
-  // El último ángulo se cuenta desde el rumbo con que llega, que puede llevar vueltas enteras
-  let hasta = llegada || { theta: rumbo[m - 1] + (sale.lado === llega.lado ? rel : -rel), phi: desde.phi, radius: desde.radius, yOffset: desde.yOffset };
+  // El último ángulo se cuenta desde el rumbo con que llega, que puede llevar vueltas enteras. El dron sirve por cualquier lado: no lo cruza
+  let hasta = llegada || { theta: rumbo[m - 1] + (sale.lado === llega.lado || state.camPreset === 'dron' ? rel : -rel), phi: desde.phi, radius: desde.radius, yOffset: desde.yOffset };
   let medio = null;
   if (modo !== 'sigue') {
     // Una toma de seguimiento del lado en que ya está; en pantallas angostas, casi de frente o de atrás

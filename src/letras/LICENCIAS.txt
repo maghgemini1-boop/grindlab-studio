@@ -1,3 +1,13 @@
+Chakra Petch. Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git)
+Saira Condensed. Copyright 2016 The Saira Project Authors (omnibus.type@gmail.com), with reserved font name "Saira".
+Las dos, sin cambios, bajo la licencia que aparece abajo, SIL Open Font License 1.1.
+
+Rayado, Pincel y Apurado son versiones recortadas, con otro nombre, de:
+- Sedgwick Ave Display. Copyright 2017 The Sedgwick Ave Project Authors (https://github.com/googlefonts/sedgwickave)
+- Caveat Brush. Copyright 2015 Google Inc. All Rights Reserved.
+- Covered By Your Grace. Copyright (c) 2010, Kimberly Geswein (kimberlygeswein.com)
+Las tres se usan bajo la misma licencia que aparece abajo, SIL Open Font License 1.1.
+
 Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

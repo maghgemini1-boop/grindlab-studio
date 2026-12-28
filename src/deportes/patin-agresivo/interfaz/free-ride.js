@@ -19,7 +19,7 @@ let antes = null;      // lo que había en pantalla, para devolverlo igual al sa
 let proxima = null;    // { linea, pasos, lista }
 let corteHecho = false;
 
-// La cámara va en Cine; si mientras tanto eliges otra toma, se respeta
+// La cámara va en Cine, o en Dron si ya estaba puesto; si mientras tanto eliges otra toma, se respeta
 function cortar(momento) {
   if (state.camPreset === 'cine' && !state.camFixed) cortarA(momento);
 }
@@ -51,7 +51,7 @@ export function iniciarFreeRide() {
   antes = { estado: {}, camara: copiarCamara() };
   [...MOTION_KEYS, 'progress', 'playing', 'camPreset', 'camFixed'].forEach(k => { antes.estado[k] = state[k]; });
   setCameraFixed(false);
-  Object.assign(state, { freeRide: true, playing: true, studyPose: false, camPreset: 'cine' });
+  Object.assign(state, { freeRide: true, playing: true, studyPose: false, camPreset: state.camPreset === 'dron' && !antes.estado.camFixed ? 'dron' : 'cine' });
   proxima = null;
   // La primera es corta, para partir al tiro
   let linea, limpia = false;
