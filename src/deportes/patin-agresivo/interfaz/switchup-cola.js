@@ -11,7 +11,7 @@ import { nombreConPostura } from '../estado/nombres.js';
 import { state } from '../../../comun/estado/estado.js';
 import { trickSupportsVariation } from '../estado/pose-activa.js';
 import {
-  getResolvedSwitchUpItems, getValidTransitionSpins, normalizeSwitchUpSpins, normalizeTransitionSpin
+  getResolvedSwitchUpItems, getValidTransitionSpins, girosEntreFrames, normalizeSwitchUpSpins, normalizeTransitionSpin
 } from '../motor/switchup-giros.js';
 import {
   dirOutDe90, getSwitchUpCutCenters, gradosPorElOtroLado, getSwitchUpTrickCenterProgress, normalizeSwitchUpCuts, sentidoDelCambio,
@@ -268,11 +268,12 @@ function previewSwitchUpChange(idx, count, lead) {
 function buildSwitchUpConnector(item, nextItem, idx, count) {
   const lado = ladoDelCajon(), todos = getResolvedSwitchUpItems(), opciones = getValidTransitionSpins(item.trick, nextItem.trick);
   const puesto = normalizeTransitionSpin(item.trick, nextItem.trick, item.spinOut || 0), con90 = opciones.includes(90);
-  /* Al entrar o salir de Frame no hay "No": siempre son 90°. Un combo de antes, guardado sin giro, se muestra con el lado
-     hacia el que de verdad gira, y se sigue moviendo igual mientras no lo cambien. */
-  const curSpin = con90 && !puesto ? 90 : puesto;
+  /* Al entrar o salir de Frame no hay "No": siempre son 90°. Tampoco de Frontside a Backside: es media vuelta. Un cambio
+     guardado sin giro se muestra con el que de verdad hace, y se sigue moviendo igual mientras no lo toquen. */
+  const calzan = girosEntreFrames(item, nextItem) || opciones.filter(deg => deg || !con90);
+  const curSpin = puesto || calzan[0] === 0 ? puesto : calzan[0];
   const sentido = curSpin ? sentidoDelCambio(todos, idx, lado) : item.dirOut; // 1 = hacia la izquierda del patinador
-  const validTrans = opciones.filter(deg => deg || !con90), entra = con90 && nextItem.trick.family === 'groove';
+  const validTrans = opciones.filter(deg => calzan.includes(deg) || deg === curSpin), entra = con90 && nextItem.trick.family === 'groove';
   const poner = (grados, hacia) => Object.assign(state.switchUpQueue[idx], { spinOut: grados, dirOut: hacia * (grados === 90 ? lado : 1), ladoDelTruco: true });
 
   const conn = document.createElement('div');

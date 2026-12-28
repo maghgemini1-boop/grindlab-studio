@@ -12,11 +12,11 @@ import {
   _suTargetsB, _suTargetsBlend, _suToVec, _suYawQuat, alturaSpot, pisoSuave, solveGrindFootInto
 } from './comunes.js';
 import {
-  getSwitchUpTransHalfFrac, isPoseCrossed, makeCtxForFlip, normalizeTransitionSpin, ultimoGiroSU
+  esGiroPropio, getSwitchUpTransHalfFrac, isPoseCrossed, makeCtxForFlip, normalizeTransitionSpin, ultimoGiroSU
 } from './switchup-giros.js';
 
 const TIEMPO_CRUCE_DOBLE = 1.5;
-const CASI_MEDIA_VUELTA = 2.3;
+const CASI_MEDIA_VUELTA = 2.3, BASTANTE_MAS_DE_MEDIA = 4.5;
 
 /* Entrar o salir de Frame es un giro de 90°, aunque la pose quede un poco antes o después. Para decidirlo el cuerpo mira
    a uno de cuatro lados, en cuartos de vuelta: 0 = de frente, 1 = a su izquierda, 2 = de espaldas (alley-oop), -1 = a su
@@ -74,10 +74,10 @@ function computeSwitchUpSequencePlan(resolved, sideSign) {
       flipB = entra || cuartosEntre(aqui, 0) === transDir ? 0 : 1;
       const baseYaw = flipB ? yawB1 : yawB0, meta = prev.yaw + cuartosEntre(aqui, cuartoDe(itemB, flipB, sideSign)) * Math.PI / 2;
       targetYawB = meta + wrapAngleRad(baseYaw - meta);
-    } else if (calza) {
-      flipB = 0;
+    } else if (calza || (itemA.ladoDelTruco && esFrame(itemA) && esFrame(itemB))) {
+      flipB = calza ? 0 : prev.flip;
       const meta = prev.yaw + transDir * THREE.MathUtils.degToRad(transDeg);
-      targetYawB = meta + wrapAngleRad(yawB0 - meta);
+      targetYawB = meta + wrapAngleRad((flipB ? yawB1 : yawB0) - meta);
     } else {
       const desiredYaw = prev.yaw + transDir * THREE.MathUtils.degToRad(transDeg);
       const d0 = Math.abs(wrapAngleRad(desiredYaw - yawB0));
@@ -93,8 +93,9 @@ function computeSwitchUpSequencePlan(resolved, sideSign) {
       targetYawB = baseYaw + Math.round((desiredYaw - baseYaw) / twoPi) * twoPi;
     }
 
-    // El de 90° es el cambio normal al entrar o salir de Frame: solo despega como un giro grande si da casi media vuelta
-    const spinDeg = transDeg === 90 && Math.abs(targetYawB - prev.yaw) < CASI_MEDIA_VUELTA ? 0 : transDeg;
+    // El giro propio de un cambio solo despega como uno grande si la pose lo deja dando bastante más de lo que le toca
+    const propio = esGiroPropio(itemA, itemB, transDeg) && Math.abs(targetYawB - prev.yaw) < (transDeg === 90 ? CASI_MEDIA_VUELTA : BASTANTE_MAS_DE_MEDIA);
+    const spinDeg = propio ? 0 : transDeg;
     steps[i + 1] = { flip: flipB, yaw: targetYawB, ctx: flipB ? ctxB1 : ctxB0 };
     transitions[i] = {
       spinDeg,
@@ -103,7 +104,7 @@ function computeSwitchUpSequencePlan(resolved, sideSign) {
       // Descruzar las piernas toma lo mismo en una secuencia larga que en una de dos trucos.
       halfFrac: getSwitchUpTransHalfFrac(spinDeg) * (N > 2 && (isPoseCrossed(itemA.pose) || isPoseCrossed(itemB.pose)) ? N / 2 : 1)
         // De cruzado a cruzado dando media vuelta (FS Unity <-> BS Unity) las piernas recorren más: necesitan más tiempo.
-        * (transDeg === 0 && isPoseCrossed(itemA.pose) && isPoseCrossed(itemB.pose) && Math.abs(targetYawB - prev.yaw) > 1.6 ? TIEMPO_CRUCE_DOBLE : 1)
+        * (spinDeg === 0 && transDeg !== 90 && isPoseCrossed(itemA.pose) && isPoseCrossed(itemB.pose) && Math.abs(targetYawB - prev.yaw) > 1.6 ? TIEMPO_CRUCE_DOBLE : 1)
     };
   }
 
@@ -115,7 +116,8 @@ export function sentidoDelCambio(resolved, idx, sideSign) {
   const { steps, transitions } = computeSwitchUpSequencePlan(resolved, sideSign);
   if (normalizeTransitionSpin(resolved[idx].trick, resolved[idx + 1].trick, resolved[idx].spinOut)) return transitions[idx].dir;
   const [a, b] = [idx, idx + 1].map(i => cuartoDe(resolved[i], steps[i].flip, sideSign));
-  return Math.sign(cuartosEntre(a, b)) || 1;
+  const cuartos = cuartosEntre(a, b);
+  return Math.sign(cuartos === 2 ? transitions[idx].deltaYaw : cuartos) || 1; // media vuelta: para cualquiera de los dos lados
 }
 
 /* Al entrar a Frame: cuántos grados quedan al elegir el otro lado, para caer en el mismo truco. 90° pasa a 270° y 450° a
