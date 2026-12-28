@@ -1,5 +1,6 @@
 // Giros de entrada y salida, dirección y pies
 import * as THREE from 'three';
+import { hayNovedad } from '../../../comun/base/novedades.js';
 import { getTrickById } from './lista-trucos.js';
 import { state } from '../../../comun/estado/estado.js';
 
@@ -12,8 +13,17 @@ export function getValidEntrySpinsForTrick(trick) {
   return (trick && trick.family === 'groove') ? ENTRY_SPINS_GROOVE : ENTRY_SPINS_SOUL;
 }
 
+/* Un truco de Frame al que se entra girando puede quedar mirando al otro lado: un FS Royale con 270° en alley-oop cae
+   hacia afuera, y con los pies así ya no es Royale, es Farv. Con otros grados, o en su otra versión, sí calza. */
+export const caeAlOtroLado = (trick, pose, entrada) => Boolean(trick && trick.family === 'groove' && hayNovedad('giro90') && getEntrySpinContext(trick, pose, entrada).flipPose180);
+export const entradaVecina = grados => (grados === 270 ? 450 : grados - 180);
+
 export function normalizeEntrySpinForCurrentTrick() {
   const t = getTrickById(state.activeTrickId);
+  usarGradosDeSuFamilia(t);
+  if (caeAlOtroLado(t, state.activePose)) state.entrySpin = entradaVecina(state.entrySpin);
+}
+export function usarGradosDeSuFamilia(t) {
   const valid = getValidEntrySpinsForTrick(t);
   if (valid.includes(state.entrySpin)) return;
   const mapToGroove = { 180: 270, 360: 450, 540: 630, 720: 630 };

@@ -14,7 +14,7 @@ export const NOVEDADES = {
   logo: false, // el logo con el rayo. Al lanzarlo hay que cambiar también src/publico/compartir.png
   colores: false, // las pantallas con los colores del logo, y el glitch en los títulos (en Estudio, no)
   letras: false, // las letras de la app: Chakra Petch y Saira Condensed (en Estudio, no)
-  giro90: false, // combos: 90° al entrar o salir de Frame, en vez de "No"
+  giro90: false, // giros que calzan con Frontside y Backside, en los combos y en la entrada
   caida: true // la caída, y "Mala suerte" en Estudio
 };
 

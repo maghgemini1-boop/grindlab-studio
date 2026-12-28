@@ -4,10 +4,10 @@
 import { conPeso } from '../../../comun/camara/tomas.js';
 import { OBSTACLE_META } from '../../../comun/parque/medidas.js';
 import { state } from '../../../comun/estado/estado.js';
-import { getValidEntrySpinsForTrick, getValidExitSpinsForTrick } from '../estado/giros.js';
+import { caeAlOtroLado, getValidEntrySpinsForTrick, getValidExitSpinsForTrick } from '../estado/giros.js';
 import { trucosParaElegir } from '../estado/lista-trucos.js';
 import { getDodgeSegment, MOTION_LIMITS, planDodge, rateDodge } from './esquive.js';
-import { getValidTransitionSpins } from './switchup-giros.js';
+import { getValidTransitionSpins, resolveSwitchUpItem } from './switchup-giros.js';
 import { getSwitchUpCutCenters } from './switchup.js';
 
 const azar = lista => lista[Math.floor(Math.random() * lista.length)];
@@ -39,12 +39,18 @@ function elegirTrucos(cuantos, todos) {
 // Los giros chicos salen más seguido que los grandes
 const giro = valores => conPeso(valores.slice(0, 2).map((v, i) => [v, i ? 1 : 3]));
 
+// Los grados que dejan el truco mirando a su lado
+function entradasQueCalzan({ t, variacion }, startMode, entryMode) {
+  const { trick, pose } = resolveSwitchUpItem({ trickId: t.id, variation: variacion });
+  return getValidEntrySpinsForTrick(t).filter(entrySpin => !caeAlOtroLado(trick, pose, { startMode, entryMode, entrySpin }));
+}
+
 /* simple: un solo truco, sin adornos. solo: un solo truco. spot: dónde (vacío = el que toque).
    filas: de cuáles elegir, [{ t, variacion }]; vacío = de todos los de la lista */
 export function armarLinea({ simple = false, solo = false, spot = '', filas = [] } = {}) {
   const elegidos = elegirTrucos(simple || solo ? 1 : conPeso(CUANTOS), filas.length ? filas : trucosParaElegir()), trucos = elegidos.map(x => x.t);
   const entrada = simple ? 'direct' : conPeso([['direct', 62], ['alleyoop', 21], ['truespin', 17]]);
-  const ultimo = trucos[trucos.length - 1];
+  const ultimo = trucos[trucos.length - 1], startMode = !simple && moneda(0.2) ? 'fakie' : 'regular';
   return {
     obstacle: spot || siguienteSpot(),
     ledgeSide: azar(['left', 'right']),
@@ -53,9 +59,9 @@ export function armarLinea({ simple = false, solo = false, spot = '', filas = []
     switchUpActive: true,
     switchUpCuts: [],
     switchUpStyle: moneda(0.75) ? 'pop' : 'direct',
-    switchUpStartMode: !simple && moneda(0.2) ? 'fakie' : 'regular',
+    switchUpStartMode: startMode,
     switchUpEntryMode: entrada,
-    switchUpEntrySpin: giro(getValidEntrySpinsForTrick(trucos[0])),
+    switchUpEntrySpin: giro(entradasQueCalzan(elegidos[0], startMode, entrada)),
     switchUpExitSpin: simple || moneda(0.5) ? 0 : giro(getValidExitSpinsForTrick(ultimo).filter(Boolean)),
     switchUpExitSpinDir: moneda(0.5) ? 1 : -1,
     switchUpQueue: trucos.map((t, i) => ({

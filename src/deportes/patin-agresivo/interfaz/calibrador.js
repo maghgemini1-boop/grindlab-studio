@@ -4,13 +4,15 @@ import { guardado } from '../estado/guardado.js';
 import { getAllTricksList, getTrickIds, getTrickVersion } from '../estado/lista-trucos.js';
 import { state } from '../../../comun/estado/estado.js';
 import {
-  getPhysicalFootKey, getPhysicalKneePrefix, getValidEntrySpinsForTrick, getValidExitSpinsForTrick
+  caeAlOtroLado, getPhysicalFootKey, getPhysicalKneePrefix, getValidEntrySpinsForTrick, getValidExitSpinsForTrick
 } from '../estado/giros.js';
 import { getPoseStorageKey } from '../estado/pose-activa.js';
+import { otraVersion } from '../motor/switchup-giros.js';
 import { SURF_BTN_ACTIVE } from '../../../comun/parque/medidas.js';
 import { composeTrickName } from '../estado/nombres.js';
 import { elCopySelect, elScrubber } from './elementos.js';
 import { despertar } from './mirando.js';
+import { cambiarPorEntrada } from './posturas.js';
 import { syncUI } from './sincronizar.js';
 
 export function populateCopyPoseSelect() {
@@ -206,8 +208,13 @@ export function syncEntrySpinControls() {
     btn.type = 'button';
     btn.textContent = `${deg}°`;
     btn.setAttribute('aria-pressed', String(state.entrySpin === deg));
+    if (caeAlOtroLado(t, state.activePose, { entrySpin: deg }) && (state.poseDirty || !otraVersion({ trick: t, pose: state.activePose }))) {
+      btn.disabled = true;
+      btn.title = state.poseDirty ? 'Guarda la pose para cambiar de versión' : `${t.name} no tiene versión hacia el otro lado`;
+    }
     btn.addEventListener('click', () => {
       state.entrySpin = deg;
+      cambiarPorEntrada();
       state.studyPose = false;
       state.playing = true;
       state.progress = 0.25;

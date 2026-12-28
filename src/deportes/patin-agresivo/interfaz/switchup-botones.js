@@ -11,7 +11,7 @@ import { renderCategoryFilterButtons, resetCategoriesToDefault } from './categor
 import { updatePlayUI } from './calibrador.js';
 import { syncUI } from './sincronizar.js';
 import { fichaSU, syncSwitchUpHeaderAndBtn, syncSwitchUpScrubberTicks } from './switchup-ficha.js';
-import { addTrickToSwitchUp, renderSwitchUpPickerList, renderSwitchUpQueue } from './switchup-cola.js';
+import { addTrickToSwitchUp, ajustarEntrada, renderSwitchUpPickerList, renderSwitchUpQueue } from './switchup-cola.js';
 
 
 
@@ -87,6 +87,7 @@ export function conectarSwitchupBotones() {
   document.querySelectorAll('.su-start-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       state.switchUpStartMode = btn.dataset.suStart === 'fakie' ? 'fakie' : 'regular';
+      ajustarEntrada(true);
       saveSwitchUpConfig();
       if (getResolvedSwitchUpItems().length > 0) {
         state.switchUpActive = true;
@@ -97,7 +98,7 @@ export function conectarSwitchupBotones() {
         updatePlayUI();
       }
       fichaSU.clave = '';
-      syncSwitchUpHeaderAndBtn();
+      renderSwitchUpQueue();
       updateSceneForProgress(state.progress);
     });
   });
@@ -106,6 +107,7 @@ export function conectarSwitchupBotones() {
       const val = btn.dataset.suEntry;
       state.switchUpEntryMode = VALID_SU_ENTRY_SET.has(val) ? val : 'direct';
       normalizeSwitchUpSpins();
+      ajustarEntrada(true);
       saveSwitchUpConfig();
       if (getResolvedSwitchUpItems().length > 0 && (val === 'alleyoop' || val === 'truespin')) {
         state.switchUpActive = true;
@@ -116,7 +118,7 @@ export function conectarSwitchupBotones() {
         updatePlayUI();
       }
       fichaSU.clave = '';
-      syncSwitchUpHeaderAndBtn();
+      renderSwitchUpQueue();
       updateSceneForProgress(state.progress);
     });
   });

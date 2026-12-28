@@ -18,7 +18,7 @@ import { editorLista, resetTrickOrder, restoreHiddenTricks, updateTrickMetaField
 import { resetCategoriesToDefault } from './categorias.js';
 import { renderTrickPickerList } from './selector.js';
 import { populateCopyPoseSelect, snapToGrindStudyPose, syncCustomizerControls, updatePlayUI } from './calibrador.js';
-import { switchGrooveStance, switchSoulPosture, syncFamFilterButtons } from './posturas.js';
+import { cambiarPorEntrada, switchGrooveStance, switchSoulPosture, syncFamFilterButtons } from './posturas.js';
 import { syncUI } from './sincronizar.js';
 import { openTrickModal } from './modal-truco.js';
 import { createBackup } from './respaldos.js';
@@ -86,9 +86,10 @@ export function conectarCalibradorBotones() {
         if (!state.camFixed) applyCameraPreset(state.camPreset);
       }
       else if (mod === 'ledge') { state.ledgeSide = val; if (!state.camFixed) applyCameraPreset(state.camPreset); }
-      else if (mod === 'start') state.startMode = val;
+      else if (mod === 'start') { state.startMode = val; cambiarPorEntrada(); }
       else if (mod === 'entry') {
         state.entryMode = val;
+        cambiarPorEntrada();
         normalizeEntrySpinForCurrentTrick();
         if (val === 'alleyoop' || val === 'truespin') {
           state.studyPose = false;
