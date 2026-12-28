@@ -4,7 +4,7 @@ import { state } from '../../../comun/estado/estado.js';
 import { getObstacleInfo } from '../../../comun/parque/medidas.js';
 import { smoothstep } from '../../../comun/util/matematica.js';
 import { ultimoGiro } from './comunes.js';
-import { getResolvedSwitchUpItems, normalizeTransitionSpin, ultimoGiroSU } from './switchup-giros.js';
+import { esGiroPropio, getResolvedSwitchUpItems, normalizeTransitionSpin, ultimoGiroSU } from './switchup-giros.js';
 
 const { clamp, lerp } = THREE.MathUtils;
 
@@ -22,7 +22,7 @@ function ritmoEn(p) {
   let giros = 0;
   for (let i = 0; i < cuantos - 1; i++) {
     const giro = normalizeTransitionSpin(trucos[i].trick, trucos[i + 1].trick, trucos[i].spinOut || 0);
-    if (giro > 90) giros += giro; // el de 90° es el cambio normal: no pide más tiempo
+    if (!esGiroPropio(trucos[i], trucos[i + 1], giro)) giros += giro; // el giro propio del cambio no pide más tiempo
   }
   const pausa = cuantos >= 2 ? 1 / (1 + (cuantos - 1) * 0.45 + (giros / 360) * 0.25) : 1;
   const cambio = cuantos >= 2 && ultimoGiroSU.transicion > 2.6
