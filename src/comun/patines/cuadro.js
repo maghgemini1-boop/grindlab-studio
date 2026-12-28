@@ -6,11 +6,11 @@
      { clase, spots, giro, entra, sale, sube, giroAire, recoge, tijera, pies: [izquierdo, derecho], ...lo del cuerpo, toques } */
 import * as THREE from 'three';
 import { toque } from '../estudio/toques.js';
-import { avanceEn, carrilDe } from '../parque/avance.js';
+import { carrilDe } from '../parque/avance.js';
 import { getActiveCopingX, getActiveGroundY, getObstacleCopingY, infoDe } from '../parque/medidas.js';
 import { columnaEn, lerpN, loma, parabola, parejo, smoothstep as S } from '../util/matematica.js';
 import { modelo } from './modelo.js';
-import { faseEn, tiemposDe } from './tiempos.js';
+import { avanceDe, faseEn, tiemposDe } from './tiempos.js';
 
 export { momentosDe } from './tiempos.js';
 export const RAD = Math.PI / 180;
@@ -36,7 +36,7 @@ function rodando(p, i, t, out) {
   const s = LADO[i], toca = t.baja || t.cae;
   out.x = s * SEPARA;
   out.z = s * columnaEn([[0, 0.05], [t.salto - 0.08, 0.05], [t.salto, 0.02], [toca, 0.10], [toca + 0.03, 0.12], [Math.min(0.99, toca + 0.11), 0.05], [1, 0.05]], 1, p);
-  out.giro = 0; out.punta = -26 * S(t.salto - 0.022, t.salto, p) * (p <= t.salto ? 1 : 0); out.ladea = 0; out.y = 0; out.pisa = 1;
+  out.giro = 0; out.punta = t.clase === 'derrape' ? 0 : -26 * S(t.salto - 0.022, t.salto, p) * (p <= t.salto ? 1 : 0); out.ladea = 0; out.y = 0; out.pisa = 1;
   t.empuja.forEach(([a, b], n) => {
     if (p <= a || p >= b || (n + 1) % 2 !== i) return;
     const u = (p - a) / (b - a);
@@ -55,7 +55,7 @@ const deVuelta = p => 1 - S(...SE_DA_VUELTA, p);
 export const giroDeApoyo = t => t.giro + 360 * t.entra;
 const deFrente = giro => 360 * Math.round(giro / 360 - Math.sign(giro) * 1e-6);
 function giroEn(p, t, { salto, cae, sale, baja, clase }) {
-  const arriba = clase === 'obstaculo', final = arriba ? t.sale : t.giroAire, sobra = final % 360, Y = arriba ? giroDeApoyo(t) : 0;
+  const arriba = clase !== 'piso', final = arriba ? t.sale : t.giroAire, sobra = final % 360, Y = arriba ? giroDeApoyo(t) : 0;
   if (p < salto) return sobra * deVuelta(p + 1);
   if (!arriba) return p < cae ? final * parejo((p - salto) / (cae - salto), 0, 0.96, 0.28) : sobra * deVuelta(p);
   if (p < cae) return Y * parejo((p - salto) / (cae - salto), 0, 0.94, 0.28);
@@ -68,28 +68,28 @@ function giroEn(p, t, { salto, cae, sale, baja, clase }) {
 const _e = new THREE.Euler(0, 0, 0, 'YXZ'), _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _pend = new THREE.Quaternion(), EJE_X = new THREE.Vector3(1, 0, 0);
 const orientar = (q, giro, punta, ladea, m = 1) => q.setFromEuler(_e.set(-punta * RAD, m * giro * RAD, m * ladea * RAD));
 const TUBO = 0.016;
-/* A qué altura del borde queda el tobillo. En el cajón cuenta todo lo que esté del borde hacia adentro; en la baranda, solo lo que le pasa
+/* A qué altura del borde queda el tobillo. En el piso cuenta todo el patín; en el cajón cuenta todo lo que esté del borde hacia adentro; en la baranda, solo lo que le pasa
    por encima. Devuelve [altura, qué parte toca] */
 // `x` es dónde va el tobillo, y _q ya trae hacia dónde apunta el patín
-function posar(x, esBaranda) {
+function posar(x, donde) {
   let h = -Infinity, toca = '';
   for (const [a, b, c, que] of modelo.puntos) {
     _v.set(a, b, c).applyQuaternion(_q);
-    const donde = x + _v.x;
-    if ((esBaranda ? Math.abs(donde) <= TUBO : donde >= -0.004) && -_v.y > h) { h = -_v.y; toca = que; }
+    const lejos = x + _v.x;
+    if ((donde === 'piso' || (donde === 'baranda' ? Math.abs(lejos) <= TUBO : lejos >= -0.004)) && -_v.y > h) { h = -_v.y; toca = que; }
   }
   return h > -Infinity ? [h, toca] : [modelo.suelo, '']; // no quedó nada sobre el borde
 }
 const posados = new WeakMap();
 export function apoyoDe(truco, spot) {
-  const esBaranda = infoDe(spot).isRail, cual = esBaranda ? 'baranda' : 'cajon', Y = truco.giro;
+  const cual = truco.clase === 'derrape' ? 'piso' : infoDe(spot).isRail ? 'baranda' : 'cajon', Y = truco.giro;
   let van = posados.get(truco);
   if (!van) posados.set(truco, van = {});
   return van[cual] || (van[cual] = truco.pies.map((q, i) => {
     const s = LADO[i], giro = Y + s * q.giro, ladea = -s * q.ladea;
     orientar(_q, giro, q.punta, ladea);
     const { x: mx, z: mz } = _v.set(0, 0, modelo.medio).applyQuaternion(_q), x = q.x - mx, z = q.z - mz; // lo que se pone sobre el borde es el centro del patín
-    const [h, toca] = q.apoya ? posar(x, esBaranda) : [modelo.suelo, ''];
+    const [h, toca] = q.apoya ? posar(x, cual) : [modelo.suelo, ''];
     return { x, z, giro, punta: q.punta, ladea, h: h + q.y, toca };
   }));
 }
@@ -98,7 +98,7 @@ export function apoyoDe(truco, spot) {
 const _A = crearLugar(), _B = crearLugar(), _r = crearLugar();
 // De lo que ve el cuerpo a metros desde el borde y alturas del parque
 function rodandoEn(p, i, c, giro, raiz, out) {
-  const { spot, tiempos } = c, z0 = avanceEn(p, spot), s = Math.sin(giro * RAD), k = Math.cos(giro * RAD), altura = z => alto(z, spot);
+  const { spot, tiempos } = c, z0 = avanceDe(p, c.truco, spot), s = Math.sin(giro * RAD), k = Math.cos(giro * RAD), altura = z => alto(z, spot);
   rodando(p, i, tiempos, _r);
   out.x = raiz + _r.x * k + _r.z * s; out.z = z0 + _r.z * k - _r.x * s;
   out.pend = pendiente(altura, out.z);
@@ -108,7 +108,7 @@ function rodandoEn(p, i, c, giro, raiz, out) {
   return out;
 }
 function apoyadoEn(p, i, c, out) {
-  const { x, z, giro, punta, ladea, h } = apoyoDe(c.truco, c.spot)[i], zc = avanceEn(p, c.spot) + z, altura = q => getObstacleCopingY(c.spot, q), pend = pendiente(altura, zc);
+  const { x, z, giro, punta, ladea, h } = apoyoDe(c.truco, c.spot)[i], zc = avanceDe(p, c.truco, c.spot) + z, altura = q => getObstacleCopingY(c.spot, q), pend = pendiente(altura, zc);
   out.x = x; out.z = zc + h * Math.sin(pend); out.y = altura(zc) + h * Math.cos(pend);
   out.pend = pend; out.punta = punta; out.ladea = ladea; out.pisa = 1;
   out.giro = giro + 360 * c.truco.entra;
@@ -118,24 +118,31 @@ const envuelve = g => g - 360 * Math.round(g / 360);
 /* En el aire: del lugar A al B, vistos desde el cuerpo que gira. Así una vuelta entera no hace pasar los pies por el centro */
 function volando(c, A, desde, B, hasta, u, giro, raiz, alza, recoge, tijera, i, out) {
   const { spot } = c, k = S(0.10, 0.92, u), s = LADO[i];
-  const local = (L, p, g, r) => { const dx = L.x - r, dz = L.z - avanceEn(p, spot), a = Math.sin(g * RAD), b = Math.cos(g * RAD); return [dx * b - dz * a, dz * b + dx * a, envuelve(L.giro - g)]; };
+  const local = (L, p, g, r) => { const dx = L.x - r, dz = L.z - avanceDe(p, c.truco, spot), a = Math.sin(g * RAD), b = Math.cos(g * RAD); return [dx * b - dz * a, dz * b + dx * a, envuelve(L.giro - g)]; };
   const [ax, az, ag] = local(A, desde[0], desde[1], desde[2]), [bx, bz, bg] = local(B, hasta[0], hasta[1], hasta[2]), x = lerpN(ax, bx, k), z = lerpN(az, bz, k) + s * tijera * loma(u), a = Math.sin(giro * RAD), b = Math.cos(giro * RAD);
-  out.x = raiz + x * b + z * a; out.z = avanceEn(c.p, spot) + z * b - x * a;
+  out.x = raiz + x * b + z * a; out.z = avanceDe(c.p, c.truco, spot) + z * b - x * a;
   out.y = lerpN(A.y, B.y, u) + alza * parabola(u) + recoge * loma(u);
-  out.giro = giro + lerpN(ag, bg, k); out.punta = lerpN(A.punta, B.punta, k) - 16 * loma(u / 0.55); out.ladea = lerpN(A.ladea, B.ladea, k); out.pend = lerpN(A.pend, B.pend, k); out.pisa = 0;
+  out.giro = giro + lerpN(ag, bg, k); out.punta = lerpN(A.punta, B.punta, k) - (c.tiempos.clase === 'derrape' ? 0 : 16) * loma(u / 0.55); out.ladea = lerpN(A.ladea, B.ladea, k); out.pend = lerpN(A.pend, B.pend, k); out.pisa = 0;
   return out;
+}
+// Mientras cruza los patines no los levanta: con la inclinación de cada momento, bajan hasta tocar el piso. El que va en el aire sube de a poco
+function alPiso(c, i, L) {
+  const { apoya, y } = c.truco.pies[i], k = c.fase === 'vuelo' ? S(0.10, 0.92, c.u) : 1 - S(0.10, 0.92, c.u);
+  orientar(_q, L.giro, L.punta, L.ladea);
+  L.y = alto(L.z, c.spot) + posar(0, 'piso')[0] + y * k + (apoya ? 0.02 * loma(c.u) * (i ? 1 : 0.4) : 0);
+  L.pisa = apoya ? 1 : 1 - k;
 }
 const SUBE = 0.52, BAJA = 0.325; // metros que se sube con gravedad real en lo que dura cada vuelo
 const _pies = [crearLugar(), crearLugar()];
 export function calcularCuadro(p, truco, como, out = cuadro) {
-  const c = out, t = c.tiempos = tiemposDe(truco, como.spot), { lado, spot } = como, arriba = t.clase === 'obstaculo';
-  Object.assign(c, { p, truco, lado, spot, fase: faseEn(p, t), avance: avanceEn(p, spot) });
+  const c = out, t = c.tiempos = tiemposDe(truco, como.spot), { lado, spot } = como, arriba = t.clase !== 'piso', salta = t.clase !== 'derrape';
+  Object.assign(c, { p, truco, lado, spot, fase: faseEn(p, t), avance: avanceDe(p, truco, spot) });
   c.piso = alto(c.avance, spot);
   c.giro = giroEn(p, truco, t);
-  const afuera = arriba ? -0.72 : 0;
+  const afuera = t.clase === 'obstaculo' ? -0.72 : 0;
   c.u = c.fase === 'vuelo' ? (p - t.salto) / (t.cae - t.salto) : c.fase === 'apoyo' ? (p - t.cae) / (t.sale - t.cae) : c.fase === 'salir' ? (p - t.sale) / (t.baja - t.sale) : 0;
   c.raiz = c.fase === 'vuelo' && arriba ? afuera * (1 - parejo(c.u, 0, 1, 0.12)) : c.fase === 'apoyo' ? 0 : c.fase === 'salir' ? afuera * parejo(c.u, 0.02, 1, 0.2) : afuera;
-  const borde = getActiveCopingX(spot, lado), centro = arriba ? borde : carrilDe(spot, lado);
+  const borde = getActiveCopingX(spot, lado), centro = arriba && salta ? borde : carrilDe(spot, lado);
   c.contacto.chispas = false;
   for (let i = 0; i < 2; i++) {
     const L = _pies[i];
@@ -144,12 +151,13 @@ export function calcularCuadro(p, truco, como, out = cuadro) {
     else if (c.fase === 'vuelo') {
       rodandoEn(t.salto - 1e-6, i, c, giroEn(t.salto - 1e-6, truco, t), afuera, _A);
       if (arriba) apoyadoEn(t.cae, i, c, _B); else rodandoEn(t.cae, i, c, truco.giroAire, 0, _B);
-      volando(c, _A, [t.salto, giroEn(t.salto - 1e-6, truco, t), afuera], _B, [t.cae, arriba ? giroDeApoyo(truco) : truco.giroAire, 0], c.u, c.giro, c.raiz, SUBE * truco.sube, arriba ? 0 : truco.recoge, arriba ? 0 : truco.tijera, i, L);
+      volando(c, _A, [t.salto, giroEn(t.salto - 1e-6, truco, t), afuera], _B, [t.cae, arriba ? giroDeApoyo(truco) : truco.giroAire, 0], c.u, c.giro, c.raiz, salta ? SUBE * truco.sube : 0, arriba ? 0 : truco.recoge, arriba ? 0 : truco.tijera, i, L);
     } else {
       const Y = giroDeApoyo(truco), N = deFrente(Y) + truco.sale;
       apoyadoEn(t.sale - 1e-6, i, c, _A); rodandoEn(t.baja, i, c, N, afuera, _B);
-      volando(c, _A, [t.sale, Y, 0], _B, [t.baja, N, afuera], c.u, c.giro, c.raiz, BAJA, 0, 0, i, L);
+      volando(c, _A, [t.sale, Y, 0], _B, [t.baja, N, afuera], c.u, c.giro, c.raiz, salta ? BAJA : 0, 0, 0, i, L);
     }
+    if (!salta && (c.fase === 'vuelo' || c.fase === 'salir')) alPiso(c, i, L);
     if (truco.toques) aMano(p, truco, i, c.giro, L);
     const pie = c.pies[lado === 1 ? i : 1 - i];
     pie.pos.set(centro + lado * L.x, L.y, L.z);

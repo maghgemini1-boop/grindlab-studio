@@ -4,6 +4,7 @@ body.de-patines :is(
   #btn-sheet-switchup, #panel-switchup-content, #switchup-btn-dot, #switchup-scrubber-ticks, #btn-step-prev, #btn-step-next, #btn-free-ride, #bienvenida,
   #btn-al-terminar, #al-terminar, #btn-descanso, #free-ride-avatar, #hud-telemetry, #hud-etiquetas, #hud-trick-subtitle, #trick-description
 ) { display: none !important; }
+body.de-patines.sin-obstaculos :is(#spot-opciones, #panel-parque-content h3:has(#spot-actual)) { display: none; }
 body.de-patines #btn-sheet-studio { display: flex; }
 body.de-patines #spot-opciones .mod-btn:disabled { opacity: 0.35; }
 /* De pie, siempre el mismo alto: la cámara se acomoda a él */

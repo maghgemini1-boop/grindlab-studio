@@ -6,7 +6,7 @@ import { infoDe } from '../../parque/medidas.js';
 Object.assign(state, { activeTrickId: '', obstacle: 'rail', ledgeSide: 'left', sorpresa: false, freeRide: false, descanso: false, seguir: false, recorrido: false, studyPose: false, switchUpActive: false, switchUpQueue: [] });
 
 // Lo propio del deporte abierto; lo llena prepararPatines()
-export const suyo = { id: '', nombre: '', partes: [], opciones: () => [], fabrica: {}, pintar() {}, muestras: [], palabras: [], tipos: [], niveles: [['basico', 'Básico'], ['intermedio', 'Intermedio'], ['avanzado', 'Avanzado'], ['pro', 'Pro']] };
+export const suyo = { id: '', nombre: '', partes: [], opciones: () => [], fabrica: {}, pintar() {}, muestras: [], clases: ['obstaculo', 'piso'], campos: null, palabras: [], tipos: [], niveles: [['basico', 'Básico'], ['intermedio', 'Intermedio'], ['avanzado', 'Avanzado'], ['pro', 'Pro']] };
 
 // Los trucos que se pueden mostrar: la muestra y los de Estudio. id -> como lo lee ../cuadro.js
 export const trucos = new Map();

@@ -8,6 +8,7 @@ import { activeCamKeys, sceneFocus, seguirParque, updateCamera, updateCameraFree
 import { pasoCine } from '../../camara/cine.js';
 import { updateSparks } from '../../efectos/chispas.js';
 import { updateDust } from '../../efectos/clima.js';
+import { pasoPolvo } from '../../efectos/derrape.js';
 import { state } from '../../estado/estado.js';
 import { camera, renderer, scene } from '../../parque/escena.js';
 import { animarParque } from '../../parque/parques.js';
@@ -49,6 +50,7 @@ export function pasoEscena(dt, segundos, ritmo = 1) {
   pasoRostro(dt * ritmo);
   updateSparks(dt * ritmo, roce.activo, roce.origen, roce.color);
   updateDust(dt * ritmo, segundos);
+  pasoPolvo(state.playing ? dt * ritmo * state.speed : 0);
   animarParque(segundos);
   updateCameraFreeMove(dt);
   updateCamera(dt);
