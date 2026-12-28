@@ -110,6 +110,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Versiones Topside y Negative: quitar, ordenar y ficha propia | `deportes/patin-agresivo/estado/lista-trucos.js` |
 | Cambios entre trucos (Switch-Up) | `deportes/patin-agresivo/motor/switchup.js` |
 | Combos listos | `deportes/patin-agresivo/interfaz/combos.js` |
+| Combos: giro de 90° entre un truco y otro (interruptor `giro90`) | `dirOutDe90` y `sentidoDelGiro`, en `deportes/patin-agresivo/motor/switchup.js` |
 | Desvío para que las piernas no choquen | `deportes/patin-agresivo/motor/esquive.js` |
 | Free ride: líneas al azar | `deportes/patin-agresivo/motor/free-ride.js` |
 | "Al terminar": repetir o seguir patinando; cómo elige el truco que viene | `deportes/patin-agresivo/interfaz/seguir.js` |

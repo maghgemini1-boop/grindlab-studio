@@ -14,10 +14,11 @@ export const VALID_VARIATIONS_SET = new Set(['normal', 'topside', 'negative']);
 export const VALID_SU_START_SET = new Set(['regular', 'fakie']);
 export const VALID_SU_ENTRY_SET = new Set(['direct', 'alleyoop', 'truespin']);
 export const VALID_SU_ENTRY_SPINS = new Set([180, 270, 360, 450, 540, 630, 720]);
-export const VALID_SU_TRANS_SPINS = new Set([0, 180, 270, 360, 450, 540, 630]);
+export const VALID_SU_TRANS_SPINS = new Set([0, 90, 180, 270, 360, 450, 540, 630]);
 export const VALID_SU_EXIT_SPINS = new Set([0, 180, 270, 360, 450, 540, 630]);
 export const TRANS_SPINS_SAME = [0, 180, 360, 540];
 export const TRANS_SPINS_CROSS = [0, 270, 450, 630];
+export const TRANS_SPINS_CROSS_90 = [0, 90, 270, 450, 630]; // con el interruptor giro90
 
 export const DEFAULT_CATEGORY_ORDER = ['all', 'soul', 'groove', 'topside', 'negative', 'custom'];
 export const VALID_CATEGORY_SET = new Set(DEFAULT_CATEGORY_ORDER);

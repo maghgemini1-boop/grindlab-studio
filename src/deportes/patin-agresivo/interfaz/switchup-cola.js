@@ -14,7 +14,7 @@ import {
   getResolvedSwitchUpItems, getValidTransitionSpins, normalizeSwitchUpSpins, normalizeTransitionSpin
 } from '../motor/switchup-giros.js';
 import {
-  getSwitchUpCutCenters, getSwitchUpTrickCenterProgress, normalizeSwitchUpCuts, SU_GRIND_END,
+  dirOutDe90, getSwitchUpCutCenters, getSwitchUpTrickCenterProgress, normalizeSwitchUpCuts, sentidoDelGiro, SU_GRIND_END,
   SU_GRIND_START
 } from '../motor/switchup.js';
 import { updateSceneForProgress } from '../motor/mover.js';
@@ -247,7 +247,8 @@ function previewSwitchUpChange(idx, count, lead) {
 
 // Giro entre un truco y el siguiente
 function buildSwitchUpConnector(item, nextItem, idx, count) {
-  const validTrans = getValidTransitionSpins(item.trick, nextItem.trick);
+  const lado = state.ledgeSide === 'left' ? 1 : -1, dir90 = dirOutDe90(getResolvedSwitchUpItems(), idx, lado);
+  const validTrans = getValidTransitionSpins(item.trick, nextItem.trick).filter(deg => deg !== 90 || dir90);
   const curSpin = normalizeTransitionSpin(item.trick, nextItem.trick, item.spinOut || 0);
   const curDir = item.dirOut === -1 ? -1 : 1;
 
@@ -268,6 +269,7 @@ function buildSwitchUpConnector(item, nextItem, idx, count) {
     b.setAttribute('aria-pressed', String(curSpin === deg));
     b.addEventListener('click', e => {
       e.stopPropagation();
+      if (deg === 90 && curSpin !== 90) state.switchUpQueue[idx].dirOut = dir90;
       state.switchUpQueue[idx].spinOut = deg;
       commitSwitchUpQueueEdit();
       syncSwitchUpScrubberTicks();
@@ -281,7 +283,7 @@ function buildSwitchUpConnector(item, nextItem, idx, count) {
   dirBtn.type = 'button';
   dirBtn.disabled = curSpin === 0;
   dirBtn.title = curSpin === 0 ? 'Elige primero cuánto gira' : 'Cambiar hacia dónde gira';
-  dirBtn.textContent = curDir === 1 ? 'Der.' : 'Izq.';
+  dirBtn.textContent = sentidoDelGiro(curSpin, curDir, lado) === 1 ? 'Izq.' : 'Der.'; // la izquierda y la derecha del patinador
   dirBtn.className = 'su-sentido';
   dirBtn.addEventListener('click', e => {
     e.stopPropagation();
