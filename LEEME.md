@@ -39,7 +39,7 @@ Estudio también parte con esos trucos en un navegador nuevo. Si el navegador ya
 
 | Rama | Qué es | Dirección |
 |---|---|---|
-| `main` | Lo que ve el público | https://grindlab-studio.vercel.app |
+| `main` | Lo que ve el público | https://grindlab.tech |
 | `laboratorio` | Donde se juntan las funciones nuevas para probarlas | https://grindlab-studio-git-laboratorio-urbantrickopedia.vercel.app |
 
 1. **Una idea, una rama.** Cada función nueva parte de `laboratorio`, en su propia rama, y vuelve a `laboratorio` con una propuesta (PR).
@@ -72,7 +72,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
   `construir.mjs` lo calcula del contenido.
 - `inicio/` tiene las dos figuras de la página para elegir deporte y la imagen para compartir el skate. Se copian solo con el
   interruptor `skate` encendido. Si cambia mucho la tabla o el personaje, hay que rehacerlas.
-- El logo nuevo está en `plantillas/logo.svg` (interruptor `logo`). Mientras no se lance, `portada.html` guarda el de antes.
+- El logo está en `plantillas/logo.svg` (interruptor `logo`). `portada.html` guarda el de antes, que sigue usando Estudio.
 - Leaks es el personaje de portada: sale en la portada de carga (`plantillas/leaks.webp`, que va dentro de la página) y en
   `compartir.png`.
 - Los iconos y esas dos son imágenes fijas. Si cambia mucho el aspecto del personaje, reemplaza `compartir.png` por otra de

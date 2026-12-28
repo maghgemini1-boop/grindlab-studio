@@ -141,13 +141,18 @@ async function ciudadDeNoche(html) {
 }
 /* La página de inicio va todavía antes, también con sus propios estilos, y a la portada se le suman la tabla y el enlace para
    elegir otro deporte. Solo la lleva la página pública: Estudio abre siempre el patín. */
+// Una hoja de estilos que va suelta en la página, fuera de los estilos de la app, con sus letras adentro
+async function sueltos(nombre) {
+  const { outputFiles } = await build({ entryPoints: [ruta(`src/estilos/${nombre}.css`)], bundle: true, minify: !legible, write: false, outfile: 'i.css', loader: { '.woff2': 'dataurl' }, logLevel: 'error' });
+  return outputFiles[0].text;
+}
 async function conInicio(html, poner) {
-  const { outputFiles } = await build({ entryPoints: [ruta('src/estilos/inicio.css')], bundle: true, minify: !legible, write: false, outfile: 'i.css', loader: { '.woff2': 'dataurl' }, logLevel: 'error' });
+  const suyos = await sueltos('inicio');
   const [inicio, extra] = await Promise.all(['inicio', 'portada-skate'].map(n => leer(`src/publico/plantillas/${n}.html`)));
   const marcaInicio = await logo('i-logo', 'role="img" aria-label="GrindLab"');
   const pieza = n => extra.match(new RegExp(`<template data-va="${n}">([^]*?)</template>`))[1].trim();
   return [
-    ['<div id="portada"', `<style data-grindlab>${outputFiles[0].text}</style>\n${poner(sinComentarios(inicio).trim()).replace('{{logo}}', () => marcaInicio).replace(/\{\{titulo:([^}]+)\}\}/g, (_, r) => FICHAS[r].titulo)}\n${DIBUJA}\n<div id="portada"`],
+    ['<div id="portada"', `<style data-grindlab>${suyos}</style>\n${poner(sinComentarios(inicio).trim()).replace('{{logo}}', () => marcaInicio).replace(/\{\{titulo:([^}]+)\}\}/g, (_, r) => FICHAS[r].titulo)}\n${DIBUJA}\n<div id="portada"`],
     ...(html.includes('p-senal') ? [] : [['<div class="p-patin">', `<div class="p-patin">${pieza('baranda')}`]]), // con el rayo no hace falta la tabla
     ['<button type="button" class="p-recargar"', `${pieza('enlace')}\n    <button type="button" class="p-recargar"`]
   ].reduce((pagina, [marca, texto]) => {
@@ -177,7 +182,7 @@ const DE_HOY = {
   resumen: 'Mira cada grind desde cualquier ángulo, arma tus Switch-Ups y crea tu patinador.',
   imagen: 'compartir.png', muestra: 'Leaks, un patinador de negro con capucha y cubrebocas, sobre una baranda, con el logo GrindLab'
 };
-const AFICHE = { imagen: 'inicio/compartir-skate.png', muestra: 'Afiche con una patinadora de skate y un patinador agresivo sobre una baranda, con el logo GrindLab' };
+const AFICHE = { imagen: 'inicio/compartir-skate.png', muestra: 'Afiche con un patinador agresivo de negro y un skater de camisa roja a cuadros, con el logo GrindLab' };
 const FICHAS = conSkate ? {
   '/': {
     titulo: 'GrindLab: trucos de patín y skate en 3D',
@@ -208,7 +213,8 @@ async function publicar(html, css) {
   if (!esquivan) console.warn('AVISO: los estilos no usan env(safe-area-inset-*); la página pública sale sin viewport-fit=cover');
   const suLogo = hayNovedad('logo', laboratorio) ? html.replace(/<svg class="p-logo"[^]*?<\/svg>/, await logo('p-logo', 'data-rayo aria-hidden="true"')) : html;
   const conNoche = hayNovedad('colores', laboratorio) ? await ciudadDeNoche(suLogo) : suLogo;
-  const base = (conSkate ? await conInicio(conNoche, poner) : conNoche)
+  const conLetra = conSkate || !hayNovedad('letras', laboratorio) ? conNoche : await sueltos('portada-letras').then(css => conNoche.replace('<div id="portada"', () => `<style data-grindlab>${css}</style>\n<div id="portada"`));
+  const base = (conSkate ? await conInicio(conNoche, poner) : conLetra)
     .replace('<html ', '<html data-publico ')
     .replace('initial-scale=1.0"', `initial-scale=1.0${esquivan ? ', viewport-fit=cover' : ''}"`);
   const para = ruta => base.replace(/<title>[^<]*<\/title>/, () => poner(Object.entries({ ...FICHAS[ruta], ruta }).reduce((t, [k, texto]) => t.replaceAll(`{{${k}}}`, texto), cabeza)));
