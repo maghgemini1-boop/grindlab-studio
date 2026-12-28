@@ -11,7 +11,8 @@ import { nombreConPostura } from '../estado/nombres.js';
 import { state } from '../../../comun/estado/estado.js';
 import { trickSupportsVariation } from '../estado/pose-activa.js';
 import {
-  getResolvedSwitchUpItems, getValidTransitionSpins, girosEntreFrames, normalizeSwitchUpSpins, normalizeTransitionSpin
+  getResolvedSwitchUpItems, getValidTransitionSpins, girosEntreFrames, normalizeSwitchUpSpins, normalizeTransitionSpin,
+  otraVersion
 } from '../motor/switchup-giros.js';
 import {
   dirOutDe90, getSwitchUpCutCenters, gradosPorElOtroLado, getSwitchUpTrickCenterProgress, normalizeSwitchUpCuts, sentidoDelCambio,
@@ -270,10 +271,13 @@ function buildSwitchUpConnector(item, nextItem, idx, count) {
   const puesto = normalizeTransitionSpin(item.trick, nextItem.trick, item.spinOut || 0), con90 = opciones.includes(90);
   /* Al entrar o salir de Frame no hay "No": siempre son 90°. Tampoco de Frontside a Backside: es media vuelta. Un cambio
      guardado sin giro se muestra con el que de verdad hace, y se sigue moviendo igual mientras no lo toquen. */
-  const calzan = girosEntreFrames(item, nextItem) || opciones.filter(deg => deg || !con90);
+  const entreFrames = girosEntreFrames(item, nextItem), calzan = entreFrames || opciones.filter(deg => deg || !con90);
   const curSpin = puesto || calzan[0] === 0 ? puesto : calzan[0];
   const sentido = curSpin ? sentidoDelCambio(todos, idx, lado) : item.dirOut; // 1 = hacia la izquierda del patinador
-  const validTrans = opciones.filter(deg => calzan.includes(deg) || deg === curSpin), entra = con90 && nextItem.trick.family === 'groove';
+  /* Entre dos de Frame se ven todos los giros. Si el elegido deja el cuerpo mirando al otro lado, el truco que sigue pasa a
+     su otra versión (FS Royale a BS Royale), para que el nombre siempre diga dónde cae. */
+  const otro = entreFrames && otraVersion(nextItem);
+  const validTrans = entreFrames ? opciones.filter(deg => deg || calzan.includes(0)) : calzan, entra = con90 && nextItem.trick.family === 'groove';
   const poner = (grados, hacia) => Object.assign(state.switchUpQueue[idx], { spinOut: grados, dirOut: hacia * (grados === 90 ? lado : 1), ladoDelTruco: true });
 
   const conn = document.createElement('div');
@@ -291,9 +295,21 @@ function buildSwitchUpConnector(item, nextItem, idx, count) {
     b.type = 'button';
     b.textContent = deg === 0 ? 'No' : `${deg}°`;
     b.setAttribute('aria-pressed', String(curSpin === deg));
+    const cambia = !calzan.includes(deg);
+    if (cambia && !otro) {
+      b.disabled = true;
+      b.title = `${nextItem.trick.name} no tiene versión hacia el otro lado`;
+    }
     b.addEventListener('click', e => {
       e.stopPropagation();
+      if (b.disabled) return;
+      const antes = parejas();
+      if (cambia) {
+        state.switchUpQueue[idx + 1].trickId = otro.id;
+        showToast(`${nextItem.trick.name} ahora es ${otro.name}`);
+      }
       poner(deg, deg === 90 && curSpin !== 90 ? dirOutDe90(todos, idx, lado) * lado : sentido);
+      ponerGirosDe90(antes);
       commitSwitchUpQueueEdit();
       syncSwitchUpScrubberTicks();
       previewSwitchUpChange(idx, count, deg > 0 ? 0.28 : 0.16);
