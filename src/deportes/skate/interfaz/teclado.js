@@ -1,4 +1,4 @@
-// Atajos de teclado. Los mismos del patín, menos los de Estudio, Combos y Descansar
+// Atajos de teclado. Los mismos del patín, menos los de Combos y Descansar
 import { hayNovedad } from '../../../comun/base/novedades.js';
 import { activeCamKeys, resetCameraPan } from '../../../comun/camara/camara.js';
 import { cineSuelto, dejarQuieta } from '../../../comun/camara/cine.js';
@@ -11,7 +11,7 @@ import { pararSorpresa } from './sorprendeme.js';
 
 const TOMAS = { 1: '34', 2: 'feet', 3: 'front', 4: 'top', 5: 'ciudad', 6: 'cine', ...(hayNovedad('dron') ? { 7: 'dron' } : {}) };
 const MUEVEN = ['w', 'a', 's', 'd', 'q', 'e', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'pageup', 'pagedown'];
-const BOTONES = { v: 'btn-sheet-avatar', f: 'btn-free-ride', g: 'btn-grabar' };
+const BOTONES = { ...(hayNovedad('estudios') ? { m: 'btn-sheet-studio' } : {}), v: 'btn-sheet-avatar', f: 'btn-free-ride', g: 'btn-grabar' };
 const grabando = () => document.getElementById('grabadora').open; // ese diálogo se ocupa solo
 
 export function conectarTeclado() {

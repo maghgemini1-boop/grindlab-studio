@@ -26,6 +26,7 @@ export function ponerToma(id) {
   setCameraFixed(false);
   if (id === 'cine') ponerCine(); else if (id === 'dron') ponerDron(); else applyCameraPreset(id);
 }
+export const tomaPuesta = () => (state.camFixed ? 'fija' : state.camPreset);
 export function alternarQuieta() {
   if (!state.camFixed) dejarQuieta();
   else if (state.camPreset === 'cine') ponerCine();

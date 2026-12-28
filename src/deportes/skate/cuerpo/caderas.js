@@ -16,6 +16,9 @@ export const CADERAS = {
   tailslide: { alto: 0.84, largo: -0.28, talones: 0.24 }
 };
 
+// La de un apoyo. La de un truco hecho en Estudio viene escrita en él
+export const caderaDe = apoyo => apoyo.cadera || CADERAS[apoyo.puesta];
+
 /* Alturas de la cadera en lo demás. Sobre el piso: rodando, cargado, al soltarse del piso y al caer. En el aire, desde el centro de la
    tabla en lo más alto: con flip va más arriba, porque los pies le dejan espacio para girar. */
 export const ALTO = { rueda: 0.93, carga: 0.655, pop: 0.98, cae: 0.87, aire: 0.63, aireConGiro: 0.72, aireAlSalir: 0.72 };

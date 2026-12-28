@@ -7,6 +7,8 @@ import { infoDe } from '../../../comun/parque/medidas.js';
 import { state } from '../../../comun/estado/estado.js';
 import { showToast } from '../../../comun/interfaz/avisos.js';
 import { conectarObstaculos } from '../../../comun/interfaz/obstaculos.js';
+import { hayNovedad } from '../../../comun/base/novedades.js';
+import { avisarEstudio, conectarEstudio } from '../estudio/index.js';
 import { guardarSkate, ponerLado } from '../estado/guardado.js';
 import { nombreCompleto, sePuedeEn, tieneCaras, trucoPara, trucoPorId } from '../estado/lista.js';
 import { conectarAjustes } from './ajustes.js';
@@ -29,8 +31,9 @@ const COMIENZO = { suelo: 0.30, obstaculo: 0.18 }; // un poco antes de agacharse
 // Lo que decide desde qué lado se mira. También el truco: los que cuelgan del cajón se ven por el otro lado
 const queLado = () => `${state.obstacle}${state.cara}${ladoDeCamara()}${deporte.tresCuartos()}`;
 /* Muestra un truco. Sin cara ni spot, se queda donde está si ahí se puede; si no, va al lugar y la cara en que abre, y lo avisa.
-   desdeElComienzo: parte un poco antes del salto, reproduciendo. sorpresa: lo pide Sorpréndeme (si no, Sorpréndeme se apaga). */
-export function mostrarTruco(id, { cara, spot, desdeElComienzo = false, sorpresa = false } = {}) {
+   desdeElComienzo: parte un poco antes del salto, reproduciendo. sorpresa: lo pide Sorpréndeme (si no, Sorpréndeme se apaga).
+   deEstudio: es uno que se está editando; al volver a abrir la página se parte con el último del catálogo. */
+export function mostrarTruco(id, { cara, spot, desdeElComienzo = false, sorpresa = false, deEstudio = false } = {}) {
   const truco = trucoPorId(id);
   if (!truco) return;
   if (!sorpresa) pararSorpresa();
@@ -42,9 +45,10 @@ export function mostrarTruco(id, { cara, spot, desdeElComienzo = false, sorpresa
   ponerLado();
   if (desdeElComienzo) Object.assign(state, { playing: true, progress: infoDe(state.obstacle).libre ? COMIENZO.suelo : COMIENZO.obstaculo });
   ponerAlDia(antes !== queLado());
+  avisarEstudio(id);
   if (sorpresa) return;
   if (queda) decirTruco(); // si cambió de lugar, el aviso ya lo nombra
-  guardarSkate();
+  if (!deEstudio) guardarSkate();
 }
 // Regular o Goofy: el mismo truco en espejo, con el mismo nombre
 export function cambiarPostura(pie) {
@@ -62,7 +66,7 @@ function pintar() {
   document.querySelectorAll('#spot-opciones .mod-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.val === state.obstacle)));
   document.getElementById('spot-actual').textContent = `: ahora, ${NOMBRES[state.obstacle]}`;
 }
-function ponerAlDia(cambioElLado) {
+export function ponerAlDia(cambioElLado) {
   pintar();
   if (state.sheet !== 'avatar') deporte.dibujar(state.progress);
   if (cambioElLado) repetirToma();
@@ -79,6 +83,7 @@ export function conectarInterfaz() {
   rotular();
   conectarObstaculos();
   document.querySelectorAll('#spot-opciones .mod-btn').forEach(b => b.addEventListener('click', () => irA(b.dataset.val)));
+  if (hayNovedad('estudios')) conectarEstudio(); // antes que los paneles: su hoja es una más
   conectarPaneles();
   conectarFicha();
   conectarLista();

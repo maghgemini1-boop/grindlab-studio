@@ -63,7 +63,7 @@ function explicar(ver) {
 }
 export function pintarVariar() {
   const truco = trucoActivo(), conCaras = tieneCaras(truco), momentos = momentosDePies(truco, state.obstacle);
-  $('trick-note').textContent = TEXTOS[truco.id].nota;
+  $('trick-note').textContent = TEXTOS[truco.id]?.nota || truco.nota || '';
   pintarAMano(momentos.at(-1));
   $('nota-tecnica').replaceChildren(...momentos.map(crearMomento), crear('p', `Visto desde arriba.${conCaras ? ' Lo naranjo es el borde del obstáculo.' : momentos[0].apoyo ? ' Lo naranjo es el eje que sigue rodando.' : ''}`, 'ayuda'));
   grupos.cara.caja.classList.toggle('hidden', !conCaras);

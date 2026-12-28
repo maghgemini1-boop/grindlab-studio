@@ -21,6 +21,9 @@ export function trucoActivo() {
   return truco;
 }
 
+// En Estudio el mismo truco cambia: la próxima vez se vuelve a pedir
+export const olvidarTruco = () => { id = ''; };
+
 export function dibujar(p, dt = 0) {
   como.pie = state.pie; como.lado = getSideSign(); como.spot = state.obstacle;
   ubicarParque(state.obstacle);

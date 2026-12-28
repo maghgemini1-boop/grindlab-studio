@@ -95,6 +95,10 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Quiero cambiar… | Dónde (dentro de `src/`) |
 |---|---|
 | Encender o apagar una función nueva para el público | `comun/base/novedades.js` |
+| Estudio compartido: pantallas y botones | `comun/estudio/panel.js` y `comun/estudio/controles.js` |
+| Estudio compartido: el archivo que se envía, guardar e importar | `comun/estudio/formato.js` y `comun/estudio/biblioteca.js` |
+| Estudio del skate: qué se puede mover, con sus topes y nombres | `deportes/skate/estudio/campos.js` |
+| Estudio del skate: los momentos y cómo pasa al motor | `deportes/skate/estudio/ficha.js` |
 | Poses y textos de los trucos base | `deportes/patin-agresivo/datos/trucos.js` |
 | Trucos que ve el público | `deportes/patin-agresivo/datos/mis-trucos.json` |
 | Filtros de la lista: qué trucos van en cada tipo y nivel | `deportes/patin-agresivo/estado/tipos.js` |
@@ -289,6 +293,10 @@ El skate sirve de ejemplo. Hoy hay que tocar todo esto:
 8. `vercel.json`: sumar su dirección a la lista `patin|skate`.
 9. `src/publico/plantillas/portada-skate.html`: si su portada de carga lleva otro dibujo.
 10. `src/publico/inicio/`: su figura para el afiche.
+
+Su Estudio no se programa de nuevo: `comun/estudio/panel.js` dibuja las pantallas con una lista de campos. El deporte pone esa lista
+(`campos.js`), los momentos del truco y cómo se pasa todo a su motor (`ficha.js`), y de qué trucos se puede partir (`index.js`). El skate
+sirve de ejemplo, en `deportes/skate/estudio/`. El patín sigue con el suyo.
 
 Antes del tercero conviene juntar en una sola lista el nombre, el interruptor, los textos y los estilos de cada deporte, y que
 `construir.mjs` saque de ahí los puntos 3, 4 y 8. También decidir si cada uno va en su propio archivo: hoy viajan todos en la misma página.

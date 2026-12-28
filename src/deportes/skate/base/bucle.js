@@ -46,6 +46,16 @@ function seguirVuelta(otraVuelta, dt) {
   if (!state.camFixed) seguirParque(_mueve.makeTranslation(_corrido.x, _corrido.y, _corrido.z), 0);
 }
 
+// En Estudio: salta a otro momento de la vuelta y la cámara salta con él, para que no salga persiguiéndolo
+export function irAlMomento(p) {
+  _antes.copy(sceneFocus);
+  state.progress = p;
+  elScrubber.value = Math.round(p * 1000);
+  deporte.dibujar(p);
+  _corrido.subVectors(sceneFocus, _antes);
+  if (!state.camFixed) seguirParque(_mueve.makeTranslation(_corrido.x, _corrido.y, _corrido.z), 0);
+}
+
 /* Avanza la escena dt segundos, sin dibujarla. segundos: la hora, para lo que se mueve solo (neones, parque).
    ritmo: menos de 1 si se graba en cámara lenta, para que las chispas y la lluvia también vayan lentas. */
 export function pasoEscena(dt, segundos, ritmo = 1) {

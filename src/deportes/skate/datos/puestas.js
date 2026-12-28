@@ -32,6 +32,9 @@ export const PUESTAS = {
   tailslide: { delante: pie(0.17, 0, 20), atras: pie(-0.31, 0, 0) }
 };
 
+/* Un truco del catálogo nombra su puesta; uno hecho en Estudio trae la suya escrita: { nombre: a cuál se parece, delante, atras, ... } */
+export const puestaDe = p => (typeof p === 'string' ? PUESTAS[p] : p);
+
 /* El impulso del pie de atrás, entre p .03 y .20. [parte del impulso, a, c, gira, punta, alto del centro de la suela desde el PISO].
    Entre .25 y .38 pisa: retrocede respecto de la tabla casi lo mismo que ella avanza, así que en el piso apenas resbala. Llega ya
    retrocediendo, y se despega con el talón arriba, empujando con la punta. Si pisa hasta más atrás, a una pierna corta no le alcanza y
