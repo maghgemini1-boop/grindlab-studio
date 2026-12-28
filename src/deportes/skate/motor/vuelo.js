@@ -29,11 +29,16 @@ export function narizDelPop(u, truco) {
   return TOPE_COLA * (1 - S(0.05, NIVELA, u)) + SIGUE * x * Math.exp(1 - x) * (1 - S(0.25, NIVELA, u));
 }
 
+/* Atrapar antes o después (truco.atrapa, solo en los hechos en Estudio): el giro y los pies siguen un reloj corrido, que parte y termina
+   con el vuelo y marca ATRAPA justo en ese punto. Sin `atrapa` es el mismo u. */
+export function relojDelGiro(u, { atrapa }) { return atrapa ? u + (ATRAPA - atrapa) / (atrapa * (1 - atrapa)) * u * (1 - u) : u; }
+
 /* Gira la pose según el truco. Solo el cuerpo gira con la persona; flip y shove son de la tabla */
 export function girarEnVuelo(u, truco, pie, out) {
-  const gira = parejo(u, GIRA_DESDE, GIRA_HASTA);
+  const gira = parejo(relojDelGiro(u, truco), GIRA_DESDE, GIRA_HASTA);
   out.giroCuerpo = giroPiso(truco.cuerpo || 0, 0, pie) * RAD * parejo(u, 0, 0.94, 0.30);
-  out.giro = out.giroCuerpo + giroPiso(0, truco.shove || 0, pie) * RAD * gira;
+  out.shove = giroPiso(0, truco.shove || 0, pie) * RAD * gira;
+  out.giro = out.giroCuerpo + out.shove;
   out.flip = truco.flip ? flipDe(truco.flip, pie) * RAD * gira : 0;
 }
 
@@ -42,7 +47,7 @@ export function girarEnVuelo(u, truco, pie, out) {
    se hace de verdad: cuatro ruedas pegadas al piso no se dejan girar. */
 const ALIVIA = 7 * RAD;
 export function girarRodando(p, truco, pie, out) {
-  out.giroCuerpo = giroPiso(truco.cuerpo || 0, 0, pie) * RAD * (1 - S(0.80, 0.97, p));
-  out.cabeceo = truco.cuerpo ? ALIVIA * loma((p - 0.79) / 0.19) : 0;
+  out.giroCuerpo = giroPiso((truco.cuerpo || 0) % 360, 0, pie) * RAD * (1 - S(0.80, 0.97, p)); // un 360 ya cayó de frente
+  out.cabeceo = (truco.cuerpo || 0) % 360 ? ALIVIA * loma((p - 0.79) / 0.19) : 0;
   out.giro = out.giroCuerpo + giroPiso(0, truco.shove || 0, pie) * RAD; // el shove queda con la nariz atrás: la tabla es igual por los dos lados
 }

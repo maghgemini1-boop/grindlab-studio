@@ -47,7 +47,7 @@ function sinClick() {
 }
 export function conectarMirando() {
   gesto.alTocar = tipo => {
-    if (gesto.girar) return; // en el vestidor un toque no hace nada
+    if (gesto.girar || state.sheet === 'estudio') return; // en el vestidor y en Estudio se trabaja: un toque no cierra nada
     if (tipo !== 'mouse' && (controlesOcultos() || state.sheet || mirando())) sinClick();
     if (controlesOcultos()) mostrarControles(true);
     else if (state.sheet) setSheet(state.sheet);

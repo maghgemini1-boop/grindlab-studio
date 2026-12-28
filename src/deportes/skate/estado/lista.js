@@ -8,7 +8,9 @@ const BORRADORES = EN_LABORATORIO && new URLSearchParams(window.location.search)
 const visibles = TRUCOS.filter(t => t.listo || BORRADORES);
 
 export const trucosVisibles = () => visibles;
-export const trucoPorId = id => TRUCOS.find(t => t.id === id);
+/* Los hechos en Estudio no están en la lista, pero se pueden mostrar igual que los demás: id -> el truco, como lo lee el motor */
+export const propios = new Map();
+export const trucoPorId = id => TRUCOS.find(t => t.id === id) || propios.get(id);
 
 export const NIVELES = { basico: 'Básico', intermedio: 'Intermedio', avanzado: 'Avanzado', pro: 'Pro' };
 export const FAMILIAS = { saltos: 'Saltos', flips: 'Flips', equilibrio: 'Equilibrio', grinds: 'Grinds', slides: 'Slides' };

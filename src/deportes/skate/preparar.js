@@ -11,7 +11,7 @@ import { conectarMotor } from './motor/dibujar.js';
 export function prepararSkate() {
   deporte.id = 'skate';
   document.body.dataset.deporte = 'skate';
-  document.body.classList.add('is-readonly'); // aquí no hay Estudio
+  document.body.classList.add('is-readonly'); // el Estudio de la página es el del patín; el del skate va aparte (estudio/index.js)
   angosto.value = 1; // en skate se anda agachado: sin esto los muslos se tiñen enteros con la luz del parque
   recuperarSkate();
   prepararEquipo();

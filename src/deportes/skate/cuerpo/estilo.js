@@ -5,6 +5,7 @@
    nariz y cola: lo que se corre cada mano durante el truco, hacia afuera, arriba y adelante. */
 import { state } from '../../../comun/estado/estado.js';
 import { columnaEn, smoothstep as S } from '../../../comun/util/matematica.js';
+import { toque } from '../motor/toques.js';
 
 const NADA = [0, 0, 0];
 // Con el cuerpo girado, el brazo de la nariz cruza por delante de la cara: ahí va más bajo
@@ -23,7 +24,7 @@ const TOQUES = {
   smith: { inclina: -3, ladea: 5, abre: 4, nariz: BAJA }, feeble: { ladea: 3 }, crooked: { inclina: 5, ladea: 4, cola: [0, -0.08, 0] },
   tailslide: { abre: 6, ladea: -3, nariz: BAJA }, noseslide: { abre: 3, ladea: 3, nariz: BAJA, cola: [0, -0.15, 0] }, fiveO: { ladea: -3 }, nosegrind: { ladea: 3 }
 };
-const listos = new Map();
+const listos = new WeakMap(); // en Estudio cada cambio es un truco nuevo: los viejos se olvidan solos
 export function estiloDe(truco) {
   let e = listos.get(truco);
   if (!e) listos.set(truco, e = { ...NORMAL, ...TOQUES[truco.id], ...truco.estilo });
@@ -77,16 +78,18 @@ const CLASES = {
 };
 const tablas = new Map();
 function tablaDe(clase, apoyo) {
-  const cual = clase === 'piso' ? '' : apoyo.en === 'vientre' ? 'vientre' : DE_PUESTA[apoyo.puesta] || 'centro', clave = clase + cual;
+  const cual = clase === 'piso' ? '' : apoyo.en === 'vientre' ? 'vientre' : DE_PUESTA[apoyo.puesta.nombre || apoyo.puesta] || 'centro', clave = clase + cual;
   let filas = tablas.get(clave);
   if (!filas) tablas.set(clave, filas = CLASES[clase](SOBRE[cual]));
   return filas;
 }
+const TOQUES_MANO = [['mnFuera', 'mnAlto', 'mnFrente'], ['mcFuera', 'mcAlto', 'mcFrente']];
 // lado: 0 = la mano de la nariz, 1 = la de la cola. Escribe el vector `mano`
 export function manoEn({ tiempos, apoyo, truco, p }, lado, mano) {
   const claves = tablaDe(tiempos.clase, apoyo), col = 1 + lado * 3, { salto, cae, baja } = tiempos, estilo = estiloDe(truco), [x, y, z] = lado ? estilo.cola : estilo.nariz, yo = personaje();
   const enTruco = S(salto - 0.01, salto + 0.03, p) * (1 - S((baja || cae) - 0.01, (baja || cae) + 0.04, p));
   mano.set(columnaEn(claves, col, p) + yo.afuera + x * enTruco, columnaEn(claves, col + 1, p) + yo.arriba + y * enTruco, columnaEn(claves, col + 2, p) + z * enTruco);
   mano.x *= 1 + (estilo.brazos - 1) * enTruco;
+  if (truco.toques) { const [a, b, d] = TOQUES_MANO[lado]; mano.x += toque(truco, a, p); mano.y += toque(truco, b, p); mano.z += toque(truco, d, p); }
   return mano;
 }

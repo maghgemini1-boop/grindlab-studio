@@ -15,6 +15,15 @@ export function pintarReproduccion() {
   document.body.classList.toggle('en-pausa', !state.playing);
   if (!state.playing) despertar(); // en pausa los controles se quedan
 }
+export function ponerVelocidad(v) {
+  const velocidad = $('sl-velocidad'), numero = $('btn-velocidad');
+  state.speed = v;
+  velocidad.value = v;
+  numero.textContent = `${v}x`;
+  numero.setAttribute('aria-label', `Velocidad ${v}x. Toca para pasar a ${queSigue(v)}x`);
+  numero.classList.toggle('cambiada', v !== 1);
+  velocidad.setAttribute('aria-valuetext', `${v}x`);
+}
 export function conectarReproduccion() {
   $('btn-play-pause').addEventListener('click', () => { state.playing = !state.playing; pintarReproduccion(); });
   elScrubber.addEventListener('input', () => {
@@ -24,14 +33,6 @@ export function conectarReproduccion() {
     deporte.dibujar(state.progress);
   });
   const velocidad = $('sl-velocidad'), numero = $('btn-velocidad');
-  const ponerVelocidad = v => {
-    state.speed = v;
-    velocidad.value = v;
-    numero.textContent = `${v}x`;
-    numero.setAttribute('aria-label', `Velocidad ${v}x. Toca para pasar a ${queSigue(v)}x`);
-    numero.classList.toggle('cambiada', v !== 1);
-    velocidad.setAttribute('aria-valuetext', `${v}x`);
-  };
   velocidad.addEventListener('input', () => ponerVelocidad(parseFloat(velocidad.value)));
   numero.title = 'Cámara lenta: 1x, 0.5x o 0.25x';
   numero.addEventListener('click', () => ponerVelocidad(queSigue(state.speed)));
