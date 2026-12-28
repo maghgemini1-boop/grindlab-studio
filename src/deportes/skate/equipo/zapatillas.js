@@ -10,7 +10,7 @@ import { mergeDirectMeshes } from '../../../comun/util/mallas.js';
 import { ease, lerpN, table } from '../../../comun/util/matematica.js';
 import { createSurface } from '../../../comun/util/superficies.js';
 import { SUELA } from '../motor/medidas.js';
-import { crearPaleta, mezcla } from './paleta.js';
+import { crearPaleta, mezcla } from '../../../comun/avatar/paleta.js';
 
 const colores = crearPaleta(['tela', 'refuerzo', 'goma', 'caucho', 'cordon', 'forro'], 0.75, 0.02, { piso: 0.16, borde: 0.40, relleno: 1, side: THREE.DoubleSide });
 

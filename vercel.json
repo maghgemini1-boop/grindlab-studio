@@ -16,7 +16,7 @@
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     },
     {
-      "source": "/(index.html|sw.js|manifest.webmanifest|patin|skate|patin/index.html|skate/index.html|estudio|estudio/index.html|GrindLab_v2.html)",
+      "source": "/(index.html|sw.js|manifest.webmanifest|patin|skate|quads|patin/index.html|skate/index.html|quads/index.html|estudio|estudio/index.html|GrindLab_v2.html)",
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     },
     {

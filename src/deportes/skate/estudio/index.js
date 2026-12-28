@@ -4,7 +4,7 @@ import { state } from '../../../comun/estado/estado.js';
 import { irAlMomento } from '../base/bucle.js';
 import { olvidarTruco } from '../motor/dibujar.js';
 import { FAMILIAS, NIVELES, propios, sePuedeEn, trucosVisibles } from '../estado/lista.js';
-import { ponerToma, tomaPuesta } from '../interfaz/hoja-camara.js';
+import { ponerToma, tomaPuesta } from '../../../comun/interfaz/hoja-camara.js';
 import { cambiarPostura, mostrarTruco, ponerAlDia } from '../interfaz/index.js';
 import { pintarReproduccion, ponerVelocidad } from '../interfaz/reproduccion.js';
 import { CLASES, GRUPOS, LUGARES, ZONAS } from './campos.js';

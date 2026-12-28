@@ -1,6 +1,6 @@
 /* El Estudio, igual para todos los deportes: mis trucos, crear, y el editor con sus momentos. Lo propio de cada deporte llega en `taller`:
      { nombre, esquema (ver formato.js), nombres: { patin: 'patín', ... },
-       grupos: [{ id, titulo, si(ficha), campos }], zonas: [{ id, titulo, campos }],
+       grupos: [{ id, titulo, si(ficha), campos }], zonas: [{ id, titulo, campos }] (titulo y nombre pueden ser funciones),
        clases: [[id, nombre]], bases(clase): [{ nombre, detalle, crear() -> { ficha, tipo, nivel, toques } }],
        alElegir(clave, valor, ficha): lo demás que cambia con eso, o nada,
        mostrar(truco, desdeElComienzo), refrescar(truco), soltar(id): poner el truco en pantalla, volver a dibujarlo y sacarlo,
@@ -15,10 +15,11 @@ import { boton, control, crear, grupo, segmentos, texto } from './controles.js';
 import { empaquetar, nombreArchivo } from './formato.js';
 import { anotarPaso, moverPaso, olvidar, puede } from './historial.js';
 
+const dicho = v => (typeof v === 'function' ? v() : v), conNombre = c => (typeof c.nombre === 'function' ? { ...c, nombre: c.nombre() } : c); // un nombre puede depender del lado que se ve
 const LENTO = 0.25, CERCA = 0.045; // al repetir un momento: a qué velocidad, y cuánto antes y después
 const MUY_GRANDE = 4e6;
 export function crearEstudio(taller, caja) {
-  const { esquema, reloj } = taller, mis = crearBiblioteca(esquema, taller.nombres), abiertos = new Set(['que', 'tabla']);
+  const { esquema, reloj } = taller, mis = crearBiblioteca(esquema, taller.nombres), abiertos = new Set(['que', taller.zonas[0].id]);
   let vista = 'casa', id = null, momento = null, clase = taller.clases[0][0], repite = false, borrado = null;
   let alDia = [], forma = '', gesto = false; // alDia: cómo se ponen al día los controles que hay a la vista
   mis.leer();
@@ -144,7 +145,7 @@ export function crearEstudio(taller, caja) {
     return g.caja;
   }
   function todoElTruco() {
-    const van = visibles().map(g => grupo(g.id, g.titulo, g.campos.map(c => { const k = control(c, () => este().ficha[c.clave], (v, solto) => ponerFicha(c.clave, v, solto)); alDia.push(k.poner); return k; }), abiertos).caja);
+    const van = visibles().map(g => grupo(g.id, dicho(g.titulo), g.campos.map(c => { const k = control(conNombre(c), () => este().ficha[c.clave], (v, solto) => ponerFicha(c.clave, v, solto)); alDia.push(k.poner); return k; }), abiertos).caja);
     const t = este(), deLista = (clave, nombre, opciones) => { const k = control({ tipo: 'opciones', nombre, opciones }, () => este()[clave], v => cambiar({ [clave]: v })); alDia.push(k.poner); return k; };
     const autor = texto('Quién lo hizo', t.autor, 40, v => { cambiar({ autor: v }); if (!leerAutor()) guardarAutor(este().autor); }), nota = texto('Nota: qué hay que saber para hacerlo', t.nota, 400, v => cambiar({ nota: v }), true);
     autor.campo.dataset.autor = '';
@@ -165,7 +166,7 @@ export function crearEstudio(taller, caja) {
     alDia.push(() => { aCero.disabled = !este().toques[momento]; });
     acciones.append(lento, aCero);
     const van = taller.zonas.map(z => {
-      const g = grupo(z.id, z.titulo, z.campos.map(c => { const k = control(c, () => este().toques[momento]?.[c.clave] || 0, (v, solto) => ponerToque(c.clave, v, solto), true); alDia.push(k.poner); return k; }), abiertos);
+      const g = grupo(z.id, dicho(z.titulo), z.campos.map(c => { const k = control(c, () => este().toques[momento]?.[c.clave] || 0, (v, solto) => ponerToque(c.clave, v, solto), true); alDia.push(k.poner); return k; }), abiertos);
       alDia.push(() => g.marcar(z.campos.some(c => este().toques[momento]?.[c.clave])));
       return g.caja;
     });

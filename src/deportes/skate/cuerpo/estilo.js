@@ -5,7 +5,7 @@
    nariz y cola: lo que se corre cada mano durante el truco, hacia afuera, arriba y adelante. */
 import { state } from '../../../comun/estado/estado.js';
 import { columnaEn, smoothstep as S } from '../../../comun/util/matematica.js';
-import { toque } from '../motor/toques.js';
+import { toque } from '../../../comun/estudio/toques.js';
 
 const NADA = [0, 0, 0];
 // Con el cuerpo girado, el brazo de la nariz cruza por delante de la cara: ahí va más bajo

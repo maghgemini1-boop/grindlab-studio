@@ -9,7 +9,7 @@ import { mergeDirectMeshes } from '../../../comun/util/mallas.js';
 import { createSurface } from '../../../comun/util/superficies.js';
 import { ANCHO, EJE_MEDIO, EJE_Y, EJE_Z, GROSOR, LARGO, lijaEn, RUEDA, RUEDA_ANCHO, RUEDA_X, TUBO, VIENTRE } from '../motor/medidas.js';
 import { coloresDe, pintarDibujo } from './dibujos.js';
-import { crearPaleta, mezcla } from './paleta.js';
+import { crearPaleta, mezcla } from '../../../comun/avatar/paleta.js';
 
 const PIEZA = { borde: 0.40, relleno: 1 }, VUELTA = Math.PI * 2;
 const lienzo = (w, h) => { const [c, ctx] = newCanvas(w, h), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return { ctx, t, w, h }; };

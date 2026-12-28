@@ -6,7 +6,7 @@ import { hayNovedad } from '../../../comun/base/novedades.js';
 import { deporte } from '../../../comun/base/deporte.js';
 import { state } from '../../../comun/estado/estado.js';
 import { abrirEstudio, cerrarEstudio } from '../estudio/index.js';
-import { ponerCapa, quitarCapa } from './atras.js';
+import { ponerCapa, quitarCapa } from '../../../comun/interfaz/atras.js';
 import { ajustarNombre } from './ficha.js';
 import { mostrarLista, verMarcado } from './lista.js';
 import { despertar } from './mirando.js';

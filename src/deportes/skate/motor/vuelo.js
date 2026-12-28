@@ -1,18 +1,11 @@
 // El salto: pop, parábola, flip y shove. Los ángulos quedan en radianes del mundo
-import { loma, smoothstep as S } from '../../../comun/util/matematica.js';
+import { loma, parabola, parejo, smoothstep as S } from '../../../comun/util/matematica.js';
 import { EJE_Y, EJE_Z, TOPE_COLA } from './medidas.js';
 import { flipDe, giroPiso, RAD } from './signos.js';
 
+export { parabola, parejo };
 export const SUBE = 0.576;                       // lo que sube con gravedad real en 0,686 s. Es una parábola: no suavizarla, o flota
-export const parabola = u => 4 * u * (1 - u);
 export const GIRA_DESDE = 0.13, GIRA_HASTA = 0.70, ATRAPA = 0.82; // la tabla gira entre los dos primeros; en el último, todavía arriba, ya está pisada
-
-// De 0 a 1 a velocidad pareja, con las puntas suaves: en el aire nada acelera solo
-export function parejo(u, desde, hasta, r = 0.18) {
-  const x = Math.min(1, Math.max(0, (u - desde) / (hasta - desde))), q = 2 * r * (1 - r);
-  if (x < r) return x * x / q;
-  return x > 1 - r ? 1 - (1 - x) * (1 - x) / q : (x - r / 2) / (1 - r);
-}
 
 /* Al levantar la nariz sobre las ruedas de atrás, el centro de la tabla sube y se atrasa (y al revés, al levantar la cola) */
 export const pivoteAlto = c => EJE_Z * Math.sin(Math.abs(c)) - EJE_Y * (Math.cos(c) - 1);

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { chestPivot, headPivot, pelvisGroup, waistPivot } from '../../../comun/avatar/esqueleto.js';
 import { columnaEn, lerpN, smoothstep as S, topeSuave } from '../../../comun/util/matematica.js';
 import { abreAlAvance, ladeoANariz, RAD } from '../motor/signos.js';
-import { toque } from '../motor/toques.js';
+import { toque } from '../../../comun/estudio/toques.js';
 import { cadera } from './cadera.js';
 import { deTorso, vaiven } from './compas.js';
 import { estiloDe, personaje } from './estilo.js';

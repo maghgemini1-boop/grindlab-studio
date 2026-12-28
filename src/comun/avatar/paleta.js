@@ -1,7 +1,7 @@
 /* Una paleta: varias piezas de distinto color con un solo material, así se unen en una malla y cuestan una llamada de dibujo.
    Cada pieza mira siempre el mismo punto de una textura de un píxel por color; pintar es cambiar esos píxeles. */
 import * as THREE from 'three';
-import { charMat, legible } from '../../../comun/avatar/materiales.js';
+import { charMat, legible } from './materiales.js';
 
 const _color = new THREE.Color();
 export function crearPaleta(nombres, aspereza, metal, extra) {

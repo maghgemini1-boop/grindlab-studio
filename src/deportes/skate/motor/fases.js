@@ -1,7 +1,9 @@
 // En qué parte del truco va: fases, ruta por el parque, agachada y ritmo. Todo depende solo de p (0 a 1)
-import { getActiveCopingX, getActiveGroundY, infoDe } from '../../../comun/parque/medidas.js';
-import { lerpN, porClaves, porPendientes, smoothstep as S } from '../../../comun/util/matematica.js';
+import { getActiveGroundY, infoDe } from '../../../comun/parque/medidas.js';
+import { lerpN, porClaves, smoothstep as S } from '../../../comun/util/matematica.js';
 import { EJE_Z, SOBRE_PISO } from './medidas.js';
+
+export { avanceEn, carrilDe } from '../../../comun/parque/avance.js';
 
 /* CONTRATO con el cuerpo: `cuadro.tiempos` es una de estas tres, y sus poses de brazos (cuerpo/estilo.js) están escritas en estos mismos
    momentos. Cambiar un número o un nombre de aquí se avisa a quien lleva el cuerpo; pruebas/skate-cuerpo.test.mjs lo hace notar. */
@@ -39,20 +41,6 @@ export function faseEn(p, tiempos, out) {
   out.u = Math.min(1, Math.max(0, (p - tramos[i][1]) / (tramos[i][2] - tramos[i][1])));
 }
 export const agachaEn = (p, tiempos) => porClaves(tiempos.agacha, p);
-
-/* Avance por el parque: [momento, z, velocidad]. En los obstáculos es la misma ruta del patín: así sirven sus tomas de cámara.
-   En el piso, pareja: 3,7 metros por segundo. Todas parten y terminan casi igual, y la vuelta empalma. */
-const EN_MEDIO = (0.60 - 0.44) / 0.36;
-const RUTA_PISO = [[0, -13.20, 21], [1, 7.80, 21]];
-const RUTA = [[0, -13.20, 26], [0.32, -4.60, 27], [0.44, -2.15, 14], [0.60, lerpN(-2.15, 2.45, EN_MEDIO), 12.8], [0.80, 2.60, 17], [1, 7.80, 26]];
-const RUTA_KINK = [[0, -14.80, 25], [0.32, -7.40, 23], [0.44, -4.95, 20.5], [0.60, lerpN(-4.95, 2.95, EN_MEDIO), 21.9], [0.80, 2.95, 23], [1, 8.20, 25]];
-export function avanceEn(p, spot) {
-  const info = infoDe(spot);
-  return porPendientes(info.libre ? RUTA_PISO : info.isKink ? RUTA_KINK : RUTA, p);
-}
-// Por dónde rueda: en el piso, por el centro; junto a un obstáculo, a 0,72 del canto
-const CARRIL = 0.72;
-export const carrilDe = (spot, lado) => getActiveCopingX(spot, lado) - (infoDe(spot).libre ? 0 : lado * CARRIL);
 
 /* La tabla rodando en z: altura de su centro y cuánto baja el piso (radianes, + bajando hacia el avance). Se mide bajo cada eje:
    en las esquinas de una rampa cada par de ruedas va en un piso distinto. */
