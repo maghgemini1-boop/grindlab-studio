@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { ESTE, piso, TIENDAS } from '../src/comun/parque/subterraneo/trazado.js';
 import { abrir, crearNavegador } from './base.mjs';
 
-const { armarGuion, buscarRuta, DURA, leerRuta, mapaDe, OBSTACLE_META } = await abrir(crearNavegador());
+const { armarGuion, buscarRuta, DURA, girosEn, leerRuta, mapaDe, OBSTACLE_META, pieEnEscalera } = await abrir(crearNavegador());
 
 // Por dónde se va y por dónde llega un truco en Neon, donde el parque está en las mismas coordenadas que los trucos
 const punta = (id, z) => ({ x: OBSTACLE_META[id].centerX - 2.16, z, h: 0, v: 4.55 });
@@ -41,4 +41,34 @@ test('en el subterráneo la cámara se detiene antes de las pilastras, y entre e
   const muro = z => { let x = 7; while (piso(x, z) < 20) x += 0.01; return x; };
   TIENDAS.slice(1, -1).forEach(z => assert.ok(muro(z) < ESTE - 0.34, `pilastra en ${z}: ${muro(z)}`)); // sale 33 cm
   assert.ok(muro(28.5) > ESTE - 0.16);
+});
+test('la escalera se sube corriendo de frente: cada pie cae en su peldaño, no resbala y no da saltos', () => {
+  const mapa = mapaDe('neon'), out = {}, dir = {};
+  for (const [de, a] of [['ledge', 'down_ledge'], ['down_rail', 'kink_rail']]) {
+    let ruta = null;
+    for (let i = 0; i < 6 && !(ruta && ruta.escala.includes(1)); i++) ruta = buscar(mapa, de, a);
+    const desde = ruta.escala.indexOf(1), hasta = ruta.escala.lastIndexOf(1);
+    for (const parte of [1, -1]) for (const llega of [1, -1]) {
+      const g = armarGuion(mapa, ruta, parte, llega);
+      if (!g) continue;
+      for (let i = desde; i <= hasta; i++) assert.equal(girosEn(g, ruta.t[i], { sale: 1, llega: 1 }, dir).frente, 1, 'sube de espaldas');
+    }
+    const g = armarGuion(mapa, ruta, 1, 1), peldanos = g.pasos.filter(p => !p.piso);
+    const ritmo = (peldanos.length - 1) / ((peldanos.at(-1).s - peldanos[0].s) / ruta.v[Math.round((desde + hasta) / 2)]);
+    assert.ok(ritmo > 2.8 && ritmo < 4.2, `${ritmo} pasos por segundo`);
+    g.pasos.forEach((p, i) => i && assert.equal(p.pie, -g.pasos[i - 1].pie));
+    for (const p of g.pasos) for (const s of [p.s - 0.2, p.s, p.s + 0.4]) {
+      pieEnEscalera(g, p.pie, s, out);
+      assert.deepEqual([out.peso, out.x, out.y, out.z, out.alza], [1, p.x, p.y, p.z, 0]);
+    }
+    for (const pie of [1, -1]) {
+      let antes = null;
+      for (let s = ruta.s[desde] - 2.5; s < ruta.s[hasta] + 2; s += 0.01) {
+        pieEnEscalera(g, pie, s, out);
+        const p = out.peso ? [out.x, out.y + out.alza + out.talon, out.z] : null;
+        if (p && antes) assert.ok(Math.hypot(...p.map((v, i) => v - antes[i])) < 0.055, `salta en ${s}`);
+        antes = p;
+      }
+    }
+  }
 });

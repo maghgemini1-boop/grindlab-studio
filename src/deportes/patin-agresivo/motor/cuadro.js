@@ -24,7 +24,7 @@ export const fr = {
   lockAbsorb: 0, exitAbsorb: 0, landFacing: 0, landImpact: 0, entrySpinDir: 0, entrySpinPower: 0,
   entryWindup: 0, travelZ: 0, activeGroundY: 0, endYaw: 0, pelvisYaw: 0, pelvisPitch: 0,
   pelvisRoll: 0, grindBlend: 0, jumpAirFactor: 0, turnedYaw: 0, air: 0, p: 0,
-  enPose: 0, switchVuela: false, vuelta: 0, dirVuelta: 0, hombro: 0, eq: quieto, dodge: null, rodillas: null, roll: null, suItems: null, swCargaGiro: 0, peso: { mezcla: 0, extra: 0 },
+  enPose: 0, switchVuela: false, vuelta: 0, dirVuelta: 0, hombro: 0, eq: quieto, dodge: null, rodillas: null, cierraRodillas: 0, roll: null, suItems: null, swCargaGiro: 0, peso: { mezcla: 0, extra: 0 },
 };
 
 /* Con "Seguir patinando" la vuelta no se repite: sale a recorrer el parque, o viene de recorrerlo. Entonces no se da
@@ -34,6 +34,7 @@ export const empalme = { sale: false, llega: false };
 // Datos generales del cuadro: spot, truco o Switch-Up activo, giros de entrada y salida
 export function computeFrame(p, dodge) {
   fr.p = p;
+  fr.cierraRodillas = 0; // solo al correr por la escalera (recorrido.js)
   fr.dodge = dodge;
   fr.sideSign = getSideSign();
   fr.obsInfo = getObstacleInfo();

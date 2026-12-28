@@ -16,7 +16,7 @@ import { parque } from '../../../comun/parque/parques.js';
 import { leerRuta } from '../../../comun/parque/rutas.js';
 import { smoothstep } from '../../../comun/util/matematica.js';
 import { skateL, skateR } from '../equipo/patines.js';
-import { _animAnkleL, _animAnkleR, _animQuatL, _animQuatR, _rollPose } from './comunes.js';
+import { _animAnkleL, _animAnkleR, _animPelvisPos, _animQuatL, _animQuatR, _rollPose } from './comunes.js';
 import { computeFrame, fr } from './cuadro.js';
 import { quieto } from './equilibrio.js';
 import { NO_DODGE } from './esquive.js';
@@ -26,7 +26,7 @@ import {
   blendSkatingArms, computeGrindArms, finishArms, placePelvis, placeSkates, placeSpotGuides, poseApproach, poseTorso,
   solveLegs, syncGrindEffects, updateLowerBody
 } from './pasos.js';
-import { girosEn, pieEnEscalera } from './recorrido-guion.js';
+import { compasEnEscalera, CORRE, girosEn, pieEnEscalera } from './recorrido-guion.js';
 import { CARRIL_INICIO, computeRollPoseInto, girarRodada } from './rodar.js';
 
 const { lerp } = THREE.MathUtils, TOBILLO = 0.22, ARRIBA = new THREE.Vector3(0, 1, 0);
@@ -151,9 +151,10 @@ export function dibujarPaseo(dt) {
   _corre.copy(_raiz).applyQuaternion(_gira).negate().add(_sitio);
 
   const enPaso = pies();
+  if (CORRE) cuerpoQueCorre();
   mirarElCamino(t, T, rumbo);
   equilibrio.ladea = Math.asin(THREE.MathUtils.clamp(_x.y, -1, 1)) * -0.30 * Math.cos(_g.total + (_g.entera ? _g.giro : 0));
-  equilibrio.inclina = enPaso * 0.14;
+  equilibrio.inclina = enPaso * (CORRE ? 0.15 : 0.14);
   fr.eq = equilibrio;
 
   placePelvis();
@@ -201,13 +202,38 @@ function pies() {
     alMundo(_pie, _p).sub(_corre).applyQuaternion(_menos.copy(_gira).invert());
     _p.x += pie * 0.12 * _g.frente;
     _p.y += TOBILLO + _pie.alza;
+    if (CORRE) { // atravesado, y girando sobre la punta al empujar
+      const abre = pie * _pie.abre;
+      _p.x += Math.sin(abre) * _pie.avanza; _p.y += _pie.talon; _p.z += Math.cos(abre) * _pie.avanza;
+      _plano.setFromEuler(_corriendo.set(_pie.punta, abre, 0));
+    } else _plano.setFromAxisAngle(ARRIBA, pie * 0.10);
     tobillo.lerp(_p, peso);
     tobillo.y += _pie.alza * (1 - peso);
     largo[pie] = (tobillo.z - _raiz.z) * peso;
-    quat.slerp(_plano.setFromAxisAngle(ARRIBA, pie * 0.10), peso);
+    quat.slerp(_plano, peso);
   }
-  if (enPaso) fr.roll.armSwing = lerp(fr.roll.armSwing, THREE.MathUtils.clamp((largo[1] - largo[-1]) * 1.25, -1, 1), enPaso);
+  zancada = (largo[1] - largo[-1]) * enPaso;
+  if (CORRE) fr.roll.armSwing = lerp(fr.roll.armSwing, 1.55 * Math.tanh(zancada * 1.9), enPaso);
+  else if (enPaso) fr.roll.armSwing = lerp(fr.roll.armSwing, THREE.MathUtils.clamp((largo[1] - largo[-1]) * 1.25, -1, 1), enPaso);
   return enPaso;
+}
+
+/* Al correr la cadera baja al recibir el peso y sube con cada empujón, se carga sobre el pie que pisa y gira con la pierna que va
+   adelante; el pecho gira al revés, con los brazos. */
+const _compas = {}, _corriendo = new THREE.Euler(0, 0, 0, 'YXZ');
+let zancada = 0; // cuántos metros va el pie izquierdo delante del derecho
+function cuerpoQueCorre() {
+  const { peso, pie, u } = compasEnEscalera(paseo.guion, _r.s, _compas);
+  if (!peso) return;
+  const gira = Math.tanh(zancada * 1.5);
+  _animPelvisPos.y += peso * (0.025 - 0.050 * Math.cos((u - 0.14) * Math.PI * 2));
+  _animPelvisPos.x += peso * pie * 0.050 * Math.cos(u * Math.PI);
+  _animPelvisPos.z += peso * 0.05;
+  fr.pelvisPitch += peso * 0.05;
+  fr.pelvisYaw -= peso * gira * 0.20;
+  fr.pelvisRoll -= peso * pie * 0.075 * Math.cos((u - 0.12) * Math.PI);
+  fr.roll.chestTwistDeg = lerp(fr.roll.chestTwistDeg, gira * 25, peso);
+  fr.cierraRodillas = peso * 0.34;
 }
 
 // Al salir mira como en el truco, después adonde va, y al llegar busca el spot

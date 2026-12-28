@@ -18,6 +18,7 @@ export const NOVEDADES = {
   estudios: false, // Estudio compartido para crear trucos: por ahora, en el skate (en el patín sigue el suyo)
   quads: false, // Quads: otro deporte, por ahora solo con su Estudio
   slide: false, // Slide (derrapes): otro deporte, por ahora solo con su Estudio
+  escalera: false, // al volver a subir, corre por los peldaños en vez de dar pasitos
   caida: true // la caída, y "Mala suerte" en Estudio
 };
 

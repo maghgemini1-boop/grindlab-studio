@@ -1,6 +1,7 @@
 /* Recorridos por el parque: de un punto a otro sin chocar con nada, como lo haría alguien patinando.
    Se prueban caminos al azar (por eso no salen siempre iguales), se descarta lo que no cabe y de los que sirven se elige
    uno que dure lo justo. Todo en las coordenadas del parque; no sabe de poses ni de cámaras. */
+import { hayNovedad } from '../base/novedades.js';
 import { dubins, orilla, recorrer, redondear } from '../util/curvas.js';
 
 const CADA = 0.1;             // metros entre un punto y otro
@@ -8,10 +9,10 @@ const CUERPO = 0.46;          // lo que hay que dejar libre a los lados
 const G = 9.8;
 const RECTA = 1;              // al partir y al llegar va derecho: ahí se empalma con el truco
 const LATERAL = 7.6, EMPUJA = 3.4, FRENA = 3.8; // m/s²: cuánto se agarra en la curva, y cuánto gana y pierde de velocidad
-const CRUCERO = 7.6, SUBIENDO = { recta: 4.5, kink: 3.9 };
+const CRUCERO = 7.6, SUBIENDO = hayNovedad('escalera') ? { recta: 3.1, kink: 2.8 } : { recta: 4.5, kink: 3.9 }; // corriendo son unos 3,4 pasos por segundo
 const INCLINA = 0.62;         // hasta dónde se echa hacia adentro, en radianes
 // Segundos. `porEscalera` es lo último que se acepta para volver uno o dos niveles arriba, si no hay otra cosa que hacer.
-export const DURA = { min: 4, max: 9, porEscalera: [0, 12, 14.5], ideal: 6.2 };
+export const DURA = { min: 4, max: 9, porEscalera: hayNovedad('escalera') ? [0, 12.8, 16] : [0, 12, 14.5], ideal: 6.2 };
 
 const azar = (a, b) => a + (b - a) * Math.random();
 const uno = lista => lista[Math.floor(Math.random() * lista.length)];
