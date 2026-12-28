@@ -237,7 +237,7 @@ function syncSwitchUpSpinControls() {
 
   const exitBox = document.getElementById('su-exit-spin-buttons');
   const exitDirBtn = document.getElementById('btn-su-exit-dir');
-  if (exitDirBtn) exitDirBtn.textContent = state.switchUpExitSpinDir === 1 ? 'Hacia la derecha' : 'Hacia la izquierda';
+  if (exitDirBtn) exitDirBtn.textContent = state.switchUpExitSpinDir === 1 ? 'Hacia la izquierda' : 'Hacia la derecha';
   if (exitBox) {
     const validX = getValidExitSpinsForTrick(lastTrick);
     exitBox.textContent = '';

@@ -1,6 +1,7 @@
 // Giros y cruces entre trucos de un Switch-Up
 import * as THREE from 'three';
-import { TRANS_SPINS_CROSS, TRANS_SPINS_SAME, VALID_SU_TRANS_SPINS } from '../datos/constantes.js';
+import { hayNovedad } from '../../../comun/base/novedades.js';
+import { TRANS_SPINS_CROSS, TRANS_SPINS_CROSS_90, TRANS_SPINS_SAME, VALID_SU_TRANS_SPINS } from '../datos/constantes.js';
 import { guardado } from '../estado/guardado.js';
 import { extractPoseFromEntry, getTrickById, getTrickVersion } from '../estado/lista-trucos.js';
 import { state } from '../../../comun/estado/estado.js';
@@ -15,7 +16,8 @@ function isSwitchUpCrossGroup(trickA, trickB) {
   return Boolean(trickA && trickB && ((trickA.family === 'groove') !== (trickB.family === 'groove')));
 }
 export function getValidTransitionSpins(trickA, trickB) {
-  return isSwitchUpCrossGroup(trickA, trickB) ? TRANS_SPINS_CROSS : TRANS_SPINS_SAME;
+  if (!isSwitchUpCrossGroup(trickA, trickB)) return TRANS_SPINS_SAME;
+  return hayNovedad('giro90') ? TRANS_SPINS_CROSS_90 : TRANS_SPINS_CROSS;
 }
 export function normalizeTransitionSpin(trickA, trickB, rawDeg) {
   const valid = getValidTransitionSpins(trickA, trickB);

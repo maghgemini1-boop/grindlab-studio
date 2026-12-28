@@ -16,6 +16,12 @@ import {
 } from './switchup-giros.js';
 
 const TIEMPO_CRUCE_DOBLE = 1.5;
+// Entre qué giros vale la opción de 90° (cada truco queda un poco antes o después de los 90 justos)
+const GIRO_MINIMO = 0.45, GIRO_MAXIMO = 3.7;
+
+/* Hacia dónde gira un cambio: 1 = a la izquierda del patinador, -1 = a la derecha. En el de 90° se guarda según el lado
+   del cajón: al pasar el cajón al otro lado, el combo queda en espejo y sigue apoyando un solo pie. */
+export const sentidoDelGiro = (grados, dirOut, sideSign) => (dirOut === -1 ? -1 : 1) * (grados === 90 ? sideSign : 1);
 
 function computeSwitchUpSequencePlan(resolved, sideSign) {
   const N = resolved.length;
@@ -39,7 +45,7 @@ function computeSwitchUpSequencePlan(resolved, sideSign) {
     const itemA = resolved[i];
     const itemB = resolved[i + 1];
     const transDeg = normalizeTransitionSpin(itemA.trick, itemB.trick, itemA.spinOut || 0);
-    const transDir = itemA.dirOut === -1 ? -1 : 1;
+    const transDir = sentidoDelGiro(transDeg, itemA.dirOut, sideSign);
 
     const ctxB0 = makeCtxForFlip(itemB.trick, sideSign, false, transDir, baseCtx);
     const ctxB1 = makeCtxForFlip(itemB.trick, sideSign, true, transDir, baseCtx);
@@ -52,6 +58,14 @@ function computeSwitchUpSequencePlan(resolved, sideSign) {
       flipB = prev.flip;
       const baseYaw = flipB ? yawB1 : yawB0;
       targetYawB = prev.yaw + wrapAngleRad(baseYaw - prev.yaw);
+    } else if (transDeg === 90) {
+      // La primera forma de caer en el truco que aparece girando hacia ese lado: nunca se devuelve ni se queda quieto
+      const falta = yaw => { const g = THREE.MathUtils.euclideanModulo((yaw - prev.yaw) * transDir, Math.PI * 2); return g < GIRO_MINIMO ? g + Math.PI * 2 : g; };
+      const g0 = falta(yawB0), g1 = falta(yawB1);
+      const g = Math.min(g0, g1);
+      flipB = g1 < g0 ? 1 : 0;
+      // Si hacia ese lado habría que dar casi la vuelta entera, el truco ya está ahí: cambia sin girar
+      targetYawB = prev.yaw + transDir * (g > Math.PI * 2 - GIRO_MINIMO ? g - Math.PI * 2 : g);
     } else {
       const desiredYaw = prev.yaw + transDir * THREE.MathUtils.degToRad(transDeg);
       const d0 = Math.abs(wrapAngleRad(desiredYaw - yawB0));
@@ -80,6 +94,19 @@ function computeSwitchUpSequencePlan(resolved, sideSign) {
   }
 
   return { baseCtx, steps, transitions };
+}
+
+/* El dirOut con que parte el giro de 90° del cambio idx; 0 = esos dos trucos no se pueden unir así. Sigue de largo hacia donde el cuerpo ya viene girando, en vez de devolverse (Makio >
+   FS Backslide > Top Makio en alley-oop). Si todavía no ha girado, va hacia donde queda el truco que sigue. */
+const YA_GIRO = 0.7;
+export function dirOutDe90(resolved, idx, sideSign) {
+  const planCon = cambio => computeSwitchUpSequencePlan(resolved.map((r, i) => (i === idx ? { ...r, ...cambio } : r)), sideSign);
+  const { baseCtx, steps, transitions } = planCon({ spinOut: 0 });
+  const entrada = baseCtx.aoDir * Math.PI || wrapAngleRad(steps[0].yaw - (baseCtx.startMode === 'fakie' ? Math.PI : 0));
+  const antes = [entrada, ...transitions.slice(0, idx).map(t => t.deltaYaw)].reverse();
+  const sentido = Math.sign(antes.find(g => Math.abs(g) > YA_GIRO) || transitions[idx].deltaYaw) || 1;
+  const giro = dirOut => Math.abs(planCon({ spinOut: 90, dirOut }).transitions[idx].deltaYaw);
+  return [sentido * sideSign, -sentido * sideSign].find(d => giro(d) >= GIRO_MINIMO && giro(d) <= GIRO_MAXIMO) || 0;
 }
 
 export function fillArmStyleOffsets(armStyle, armY, outHandL, outHandR, outPoleL, outPoleR) {
