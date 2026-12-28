@@ -17,6 +17,7 @@ export const NOVEDADES = {
   giro90: true, // giros que calzan con Frontside y Backside, en los combos y en la entrada
   estudios: false, // Estudio compartido para crear trucos: por ahora, en el skate (en el patín sigue el suyo)
   quads: false, // Quads: otro deporte, por ahora solo con su Estudio
+  slide: false, // Slide (derrapes): otro deporte, por ahora solo con su Estudio
   caida: true // la caída, y "Mala suerte" en Estudio
 };
 

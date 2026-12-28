@@ -10,7 +10,7 @@ import { guardarLugar, sePuedeEn, trucoActivo, trucos } from './estado.js';
 import { pintarFicha, pintarReproduccion } from './paneles.js';
 
 export const enganche = { alCambiar() {} }; // Estudio se entera de que en pantalla hay otro truco
-const COMIENZO = { suelo: 0.30, obstaculo: 0.18 }, queLado = () => `${state.obstacle}${ladoDeCamara()}`;
+const COMIENZO = { suelo: 0.30, obstaculo: 0.18 }, queLado = () => `${state.obstacle}${trucoActivo() ? ladoDeCamara() : ''}`;
 export function mostrar(id, desdeElComienzo = false) {
   const t = trucos.get(id), antes = queLado();
   if (!t) return;

@@ -21,7 +21,8 @@ import { prepararEscena } from '../../parque/escena.js';
 import { infoDe } from '../../parque/medidas.js';
 import { conectarGrabar } from '../../video/grabar.js';
 import { puedeGrabar } from '../../video/grabador.js';
-import { FABRICA, filaDe } from '../estudio/ficha.js';
+import { camposDe } from '../estudio/campos.js';
+import { filaDe } from '../estudio/ficha.js';
 import { conectarEstudio } from '../estudio/index.js';
 import { usarModelo } from '../modelo.js';
 import { arrancarBucle, detenerBucle, pasoEscena, segundosEntre } from './bucle.js';
@@ -36,11 +37,13 @@ const $ = id => document.getElementById(id);
 // Antes de armar los paneles comunes (lo llama src/deportes.js a través del deporte)
 export function prepararPatines(del) {
   Object.assign(suyo, del);
+  suyo.campos = camposDe(suyo.clases);
   usarModelo(del.modelo);
   deporte.id = suyo.id;
   document.body.dataset.deporte = suyo.id;
   document.body.classList.add('is-readonly', 'de-patines');
-  suyo.muestras.forEach(m => trucos.set(m.id, { ...filaDe({ id: m.id, nombre: suyo.nombre, nota: '', nivel: 'basico', tipo: m.tipo, ficha: { ...FABRICA, ...m.ficha }, toques: {} }), muestra: true }));
+  document.body.classList.toggle('sin-obstaculos', !suyo.clases.includes('obstaculo'));
+  suyo.muestras.forEach(m => trucos.set(m.id, { ...filaDe({ id: m.id, nombre: suyo.nombre, nota: '', nivel: 'basico', tipo: m.tipo, ficha: { ...suyo.campos.fabrica, ...m.ficha }, toques: {} }), muestra: true }));
   state.activeTrickId = suyo.muestras[0].id;
   recuperarLugar();
   const t = trucos.get(state.activeTrickId);

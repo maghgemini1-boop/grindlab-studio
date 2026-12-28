@@ -99,11 +99,13 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Estudio compartido: el archivo que se envía, guardar e importar | `comun/estudio/formato.js` y `comun/estudio/biblioteca.js` |
 | Estudio del skate: qué se puede mover, con sus topes y nombres | `deportes/skate/estudio/campos.js` |
 | Estudio del skate: los momentos y cómo pasa al motor | `deportes/skate/estudio/ficha.js` |
-| Deportes de patines (hoy, quads): cómo se mueven los patines y el cuerpo | `comun/patines/cuadro.js` y `comun/patines/cuerpo.js` |
+| Deportes de patines (quads y slide): cómo se mueven los patines y el cuerpo | `comun/patines/cuadro.js` y `comun/patines/cuerpo.js` |
 | Deportes de patines: qué se puede mover en su Estudio | `comun/patines/estudio/campos.js` |
 | Deportes de patines: pantallas, vestidor y arranque | `comun/patines/app/` |
-| Quads: el patín en 3D y sus colores | `deportes/quads/equipo/` |
-| Quads: de qué posturas se parte en Estudio | `deportes/quads/datos/muestras.js` |
+| Deportes de patines: la bota, que comparten | `comun/patines/bota.js` |
+| Slide: las rayas y el polvo | `comun/efectos/derrape.js` |
+| Quads y slide: el patín en 3D y sus colores | `deportes/quads/equipo/` y `deportes/slide/equipo/` |
+| Quads y slide: de qué posturas se parte en Estudio | `deportes/quads/datos/muestras.js` y `deportes/slide/datos/muestras.js` |
 | Poses y textos de los trucos base | `deportes/patin-agresivo/datos/trucos.js` |
 | Trucos que ve el público | `deportes/patin-agresivo/datos/mis-trucos.json` |
 | Filtros de la lista: qué trucos van en cada tipo y nivel | `deportes/patin-agresivo/estado/tipos.js` |
@@ -299,9 +301,9 @@ El skate sirve de ejemplo. Hoy hay que tocar todo esto:
 9. `src/publico/plantillas/portada-skate.html`: si su portada de carga lleva otro dibujo.
 10. `src/publico/inicio/`: su figura para el afiche.
 
-**Si es sobre patines** (dos patines sueltos, como los quads), casi todo está hecho en `comun/patines/`: el movimiento, el cuerpo, el Estudio, el
+**Si es sobre patines** (dos patines sueltos, como los quads o los derrapes), casi todo está hecho en `comun/patines/`: el movimiento, el cuerpo, el Estudio, el
 vestidor y las pantallas. El deporte pone su patín, con los puntos por donde puede apoyar, sus colores y dos o tres posturas de partida: mira
-`deportes/quads/index.js`. Los puntos 2, 3, 4 y 8 siguen haciendo falta. Un deporte que recién parte se abre desde "Cookin'", en la página de
+`deportes/quads/index.js`. Hacen falta los puntos 2, 3 y 8, y en `construir.mjs` basta una línea en `NUEVOS`. Un deporte que recién parte se abre desde "Cookin'", en la página de
 inicio, sin franja propia: en `inicio.html` su nombre lleva `data-llega`.
 
 Su Estudio no se programa de nuevo: `comun/estudio/panel.js` dibuja las pantallas con una lista de campos. El deporte pone esa lista
