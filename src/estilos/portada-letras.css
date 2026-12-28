@@ -1,0 +1,3 @@
+/* La letra de la portada de carga cuando no va la página de inicio, que trae la suya (ver inicio.css). La pone construir.mjs */
+@font-face { font-family: 'Chakra Inicio'; font-weight: 700 900; src: url(../letras/chakra-petch-700.woff2) format('woff2'); }
+#portada { font-family: 'Chakra Inicio', system-ui, sans-serif; }
