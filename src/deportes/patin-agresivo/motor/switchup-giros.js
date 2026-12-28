@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { hayNovedad } from '../../../comun/base/novedades.js';
 import { TRANS_SPINS_CROSS, TRANS_SPINS_CROSS_90, TRANS_SPINS_SAME, VALID_SU_TRANS_SPINS } from '../datos/constantes.js';
 import { guardado } from '../estado/guardado.js';
-import { extractPoseFromEntry, getTrickById, getTrickVersion } from '../estado/lista-trucos.js';
+import { extractPoseFromEntry, getAllTricksList, getTrickById, getTrickVersion } from '../estado/lista-trucos.js';
 import { state } from '../../../comun/estado/estado.js';
 import { getValidEntrySpinsForTrick, getValidExitSpinsForTrick } from '../estado/giros.js';
 import { buildDefaultPoseFor, trickSupportsVariation } from '../estado/pose-activa.js';
@@ -25,6 +25,14 @@ const haciaDonde = item => Math.sign(item.pose.body.torsoYaw || -1);
 export function girosEntreFrames(a, b) {
   if (!hayNovedad('giro90') || a.trick.family !== 'groove' || b.trick.family !== 'groove') return null;
   return haciaDonde(a) === haciaDonde(b) ? [0, 360] : [180, 540];
+}
+// FS Royale <-> BS Royale: el mismo truco de Frame mirando al otro lado; `null` si la lista no lo tiene
+export function otraVersion(item) {
+  const partes = /^(FS|BS) (.+)$/i.exec(item.trick.name.trim());
+  if (!partes || item.trick.family !== 'groove') return null;
+  const nombre = `${partes[1].toUpperCase() === 'FS' ? 'BS' : 'FS'} ${partes[2]}`.toLowerCase();
+  const otro = getAllTricksList().find(t => t.family === 'groove' && t.name.trim().toLowerCase() === nombre);
+  return otro && haciaDonde(resolveSwitchUpItem({ trickId: otro.id })) !== haciaDonde(item) ? otro : null;
 }
 // Los cambios marcados con `ladoDelTruco` solo usan giros que calzan; sin la marca quedan como se guardaron
 function ajustarGiro(item, sigue) {
