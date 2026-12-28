@@ -20,7 +20,10 @@ function ritmoEn(p) {
 
   // Grind: una secuencia larga o con giros toma más tiempo
   let giros = 0;
-  for (let i = 0; i < cuantos - 1; i++) giros += normalizeTransitionSpin(trucos[i].trick, trucos[i + 1].trick, trucos[i].spinOut || 0);
+  for (let i = 0; i < cuantos - 1; i++) {
+    const giro = normalizeTransitionSpin(trucos[i].trick, trucos[i + 1].trick, trucos[i].spinOut || 0);
+    if (giro > 90) giros += giro; // el de 90° es el cambio normal: no pide más tiempo
+  }
   const pausa = cuantos >= 2 ? 1 / (1 + (cuantos - 1) * 0.45 + (giros / 360) * 0.25) : 1;
   const cambio = cuantos >= 2 && ultimoGiroSU.transicion > 2.6
     ? lerp(1, 0.52, clamp((ultimoGiroSU.transicion - 2.6) / 6.8, 0, 1)) : 1;

@@ -110,7 +110,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Versiones Topside y Negative: quitar, ordenar y ficha propia | `deportes/patin-agresivo/estado/lista-trucos.js` |
 | Cambios entre trucos (Switch-Up) | `deportes/patin-agresivo/motor/switchup.js` |
 | Combos listos | `deportes/patin-agresivo/interfaz/combos.js` |
-| Combos: giro de 90° entre un truco y otro (interruptor `giro90`) | `dirOutDe90` y `sentidoDelGiro`, en `deportes/patin-agresivo/motor/switchup.js` |
+| Combos: el giro de 90° al entrar o salir de Frame (interruptor `giro90`) | `cuartoDe`, `sentidoDelCambio` y `dirOutDe90`, en `deportes/patin-agresivo/motor/switchup.js` |
 | Desvío para que las piernas no choquen | `deportes/patin-agresivo/motor/esquive.js` |
 | Free ride: líneas al azar | `deportes/patin-agresivo/motor/free-ride.js` |
 | "Al terminar": repetir o seguir patinando; cómo elige el truco que viene | `deportes/patin-agresivo/interfaz/seguir.js` |
@@ -227,6 +227,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 - Qué trucos y qué versiones se pueden elegir lo decide un solo lugar: `trucosParaElegir()`, en `estado/lista-trucos.js`. De ahí salen la lista, sus filtros, Seguir patinando y Sorpréndeme.
 - Un truco Soul aparece además en Topside o en Negative solo si esa versión tiene su pose guardada y no se quitó de ese tipo en Estudio. La versión tiene su nombre y su nivel; lo que no tenga propio lo toma de su truco Soul.
 - Custom son los trucos creados en Estudio, que además salen en su tipo.
+- **Los giros entre trucos de un combo** (`giro90`): entrar o salir de Frame cuenta como 90°, aunque la pose quede un poco antes o después. Al entrar, el lado lo pone el truco (Frontside mira al obstáculo, Backside hacia afuera); al salir se elige, y de eso depende si el que viene queda de frente o en alley-oop. Entre Soul y Topside, o entre dos de Frame, no hay 90°: solo cambian los pies.
 - Con un filtro puesto, los botones anterior y siguiente, y también Seguir patinando, pasan solo por los trucos filtrados. Sin filtro, anterior y siguiente van por los trucos en el orden de Estudio, y mantienen Topside o Negative si el que viene también está ahí. Si el truco en pantalla no es de esa lista, siguiente entra por el primero y anterior por el último.
 - El truco que se marca en la lista es también desde donde parten anterior y siguiente: los dos usan `filaEnPantalla`.
 - El buscador mira todos los tipos y niveles; un nivel elegido con algo escrito se suma a la búsqueda. Entiende además el nivel, otros nombres de cada tipo ("negativo", "groove") y "frontside" o "backside": están en `TAMBIEN` y `LADO`, en `palabras.js`.
