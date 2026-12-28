@@ -7,6 +7,7 @@ import { adondeApunta, apuntarA, cam, cercania, encuadre, juntarDesplazamiento, 
 import { state } from '../../../comun/estado/estado.js';
 import { camera } from '../../../comun/parque/escena.js';
 import { suelo } from '../../../comun/parque/medidas.js';
+import { rumboSeguido } from '../../../comun/parque/aire.js';
 import { leerRuta } from '../../../comun/parque/rutas.js';
 import { orilla, redondear } from '../../../comun/util/curvas.js';
 import { smoothstep } from '../../../comun/util/matematica.js';
@@ -28,12 +29,12 @@ const elegida = () => `${state.camPreset}|${state.camFixed}`;
    de: el segundo desde el que vale, si se planea con el recorrido andando. */
 export function planearCamara(modo, llegada, de = 0) {
   const { ruta, lugar, sale, llega } = paseo, T = ruta.dura, m = Math.ceil(T / FINO) + 1, r = {};
-  const crudo = Float64Array.from({ length: m }, (_, i) => leerRuta(ruta, Math.min(T, i * FINO), r).h - lugar.mira);
+  const crudo = Float64Array.from({ length: m }, (_, i) => rumboSeguido(ruta, Math.min(T, i * FINO), leerRuta(ruta, Math.min(T, i * FINO), r).h) - lugar.mira), alReves = ruta.aire ? Math.PI : 0; // tras el quarter vuelve por donde vino
   // Gira con él, pero más lento: se adelanta a la curva y no copia cada quiebre. En las puntas parte y termina quieta.
   const lento = redondear(crudo, 11), rumbo = crudo.map((h, i) => (i < m / 2 ? h + (lento[i] - h) * smoothstep(0, 24, i) : h + (lento[i] - h) * smoothstep(0, 24, m - 1 - i))), desde = { theta: cam.theta, phi: cam.phi, radius: cam.radius, yOffset: cam.yOffset };
   const rel = corta(desde.theta - rumbo[Math.min(m - 1, Math.round(de / FINO))]);
   // El último ángulo se cuenta desde el rumbo con que llega, que puede llevar vueltas enteras. El dron sirve por cualquier lado: no lo cruza
-  let hasta = llegada || { theta: rumbo[m - 1] + (sale.lado === llega.lado || state.camPreset === 'dron' ? rel : -rel), phi: desde.phi, radius: desde.radius, yOffset: desde.yOffset };
+  let hasta = llegada || { theta: rumbo[m - 1] - alReves + (sale.lado === llega.lado || state.camPreset === 'dron' ? rel : -rel), phi: desde.phi, radius: desde.radius, yOffset: desde.yOffset };
   let medio = null;
   if (modo !== 'sigue') {
     // Una toma de seguimiento del lado en que ya está; en pantallas angostas, casi de frente o de atrás
@@ -169,12 +170,16 @@ function tomaEn(u) {
   for (const k of ['phi', 'radius', 'yOffset']) out[k] = medio ? lerp(lerp(desde[k], medio[k], smoothstep(0.02, entra, u)), hasta[k], smoothstep(0.6, 0.98, u)) : lerp(desde[k], hasta[k], smoothstep(0.2, 0.8, u));
   return out;
 }
-const tomaCerca = t => { const toma = tomaEn(parteDe(t)); toma.radius *= cercaEn(t); return toma; }; // lo que se verá de verdad
+// En el quarter se aleja un poco, para que se vean la rampa y la altura
+const SE_ALEJA = 0.30;
+const lejosEn = t => { const a = paseo.ruta.aire; return a ? 1 + SE_ALEJA * smoothstep(a.entra - 1, a.canto - 0.1, t) * (1 - smoothstep(a.cae, Math.min(plan.T, a.sale + 1), t)) : 1; };
+const tomaCerca = t => { const toma = tomaEn(parteDe(t)); toma.radius *= cercaEn(t) * lejosEn(t); return toma; }; // lo que se verá de verdad
 function punto(t) {
   const { rumbo, corre, bueno, entra, T } = plan, m = rumbo.length - 1, f = Math.min(m, t / FINO), i = Math.min(m - 1, Math.floor(f)), u = f - i;
   // Pasa por los puntos sin quebrarse en ninguno (Catmull-Rom)
   const en = v => { const a = v[Math.max(0, i - 1)], b = v[i], c = v[i + 1], d = v[Math.min(m, i + 2)]; return b + u * ((c - a) / 2 + u * (a - 2.5 * b + 2 * c - d / 2 + u * (1.5 * (b - c) + (d - a) / 2))); };
   const toma = tomaEn(parteDe(t));
+  toma.radius *= lejosEn(t);
   if (!bueno) return { theta: en(rumbo) + en(corre), ...toma };
   const w = smoothstep(Math.min(entra, T - 1.5), Math.min(entra, T - 1.5) + 1.4, t);
   return { theta: en(rumbo) + lerp(en(corre), en(bueno.corre), w), ...toma, phi: Math.max(0.55, toma.phi - en(bueno.alza) * w) };

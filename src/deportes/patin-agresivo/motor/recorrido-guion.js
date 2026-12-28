@@ -5,6 +5,7 @@
 import { hayNovedad } from '../../../comun/base/novedades.js';
 import { redondear } from '../../../comun/util/curvas.js';
 import { columnaEn, loma, smoothstep } from '../../../comun/util/matematica.js';
+import { giroEnVuelo } from './recorrido-quarter.js';
 
 const RITMO = 1.35 / 0.32 * 0.175;     // zancadas por segundo, las mismas de la entrada y la salida de un truco
 const PARTE = 16, LLEGA = 24;          // muestras (de 10 cm) en que las piernas van como en el truco
@@ -25,26 +26,35 @@ export function armarGuion(mapa, r, partida, llegada, azar = Math.random) {
     for (let t = desde; paso > 0 ? t <= hasta : t >= hasta; t += paso) if (cabe(indiceEn(r, t), indiceEn(r, t + dura), curva)) return t;
     return -1;
   };
-  // La escalera se corre de frente: si se puede, queda de frente antes de ella y vuelve a fakie después
-  const sube = CORRE ? [r.escala.indexOf(1), r.escala.lastIndexOf(1)].map(i => (i < 0 ? -1 : r.t[i])) : [-1, -1];
+  /* La escalera se corre de frente y al quarter se entra de frente: queda así antes de lo primero que venga, y si hay que llegar en
+     fakie se da vuelta después de lo último. Del quarter puede caer en fakie, así que ahí la vuelta puede venir hecha. */
+  const sube = CORRE ? [r.escala.indexOf(1), r.escala.lastIndexOf(1)].map(i => (i < 0 ? -1 : r.t[i])) : [-1, -1], { aire } = r;
+  const antesDe = sube[0] > 0 ? sube[0] : aire ? aire.entra : -1, despuesDe = aire ? aire.plano : sube[1];
   if (partida === -1) {
-    let t = sube[0] > 0 ? buscar(0.45, sube[0], 0.1, GIRO, 99) : -1;
+    let t = antesDe > 0 ? buscar(0.45, antesDe, 0.1, GIRO, 99) : -1;
+    if (t < 0 && aire) return null;
     if (t < 0) t = buscar(0.45, r.dura * 0.6, 0.1, GIRO, 3.2);
     if (t < 0) t = buscar(0.45, r.dura * 0.6, 0.1, GIRO, 99);
     if (t < 0) return null;
     giros.push({ t, dura: GIRO, de: -1, a: 1 });
   }
-  if (llegada === -1) {
-    const tope = giros.length ? giros[0].t + GIRO + 0.5 : 0.45, ultimo = r.dura - 0.8 - GIRO;
-    let t = sube[1] > 0 ? buscar(ultimo, Math.max(tope, sube[1]), -0.1, GIRO, 3.2) : -1;
-    if (t < 0 && sube[1] > 0) t = buscar(ultimo, Math.max(tope, sube[1]), -0.1, GIRO, 99);
-    if (t < 0 && sube[1] > 0) return null; // no alcanza a quedar en fakie después de la escalera: que ese truco parta de frente
-    if (t < 0) t = buscar(ultimo, tope, -0.1, GIRO, 3.2);
+  const alFinal = () => { // darse vuelta con calma, antes de llegar
+    const tope = Math.max(giros.length ? giros[0].t + GIRO + 0.5 : 0.45, despuesDe), ultimo = r.dura - 0.8 - GIRO;
+    let t = buscar(ultimo, tope, -0.1, GIRO, 3.2);
     if (t < 0) t = buscar(ultimo, tope, -0.1, GIRO, 99);
-    if (t < 0) return null;
+    return t;
+  };
+  if (aire) {
+    // Cae como le sirve para el truco que viene, o al revés si alcanza a darse vuelta después
+    const t = azar() < 0.5 ? alFinal() : -1, cae = t < 0 ? llegada : -llegada, hombro = azar() < 0.5 ? 1 : -1;
+    giros.push({ t: aire.canto, dura: aire.cae - aire.canto, aire: true, a: cae, hombro, queda: t < 0 });
+    if (t >= 0) giros.push({ t, dura: GIRO, de: cae, a: llegada, hombro: cae === -1 ? hombro : 0 });
+  } else if (llegada === -1) {
+    const t = alFinal();
+    if (t < 0) return null; // que ese truco parta de frente
     giros.push({ t, dura: GIRO, de: 1, a: -1 });
   }
-  if (azar() < 0.45) { // un 360 rodando, si hay un tramo derecho para lucirlo
+  if (!aire && azar() < 0.45) { // un 360 rodando, si hay un tramo derecho para lucirlo
     const desde = partida === -1 ? giros[0].t + GIRO + 0.7 : 1.1, hasta = (llegada === -1 ? giros[giros.length - 1].t : r.dura) - 1.5 - VUELTA_ENTERA;
     const t = desde < hasta ? buscar(desde + azar() * (hasta - desde) * 0.5, hasta, 0.1, VUELTA_ENTERA, 0.6) : -1;
     if (t > 0) giros.push({ t, dura: VUELTA_ENTERA, entera: azar() < 0.5 ? 1 : -1 });
@@ -60,8 +70,9 @@ export function armarGuion(mapa, r, partida, llegada, azar = Math.random) {
     agacha[i] = Math.max(curva * 0.62, gana < -0.5 ? 0.42 : 0, r.rampa[i] ? 0.5 + 0.25 * curva : 0);
     brazos[i] = Math.max(curva * 0.9, r.rampa[i] ? 1 : 0, gana < -0.5 ? 0.6 : 0.25);
     if (r.escala[i]) { agacha[i] = 0.12; brazos[i] = 0; }
+    if (aire && r.t[i] > aire.entra && r.t[i] < aire.sale) { agacha[i] = 0.4; brazos[i] = 0; } // lo demás, en recorrido-quarter.js
   }
-  for (const g of giros) for (let i = indiceEn(r, g.t - 0.12); i <= indiceEn(r, g.t + g.dura + 0.08); i++) { zancada[i] = 0; agacha[i] = 0.35; brazos[i] = 0.8; }
+  for (const g of giros) if (!g.aire) for (let i = indiceEn(r, g.t - 0.12); i <= indiceEn(r, g.t + g.dura + 0.08); i++) { zancada[i] = 0; agacha[i] = 0.35; brazos[i] = 0.8; }
   // Tiene que haber un momento con las piernas quietas: ahí se cambia de la zancada con que sale a la zancada con que llega
   let quieto = -1;
   for (let i = PARTE + 12; i < n - LLEGA - 12; i++) if (!zancada[i] && !zancada[i - 9] && !zancada[i + 9] && (quieto < 0 || Math.abs(i - n / 2) < Math.abs(quieto - n / 2))) quieto = i;
@@ -80,14 +91,20 @@ export function armarGuion(mapa, r, partida, llegada, azar = Math.random) {
 /* Hacia dónde va el cuerpo en el segundo t. frente: 1 o -1, cómo empuja. giro: lo que lleva girado desde ahí.
    total: el ángulo del cuerpo contado desde el rumbo, sin cortes. u: por dónde va el saltito. entera: está dando un 360. */
 export function girosEn(g, t, lado, out) {
-  out.frente = g.partida; out.giro = 0; out.u = 0; out.entera = 0;
+  out.frente = g.partida; out.giro = 0; out.u = 0; out.entera = 0; out.vuela = 0; out.aire = 0;
   out.total = g.partida === -1 ? lado.sale * Math.PI : 0;
   for (const v of g.giros) {
     if (t <= v.t) break;
     const u = Math.min(1, (t - v.t) / v.dura), w = smoothstep(0, 1, u);
+    if (v.aire) { // si cae de frente, giró 180. Al caer el rumbo se da vuelta, así que quien no giró queda en fakie
+      const hombro = v.a === -1 && v.queda ? lado.llega : v.hombro;
+      out.aire = v.a; out.hombro = hombro;
+      if (u < 1) { if (v.a === 1) { out.giro = out.total = giroEnVuelo(u) * Math.PI * hombro; out.vuela = 1; } } else { out.frente = v.a; out.total = v.a === -1 ? hombro * Math.PI : 0; }
+      continue;
+    }
     if (v.entera) { if (u < 1) { out.giro = w * Math.PI * 2 * v.entera; out.u = u; out.entera = 1; } continue; }
     // Sale de fakie girando hacia donde ya mira; para quedar en fakie se da vuelta por el hombro con que mirará
-    const dir = v.de === -1 ? -lado.sale : lado.llega;
+    const dir = v.de === -1 ? -(v.hombro || lado.sale) : lado.llega;
     out.total += w * Math.PI * dir;
     if (u < 1) { out.giro = w * Math.PI * dir; out.u = u; } else { out.frente = v.a; out.total = v.a === -1 ? lado.llega * Math.PI : 0; }
   }
