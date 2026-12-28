@@ -1,50 +1,56 @@
 /* El Estudio compartido entre deportes (comun/estudio). Usa los colores de la hoja, así que sirve con cualquiera de los dos temas */
-#panel-estudio-comun .est-cabeza { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
-#panel-estudio-comun .est-cabeza > :first-child { margin-right: auto; }
-#panel-estudio-comun .est-solo { width: 46px; padding: 0; justify-content: center; }
-#panel-estudio-comun .est-solo:disabled { opacity: 0.35; }
-#panel-estudio-comun .al-reves .icono { transform: scaleX(-1); }
-#panel-estudio-comun .est-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
-#panel-estudio-comun .est-pie { margin-top: 18px; }
-#panel-estudio-comun .est-ancho { width: 100%; margin-bottom: 8px; }
-#panel-estudio-comun .est-titulo { margin: 14px 0 4px; }
-#panel-estudio-comun .chip:disabled { opacity: 0.4; }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-cabeza { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-cabeza > :first-child { margin-right: auto; }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-solo { width: 46px; padding: 0; justify-content: center; }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-solo:disabled { opacity: 0.35; }
+:is(#panel-estudio-comun, #studio-tab-aereos) .al-reves .icono { transform: scaleX(-1); }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-pie { margin-top: 18px; }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-ancho { width: 100%; margin-bottom: 8px; }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-titulo { margin: 14px 0 4px; }
+:is(#panel-estudio-comun, #studio-tab-aereos) .chip:disabled { opacity: 0.4; }
 
 /* De pie, siempre el mismo alto: la cámara se acomoda a él, y el cuerpo tiene que verse entero mientras se corrige */
 @media (max-width: 559px), (max-width: 767px) and (orientation: portrait) { body.con-estudio[data-sheet="estudio"] #side-panel { height: 50dvh; } }
 
 /* Los momentos quedan a la vista mientras se baja por los controles */
-#panel-estudio-comun .est-momentos { position: sticky; top: -4px; z-index: 2; background: var(--papel); padding-bottom: 8px; }
-#panel-estudio-comun .est-momentos .chip { position: relative; }
-#panel-estudio-comun .con-algo::after { content: ""; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--spray); }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-momentos { position: sticky; top: -4px; z-index: 2; background: var(--papel); padding-bottom: 8px; }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-momentos .chip { position: relative; }
+:is(#panel-estudio-comun, #studio-tab-aereos) .con-algo::after { content: ""; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--spray); }
 
-#panel-estudio-comun .est-grupo { border-top: 2px solid var(--papel-hondo); }
-#panel-estudio-comun .est-grupo > summary { display: flex; align-items: center; min-height: 48px; font-family: var(--letra); font-weight: 800; font-size: 19px; cursor: pointer; list-style: none; }
-#panel-estudio-comun .est-grupo > summary::-webkit-details-marker { display: none; }
-#panel-estudio-comun .est-grupo > summary::after { content: ""; width: 10px; height: 10px; margin: -4px 6px 0 auto; border: solid currentColor; border-width: 0 3px 3px 0; transform: rotate(45deg); }
-#panel-estudio-comun .est-grupo[open] > summary::after { margin-top: 6px; transform: rotate(225deg); }
-#panel-estudio-comun .est-grupo[open] { padding-bottom: 12px; }
-#panel-estudio-comun .est-punto.puesto { width: 9px; height: 9px; margin-left: 8px; border-radius: 50%; background: var(--spray); }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-grupo { border-top: 2px solid var(--papel-hondo); }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-grupo > summary { display: flex; align-items: center; min-height: 48px; font-family: var(--letra); font-weight: 800; font-size: 19px; cursor: pointer; list-style: none; }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-grupo > summary::-webkit-details-marker { display: none; }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-grupo > summary::after { content: ""; width: 10px; height: 10px; margin: -4px 6px 0 auto; border: solid currentColor; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-grupo[open] > summary::after { margin-top: 6px; transform: rotate(225deg); }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-grupo[open] { padding-bottom: 12px; }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-punto.puesto { width: 9px; height: 9px; margin-left: 8px; border-radius: 50%; background: var(--spray); }
 
 /* Un control: nombre a la izquierda, valor a la derecha y la barra abajo, con un toque menos y uno más */
-#panel-estudio-comun .est-control { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 8px; margin-top: 10px; }
-#panel-estudio-comun .est-control > :not(label):not(.est-nombre):not(.est-valor) { grid-column: 1 / -1; }
-#panel-estudio-comun :is(.est-control > label, .est-nombre) { font-size: 15px; font-weight: 600; }
-#panel-estudio-comun .est-nombre { grid-column: 1 / -1; margin-bottom: 5px; }
-#panel-estudio-comun .est-valor { font-family: var(--letra); font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; }
-#panel-estudio-comun .movido .est-valor { padding: 0 7px; border-radius: 6px; background-color: var(--sol); }
-#panel-estudio-comun .est-fila { display: flex; align-items: center; gap: 8px; }
-#panel-estudio-comun .est-fila input { flex: 1 1 0; min-width: 0; height: 44px; --riel: var(--tinta-media); touch-action: pan-y; }
-#panel-estudio-comun button.est-paso { flex: none; width: 44px; height: 44px; border: 2px solid var(--tinta); border-radius: var(--corte-chico); font-family: var(--letra); font-weight: 800; font-size: 22px; line-height: 1; }
-#panel-estudio-comun .est-puntas { display: flex; justify-content: space-between; margin-top: -4px; padding: 0 54px; font-size: 13px; color: var(--tinta-media); }
-#panel-estudio-comun .est-varias { display: flex; flex-wrap: wrap; gap: 6px; }
-#side-panel #panel-estudio-comun :is(.est-texto, .est-lista) { width: 100%; min-height: 46px; margin-top: 4px; padding: 8px 12px; border: 2px solid var(--tinta); border-radius: var(--corte-chico); background-color: var(--papel); color: var(--tinta); font-size: 16px; }
-#panel-estudio-comun textarea.est-texto { min-height: 84px; resize: vertical; }
-#panel-estudio-comun .est-llamado > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-#side-panel #panel-estudio-comun .est-llamado input { font-family: var(--letra); font-weight: 800; font-size: 22px; }
-@media (min-width: 768px) and (min-height: 501px) { #panel-estudio-comun .est-momentos { flex-wrap: wrap; gap: 6px; } #panel-estudio-comun .est-momentos .chip { min-height: 38px; padding: 0 10px; } }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-control { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 8px; margin-top: 10px; }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-control > :not(label):not(.est-nombre):not(.est-valor) { grid-column: 1 / -1; }
+:is(#panel-estudio-comun, #studio-tab-aereos) :is(.est-control > label, .est-nombre) { font-size: 15px; font-weight: 600; }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-nombre { grid-column: 1 / -1; margin-bottom: 5px; }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-valor { font-family: var(--letra); font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; }
+:is(#panel-estudio-comun, #studio-tab-aereos) .movido .est-valor { padding: 0 7px; border-radius: 6px; background-color: var(--sol); }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-fila { display: flex; align-items: center; gap: 8px; }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-fila input { flex: 1 1 0; min-width: 0; height: 44px; --riel: var(--tinta-media); touch-action: pan-y; }
+:is(#panel-estudio-comun, #studio-tab-aereos) button.est-paso { flex: none; width: 44px; height: 44px; border: 2px solid var(--tinta); border-radius: var(--corte-chico); font-family: var(--letra); font-weight: 800; font-size: 22px; line-height: 1; }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-puntas { display: flex; justify-content: space-between; margin-top: -4px; padding: 0 54px; font-size: 13px; color: var(--tinta-media); }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-varias { display: flex; flex-wrap: wrap; gap: 6px; }
+#side-panel :is(#panel-estudio-comun, #studio-tab-aereos) :is(.est-texto, .est-lista) { width: 100%; min-height: 46px; margin-top: 4px; padding: 8px 12px; border: 2px solid var(--tinta); border-radius: var(--corte-chico); background-color: var(--papel); color: var(--tinta); font-size: 16px; }
+:is(#panel-estudio-comun, #studio-tab-aereos) textarea.est-texto { min-height: 84px; resize: vertical; }
+:is(#panel-estudio-comun, #studio-tab-aereos) .est-llamado > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#side-panel :is(#panel-estudio-comun, #studio-tab-aereos) .est-llamado input { font-family: var(--letra); font-weight: 800; font-size: 22px; }
+@media (min-width: 768px) and (min-height: 501px) { :is(#panel-estudio-comun, #studio-tab-aereos) .est-momentos { flex-wrap: wrap; gap: 6px; } :is(#panel-estudio-comun, #studio-tab-aereos) .est-momentos .chip { min-height: 38px; padding: 0 10px; } }
 @media (min-width: 768px) and (pointer: fine) {
-  #panel-estudio-comun button.est-paso { width: 34px; height: 34px; }
-  #panel-estudio-comun .est-fila input { height: 34px; }
-  #panel-estudio-comun .est-puntas { padding: 0 44px; }
+  :is(#panel-estudio-comun, #studio-tab-aereos) button.est-paso { width: 34px; height: 34px; }
+  :is(#panel-estudio-comun, #studio-tab-aereos) .est-fila input { height: 34px; }
+  :is(#panel-estudio-comun, #studio-tab-aereos) .est-puntas { padding: 0 44px; }
 }
+
+/* Aéreos, en el Estudio del patín */
+#studio-tab-aereos .aviso-altura { margin: 14px 0 4px; padding: 8px 12px; border: 2px solid var(--tinta); border-radius: var(--corte-chico); font-weight: 600; }
+#studio-tab-aereos .aviso-altura.falta { background-color: var(--sol); }
+body.practicando :is(#btn-grabar, #btn-al-terminar) { display: none; } /* aquí no hay truco que grabar ni que seguir */
+body.practicando #linea-tiempo #time-scrubber { --riel: linear-gradient(90deg, rgba(244, 240, 228, 0.3) 0 var(--sale), var(--spray) var(--sale) var(--cae), rgba(244, 240, 228, 0.3) var(--cae)); }

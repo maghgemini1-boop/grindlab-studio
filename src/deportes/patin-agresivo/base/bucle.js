@@ -17,6 +17,7 @@ import { calmarVida } from '../../../comun/avatar/vida.js';
 import { pasoRostro } from '../../../comun/avatar/rostro-vivo.js';
 import { elScrubber } from '../interfaz/elementos.js';
 import { pasoFreeRide } from '../interfaz/free-ride.js';
+import { pasoPractica, practica } from '../interfaz/aereos.js';
 import { pasoSeguir, seguir } from '../interfaz/seguir.js';
 import { updatePoseWarning } from '../interfaz/aviso-choque.js';
 
@@ -49,10 +50,11 @@ export function pasoEscena(dt, seg, ritmo = 1) {
       prepareDodges(3);
       state.progress += avanceDelCuadro(state.progress, dt);
     }
-    if (!seguir.activo || !pasoSeguir(dt)) pasoFreeRide();
+    if (practica.activa) pasoPractica(dt);
+    else if (!seguir.activo || !pasoSeguir(dt)) pasoFreeRide();
     const otraVuelta = state.progress > 1;
     if (otraVuelta) state.progress -= 1;
-    elScrubber.value = Math.round(state.progress * 1000);
+    if (!practica.activa) elScrubber.value = Math.round(state.progress * 1000);
     _antes.copy(sceneFocus);
     updateSceneForProgress(state.progress, dt * state.speed); // en cámara lenta el cuerpo también se mueve lento
     seguirVuelta(otraVuelta, dt);

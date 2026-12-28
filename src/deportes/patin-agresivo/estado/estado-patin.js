@@ -38,7 +38,7 @@ Object.assign(state, {
   descanso: false, // sentado en la banca
   seguir: false,    // al terminar el truco: false = repetirlo, true = seguir patinando
   recorrido: false, // va por el parque, camino al truco que viene
-  studioTab: 'truco', // 'truco' | 'pose' | 'mas'
+  studioTab: 'truco', // 'truco' | 'pose' | 'aereos' | 'mas'
   switchUpActive: false,
   switchUpStyle: guardado.switchUp.style,
   switchUpStartMode: guardado.switchUp.startMode,

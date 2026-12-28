@@ -5,6 +5,7 @@
 import { hayNovedad } from '../../../comun/base/novedades.js';
 import { redondear } from '../../../comun/util/curvas.js';
 import { columnaEn, loma, smoothstep } from '../../../comun/util/matematica.js';
+import { avanceAcrobacia } from './acrobacia.js';
 import { giroEnVuelo } from './recorrido-quarter.js';
 
 const RITMO = 1.35 / 0.32 * 0.175;     // zancadas por segundo, las mismas de la entrada y la salida de un truco
@@ -88,6 +89,14 @@ export function armarGuion(mapa, r, partida, llegada, azar = Math.random) {
   return g;
 }
 
+/* El guion de un salto de práctica: va deslizando, sin zancadas ni vueltas, y todo pasa en el aire. grados: el giro, + hacia un lado y
+   - hacia el otro. Con media vuelta de más (180, 540) cae de frente; con vueltas enteras (0, 360, 720), en fakie. */
+export function guionDePractica(r, grados) {
+  const nada = new Float64Array(r.n), { aire } = r, a = Math.abs(grados) % 360 === 180 ? 1 : -1, hombro = grados < 0 ? -1 : 1;
+  const agacha = Float64Array.from(r.t, t => 0.3 + 0.1 * smoothstep(aire.entra - 0.4, aire.entra, t)), brazos = nada.slice().fill(0.25);
+  return { giros: [{ t: aire.canto, dura: aire.cae - aire.canto, aire: true, a, hombro, queda: false, grados }], pasos: [], zancada: nada, agacha, brazos, fase: nada, partida: 1, llegada: a, quieto: 0 };
+}
+
 /* Hacia dónde va el cuerpo en el segundo t. frente: 1 o -1, cómo empuja. giro: lo que lleva girado desde ahí.
    total: el ángulo del cuerpo contado desde el rumbo, sin cortes. u: por dónde va el saltito. entera: está dando un 360. */
 export function girosEn(g, t, lado, out) {
@@ -99,7 +108,8 @@ export function girosEn(g, t, lado, out) {
     if (v.aire) { // si cae de frente, giró 180. Al caer el rumbo se da vuelta, así que quien no giró queda en fakie
       const hombro = v.a === -1 && v.queda ? lado.llega : v.hombro;
       out.aire = v.a; out.hombro = hombro;
-      if (u < 1) { if (v.a === 1) { out.giro = out.total = giroEnVuelo(u) * Math.PI * hombro; out.vuela = 1; } } else { out.frente = v.a; out.total = v.a === -1 ? hombro * Math.PI : 0; }
+      if (v.grados !== undefined && u < 1) { out.giro = out.total = avanceAcrobacia(u) * v.grados * Math.PI / 180; out.vuela = 1; } // un aéreo: gira lo que le pidan
+      else if (u < 1) { if (v.a === 1) { out.giro = out.total = giroEnVuelo(u) * Math.PI * hombro; out.vuela = 1; } } else { out.frente = v.a; out.total = v.a === -1 ? hombro * Math.PI : 0; }
       continue;
     }
     if (v.entera) { if (u < 1) { out.giro = w * Math.PI * 2 * v.entera; out.u = u; out.entera = 1; } continue; }

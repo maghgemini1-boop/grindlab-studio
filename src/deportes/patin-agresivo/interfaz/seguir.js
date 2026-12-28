@@ -309,7 +309,9 @@ export function conectarSeguir() {
     if (!e.target.closest) return;
     if (pendiente) setTimeout(marcarPendiente, 0); // lo que se toque puede volver a pintar los botones
     if (e.target.closest('#btn-free-ride, #btn-descanso')) cortarRecorrido();
-    if (e.target.closest(CORTAN)) cortarRecorrido(true);
+    // Con Estudio abierto <body> también lleva data-sheet: en un aéreo, tocar algo de su pestaña no lo corta
+    const corta = e.target.closest(CORTAN);
+    if (corta && !(paseo.acrobacia && corta === document.body)) cortarRecorrido(true);
     if (e.target.closest('#trucos-este')) {
       mio = null; // lo está ajustando a su gusto
       if (state.recorrido) { variarEnCamino(e); return; }

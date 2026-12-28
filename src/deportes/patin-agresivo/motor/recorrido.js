@@ -27,6 +27,7 @@ import {
   blendSkatingArms, computeGrindArms, finishArms, placePelvis, placeSkates, placeSpotGuides, poseApproach, poseTorso,
   solveLegs, syncGrindEffects, updateLowerBody
 } from './pasos.js';
+import { ejeDe, recogeEn, vueltaEn } from './acrobacia.js';
 import { compasEnEscalera, CORRE, girosEn, pieEnEscalera } from './recorrido-guion.js';
 import { cuerpoEnQuarter, miradaEnQuarter } from './recorrido-quarter.js';
 import { CARRIL_INICIO, computeRollPoseInto, girarRodada } from './rodar.js';
@@ -36,7 +37,7 @@ const AL_SPOT = COPING_X_ABS + CARRIL_INICIO; // del carril en que rueda hasta e
 
 /* Lo que se está recorriendo. t: segundos de ruta; ritmo: a qué velocidad avanza ese tiempo (al salir manda el truco
    de antes, al llegar el que viene). */
-export const paseo = { ruta: null, guion: null, mapa: null, t: 0, ritmoSale: 1, sale: null, llega: null, lugar: null, donde: '', gira: 0, pasando: false, alCortar: null };
+export const paseo = { ruta: null, guion: null, mapa: null, t: 0, ritmoSale: 1, sale: null, llega: null, lugar: null, donde: '', gira: 0, pasando: false, alCortar: null, acrobacia: null }; // acrobacia: solo en un aéreo (acrobacia.js)
 const queViene = () => `${parque.id}|${state.obstacle}|${state.ledgeSide}|${state.switchUpActive}|${state.freeRide}|${state.studyPose}|${state.startMode}|${state.progress}`;
 
 // Cómo está el cuerpo en la punta de un truco que se acaba de dibujar: hacia dónde va, hacia dónde mira y de qué lado
@@ -80,6 +81,7 @@ export function terminarPaseo(cortado = false) {
   apunta.minimo = 0.32;
   rimLight.position.copy(_luz.contra);
   arrowGroup.rotation.y = 0;
+  paseo.acrobacia = null;
   soltarCuerpo();
   if (cortado) paseo.alCortar();
 }
@@ -144,6 +146,8 @@ export function dibujarPaseo(dt) {
   if (_g.u) girarRodada(fr.roll, _g.u, _g.giro);
   else if (_g.vuela) girarRodada(fr.roll, 0, _g.giro);
   cuerpoEnQuarter(ruta.aire, t, _g.aire === 1, _rampa);
+  const { acrobacia } = paseo, vuelo = acrobacia && !_rampa.pisa ? (t - ruta.aire.canto) / (ruta.aire.cae - ruta.aire.canto) : 0;
+  if (vuelo) { const r = recogeEn(vuelo, acrobacia); _rampa.encoge += r; _rampa.echa += r * 1.6; }
   fr.roll.pelvisPos.y -= _rampa.encoge;
   fr.roll.torsoLeanDeg += _rampa.echa * 57.3;
   poseApproach();
@@ -187,8 +191,22 @@ export function dibujarPaseo(dt) {
   syncGrindEffects();
   enfocar(t, T, rumbo);
   alumbrar(t, T);
+  if (vuelo) darVuelta(vuelo, acrobacia);
   llevarCuerpo();
   return true;
+}
+
+/* El mortal: el cuerpo entero da la vuelta alrededor de su centro, que sigue la misma curva de siempre. El eje va acostado y no gira
+   con el cuerpo, así que un giro y un mortal a la vez se mezclan como en un salto de verdad. */
+const CENTRO = 0.12; // metros sobre la cadera
+function darVuelta(u, acrobacia) {
+  const angulo = vueltaEn(u, acrobacia);
+  if (!angulo) return;
+  const { adelante, derecha } = ejeDe(acrobacia);
+  _p.copy(pelvisGroup.position).applyQuaternion(_gira).add(_corre).addScaledVector(_y, CENTRO);
+  _menos.setFromAxisAngle(_foco.copy(_x).multiplyScalar(adelante).addScaledVector(_z, derecha), angulo);
+  _gira.premultiply(_menos);
+  _corre.sub(_p).applyQuaternion(_menos).add(_p);
 }
 
 // Los patines tocan el piso de verdad: con el cuerpo inclinado uno queda más alto que el otro, y en la escalera pisan peldaños
@@ -269,7 +287,7 @@ function mirarElCamino(t, T, rumbo) {
 
 // El punto que sigue la cámara: al salir y al llegar queda corrido hacia el spot, como en los trucos
 export const cadera = new THREE.Vector3(); // dónde quedó, sin correrlo
-const SE_QUEDA = 0.22;
+const SE_QUEDA = 0.22, EN_UN_AEREO = 0.24;
 function enfocar(t, T, rumbo) {
   const aca = pelvisGroup.position.x, hacia = (punta, cuanto) => 0.45 * (_raiz.x + punta.lado * AL_SPOT - aca) * cuanto;
   // En la rampa el cuerpo va casi acostado: se sigue al cuerpo, no a los patines
@@ -282,7 +300,8 @@ function enfocar(t, T, rumbo) {
   poner(cadera, aca, _rampa.peso ? alto : 0).y = _sitio.y;
   const x = aca + hacia(paseo.sale, 1 - smoothstep(0, 1.8, t)) + hacia(paseo.llega, smoothstep(T - 1.8, T, t));
   poner(_foco, x, alto);
-  if (_rampa.peso) _foco.y -= _rampa.peso * SE_QUEDA * (_r.y - paseo.ruta.y[paseo.ruta.aire.de]); // la cámara no sube todo lo que sube él: así se nota la altura
+  if (paseo.acrobacia) _foco.y += EN_UN_AEREO; // va más arriba en la pantalla: que la cabeza no se corte
+  else if (_rampa.peso) _foco.y -= _rampa.peso * SE_QUEDA * (_r.y - paseo.ruta.y[paseo.ruta.aire.de]); // la cámara no sube todo lo que sube él: así se nota la altura
   sceneFocus.copy(_foco);
 }
 

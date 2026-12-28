@@ -20,6 +20,7 @@ export const NOVEDADES = {
   slide: false, // Slide (derrapes): otro deporte, por ahora solo con su Estudio
   escalera: false, // al volver a subir, corre por los peldaños en vez de dar pasitos
   aire: false, // en los quarters sube hasta el canto, sale con un poco de aire y cae en fakie o con un 180
+  aereos: false, // Estudio del patín > Aéreos: practicar saltos altos en el quarter, con giros y mortales
   caida: true // la caída, y "Mala suerte" en Estudio
 };
 
