@@ -235,7 +235,7 @@ export function syncExitSpinControls() {
     });
     box.appendChild(btn);
   });
-  document.getElementById('btn-exit-spin-dir').textContent = state.exitSpinDir === 1 ? 'Hacia la derecha' : 'Hacia la izquierda';
+  document.getElementById('btn-exit-spin-dir').textContent = state.exitSpinDir === 1 ? 'Hacia la izquierda' : 'Hacia la derecha';
 }
 
 export function syncSpeedSliders() {
