@@ -14,8 +14,8 @@ import {
   getResolvedSwitchUpItems, getValidTransitionSpins, normalizeSwitchUpSpins, normalizeTransitionSpin
 } from '../motor/switchup-giros.js';
 import {
-  dirOutDe90, getSwitchUpCutCenters, getSwitchUpTrickCenterProgress, normalizeSwitchUpCuts, sentidoDelGiro, SU_GRIND_END,
-  SU_GRIND_START
+  dirOutDe90, getSwitchUpCutCenters, getSwitchUpTrickCenterProgress, normalizeSwitchUpCuts, sentidoDelCambio, sentidoDelGiro,
+  SU_GRIND_END, SU_GRIND_START
 } from '../motor/switchup.js';
 import { updateSceneForProgress } from '../motor/mover.js';
 import { elScrubber } from './elementos.js';
@@ -40,11 +40,25 @@ export function pruneSwitchUpQueue() {
   fichaSU.filaActiva = -1;
 }
 
+const ladoDelCajon = () => (state.ledgeSide === 'left' ? 1 : -1);
+const parejas = () => state.switchUpQueue.slice(1).map((it, i) => `${state.switchUpQueue[i].trickId}>${it.trickId}`);
+/* Entrar o salir de Frame es un giro de 90°: las parejas que se acaban de formar parten con él, siguiendo de largo.
+   Las que ya estaban (`antes`) quedan como las dejó la persona. */
+function ponerGirosDe90(antes) {
+  parejas().forEach((pareja, i) => {
+    const item = state.switchUpQueue[i];
+    if (antes.includes(pareja) || item.spinOut > 90) return;
+    const [a, b] = [i, i + 1].map(k => getTrickById(state.switchUpQueue[k].trickId));
+    if (a && b && getValidTransitionSpins(a, b).includes(90)) Object.assign(item, { spinOut: 90, dirOut: dirOutDe90(getResolvedSwitchUpItems(), i, ladoDelCajon()) });
+  });
+}
+
 function moveSwitchUpItem(fromIdx, toIdx) {
   const q = state.switchUpQueue;
   if (fromIdx < 0 || fromIdx >= q.length || toIdx < 0 || toIdx >= q.length || fromIdx === toIdx) return;
-  const [moved] = q.splice(fromIdx, 1);
+  const antes = parejas(), [moved] = q.splice(fromIdx, 1);
   q.splice(toIdx, 0, moved);
+  ponerGirosDe90(antes);
   normalizeSwitchUpSpins();
   saveSwitchUpConfig();
   fichaSU.clave = '';
@@ -62,7 +76,9 @@ export function addTrickToSwitchUp(trickId, variation = 'normal') {
   const t = getTrickById(trickId);
   if (!t) return;
   const effVar = trickSupportsVariation(t) ? variation : 'normal';
+  const antes = parejas();
   state.switchUpQueue.push({ trickId: t.id, variation: effVar, spinOut: 0, dirOut: 1 });
+  ponerGirosDe90(antes);
   state.switchUpActive = true;
   normalizeSwitchUpSpins();
   saveSwitchUpConfig();
@@ -83,7 +99,9 @@ export function addTrickToSwitchUp(trickId, variation = 'normal') {
 
 function removeSwitchUpItem(idx) {
   if (idx < 0 || idx >= state.switchUpQueue.length) return;
+  const antes = parejas();
   state.switchUpQueue.splice(idx, 1);
+  ponerGirosDe90(antes);
   if (state.switchUpQueue.length === 0) state.switchUpActive = false;
   else normalizeSwitchUpSpins();
   saveSwitchUpConfig();
@@ -247,10 +265,13 @@ function previewSwitchUpChange(idx, count, lead) {
 
 // Giro entre un truco y el siguiente
 function buildSwitchUpConnector(item, nextItem, idx, count) {
-  const lado = state.ledgeSide === 'left' ? 1 : -1, dir90 = dirOutDe90(getResolvedSwitchUpItems(), idx, lado);
-  const validTrans = getValidTransitionSpins(item.trick, nextItem.trick).filter(deg => deg !== 90 || dir90);
-  const curSpin = normalizeTransitionSpin(item.trick, nextItem.trick, item.spinOut || 0);
-  const curDir = item.dirOut === -1 ? -1 : 1;
+  const lado = ladoDelCajon(), todos = getResolvedSwitchUpItems(), opciones = getValidTransitionSpins(item.trick, nextItem.trick);
+  const puesto = normalizeTransitionSpin(item.trick, nextItem.trick, item.spinOut || 0), con90 = opciones.includes(90);
+  /* Al entrar o salir de Frame no hay "No": siempre son 90°. Un combo de antes, guardado sin giro, se muestra con el lado
+     hacia el que de verdad gira, y se sigue moviendo igual mientras no lo cambien. */
+  const curSpin = con90 && !puesto ? 90 : puesto;
+  const curDir = curSpin === 90 ? sentidoDelCambio(todos, idx, lado) * lado : item.dirOut === -1 ? -1 : 1;
+  const validTrans = opciones.filter(deg => deg || !con90), ladoFijo = curSpin === 90 && nextItem.trick.family === 'groove';
 
   const conn = document.createElement('div');
   conn.className = 'su-union';
@@ -269,8 +290,8 @@ function buildSwitchUpConnector(item, nextItem, idx, count) {
     b.setAttribute('aria-pressed', String(curSpin === deg));
     b.addEventListener('click', e => {
       e.stopPropagation();
-      if (deg === 90 && curSpin !== 90) state.switchUpQueue[idx].dirOut = dir90;
-      state.switchUpQueue[idx].spinOut = deg;
+      const dirOut = curSpin === deg ? curDir : deg === 90 ? dirOutDe90(todos, idx, lado) : sentidoDelGiro(curSpin, curDir, lado);
+      Object.assign(state.switchUpQueue[idx], { spinOut: deg, dirOut });
       commitSwitchUpQueueEdit();
       syncSwitchUpScrubberTicks();
       previewSwitchUpChange(idx, count, deg > 0 ? 0.28 : 0.16);
@@ -281,14 +302,14 @@ function buildSwitchUpConnector(item, nextItem, idx, count) {
 
   const dirBtn = document.createElement('button');
   dirBtn.type = 'button';
-  dirBtn.disabled = curSpin === 0;
-  dirBtn.title = curSpin === 0 ? 'Elige primero cuánto gira' : 'Cambiar hacia dónde gira';
+  dirBtn.disabled = curSpin === 0 || ladoFijo;
+  dirBtn.title = curSpin === 0 ? 'Elige primero cuánto gira' : ladoFijo ? 'El lado lo decide el truco: Frontside mira al obstáculo, Backside hacia afuera' : 'Cambiar hacia dónde gira';
   dirBtn.textContent = sentidoDelGiro(curSpin, curDir, lado) === 1 ? 'Izq.' : 'Der.'; // la izquierda y la derecha del patinador
   dirBtn.className = 'su-sentido';
   dirBtn.addEventListener('click', e => {
     e.stopPropagation();
-    if (curSpin === 0) return;
-    state.switchUpQueue[idx].dirOut = curDir * -1;
+    if (dirBtn.disabled) return;
+    Object.assign(state.switchUpQueue[idx], { spinOut: curSpin, dirOut: curDir * -1 });
     commitSwitchUpQueueEdit();
     previewSwitchUpChange(idx, count, 0.28);
   });
