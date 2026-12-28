@@ -59,7 +59,7 @@ export function armarLinea({ simple = false, solo = false, spot = '', filas = []
     switchUpExitSpin: simple || moneda(0.5) ? 0 : giro(getValidExitSpinsForTrick(ultimo).filter(Boolean)),
     switchUpExitSpinDir: moneda(0.5) ? 1 : -1,
     switchUpQueue: trucos.map((t, i) => ({
-      trickId: t.id, variation: elegidos[i].variacion, dirOut: moneda(0.5) ? 1 : -1,
+      trickId: t.id, variation: elegidos[i].variacion, dirOut: moneda(0.5) ? 1 : -1, ladoDelTruco: true,
       spinOut: i < trucos.length - 1 && moneda(0.3) ? giro(getValidTransitionSpins(t, trucos[i + 1]).filter(v => v > 90)) : 0
     }))
   };
