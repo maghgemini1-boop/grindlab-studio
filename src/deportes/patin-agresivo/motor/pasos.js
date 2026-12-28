@@ -356,6 +356,10 @@ export function solveLegs() {
   hipAnchorR.getWorldPosition(_animHipR);
   _animFwdL.set(0, 0, 1).applyQuaternion(_animQuatL);
   _animFwdR.set(0, 0, 1).applyQuaternion(_animQuatR);
+  if (fr.cierraRodillas) { // corriendo, el patín va atravesado y la rodilla apunta más al frente
+    _animFwdL.setY(0).normalize().applyAxisAngle(_upAxis, -fr.cierraRodillas);
+    _animFwdR.setY(0).normalize().applyAxisAngle(_upAxis, fr.cierraRodillas);
+  }
   const lPref = fr.grind.effSide === 1 ? 'ledgeKnee' : 'outerKnee', rPref = fr.grind.effSide === 1 ? 'outerKnee' : 'ledgeKnee';
   const lExt = (fr.body[lPref + 'Ext'] || 0) * fr.grindBlend, rExt = (fr.body[rPref + 'Ext'] || 0) * fr.grindBlend;
 

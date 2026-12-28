@@ -2,8 +2,9 @@
    en las curvas y sobre el quarter, brazos abiertos al deslizarse, pasos en la escalera, y las vueltas para quedar de
    frente o en fakie, según cómo cayó del truco anterior y cómo parte el que viene.
    Parte y termina igual que la rodada de los trucos (rodar.js): ahí se empalman. No dibuja nada. */
+import { hayNovedad } from '../../../comun/base/novedades.js';
 import { redondear } from '../../../comun/util/curvas.js';
-import { loma, smoothstep } from '../../../comun/util/matematica.js';
+import { columnaEn, loma, smoothstep } from '../../../comun/util/matematica.js';
 
 const RITMO = 1.35 / 0.32 * 0.175;     // zancadas por segundo, las mismas de la entrada y la salida de un truco
 const PARTE = 16, LLEGA = 24;          // muestras (de 10 cm) en que las piernas van como en el truco
@@ -16,7 +17,7 @@ const indiceEn = (r, t) => { let i = 0; while (i < r.n - 1 && r.t[i] < t) i++; r
    Devuelve null si no hay dónde darse vuelta; entonces esa ruta no sirve. */
 export function armarGuion(mapa, r, partida, llegada, azar = Math.random) {
   const { n } = r, ocupado = new Uint8Array(n), pasos = pasosDeEscalera(mapa, r);
-  for (let i = 0; i < n; i++) if (r.rampa[i] || r.escala[i]) for (let k = Math.max(0, i - 11); k <= Math.min(n - 1, i + 9); k++) ocupado[k] = 1;
+  for (let i = 0; i < n; i++) if (r.rampa[i] || r.escala[i]) for (let k = Math.max(0, i - (CORRE && r.escala[i] ? 18 : 11)); k <= Math.min(n - 1, i + 9); k++) ocupado[k] = 1;
 
   // Las vueltas van donde se rueda por lo plano y sin estar entrando fuerte a una curva
   const giros = [], cabe = (a, b, curva) => { for (let i = a; i <= b; i++) if (ocupado[i] || Math.abs(r.k[i]) * r.v[i] * r.v[i] > curva) return false; return true; };
@@ -24,15 +25,21 @@ export function armarGuion(mapa, r, partida, llegada, azar = Math.random) {
     for (let t = desde; paso > 0 ? t <= hasta : t >= hasta; t += paso) if (cabe(indiceEn(r, t), indiceEn(r, t + dura), curva)) return t;
     return -1;
   };
+  // La escalera se corre de frente: si se puede, queda de frente antes de ella y vuelve a fakie después
+  const sube = CORRE ? [r.escala.indexOf(1), r.escala.lastIndexOf(1)].map(i => (i < 0 ? -1 : r.t[i])) : [-1, -1];
   if (partida === -1) {
-    let t = buscar(0.45, r.dura * 0.6, 0.1, GIRO, 3.2);
+    let t = sube[0] > 0 ? buscar(0.45, sube[0], 0.1, GIRO, 99) : -1;
+    if (t < 0) t = buscar(0.45, r.dura * 0.6, 0.1, GIRO, 3.2);
     if (t < 0) t = buscar(0.45, r.dura * 0.6, 0.1, GIRO, 99);
     if (t < 0) return null;
     giros.push({ t, dura: GIRO, de: -1, a: 1 });
   }
   if (llegada === -1) {
     const tope = giros.length ? giros[0].t + GIRO + 0.5 : 0.45, ultimo = r.dura - 0.8 - GIRO;
-    let t = buscar(ultimo, tope, -0.1, GIRO, 3.2);
+    let t = sube[1] > 0 ? buscar(ultimo, Math.max(tope, sube[1]), -0.1, GIRO, 3.2) : -1;
+    if (t < 0 && sube[1] > 0) t = buscar(ultimo, Math.max(tope, sube[1]), -0.1, GIRO, 99);
+    if (t < 0 && sube[1] > 0) return null; // no alcanza a quedar en fakie después de la escalera: que ese truco parta de frente
+    if (t < 0) t = buscar(ultimo, tope, -0.1, GIRO, 3.2);
     if (t < 0) t = buscar(ultimo, tope, -0.1, GIRO, 99);
     if (t < 0) return null;
     giros.push({ t, dura: GIRO, de: 1, a: -1 });
@@ -88,11 +95,16 @@ export function girosEn(g, t, lado, out) {
 }
 
 // Los peldaños que pisa, uno con cada pie
+const IMPULSO = 0.36; // metros antes de la escalera
 function pasosDeEscalera(mapa, r) {
   const pasos = [];
   for (let i = 1; i < r.n; i++) {
     if (!r.escala[i] || r.escala[i - 1]) continue;
     const e = mapa.escaleraEn(r.x[i], r.z[i]), subida = j => mapa.subida(e, r.x[j], r.z[j]);
+    if (CORRE) { // el paso con que toma impulso, todavía en el piso
+      const largo = r.s[i] - IMPULSO, a = r.s.findIndex(v => v > largo) - 1;
+      if (a >= 0) { const w = (largo - r.s[a]) / (r.s[a + 1] - r.s[a]), en = v => v[a] + (v[a + 1] - v[a]) * w; pasos.push({ s: largo, x: en(r.x), z: en(r.z), h: en(r.h), y: e.base, pie: -1, escalera: i, piso: true }); }
+    }
     let j = i - 1;
     mapa.peldanos(e.tipo).forEach(({ u, y }, k) => {
       while (j < r.n - 1 && subida(j + 1) < u) j++;
@@ -102,9 +114,61 @@ function pasosDeEscalera(mapa, r) {
   }
   return pasos;
 }
+/* --- Correr por la escalera ---
+   Un pie por peldaño, atravesado para que el patín no ruede hacia atrás. Cae un poco delante de la cadera, empuja hasta estirar la pierna y se
+   despega con la punta; de ahí el talón sube, la rodilla va al frente y vuelve a caer dos peldaños más arriba. */
+export const CORRE = hayNovedad('escalera');
+const CAE = 0.24, EMPUJA = 0.46;   // metros de recorrido: cuánto antes de su peldaño cae el pie, y cuánto después se despega
+const LLEGA_AL_PRIMERO = 1.05;     // desde cuándo deja de rodar para buscar el primero, y cuánto le toma volver a rodar
+const ABRE = 0.84;                 // cuánto apunta hacia afuera al pisar (radianes)
+const RUEDA_DE_PUNTA = [0.138, 0.22]; // dónde está la rueda de adelante, desde el tobillo: sobre ella gira al empujar
+// [parte del paso por el aire, cuánto avanza, cuánto se levanta de más, punta abajo (radianes), cuánto apunta afuera]
+const VUELA = [[0, 0, 0, 0.62, 0.84], [0.20, 0.11, 0.15, 0.92, 0.70], [0.48, 0.42, 0.24, 0.62, 0.46], [0.74, 0.84, 0.17, 0.12, 0.62], [1, 1, 0, 0.10, 0.84]];
+// Con la punta abajo el tobillo sube y se va hacia adelante, girando sobre la rueda que sigue pisando
+function enPunta(out, punta) {
+  const [z, y] = RUEDA_DE_PUNTA, s = Math.sin(punta), c = Math.cos(punta);
+  out.punta = punta; out.talon = y * (c - 1) + z * s; out.avanza = y * s + z * (1 - c);
+}
+function correr(g, pie, s, out) {
+  out.peso = 0; out.alza = 0; out.abre = ABRE; enPunta(out, 0);
+  let antes = null, despues = null;
+  for (const p of g.pasos) if (p.pie === pie) { if (p.s - CAE <= s) antes = p; else { despues = p; break; } }
+  if (antes && s <= antes.s + EMPUJA) {
+    const u = (s - antes.s + CAE) / (CAE + EMPUJA);
+    Object.assign(out, { peso: 1, x: antes.x, y: antes.y, z: antes.z });
+    enPunta(out, 0.10 * (1 - smoothstep(0, 0.16, u)) + 0.62 * smoothstep(0.58, 1, u));
+    return out;
+  }
+  if (antes && despues && antes.escalera === despues.escalera) {
+    const a = antes.s + EMPUJA, u = (s - a) / (despues.s - CAE - a), w = columnaEn(VUELA, 1, u), sube = smoothstep(0, 0.72, u);
+    Object.assign(out, { peso: 1, x: antes.x + (despues.x - antes.x) * w, y: antes.y + (despues.y - antes.y) * sube, z: antes.z + (despues.z - antes.z) * w, alza: columnaEn(VUELA, 2, u), abre: columnaEn(VUELA, 4, u) });
+    enPunta(out, columnaEn(VUELA, 3, u));
+    return out;
+  }
+  // De rodar sale a buscar el primero, y del último vuelve a rodar
+  for (const [p, u, llega] of [[antes, antes ? 1 - (s - antes.s - EMPUJA) / LLEGA_AL_PRIMERO : 0, false], [despues, despues ? 1 - (despues.s - CAE - s) / LLEGA_AL_PRIMERO : 0, true]]) {
+    if (!p || u <= 0 || u >= 1) continue;
+    Object.assign(out, { peso: smoothstep(0, 1, u), x: p.x, y: p.y, z: p.z, alza: loma(u) * (llega && p.piso ? 0.10 : 0.21) });
+    enPunta(out, (llega ? 0.10 : 0.62) * u + 0.35 * loma(u));
+  }
+  return out;
+}
+/* El compás del cuerpo al correr: pie es el del último peldaño que pisó y u, cuánto falta para el que sigue (0 a 1). peso: 0 = rodando */
+export function compasEnEscalera(g, s, out) {
+  out.peso = 0;
+  let k = -1;
+  while (k + 1 < g.pasos.length && g.pasos[k + 1].s <= s) k++;
+  const antes = g.pasos[k], despues = g.pasos[k + 1], junto = antes && despues && antes.escalera === despues.escalera, largo = 0.92;
+  if (junto) return Object.assign(out, { peso: 1, pie: antes.pie, u: (s - antes.s) / (despues.s - antes.s) });
+  const a = antes ? (s - antes.s) / largo : 9, d = despues ? (despues.s - s) / largo : 9;
+  if (Math.min(a, d) >= 1) return out;
+  return a < d ? Object.assign(out, { peso: 1 - smoothstep(0, 1, a), pie: antes.pie, u: a }) : Object.assign(out, { peso: 1 - smoothstep(0, 1, d), pie: -despues.pie, u: 1 - d });
+}
+
 /* Dónde va un pie en la escalera cuando el cuerpo lleva `s` metros. peso: 0 = rueda normal, 1 = va en el paso.
    (x, y, z): el apoyo, o por dónde va entre uno y otro. alza: cuánto se levanta además. */
 export function pieEnEscalera(g, pie, s, out) {
+  if (CORRE) return correr(g, pie, s, out);
   out.peso = 0; out.alza = 0;
   let antes = null, despues = null;
   for (const p of g.pasos) if (p.pie === pie) { if (p.s - PISA[0] <= s) antes = p; else { despues = p; break; } }
