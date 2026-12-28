@@ -1,6 +1,6 @@
 // Las partes de la tabla y las zapatillas, sus fichas y lo que traen de fábrica. Todo son colores, menos el dibujo de abajo (dibujos.js)
 import { DIBUJOS, fichaDibujo, NOMBRES } from './dibujos.js';
-import { TONOS } from './tonos.js';
+import { TONOS } from '../../../comun/avatar/tonos.js';
 
 export const PARTES = [['tabla', 'Tabla'], ['dibujo', 'Dibujo'], ['lija', 'Lija'], ['ruedas', 'Ruedas'], ['ejes', 'Ejes'], ['zapatillas', 'Zapatillas'], ['cordones', 'Cordones']];
 export const DE_FABRICA = { tabla: '#ffc83d', dibujo: 'rayo', lija: '#20242f', ruedas: '#f4efe2', ejes: '#9ba7b8', zapatillas: '#ff3d7f', cordones: '#f1ede2' };

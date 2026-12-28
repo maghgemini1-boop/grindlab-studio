@@ -2,7 +2,7 @@
 import { conectarGrabar } from '../../../comun/video/grabar.js';
 import { detenerBucle, pasoEscena, segundosEntre } from '../base/bucle.js';
 import { state } from '../../../comun/estado/estado.js';
-import { ponerCapa, quitarCapa } from './atras.js';
+import { ponerCapa, quitarCapa } from '../../../comun/interfaz/atras.js';
 import { elNivel, elTitulo } from './ficha.js';
 import { despertar } from './mirando.js';
 

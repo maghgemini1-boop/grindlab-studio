@@ -7,7 +7,7 @@ import { agachaEn, avanceEn, carrilDe, faseEn, pisoBajo, tiemposDe } from './fas
 import { EJE_Z, TOPE_COLA } from './medidas.js';
 import { ponerPies } from './pies.js';
 import { abreAlAvance, ladeoANariz, orientar, RAD } from './signos.js';
-import { toque } from './toques.js';
+import { toque } from '../../../comun/estudio/toques.js';
 import { girarEnVuelo, girarRodando, golpeDeCola, narizDelPop, parabola, parejo, pivoteAlto, pivoteLargo, SUBE } from './vuelo.js';
 
 export { momentosDe } from './fases.js';

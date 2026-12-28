@@ -5,7 +5,7 @@ import { cineSuelto, dejarQuieta } from '../../../comun/camara/cine.js';
 import { activePointers, gesto } from '../../../comun/camara/gestos.js';
 import { state } from '../../../comun/estado/estado.js';
 import { siguienteParque } from '../../../comun/interfaz/selector-parque.js';
-import { alternarQuieta, ponerToma } from './hoja-camara.js';
+import { alternarQuieta, ponerToma } from '../../../comun/interfaz/hoja-camara.js';
 import { controlesOcultos, mostrarControles, setSheet } from './paneles.js';
 import { pararSorpresa } from './sorprendeme.js';
 

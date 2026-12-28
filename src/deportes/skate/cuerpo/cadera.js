@@ -5,7 +5,7 @@ import { alturaCadera, hipAnchorL, hipAnchorR, pelvisGroup, talla } from '../../
 import { sobrante } from '../../../comun/util/matematica.js';
 import { abreAlAvance, giroCadera, haciaPuntas, RAD } from '../motor/signos.js';
 import { caderaDe } from './caderas.js';
-import { toque } from '../motor/toques.js';
+import { toque } from '../../../comun/estudio/toques.js';
 import { compasDe, deCadera, vaiven } from './compas.js';
 
 const MENOS = 0.435;                             // lo más corta que puede quedar la pierna, en largos de siempre

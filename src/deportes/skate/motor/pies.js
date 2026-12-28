@@ -6,7 +6,7 @@ import { APOYO_IMPULSO, IMPULSO, PUESTAS, puestaDe } from '../datos/puestas.js';
 import { empujaAdelante } from './apoyos.js';
 import { LARGO, LIJA, lijaEn, MEDIO_PIE, medioAncho, PUNTA, SOBRE_PISO, SUELA } from './medidas.js';
 import { giroDelPie, haciaPuntas, ladeoANariz, RAD } from './signos.js';
-import { toque } from './toques.js';
+import { toque } from '../../../comun/estudio/toques.js';
 import { ATRAPA, GIRA_DESDE, relojDelGiro } from './vuelo.js';
 
 const PUNTAS = LARGO / 2, LIBRA = 0.165, LIBRA_SHOVE = 0.150; // de la suela al centro de la tabla mientras gira

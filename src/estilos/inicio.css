@@ -44,6 +44,8 @@
 #inicio footer p { margin: 0; display: flex; align-items: center; gap: 0 8px; white-space: nowrap; }
 #inicio .i-cookin { flex-wrap: wrap; justify-content: center; gap: 2px 14px; }
 #inicio .i-cookin b { color: #00e5ff; }
+/* Uno que ya se puede abrir: mismo lugar, pero con cara de botón */
+#inicio .i-cookin a { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 9px; border-radius: 5px 3px 6px 3px; background: #fbf8ff; color: var(--tinta); box-shadow: -3px 0 0 #00e5ff, 3px 0 0 #ff1fa8; pointer-events: auto; }
 #inicio .i-cookin span { display: inline-flex; align-items: center; gap: 5px; }
 #inicio footer svg { width: 1.75em; height: 1.4em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 

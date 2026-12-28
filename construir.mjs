@@ -26,6 +26,7 @@ const externo = opcion('--three-externo');
 /* Lo nuevo se enciende en tu computador y en los enlaces de prueba de Vercel. En Vercel, si no consta que es una prueba, queda
    apagado: así nada se publica por error. */
 const laboratorio = !opcion('--publico') && (!opcion('--vercel') || process.env.VERCEL_ENV === 'preview');
+const conQuads = hayNovedad('quads', laboratorio) && hayNovedad('skate', laboratorio); // se entra desde la página de inicio, que llega con el skate
 const conSkate = hayNovedad('skate', laboratorio); // la página de inicio y el skate; apagado, nada de eso entra a la página
 
 // Cambia import * as THREE por la variable global (solo para pruebas)
@@ -60,10 +61,10 @@ ${resto}
 
 // conSkate: lo que lleva esta página. Estudio va siempre sin él, porque ahí no se puede abrir
 async function estilos(conSkate) {
-  const skate = 'src/deportes/skate/**/*.js'; // apagado, tampoco se miran sus clases
+  const skate = 'src/deportes/{skate,quads}/**/*.js'; // apagado, tampoco se miran sus clases
   const tw = await postcss([tailwind({ content: [ruta('src/index.html'), ruta('src/**/*.js'), ...(conSkate ? [] : [`!${ruta(skate)}`])] })])
     .process('@tailwind base;@tailwind components;@tailwind utilities;', { from: undefined });
-  const app = await leer('src/estilos/app.css'), suyos = conSkate ? `\n${await leer('src/estilos/skate.css')}` : '';
+  const app = await leer('src/estilos/app.css'), suyos = conSkate ? `\n${await leer('src/estilos/skate.css')}${conQuads ? await leer('src/estilos/patines.css') : ''}` : '';
   const { outputFiles } = await build({
     stdin: { contents: `@import "./letras.css";\n${app}\n${tw.css}${suyos}`, loader: 'css', resolveDir: ruta('src/estilos') },
     bundle: true, minify: !legible, write: false, outfile: 'app.css', loader: { '.woff2': 'dataurl' }, logLevel: 'error'
@@ -72,7 +73,7 @@ async function estilos(conSkate) {
 }
 async function codigo(conSkate) {
   const { outputFiles } = await build({
-    entryPoints: [ruta('src/main.js')], bundle: true, format: 'iife', target: 'es2020', charset: 'utf8', define: { __LABORATORIO__: String(laboratorio), __SKATE__: String(conSkate) },
+    entryPoints: [ruta('src/main.js')], bundle: true, format: 'iife', target: 'es2020', charset: 'utf8', define: { __LABORATORIO__: String(laboratorio), __SKATE__: String(conSkate), __QUADS__: String(conSkate && conQuads) },
     minify: !legible, legalComments: 'inline', write: false, loader: { '.webp': 'dataurl' }, plugins: externo ? [porTurnos, threeGlobal] : [porTurnos], logLevel: 'error'
   });
   return outputFiles[0].text;
@@ -93,7 +94,7 @@ async function revisarOrden() {
 // Se avisa, sin detener nada, si la nitidez automática quedó sin conectar: la escena se vería siempre igual de pesada
 async function revisarNitidez() {
   for (const deporte of await readdir(ruta('src/deportes'))) {
-    const bucle = `src/deportes/${deporte}/base/bucle.js`;
+    const suyo = `src/deportes/${deporte}/base/bucle.js`, bucle = /comun\/patines/.test(await leer(`src/deportes/${deporte}/index.js`).catch(() => '')) ? 'src/comun/patines/app/bucle.js' : suyo;
     if (!/\bmedirCuadro\(/.test(await leer(bucle).catch(() => ''))) console.warn(`AVISO: ${bucle} no llama a medirCuadro(); la nitidez no se ajusta sola (ver src/comun/base/calidad.js)`);
   }
 }
@@ -148,7 +149,8 @@ async function sueltos(nombre) {
 }
 async function conInicio(html, poner) {
   const suyos = await sueltos('inicio');
-  const [inicio, extra] = await Promise.all(['inicio', 'portada-skate'].map(n => leer(`src/publico/plantillas/${n}.html`)));
+  const [crudo, extra] = await Promise.all(['inicio', 'portada-skate'].map(n => leer(`src/publico/plantillas/${n}.html`)));
+  const inicio = conQuads ? crudo.replace(/<span data-llega="quads">([^]*?)<\/span>/, (_, d) => `<a class="i-listo" href="/quads" data-deporte="quads" data-titulo="{{titulo:/quads}}" aria-label="Quads: Estudio">${d}</a>`) : crudo; // de «Cookin'» a abierto
   const marcaInicio = await logo('i-logo', 'role="img" aria-label="GrindLab"');
   const pieza = n => extra.match(new RegExp(`<template data-va="${n}">([^]*?)</template>`))[1].trim();
   return [
@@ -194,7 +196,12 @@ const FICHAS = conSkate ? {
     titulo: 'GrindLab: trucos de skate en 3D',
     descripcion: 'Mira cada truco de skate en 3D, en cámara lenta y desde cualquier ángulo, y crea tu propio personaje. Gratis, en tu teléfono.',
     resumen: 'Mira cada truco de skate en cámara lenta y desde cualquier ángulo.', ...AFICHE
-  }
+  },
+  ...(conQuads ? { '/quads': {
+    titulo: 'GrindLab: trucos de quads en 3D',
+    descripcion: 'Crea y mira trucos de quads en 3D, en cámara lenta y desde cualquier ángulo. Gratis, en tu teléfono.',
+    resumen: 'Crea y mira trucos de quads desde cualquier ángulo.', ...AFICHE
+  } } : {})
 } : { '/': DE_HOY };
 
 // Cómo se describe la app al instalarla
@@ -234,7 +241,8 @@ async function construir() {
   let [salida, css] = await armar(conSkate);
   if (externo) salida = salida.replace('</head>', '<script data-grindlab src="three.min.js"></script>\n</head>');
   await mkdir(ruta('dist/estudio'), { recursive: true });
-  if (!conSkate) await Promise.all(['patin', 'skate', 'inicio'].map(d => rm(ruta(`dist/${d}`), { recursive: true, force: true }))); // lo que dejó una construcción anterior
+  if (!conSkate) await Promise.all(['patin', 'skate', 'inicio'].map(d => rm(ruta(`dist/${d}`), { recursive: true, force: true })));
+  if (!conQuads) await rm(ruta('dist/quads'), { recursive: true, force: true }); // lo que dejó una construcción anterior
   const archivos = {};
   if (externo) archivos['dist/GrindLab_v2_pruebas.html'] = salida; // sin trucos adentro: cada prueba pone los suyos
   else {
