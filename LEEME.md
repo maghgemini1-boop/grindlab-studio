@@ -127,6 +127,8 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | "Al terminar": repetir o seguir patinando; cómo elige el truco que viene | `deportes/patin-agresivo/interfaz/seguir.js` |
 | Recorrido entre trucos: cuerpo, luces y empalmes | `deportes/patin-agresivo/motor/recorrido.js` |
 | Recorrido: zancadas, curvas, pasos en la escalera, vueltas y 360 | `deportes/patin-agresivo/motor/recorrido-guion.js` |
+| Quarters: por dónde pasan los patines, cuánto vuela y dónde cae | `comun/parque/aire.js` |
+| Quarters: qué hace el cuerpo (agacharse, recoger las piernas, el 180, la caída). Aquí se suman los trucos aéreos | `deportes/patin-agresivo/motor/recorrido-quarter.js` |
 | Recorrido: cámara | `deportes/patin-agresivo/motor/recorrido-camara.js` |
 | Recorrido: por dónde va, cuánto dura, a qué velocidad | `comun/parque/rutas.js` |
 | Recorrido: qué estorba en cada parque | `comun/parque/mapa.js` |

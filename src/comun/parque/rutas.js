@@ -2,6 +2,7 @@
    Se prueban caminos al azar (por eso no salen siempre iguales), se descarta lo que no cabe y de los que sirven se elige
    uno que dure lo justo. Todo en las coordenadas del parque; no sabe de poses ni de cámaras. */
 import { hayNovedad } from '../base/novedades.js';
+import { pasada, unirPasada } from './aire.js';
 import { dubins, orilla, recorrer, redondear } from '../util/curvas.js';
 
 const CADA = 0.1;             // metros entre un punto y otro
@@ -14,6 +15,8 @@ const INCLINA = 0.62;         // hasta dónde se echa hacia adentro, en radianes
 // Segundos. `porEscalera` es lo último que se acepta para volver uno o dos niveles arriba, si no hay otra cosa que hacer.
 export const DURA = { min: 4, max: 9, porEscalera: hayNovedad('escalera') ? [0, 12.8, 16] : [0, 12, 14.5], ideal: 6.2 };
 
+const CON_AIRE = hayNovedad('aire'); // los quarters se suben hasta el canto y se sale volando; si no, se dobla sobre ellos
+const POR_EL_AIRE = 2.4, INSISTE = 160;  // segundos de más que se aceptan si pasa por un quarter, y cuántas veces se prueba antes de ir por otro lado
 const azar = (a, b) => a + (b - a) * Math.random();
 const uno = lista => lista[Math.floor(Math.random() * lista.length)];
 
@@ -54,6 +57,13 @@ function paradaEnPiso(mapa, nivel, cerca) {
     if (Math.abs(mapa.altura(x, z) - nivel) < 0.02 && cabe(mapa, x, z)) return { x, z, h: azar(-Math.PI, Math.PI), r: azar(1.9, 3.4) };
   }
   return null;
+}
+/* Una pasada por el quarter, por donde quede de paso, y con la deriva hacia donde va después */
+function pasadaAlAzar(q, sale, llega) {
+  const aLoLargo = p => (p.x - q.x) * Math.cos(q.mira) - (p.z - q.z) * Math.sin(q.mira), a = aLoLargo(sale), b = aLoLargo(llega), medio = q.ancho / 2 - 1.3;
+  const deriva = azar(0, 0.85) * (Math.random() < 0.8 ? Math.sign(b - a) || 1 : -Math.sign(b - a) || 1), costado = Math.max(-medio, Math.min(medio, a + (b - a) * Math.random() + azar(-3, 3)));
+  const vuela = azar(0.45, 0.85), p = pasada(q, { costado, deriva, vuela });
+  return Math.abs(p.hasta) < medio + 0.3 ? p : pasada(q, { costado, deriva: -deriva, vuela });
 }
 // Dónde se toma una escalera y dónde se sale de ella
 function porEscalera(e, sale, llega) {
@@ -160,9 +170,25 @@ export function* buscarRuta(mapa, sale, llega, { intentos = 300, quieren = 6, to
   const cerca = nivel => { const m = 9, l = mapa.limites, a = nivel === y0 ? parte : acaba, b = sube ? a : acaba; return [Math.max(l[0], Math.min(a.x, b.x) - m), Math.min(l[1], Math.max(a.x, b.x) + m), Math.max(l[2], Math.min(a.z, b.z) - m), Math.min(l[3], Math.max(a.z, b.z) + m)]; };
   const zona0 = cerca(y0), zona1 = cerca(y1), quarters = nivel => mapa.quarters.filter(q => Math.abs(q.base - nivel) < 0.1);
   const buenas = [];
-  for (let i = 0; i < intentos && buenas.length < quieren; i++) {
+  const porElAire = () => { // sube la escalera, si hace falta, y de ahí al quarter. Va derecho un poco antes, para tomar velocidad, y un poco después, para perderla
+    const p = pasadaAlAzar(uno(quarters(y1)), sube ? acaba : parte, acaba), antes = azar(0.8, 4), despues = azar(1.2, 5.5), paradas = [{ ...parte, r: azar(1.45, 3) }];
+    for (const tramo of escaleras) paradas.push(...porEscalera(uno(tramo), parte, acaba));
+    paradas.push({ ...avanza(p.entra, -antes), r: azar(1.9, 3.2) });
+    const ida = unir(mapa, paradas), vuelta = ida && unir(mapa, [{ ...avanza(p.sale, despues), r: azar(1.9, 3.2) }, { ...acaba, r: azar(1.45, 3) }]);
+    if (!vuelta) return null;
+    const a = medir(mapa, sale.x, sale.z, sale.h, [[0, RECTA, 1], ...ida, [0, antes, 1]], sale.v, p.entra.v);
+    const b = a && medir(mapa, p.sale.x, p.sale.z, p.sale.h, [[0, despues, 1], ...vuelta, [0, RECTA + 0.15, 1]], p.sale.v, llega.v);
+    if (!b || a.dura + p.dura + b.dura > hasta + POR_EL_AIRE || a.rampa.some(Boolean) || b.rampa.some(Boolean) || !cuerpoLibre(mapa, a) || !cuerpoLibre(mapa, b)) return null;
+    return unirPasada(a, p, b);
+  };
+  if (CON_AIRE && quarters(y1).length && Math.random() < 0.85) for (let i = 0; i < INSISTE && buenas.length < 2; i++) {
+    if (i % 2) yield; // cada intento mide dos caminos: se reparte más
+    const r = porElAire();
+    if (r) buenas.push(Object.assign(r, { quarter: true, nota: r.dura + Math.random() }));
+  }
+  for (let i = 0; i < intentos && buenas.length < quieren && !(buenas[0] && buenas[0].aire); i++) {
     if (i % 6 === 5) yield;
-    const parada = (nivel, zona, cerca) => { const qs = quarters(nivel); return qs.length && Math.random() < 0.6 ? paradaEnQuarter(uno(qs), cerca) : paradaEnPiso(mapa, nivel, zona); };
+    const parada = (nivel, zona, cerca) => { const qs = quarters(nivel); return !CON_AIRE && qs.length && Math.random() < 0.6 ? paradaEnQuarter(uno(qs), cerca) : paradaEnPiso(mapa, nivel, zona); };
     const paradas = [{ ...parte, r: azar(1.45, 3) }], medias = sube ? 0 : i < 40 ? uno([0, 1, 1]) : uno([1, 1, 2]);
     if (sube) {
       if (Math.random() < 0.15) paradas.push(parada(y0, zona0, parte));
