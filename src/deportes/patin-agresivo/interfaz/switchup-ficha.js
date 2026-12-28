@@ -21,6 +21,7 @@ import {
 import { fraseDe } from './frases.js';
 import { getDifficultyMeta } from './selector.js';
 import { updatePlayUI } from './calibrador.js';
+import { ajustarEntrada, renderSwitchUpQueue, sinEsaEntrada } from './switchup-cola.js';
 
 export function resetSwitchUpCuts() {
   const N = state.switchUpQueue.length;
@@ -216,8 +217,13 @@ function syncSwitchUpSpinControls() {
       btn.type = 'button';
       btn.textContent = `${deg}°`;
       btn.setAttribute('aria-pressed', String(state.switchUpEntrySpin === deg));
+      if (resolved.length > 0 && sinEsaEntrada(resolved[0], deg)) {
+        btn.disabled = true;
+        btn.title = `${firstTrick.name} no tiene versión hacia el otro lado`;
+      }
       btn.addEventListener('click', () => {
         state.switchUpEntrySpin = deg;
+        ajustarEntrada(true);
         saveSwitchUpConfig();
         if (getResolvedSwitchUpItems().length > 0) {
           state.switchUpActive = true;
@@ -228,7 +234,7 @@ function syncSwitchUpSpinControls() {
           updatePlayUI();
         }
         fichaSU.clave = '';
-        syncSwitchUpHeaderAndBtn();
+        renderSwitchUpQueue();
         updateSceneForProgress(state.progress);
       });
       entryBox.appendChild(btn);

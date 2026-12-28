@@ -9,6 +9,7 @@ import { guardado } from '../estado/guardado.js';
 import { getTrickById } from '../estado/lista-trucos.js';
 import { nombreConPostura } from '../estado/nombres.js';
 import { state } from '../../../comun/estado/estado.js';
+import { caeAlOtroLado, entradaVecina } from '../estado/giros.js';
 import { trickSupportsVariation } from '../estado/pose-activa.js';
 import {
   getResolvedSwitchUpItems, getValidTransitionSpins, girosEntreFrames, normalizeSwitchUpSpins, normalizeTransitionSpin,
@@ -55,13 +56,30 @@ function ponerGirosDe90(antes) {
   });
 }
 
+/* La entrada con giro del combo: si deja el primer truco de Frame mirando al otro lado, al elegir la entrada el truco pasa a
+   su otra versión; al cambiar el truco, se acomodan los grados. */
+const entradaDelCombo = grados => ({ startMode: state.switchUpStartMode, entryMode: state.switchUpEntryMode, entrySpin: grados });
+export const sinEsaEntrada = (primero, grados) => caeAlOtroLado(primero.trick, primero.pose, entradaDelCombo(grados)) && !otraVersion(primero);
+export function ajustarEntrada(cambiaTruco) {
+  const [primero] = getResolvedSwitchUpItems();
+  if (!primero || !caeAlOtroLado(primero.trick, primero.pose, entradaDelCombo(state.switchUpEntrySpin))) return;
+  const otro = cambiaTruco && otraVersion(primero);
+  if (!otro) { state.switchUpEntrySpin = entradaVecina(state.switchUpEntrySpin); return; }
+  const antes = parejas();
+  state.switchUpQueue[0].trickId = otro.id;
+  ponerGirosDe90(antes);
+  showToast(`${primero.trick.name} ahora es ${otro.name}`);
+}
+const quienParte = () => state.switchUpQueue[0]?.trickId;
+
 function moveSwitchUpItem(fromIdx, toIdx) {
   const q = state.switchUpQueue;
   if (fromIdx < 0 || fromIdx >= q.length || toIdx < 0 || toIdx >= q.length || fromIdx === toIdx) return;
-  const antes = parejas(), [moved] = q.splice(fromIdx, 1);
+  const antes = parejas(), partia = quienParte(), [moved] = q.splice(fromIdx, 1);
   q.splice(toIdx, 0, moved);
   ponerGirosDe90(antes);
   normalizeSwitchUpSpins();
+  if (partia !== quienParte()) ajustarEntrada(false);
   saveSwitchUpConfig();
   fichaSU.clave = '';
   fichaSU.filaActiva = -1;
@@ -78,11 +96,12 @@ export function addTrickToSwitchUp(trickId, variation = 'normal') {
   const t = getTrickById(trickId);
   if (!t) return;
   const effVar = trickSupportsVariation(t) ? variation : 'normal';
-  const antes = parejas();
+  const antes = parejas(), partia = quienParte();
   state.switchUpQueue.push({ trickId: t.id, variation: effVar, spinOut: 0, dirOut: 1 });
   ponerGirosDe90(antes);
   state.switchUpActive = true;
   normalizeSwitchUpSpins();
+  if (partia !== quienParte()) ajustarEntrada(false);
   saveSwitchUpConfig();
   fichaSU.clave = '';
   fichaSU.filaActiva = -1;
@@ -101,11 +120,12 @@ export function addTrickToSwitchUp(trickId, variation = 'normal') {
 
 function removeSwitchUpItem(idx) {
   if (idx < 0 || idx >= state.switchUpQueue.length) return;
-  const antes = parejas();
+  const antes = parejas(), partia = quienParte();
   state.switchUpQueue.splice(idx, 1);
   ponerGirosDe90(antes);
   if (state.switchUpQueue.length === 0) state.switchUpActive = false;
   else normalizeSwitchUpSpins();
+  if (partia !== quienParte()) ajustarEntrada(false);
   saveSwitchUpConfig();
   fichaSU.clave = '';
   fichaSU.filaActiva = -1;
