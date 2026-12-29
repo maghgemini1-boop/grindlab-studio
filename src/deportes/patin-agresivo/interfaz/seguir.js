@@ -96,7 +96,7 @@ function* armarProximo(este) {
     if (aca.conecta && id.startsWith('bowl')) continue; // salir del bowl para volver a entrar, no
     const primero = Math.random() < 0.5 ? 'left' : 'right';
     for (const ledgeSide of [primero, primero === 'left' ? 'right' : 'left']) {
-      const sitio = sitioAlAzar(id, azar), lugar = lugarDe(lugares, id, ledgeSide, sitio), tramo = `${aqui}>${id}|${ledgeSide}|${tope}`;
+      const sitio = sitioAlAzar(id, ledgeSide, azar), lugar = lugarDe(lugares, id, ledgeSide, sitio), tramo = `${aqui}>${id}|${ledgeSide}|${tope}`;
       if (sinCamino.has(tramo)) continue;
       const llega = puntaEnParque(lugar, id, ledgeSide, true), deAdentro = aca.conecta && aca.conecta(sale, false, azar), haciaAdentro = llega && lugar.conecta && lugar.conecta(llega, true, azar);
       if (!llega || aca.conecta && !deAdentro || lugar.conecta && !haciaAdentro) continue;

@@ -100,7 +100,8 @@ export function updateSceneForProgress(p, dt = 0) {
   terminarVida();
   syncGrindEffects();
   updateSceneFocus();
-  if (enRampa()) llevarARampa(p, sparkOrigin); else caidaMira(p, dt); // en las rampas todavía no se cae
+  llevarARampa(p, sparkOrigin);
+  if (!enRampa()) caidaMira(p, dt); // en las rampas todavía no se cae
 }
 
 export const sparkOrigin = new THREE.Vector3(0.35, LEDGE_TOP_Y, 0);

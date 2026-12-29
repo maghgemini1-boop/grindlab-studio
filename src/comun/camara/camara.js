@@ -60,7 +60,8 @@ function seVenLosPies(dx, dy, dz) {
   return 1;
 }
 const PASO_ALZA = 0.12, MAS_ALTO = 0.55;
-let alza = 0;
+const SUBE_EN = 0.55; // segundos
+let alza = 0, alzaV = 0, deUna = false; // deUna: el patinador aparece en otra parte, así que no sube de a poco
 function asomarse(radio, dt) {
   let meta = 0;
   if (apunta.asoma) {
@@ -71,9 +72,24 @@ function asomarse(radio, dt) {
       if (libre > 0.94) break;
     }
   }
-  alza += (meta - alza) * (1 - Math.pow(0.80, dt * 60));
-  if (alza < 0.001) alza = 0;
+  if (deUna) { deUna = false; alza = meta; alzaV = 0; }
+  // Sube y baja sin golpes: parte y frena de a poco
+  const w = 2 / SUBE_EN, x = w * dt, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x), falta = alza - meta, v = (alzaV + w * falta) * dt;
+  alzaV = (alzaV - w * v) * e;
+  alza = meta + (falta + v) * e;
+  if (!meta && alza < 0.001) alza = alzaV = 0;
   return cam.phi - alza;
+}
+// De la vuelta que quiere dar (gira, además de base), lo más que puede sin quedar contra un muro, mirando a `donde`
+const _antes = new THREE.Vector3();
+export function vueltaConLugar(gira, base, donde) {
+  _antes.copy(cam.target); cam.target.copy(donde);
+  const phi = Math.max(MAS_ALTO, cam.phi - PASO_ALZA * 4), plano = cam.radius * 1.5 * Math.sin(phi), alto = cam.radius * 1.5 * Math.cos(phi);
+  const cabe = u => { const a = cam.theta + base + gira * u; return parteLibre(plano * Math.sin(a), alto, plano * Math.cos(a)); };
+  const u = [1, 0.75, 0.5, 0.25].find(k => cabe(k) > 0.8) || 0;
+  cam.target.copy(_antes);
+  deUna = true;
+  return gira * u;
 }
 function clampPan() {
   camPan.x = THREE.MathUtils.clamp(camPan.x, -28, 36);

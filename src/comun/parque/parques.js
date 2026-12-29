@@ -83,7 +83,7 @@ export function claveDeLugar(spot, lado = state.ledgeSide, sitio = state.sitio) 
   return clave;
 }
 export const hayRampas = () => Boolean(actual && actual.lugarDeRampa);
-export const sitioAlAzar = (spot, azar) => (infoDe(spot).rampa ? actual.puntoAlAzar(spot, azar) : null);
+export const sitioAlAzar = (spot, lado, azar) => (infoDe(spot).rampa ? actual.puntoAlAzar(spot, lado === 'right' ? -1 : 1, azar) : null);
 export const lugarActivo = () => (actual ? actual.lugares[claveDeLugar(state.obstacle)] : null);
 // Acomoda el parque para el spot (o la banca) que se va a dibujar
 export function ubicarParque(spot) {

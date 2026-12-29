@@ -43,27 +43,32 @@ export const LINEAS = {
     { alto: BOWL.hondo, base: -BOWL.hondo, cerrada: true, superficie: bowlEn, cabe: () => true, conecta: puntaDelBowl })
 };
 /* Qué parte de la línea le toca a cada botón: donde queda el medio del truco, en metros. fijo: el punto de Estudio, siempre el mismo.
-   Una punta abierta necesita MARGEN metros de borde a cada lado para subir y para bajar. */
+   En la media tubería el pie de las esquinas es muy cerrado, y si despega ahí sube echado hacia atrás: por eso van es para un sentido y vuelta para el
+   otro (si no está, da lo mismo). Una punta abierta necesita MARGEN metros de borde a cada lado para subir y para bajar. */
 const MARGEN = 8.2, a1 = terminaAbajo - ct, p0 = a1 + arcoT, p1 = p0 + pared, b0 = p1 + arcoT, L = LINEAS, lado = corto / 2 + arcoB, media = L.bowl.largo / 2;
+const SUBE = 5.95; // del medio del truco a donde despega
 export const PARTES = {
   q_adelante: { linea: 'adelante', fijo: L.adelante.largo / 2 - 1.5, van: [[MARGEN, L.adelante.largo - MARGEN]] },
   q_atras: { linea: 'tubo', fijo: b0 + 10.2, van: [[b0 + 7.6, L.tubo.largo - MARGEN]] },
   q_arriba: { linea: 'arriba', fijo: L.arriba.largo / 2, van: [[MARGEN, L.arriba.largo - MARGEN]] },
-  q_pared: { linea: 'tubo', fijo: (p0 + p1) / 2, van: [[p0 + 3.8, p1 - 3.8]] },
-  q_esquina: { linea: 'tubo', fijo: p1 + arcoT / 2, van: [[p1 - 1.5, b0 + 1.5], [MARGEN, p0 + 1.5]] },
+  q_pared: { linea: 'tubo', fijo: p0 + SUBE, van: [[p0 + SUBE, p1 - 3.95]], vuelta: [[p0 + 3.95, p1 - SUBE]] },
+  q_esquina: { linea: 'tubo', fijo: p1 + arcoT / 2, van: [[p1 - 1.5, p1 + SUBE], [MARGEN, a1 + SUBE]], vuelta: [[b0 - SUBE, b0 + 1.5], [MARGEN, p0 + 1.5]] },
   bowl_curva: { linea: 'bowl', fijo: lado - arcoB / 2, van: [[-lado + 0.4, lado - 0.4], [media - lado + 0.4, media + lado - 0.4]] },
   bowl_recto: { linea: 'bowl', fijo: lado + recto / 2, van: [[lado, lado + recto], [media + lado, media + lado + recto]] }
 };
 const ALTO_DE_TRUCO = 0.532; // altura de la tarima en las coordenadas del truco: el coping queda donde va el canto del cajón
+// El punto fijo para el otro sentido: el mismo, contado desde la otra punta de lo que le toca
+const espejo = id => { const { fijo, van: [[a]], vuelta: [[, b]] } = PARTES[id]; return b - (fijo - a); };
 /* El lugar de un truco: s es el punto de la línea y sentido, 1 si la recorre hacia adelante (se entra por la izquierda) o -1. Lo usa parques.js para
    acomodar el parque, igual que con los demás spots */
-export function lugarDeRampa(id, sentido, s = PARTES[id].fijo) {
+export function lugarDeRampa(id, sentido, s = sentido < 0 && PARTES[id].vuelta ? espejo(id) : PARTES[id].fijo) {
   const l = LINEAS[PARTES[id].linea], { x, z, h } = l.en(s), adentro = LEDGE_WIDTH / 2, tope = l.base + l.alto;
   return { x: x + Math.cos(h) * adentro, z: z - Math.sin(h) * adentro, mira: h + (sentido < 0 ? PI : 0), y: tope - ALTO_DE_TRUCO, baja: l.alto - ALTO_DE_TRUCO, alto: l.alto, nivel: Math.max(0, l.base), linea: l, s, sentido, conecta: l.conecta };
 }
+export const puntosDe = (id, sentido) => (sentido < 0 && PARTES[id].vuelta) || PARTES[id].van;
 // Un punto cualquiera de lo que le toca. azar(a, b)
-export function puntoAlAzar(id, azar) {
-  const { van } = PARTES[id], total = van.reduce((v, [a, b]) => v + b - a, 0);
+export function puntoAlAzar(id, sentido, azar) {
+  const van = puntosDe(id, sentido), total = van.reduce((v, [a, b]) => v + b - a, 0);
   let d = azar(0, total);
   for (const [a, b] of van) { if (d <= b - a) return a + d; d -= b - a; }
   return van[0][0];

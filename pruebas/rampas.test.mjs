@@ -5,8 +5,8 @@ import { abrir, crearNavegador } from './base.mjs';
 const app = await abrir(crearNavegador()), { BORDES, NEON, NOVEDADES, OBSTACLE_META, RAMPAS_META } = app, { LINEAS, lugarDeRampa, PARTES } = BORDES;
 const cerca = (a, b, m, d = 0.02) => assert.ok(Math.abs(a - b) < d, `${m}: ${a} y ${b}`), azar = (a, b) => a + (b - a) * Math.random();
 // Puntos repartidos por todo lo que le toca a un botón, incluidas las puntas
-const puntosDe = id => PARTES[id].van.flatMap(([a, b]) => Array.from({ length: 13 }, (_, i) => a + (b - a) * i / 12)).concat(PARTES[id].fijo);
-const todos = f => { for (const id of Object.keys(PARTES)) for (const sentido of [1, -1]) for (const s of puntosDe(id)) f(id, sentido, s, lugarDeRampa(id, sentido, s), `${id} ${sentido} en ${s.toFixed(2)}`); };
+const puntosDe = (id, sentido) => BORDES.puntosDe(id, sentido).flatMap(([a, b]) => Array.from({ length: 13 }, (_, i) => a + (b - a) * i / 12)).concat(lugarDeRampa(id, sentido).s);
+const todos = f => { for (const id of Object.keys(PARTES)) for (const sentido of [1, -1]) for (const s of puntosDe(id, sentido)) f(id, sentido, s, lugarDeRampa(id, sentido, s), `${id} ${sentido} en ${s.toFixed(2)}`); };
 
 test('cada línea va por el coping de verdad, con la tarima para el lado que corresponde', () => {
   for (const [id, l] of Object.entries(LINEAS)) {
@@ -50,7 +50,7 @@ test('desliza siete metros', () => cerca(app.avanceEnRampa(0.80) - app.avanceEnR
 test('los puntos al azar caen en lo que le toca a cada botón, y entre todos cubren el bowl entero', () => {
   const visto = new Set();
   for (const id of Object.keys(PARTES)) for (let i = 0; i < 400; i++) {
-    const s = BORDES.puntoAlAzar(id, azar);
+    const s = BORDES.puntoAlAzar(id, 1, azar);
     assert.ok(PARTES[id].van.some(([a, b]) => s >= a && s <= b), id);
     if (id.startsWith('bowl')) for (let d = -3; d <= 3; d++) visto.add(Math.floor((((s + d) % LINEAS.bowl.largo) + LINEAS.bowl.largo) % LINEAS.bowl.largo));
   }
@@ -96,11 +96,11 @@ test('en el bowl un combo recorre el borde a velocidad pareja', () => {
       if (v && (p < 0.44 || p > 0.802)) assert.ok(Math.abs(d - v) < 0.004, `${n} trucos: tirón en ${p.toFixed(3)}, de ${v} a ${d}`);
       z = q; v = d;
     }
-    for (const id of ['bowl_curva', 'bowl_recto']) for (const sentido of [1, -1]) for (const s of puntosDe(id)) for (const exitSpin of [0, 360, 630]) { // desde cualquier punto hay por dónde bajar
+    for (const id of ['bowl_curva', 'bowl_recto']) for (const sentido of [1, -1]) for (const s of puntosDe(id, sentido)) for (const exitSpin of [0, 360, 630]) { // desde cualquier punto hay por dónde bajar
       app.hablarDe(id, sentido, lugarDeRampa(id, sentido, s), app.salidaCon(exitSpin / 630), tramo);
       assert.ok(app.hayCamino(), `${id} en ${s} con ${n} trucos`);
-      cerca(app.giroDelLargo(0.3), 0, 'la cámara parte quieta', 1e-9);
-      cerca(Math.sign(app.giroDelLargo(0.9)), -sentido, 'la cámara gira hacia adentro');
+      cerca(app.giroDelBorde(0.3), 0, 'la cámara parte quieta', 1e-9);
+      cerca(Math.sign(app.giroDelBorde(0.9)), -sentido, 'la cámara gira hacia adentro');
     }
   }
 });

@@ -4,14 +4,14 @@
    Para eso la rodada de siempre se dibuja igual y, al final, el cuerpo entero se lleva a donde dice coping.js. */
 import * as THREE from 'three';
 import { chestPivot, headPivot, pelvisGroup } from '../../../comun/avatar/esqueleto.js';
-import { apunta, sceneFocus } from '../../../comun/camara/camara.js';
+import { apunta, sceneFocus, vueltaConLugar } from '../../../comun/camara/camara.js';
 import { haloLeft, haloRight } from '../../../comun/efectos/contacto.js';
 import { state } from '../../../comun/estado/estado.js';
 import { contactLight, fillLight, keyLight, neonMagentaLight } from '../../../comun/parque/escena.js';
 import { COPING_X_ABS } from '../../../comun/parque/medidas.js';
 import { lugarActivo } from '../../../comun/parque/parques.js';
 import { smoothstep } from '../../../comun/util/matematica.js';
-import { avanceEnRampa, bordeEn, calmaEn, enLaRampa, giroDelLargo, hablarDe } from './coping.js';
+import { avanceEnRampa, bordeEn, calmaEn, enLaRampa, giroDelBorde, hablarDe, rumboEn } from './coping.js';
 import { fr } from './cuadro.js';
 import { tramoLargo } from './deslizamiento.js';
 import { llevarCuerpoA, soltarCuerpo } from './recorrido.js';
@@ -26,7 +26,12 @@ const _p = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3
 const _gira = new THREE.Quaternion(), _dobla = new THREE.Quaternion(), _nada = new THREE.Quaternion(), _pecho = new THREE.Quaternion(), _menos = new THREE.Quaternion();
 const _cuerpo = new THREE.Vector3(), _pose = new THREE.Vector3(), _alla = new THREE.Vector3(), _corre = new THREE.Vector3(), _arriba = new THREE.Vector3(0, 1, 0);
 const AL_PIE = -3; // la cámara puede mirar así de abajo: el pie de la rampa queda bajo el piso del cajón
+const DERECHO = 0.3;
 let llevado = false;
+/* La vuelta termina y empieza rodando hacia lados distintos. Al repetirse, la cámara queda igual respecto de él y vuelve de a poco a su toma: así no
+   se ve un corte. */
+let deVuelta = 0, antesP = 0, elLugar = null;
+const corta = a => Math.atan2(Math.sin(a), Math.cos(a));
 const hablarDelQueSeVe = () => hablarDe(state.obstacle, fr.sideSign, lugarActivo(), { pLand: fr.pLand, giro: fr.spinPower }, tramoLargo());
 export const calmaEnRampa = p => { if (!enRampa()) return 1; hablarDelQueSeVe(); return calmaEn(p); }; // ver ritmo.js
 const lugarEn = (p, out) => { const { x, y, z } = enLaRampa(p); return out.set(x, y, z); };
@@ -51,12 +56,18 @@ export function soltarDeRampa() {
 const efectos = [haloLeft, haloRight, contactLight], luces = [keyLight, neonMagentaLight, fillLight];
 // Después de armarla. chispas: de dónde saltan
 export function llevarARampa(p, chispas) {
-  if (!enRampa()) return;
+  if (!enRampa()) { elLugar = null; return; }
   hablarDelQueSeVe();
   llevado = true;
   apunta.minimo = AL_PIE;
   apunta.asoma = true;
-  apunta.gira = state.camFixed ? 0 : giroDelLargo(p);
+  const aca = lugarActivo();
+  const repite = aca === elLugar && p < antesP - 0.5;
+  if (aca !== elLugar) { elLugar = aca; deVuelta = 0; } // otro spot: no viene de repetir
+  else if (repite) deVuelta = corta(giroDelBorde(1) - rumboEn(1) + rumboEn(0)); // empieza otra vuelta
+  else if (p < 0.5 && Math.abs(p - antesP) > 0.1) deVuelta = 0; // lo movieron con la barra
+  antesP = p;
+  apunta.gira = state.camFixed ? 0 : giroDelBorde(p) + deVuelta * (1 - smoothstep(0, 0.34, p));
   const s = fr.sideSign, sobre = p >= 0.44 && p <= 0.80, { x: bx, z: bz, dobla } = bordeEn(fr.travelZ);
   if (sobre && Math.abs(dobla) < 1e-6) return; // sobre un coping recto, la pose de siempre
   _dobla.setFromAxisAngle(_arriba, dobla);
@@ -71,7 +82,9 @@ export function llevarARampa(p, chispas) {
     _z.copy(despues).sub(antes);
     const plano = enLaRampa(p);
     _p.set(plano.x, plano.y, plano.z);
-    _y.set(-plano.nx * Math.sin(plano.a), Math.cos(plano.a), -plano.nz * Math.sin(plano.a));
+    // Cerca del coping no va del todo perpendicular a la curva: se vería echado hacia atrás. Se adelanta al borde, y al caer lo recupera de a poco
+    const a = plano.a * (1 - DERECHO * (p < 0.5 ? smoothstep(0.20, 0.32, p) : 1 - smoothstep(fr.pLand, fr.pLand + 0.05, p)));
+    _y.set(-plano.nx * Math.sin(a), Math.cos(a), -plano.nz * Math.sin(a));
     _z.addScaledVector(_y, -_z.dot(_y)).normalize();
     _x.crossVectors(_y, _z);
     _gira.setFromRotationMatrix(_base.makeBasis(_x, _y, _z));
@@ -91,6 +104,7 @@ export function llevarARampa(p, chispas) {
   // La cámara mira un poco hacia el coping: ese desvío gira con el cuerpo, igual que en el recorrido entre trucos
   _x.set(0, 0, 1).applyQuaternion(_gira);
   sceneFocus.sub(_cuerpo).applyAxisAngle(_arriba, Math.atan2(_x.x, _x.z)).add(_alla);
+  if (repite && apunta.gira) { const base = apunta.gira - deVuelta; deVuelta = vueltaConLugar(deVuelta, base, sceneFocus); apunta.gira = base + deVuelta; }
   luces.forEach(l => l.position.add(_corre));
   keyLight.target.position.add(_corre); keyLight.target.updateMatrixWorld();
   _corre.copy(_cuerpo).applyQuaternion(_gira).negate().add(_alla);

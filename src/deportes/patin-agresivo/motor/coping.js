@@ -7,7 +7,7 @@ import { porPendientes, smoothstep } from '../../../comun/util/matematica.js';
 import { avancePorParque } from './peso.js';
 
 const PISO = 1;                  // metros de piso, antes de la curva: solo para medir cuánto baja
-const SALTA = 0.80, ENGANCHA = 0.25, CAE = 1.0, CAE_GIRANDO = 0.8; // metros de curva, bajo el coping, donde despega y donde cae
+const SALTA = 0.95, ENGANCHA = 0.25, CAE = 1.5, CAE_GIRANDO = 0.6; // metros de curva, bajo el coping, donde despega y donde cae
 export const salidaCon = giro => ({ pLand: 0.89 + giro * 0.045, giro }); // cuándo cae según el giro, de 0 a 1 (ver spinPower en cuadro.js)
 const DE_SIEMPRE = salidaCon(0);
 const avance = p => (tramo ? tramo.avance(p) : avancePorParque(p, 'rampa'));
@@ -113,12 +113,13 @@ export function enLaRampa(p) {
   return plano;
 }
 export const avanceEnRampa = avance;
-/* Cuánto ha girado el borde, en radianes, desde el medio de un truco normal hasta el momento p: solo en un deslizamiento largo, para que la cámara dé la
-   vuelta con él. Va promediado, porque al pasar de una curva a una recta el giro se corta de golpe */
-const SUAVE = 2.4, TOMA = 9;
-export function giroDelLargo(p) {
-  if (!tramo) return 0;
-  const z = Math.min(avance(p), avance(0.80)), rumbo = d => lugar.linea.en(lugar.s + lugar.sentido * Math.max(0, d), _q).h;
+// Hacia dónde rueda en el piso al empezar la vuelta y al terminarla, en radianes
+export function rumboEn(p) { const e = p < 0.5 ? 0.002 : -0.002, { x, z } = enLaRampa(p), q = enLaRampa(p + e); return Math.atan2((q.x - x) / e, (q.z - z) / e); }
+/* Cuánto ha girado el borde, en radianes, desde el medio de un truco normal hasta el momento p, para que la cámara dé la vuelta con él: en el bowl, en
+   las esquinas y donde cae en una. Va promediado, porque al pasar de una curva a una recta el giro se corta de golpe */
+const SUAVE = 2.4, TOMA = 9, AVISA = 1.2; // AVISA: al caer mira esos metros más adelante, para no quedar detrás de la esquina
+export function giroDelBorde(p) {
+  const z = Math.min(avance(p), avance(pLand)) + AVISA * smoothstep(0.70, 0.86, p), rumbo = d => lugar.linea.en(lugar.s + lugar.sentido * Math.max(0, d), _q).h;
   let suma = 0;
   for (let i = 0; i < TOMA; i++) suma += rumbo(z + (i / (TOMA - 1) - 0.5) * 2 * SUAVE);
   return suma / TOMA - rumbo(0);
