@@ -26,11 +26,12 @@ const _p = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3
 const _gira = new THREE.Quaternion(), _dobla = new THREE.Quaternion(), _nada = new THREE.Quaternion(), _pecho = new THREE.Quaternion(), _menos = new THREE.Quaternion();
 const _cuerpo = new THREE.Vector3(), _pose = new THREE.Vector3(), _alla = new THREE.Vector3(), _corre = new THREE.Vector3(), _arriba = new THREE.Vector3(0, 1, 0);
 const AL_PIE = -3; // la cámara puede mirar así de abajo: el pie de la rampa queda bajo el piso del cajón
-const DERECHO = 0.3;
+const DERECHO = 0.3, ALZA_AL_REPETIR = 0.48;
 let llevado = false;
 /* La vuelta termina y empieza rodando hacia lados distintos. Al repetirse, la cámara queda igual respecto de él y vuelve de a poco a su toma: así no
    se ve un corte. */
 let deVuelta = 0, antesP = 0, elLugar = null;
+const quedaEn = p => 1 - smoothstep(0, 0.34, p); // qué parte falta por deshacer
 const corta = a => Math.atan2(Math.sin(a), Math.cos(a));
 const hablarDelQueSeVe = () => hablarDe(state.obstacle, fr.sideSign, lugarActivo(), { pLand: fr.pLand, giro: fr.spinPower }, tramoLargo());
 export const calmaEnRampa = p => { if (!enRampa()) return 1; hablarDelQueSeVe(); return calmaEn(p); }; // ver ritmo.js
@@ -49,8 +50,8 @@ export function soltarDeRampa() {
   if (!llevado) return;
   llevado = false;
   if (apunta.minimo === AL_PIE) apunta.minimo = 0.32;
-  apunta.asoma = false;
-  apunta.gira = 0;
+  apunta.asoma = 0;
+  apunta.gira = apunta.alza = 0;
   soltarCuerpo();
 }
 const efectos = [haloLeft, haloRight, contactLight], luces = [keyLight, neonMagentaLight, fillLight];
@@ -60,14 +61,17 @@ export function llevarARampa(p, chispas) {
   hablarDelQueSeVe();
   llevado = true;
   apunta.minimo = AL_PIE;
-  apunta.asoma = true;
+  apunta.asoma = p < 0.30 ? 0.08 : 0.3; // al empezar se ve entero, hasta las ruedas
   const aca = lugarActivo();
   const repite = aca === elLugar && p < antesP - 0.5;
   if (aca !== elLugar) { elLugar = aca; deVuelta = 0; } // otro spot: no viene de repetir
-  else if (repite) deVuelta = corta(giroDelBorde(1) - rumboEn(1) + rumboEn(0)); // empieza otra vuelta
+  else if (repite) { // empieza otra vuelta
+    const ruta = [0.01, 0.05, 0.09, 0.13, 0.17, 0.21, 0.25].map(q => { const l = enLaRampa(q); return { x: l.x, y: l.y + 0.95, z: l.z, base: giroDelBorde(q), queda: quedaEn(q) }; });
+    deVuelta = vueltaConLugar(corta(giroDelBorde(1) - rumboEn(1) + rumboEn(0)), ruta);
+  }
   else if (p < 0.5 && Math.abs(p - antesP) > 0.1) deVuelta = 0; // lo movieron con la barra
   antesP = p;
-  apunta.gira = state.camFixed ? 0 : giroDelBorde(p) + deVuelta * (1 - smoothstep(0, 0.34, p));
+  apunta.gira = state.camFixed ? 0 : giroDelBorde(p) + deVuelta * quedaEn(p);
   const s = fr.sideSign, sobre = p >= 0.44 && p <= 0.80, { x: bx, z: bz, dobla } = bordeEn(fr.travelZ);
   if (sobre && Math.abs(dobla) < 1e-6) return; // sobre un coping recto, la pose de siempre
   _dobla.setFromAxisAngle(_arriba, dobla);
@@ -104,7 +108,8 @@ export function llevarARampa(p, chispas) {
   // La cámara mira un poco hacia el coping: ese desvío gira con el cuerpo, igual que en el recorrido entre trucos
   _x.set(0, 0, 1).applyQuaternion(_gira);
   sceneFocus.sub(_cuerpo).applyAxisAngle(_arriba, Math.atan2(_x.x, _x.z)).add(_alla);
-  if (repite && apunta.gira) { const base = apunta.gira - deVuelta; deVuelta = vueltaConLugar(deVuelta, base, sceneFocus); apunta.gira = base + deVuelta; }
+  // En el bowl, al repetir, la cámara parte por fuera: desde arriba, para que el borde no tape los patines
+  apunta.alza = aca.conecta ? ALZA_AL_REPETIR * Math.min(1, Math.abs(deVuelta) / 2) * (1 - smoothstep(0.16, 0.32, p)) : 0;
   luces.forEach(l => l.position.add(_corre));
   keyLight.target.position.add(_corre); keyLight.target.updateMatrixWorld();
   _corre.copy(_cuerpo).applyQuaternion(_gira).negate().add(_alla);

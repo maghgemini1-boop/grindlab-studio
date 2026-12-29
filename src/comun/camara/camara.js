@@ -11,10 +11,12 @@ import { headPivot, loQueSobresale, pelvisGroup } from '../avatar/esqueleto.js';
 // Punto que sigue la cámara; el deporte activo lo mueve en cada cuadro
 export const sceneFocus = new THREE.Vector3(0, 0.95, 0);
 // gira: lo que la cámara va dando vuelta con el patinador, además de cam.theta (al recorrer el bowl)
-export const apunta = { minimo: 0.32, asoma: false, gira: 0 };
-const angulo = () => cam.theta + apunta.gira;
+export const apunta = { minimo: 0.32, asoma: 0, alza: 0, gira: 0 };
+// asoma: en una rampa, desde qué altura del patinador tiene que verse por encima del borde (0 = no aplica). alza: lo menos que sube la cámara, en radianes
+const rodeo = { v: 0, vel: 0 }, alza = { v: 0, vel: 0 }; // lo que se corre al lado y hacia arriba para ver bien en una rampa, en radianes
+const angulo = () => cam.theta + apunta.gira + rodeo.v;
 // Al salir a patinar, esa vuelta pasa a ser parte de la toma. Devuelve cuánto era
-export function asentarGiro() { const { gira } = apunta; cam.theta += gira; apunta.gira = 0; return gira; } // lo más abajo que mira; quien baje del piso del spot lo suelta
+export function asentarGiro() { const gira = apunta.gira + rodeo.v; cam.theta += gira; apunta.gira = rodeo.v = rodeo.vel = 0; return gira; } // lo más abajo que mira; quien baje del piso del spot lo suelta
 export const cam = { theta: -0.95, phi: 1.18, radius: 3.15, target: new THREE.Vector3(0, 0.95, 0), yOffset: 0 };
 const camFollow = new THREE.Vector3(0, 0.95, 0);
 const camPan = new THREE.Vector3();
@@ -55,41 +57,67 @@ function parteLibre(dx, dy, dz) {
 
 /* En una rampa el borde puede tapar al patinador. Ahí la cámara sube lo justo para asomarse, antes de tener que acercarse */
 function seVenLosPies(dx, dy, dz) {
-  const t = cam.target, y = suelo.altura(t.x, t.z) + 0.3;
+  const t = cam.target, y = suelo.altura(t.x, t.z) + apunta.asoma;
   for (let i = 1; i < 12; i++) { const u = i / 12; if (y + (t.y + dy - y) * u < suelo.altura(t.x + dx * u, t.z + dz * u) + 0.06) return u; }
   return 1;
 }
-const PASO_ALZA = 0.12, MAS_ALTO = 0.55;
-const SUBE_EN = 0.55; // segundos
-let alza = 0, alzaV = 0, deUna = false; // deUna: el patinador aparece en otra parte, así que no sube de a poco
-function asomarse(radio, dt) {
+// Va de un valor a otro sin golpes: parte y frena de a poco. en: segundos
+function deAPoco(o, meta, en, dt) {
+  const w = 2 / en, x = w * dt, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x), falta = o.v - meta, v = (o.vel + w * falta) * dt;
+  o.vel = (o.vel - w * v) * e;
+  o.v = meta + (falta + v) * e;
+  if (!meta && Math.abs(o.v) < 0.001) o.v = o.vel = 0;
+}
+/* Si la cámara va a dar contra un muro, se corre hacia el lado donde cabe. Sin esto se acercaría demasiado.
+   Mira dónde va a estar el patinador ANTES segundos después, para alcanzar a correrse */
+const PASO_RODEO = 0.15, MAS_RODEO = 11, CORRE_EN = 0.5, ANTES = 0.9;
+function rodear(radio, phi, dt) {
   let meta = 0;
+  if (apunta.asoma && !state.camFixed) {
+    const plano = radio * Math.sin(phi) * 1.08, base = cam.theta + apunta.gira, lado = rodeo.v < 0 ? -1 : 1;
+    const cabe = (x, z, a) => { for (let u = 0.3; u < 1.01; u += 0.1) if (suelo.altura(x + plano * u * Math.sin(base + a), z + plano * u * Math.cos(base + a)) >= 20) return false; return true; };
+    const desde = v => {
+      const x = cam.target.x + _avance.x * v, z = cam.target.z + _avance.z * v;
+      if (suelo.altura(x, z) >= 20) return null;
+      for (let k = 0; k <= MAS_RODEO; k++) { const a = k * PASO_RODEO * lado; if (cabe(x, z, a)) return a; if (Math.abs(rodeo.v) < 0.1 && cabe(x, z, -a)) return -a; }
+      return null;
+    };
+    meta = (dt > 1e-3 && _avance.length() < SALTO ? desde(ANTES / dt) : null) ?? desde(0) ?? rodeo.v;
+  }
+  deAPoco(rodeo, meta, CORRE_EN, dt);
+}
+const PASO_ALZA = 0.12, MAS_ALTO = 0.55, SUBE_EN = 0.55;
+let deUna = false; // el patinador aparece en otra parte, así que no sube de a poco
+function asomarse(radio, dt) {
+  let meta = apunta.alza;
   if (apunta.asoma) {
     let mejor = -1;
     for (let k = 0; k < 8 && cam.phi - k * PASO_ALZA > MAS_ALTO; k++) {
       const phi = cam.phi - k * PASO_ALZA, plano = radio * Math.sin(phi), dx = plano * Math.sin(angulo()), dz = plano * Math.cos(angulo()), libre = Math.min(parteLibre(dx, radio * Math.cos(phi), dz), seVenLosPies(dx, radio * Math.cos(phi), dz));
-      if (libre > mejor + 0.06) { mejor = libre; meta = k * PASO_ALZA; }
+      if (libre > mejor + 0.06) { mejor = libre; meta = Math.max(apunta.alza, k * PASO_ALZA); }
       if (libre > 0.94) break;
     }
   }
-  if (deUna) { deUna = false; alza = meta; alzaV = 0; }
-  // Sube y baja sin golpes: parte y frena de a poco
-  const w = 2 / SUBE_EN, x = w * dt, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x), falta = alza - meta, v = (alzaV + w * falta) * dt;
-  alzaV = (alzaV - w * v) * e;
-  alza = meta + (falta + v) * e;
-  if (!meta && alza < 0.001) alza = alzaV = 0;
-  return cam.phi - alza;
+  if (deUna) { deUna = false; alza.v = meta; alza.vel = 0; }
+  deAPoco(alza, meta, SUBE_EN, dt);
+  return cam.phi - alza.v;
 }
-// De la vuelta que quiere dar (gira, además de base), lo más que puede sin quedar contra un muro, mirando a `donde`
+/* De la vuelta que quiere dar, lo más que puede sin que un muro o un borde se le cruce. ruta: por dónde va a pasar mientras la deshace, como
+   { x, y, z, base, queda }; base es lo que gira igual, y queda, qué parte de la vuelta le falta por deshacer ahí */
 const _antes = new THREE.Vector3();
-export function vueltaConLugar(gira, base, donde) {
-  _antes.copy(cam.target); cam.target.copy(donde);
-  const phi = Math.max(MAS_ALTO, cam.phi - PASO_ALZA * 4), plano = cam.radius * 1.5 * Math.sin(phi), alto = cam.radius * 1.5 * Math.cos(phi);
-  const cabe = u => { const a = cam.theta + base + gira * u; return parteLibre(plano * Math.sin(a), alto, plano * Math.cos(a)); };
-  const u = [1, 0.75, 0.5, 0.25].find(k => cabe(k) > 0.8) || 0;
+export function vueltaConLugar(gira, ruta) {
+  _antes.copy(cam.target);
+  const radio = cam.radius * 1.5, phi = Math.max(MAS_ALTO, cam.phi - PASO_ALZA * 4), plano = radio * Math.sin(phi), alto = radio * Math.cos(phi);
+  const cabe = u => ruta.reduce((peor, r) => {
+    const a = cam.theta + r.base + rodeo.v + gira * u * r.queda, dx = plano * Math.sin(a), dz = plano * Math.cos(a);
+    cam.target.set(r.x, r.y, r.z);
+    return Math.min(peor, parteLibre(dx, alto, dz), seVenLosPies(dx, alto, dz));
+  }, 1);
+  let mejor = -1, elige = 0;
+  for (const u of [1, 0.75, 0.5, 0.25, 0]) { const c = cabe(u); if (c > mejor + 0.1) { mejor = c; elige = u; } if (c > 0.8) break; }
   cam.target.copy(_antes);
   deUna = true;
-  return gira * u;
+  return gira * elige;
 }
 function clampPan() {
   camPan.x = THREE.MathUtils.clamp(camPan.x, -28, 36);
@@ -467,7 +495,9 @@ export function updateCamera(dt = 1 / 60) {
   cam.target.copy(camFollow).add(camPan);
   quedarAlFrente();
   aplicarSubida(dt);
-  const radio = distancia(), phi = asomarse(radio, dt), sinPhi = Math.sin(phi);
+  const radio = distancia();
+  rodear(radio, cam.phi, dt);
+  const phi = asomarse(radio, dt), sinPhi = Math.sin(phi);
   const dx = radio * sinPhi * Math.sin(angulo()), dy = radio * Math.cos(phi), dz = radio * sinPhi * Math.cos(angulo());
   const libre = Math.min(cercania.tope, parteLibre(dx, dy, dz));
   cerca += (libre - cerca) * (1 - Math.pow(0.72, dt * 60));

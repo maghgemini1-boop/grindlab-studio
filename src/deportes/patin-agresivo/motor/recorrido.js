@@ -83,7 +83,7 @@ export function terminarPaseo(cortado = false) {
   if (!state.recorrido) return;
   state.recorrido = false;
   apunta.minimo = 0.32;
-  apunta.asoma = false;
+  apunta.asoma = 0;
   rimLight.position.copy(_luz.contra);
   arrowGroup.rotation.y = 0;
   paseo.acrobacia = null;
@@ -140,7 +140,7 @@ export function dibujarPaseo(dt) {
   if (!paseo.pasando && queViene() !== paseo.donde) { terminarPaseo(true); return false; }
   const { ruta, guion, t } = paseo, T = ruta.dura;
   soltarCuerpo();
-  apunta.asoma = Boolean(ruta.curvo); // en el bowl y en las esquinas el borde puede taparlo
+  apunta.asoma = ruta.curvo ? 0.3 : 0; // en el bowl y en las esquinas el borde puede taparlo
   computeFrame(0, NO_DODGE);
   fr.rodillas = null;
   fr.dodgeU = fr.turnedYaw = 0;
