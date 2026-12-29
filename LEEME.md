@@ -15,6 +15,7 @@ En la web hay estas direcciones:
 | `/` | La página pública, de solo lectura: ver trucos, armar Switch-Ups, cambiar spot, cámara y avatar. Con el interruptor `skate` encendido, primero se elige el deporte. |
 | `/patin` y `/skate` | Directo a cada deporte. Existen solo con ese interruptor encendido. |
 | `/historia`, `/la-mordida`, `/ciudad`, `/grinds` (con `/grinds-soul` y `/grinds-frame`) y `/guia` | Páginas de contenido. Existen solo con el interruptor `paginas`, que además pone la portada nueva en `/`. |
+| `/patin#ver=fs-royale` | El visor, abierto en ese truco. Es lo que usa el ▶ de las páginas de Grinds (`estado/pedido.js` del patín). Si le cambias el nombre a un truco, cámbialo también en `EN_VISOR`, en `src/paginas/armar.mjs`: las pruebas avisan. |
 | `/estudio` | Estudio completo, para configurar. No es secreta, pero lo que alguien edite ahí queda solo en su navegador. |
 
 El código está repartido en `src/`. Un comando junta todo y genera esos archivos.

@@ -12,6 +12,16 @@ const DIBUJOS = ['comodidad', 'pausa', 'cable', 'mordida', 'lluvia', 'empalmador
 const GRINDS = ['anatomia-costado', 'anatomia-abajo', 'makio', 'soul', 'acid', 'soyale', 'mizou', 'pornstar', 'mistrial', 'alley-oop', 'truespin', 'zerospin',
   'frontside', 'backside', 'neutro', 'royale', 'farv', 'unity', 'savannah', 'backslide', 'torque', 'fastslide', 'pudslide', 'de-frente', 'frame-zerospin', 'inspin', 'outspin'];
 
+/* Qué abre el ▶ de cada dibujo: el nombre del truco en el visor, y cómo se entra (ver estado/pedido.js del patín). Sin fila no hay ▶:
+   el Zerospin de Soul no la tiene, porque el visor, desde fakie, da media vuelta antes de caer. */
+const EN_VISOR = {
+  makio: 'makio', soul: 'soul', acid: 'acid', soyale: 'soyal', mizou: 'mizou', pornstar: 'pornstar', mistrial: 'mistrial',
+  'alley-oop': 'soul&entrada=alley-oop&giro=180', truespin: 'soul&entrada=truespin&giro=180',
+  frontside: 'fs-grind', backside: 'bs-grind', neutro: 'fs-grind', royale: 'fs-royale', farv: 'fs-farv', unity: 'fs-unity', savannah: 'fs-savannah',
+  backslide: 'fs-backslide', torque: 'fs-torque', fastslide: 'fs-fastslide', pudslide: 'fs-pudslide',
+  'de-frente': 'fs-grind&entrada=de-frente', 'frame-zerospin': 'fs-grind&entrada=fakie', inspin: 'bs-grind&entrada=alley-oop&giro=270', outspin: 'fs-grind&entrada=truespin&giro=270'
+};
+
 const CABLES = `<svg class="cables" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true">
 <path d="M0 8C260 86 520 70 700 24S1040 74 1200 16" stroke="#c8763a" stroke-width="4"/>
 <path d="M0 30C240 84 690 86 900 40S1120 26 1200 50" stroke="#2c2154" stroke-width="9"/>
@@ -47,6 +57,7 @@ export async function armarPaginas({ leer, leerBinario, estilos, logo, cabeza, p
     grinds: enLaWeb ? '/grinds' : '../grinds/index.html',
     soul: enLaWeb ? '/grinds-soul' : '../grinds-soul/index.html',
     frame: enLaWeb ? '/grinds-frame' : '../grinds-frame/index.html',
+    truco: que => (enLaWeb ? `/patin#ver=${que}` : `../patin/index.html?ver=${que}#patin`).replaceAll('&', '&amp;'),
     deporte: d => (enLaWeb ? `/${d}` : `../${d}/index.html#${d}`)
   };
   const dibujos = Object.fromEntries(await Promise.all(DIBUJOS.map(async n => [n, (await leer(`src/paginas/dibujos/${n}.svg`)).trim()])));
@@ -179,7 +190,8 @@ ${seccion(`${titulo(guia, 'skate.titulo')}${fichas(guia, 'skate')}<p class="acci
 
   // --- Grinds: cómo se nombran, y los trucos de cada familia con su dibujo
   const lamina = (n, alt) => `<img src="${raiz}paginas/grinds/${n}.webp?v=${v}" alt="${alt}" loading="lazy">`;
-  const truco = (t, k) => `<article class="truco" id="${k.replace('frame-', '')}">${lamina(k, t.plano(k))}<div><h3>${t.t(k)}</h3>${t.parrafos(`${k}.texto`)}</div></article>`;
+  const play = (t, k) => (EN_VISOR[k] ? `<a class="play" href="${ir.truco(EN_VISOR[k])}" aria-label="${general.plano('truco.ver')}: ${t.plano(k)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>${general.t('truco.ver')}</a>` : '');
+  const truco = (t, k) => `<article class="truco" id="${k.replace('frame-', '')}">${lamina(k, t.plano(k))}<div><h3>${t.t(k)}</h3>${t.parrafos(`${k}.texto`)}${play(t, k)}</div></article>`;
   const trucos = (t, lista, clase = '') => `<div class="trucos ${clase}">${lista.map(k => truco(t, k)).join('')}</div>`;
   const grupo = (t, k, lista, color = '', clase = '') => seccion(`${titulo(t, `${k}.titulo`, color)}<p class="angosto">${t.t(`${k}.texto`)}</p>${trucos(t, lista, clase)}`);
   const ver3d = t => `<a class="boton" href="${ir.deporte('patin')}">${t.t('ver.boton')}</a>`;

@@ -12,6 +12,10 @@ Grinds
 [menu.guia]
 Guía
 
+# Botón de cada truco, que lo abre en el visor
+[truco.ver]
+Ver en 3D
+
 # Pie de todas las páginas
 [pie.aviso]
 Los cables son ficción: nunca te subas a uno real. Practica con casco y protecciones.

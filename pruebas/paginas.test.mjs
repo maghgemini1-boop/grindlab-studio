@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { armarPaginas } from '../src/paginas/armar.mjs';
 import { leerTextos } from '../src/paginas/textos.mjs';
+import { abrir, crearNavegador } from './base.mjs';
 
 const leer = f => readFile(new URL(`../${f}`, import.meta.url), 'utf8');
 
@@ -70,4 +71,33 @@ test('cada truco de Grinds tiene su dibujo, y todos los dibujos se guardan para 
     assert.ok(fotos.includes(`/${u}`), u);
     assert.ok(archivos[`dist/${u.split('?')[0]}`], u);
   }
+});
+test('el ▶ de cada truco abre ese truco en el visor, también con doble clic', async () => {
+  const publicados = JSON.parse(await leer('src/deportes/patin-agresivo/datos/mis-trucos.json'));
+  const titulos = {
+    soyale: 'Soyal', 'alley-oop': 'Alley-Oop 180° Soul', truespin: 'Truespin 180° Soul', frontside: 'FS Grind', backside: 'BS Grind', neutro: 'FS Grind',
+    'de-frente': 'FS Grind', 'zerospin-frame': 'Fakie FS Grind', inspin: 'Alley-Oop 270° BS Grind', outspin: 'Truespin 270° FS Grind'
+  };
+  for (const enLaWeb of [true, false]) {
+    const { archivos } = await armar(enLaWeb);
+    let van = 0;
+    for (const familia of ['soul', 'frame']) for (const [, id, dentro] of archivos[`dist/grinds-${familia}/index.html`].matchAll(/<article class="truco" id="([^"]+)">(.*?)<\/article>/gs)) {
+      const href = /class="play" href="([^"]+)"/.exec(dentro)?.[1].replaceAll('&amp;', '&');
+      if (!href) { assert.equal(`${familia} ${id}`, 'soul zerospin'); continue; }
+      const app = await abrir(crearNavegador(), { ...structuredClone(publicados), readOnly: true }), { state } = app, pedido = app.trucoPedido(new URL(href, 'https://ejemplo.cl/grinds-soul/'));
+      assert.ok(pedido, href);
+      Object.assign(state, pedido.truco);
+      app.loadPoseForCurrentTrick();
+      if (pedido.entrada) { Object.assign(state, pedido.entrada); app.normalizeEntrySpinForCurrentTrick(); }
+      const debe = titulos[familia === 'frame' && id === 'zerospin' ? 'zerospin-frame' : id] || `${familia === 'frame' ? 'FS ' : ''}${id}`;
+      assert.equal(app.composeTrickName().title.toLowerCase(), debe.toLowerCase(), href);
+      van++;
+    }
+    assert.equal(van, 24);
+  }
+});
+test('una dirección que pide algo que no existe abre el visor como siempre', async () => {
+  const app = await abrir(crearNavegador());
+  for (const hash of ['', '#patin', '#ver=', '#ver=no-existe', '#entrada=fakie']) assert.equal(app.trucoPedido({ hash, search: '' }), null, hash);
+  assert.equal(app.trucoPedido({ hash: '#ver=soul&entrada=constructor&giro=x' }).entrada, null);
 });
