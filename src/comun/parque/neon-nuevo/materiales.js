@@ -9,27 +9,6 @@ import { ANCHO, BOWL, FONDO, X, Z } from './trazado.js';
 export const M = {};
 export const ZONA = { tubo: 0xff2fa8, bowl: 0x19e3ff, bar: 0xffb347, frente: 0x8a4dff }; // rosado, celeste, dorado y morado
 
-function letrero() {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 336;
-  const x = c.getContext('2d'), t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  const pintar = () => {
-    x.clearRect(0, 0, 1024, 336);
-    x.font = '700 190px "Chakra Petch", "Barlow Condensed", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    const ancho = x.measureText('LOCALHOST').width, k = Math.min(1, 900 / ancho);
-    x.save(); x.translate(512, 178); x.scale(k, 1); x.lineJoin = 'round';
-    for (const [color, dx, borde, brillo] of [['#ff2fa8', -8, 12, 34], ['#19e3ff', 8, 7, 24], ['#ffffff', 0, 0, 3]]) {
-      x.shadowColor = color; x.shadowBlur = brillo; x.fillStyle = color; x.strokeStyle = color;
-      if (borde) { x.lineWidth = borde; x.strokeText('LOCALHOST', dx, 0); }
-      x.fillText('LOCALHOST', dx, 0);
-    }
-    x.restore();
-    t.needsUpdate = true;
-  };
-  pintar();
-  registerFontTextureRedraw(pintar);
-  return t;
-}
 // El puerto, pintado en el piso donde antes aterrizaban helicópteros
 function puerto() {
   const c = document.createElement('canvas'); c.width = c.height = 768;
@@ -149,20 +128,27 @@ export function prepararMateriales() {
     puerto: new THREE.MeshStandardMaterial({ map: puerto(), roughness: 0.7, transparent: true, opacity: 0.72, depthWrite: false }),
     piso2: mat(0x171a28, 0.5, 0.08, { envMapIntensity: 0.7 }), muro: mat(0x10121c, 0.85), cemento: mat(0x1e2233, 0.55), lamina: lamina(), rampa: mat(0x221d3d, 0.62), escalon: mat(0x1c2033, 0.5), cajon: mat(0x343a50, 0.4),
     coping: mat(0xe2e8f0, 0.16, 0.95, { envMapIntensity: 1.6 }), acero: mat(0x24232e, 0.5, 0.6), negro: mat(0x07080d, 0.4, 0.3), concreto: mat(0x1d1f2c, 0.85), pasarela: mat(0x2c2a3a, 0.7, 0.3, { emissive: 0x1c1226 }), equipo: mat(0x2c2e3e, 0.5, 0.5), estanque: mat(0x5a2f1c, 0.45),
+    // El pub
+    bronce: mat(0xb8803a, 0.28, 0.85), madera: mat(0x5a2f1c, 0.45, 0.05), tabla: mat(0x2c170f, 0.35, 0.05), alfombra: mat(0x170a1e, 0.5, 0.05), cuero: mat(0x6d1230, 0.42, 0.05), paja: mat(0xe0a848, 0.6, 0.3, { emissive: 0x40280c }),
+    vidrio: Object.assign(mat(0x9fd8ff, 0.05, 0.2, { transparent: true, opacity: 0.12, depthWrite: false }), { userData: { unir: true } }),
+    botellas: [0x2fd18a, 0xff5a3c, 0x19e3ff, 0xffc53d, 0xff2fa8].map(c => mat(c, 0.12, 0.1, { emissive: c, emissiveIntensity: 0.35 })),
+    ampolleta: luz(0xffd9a0), halo: new THREE.PointsMaterial({ map: resplandor, color: ZONA.bar, size: 1.4, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }),
+    haces: [ZONA.tubo, ZONA.frente, ZONA.bowl].map(c => Object.assign(new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }), { userData: { unir: true, color: new THREE.Color(c) } })),
+    carteles: [], murales: [],
     magenta: luz(ZONA.tubo), cian: luz(ZONA.bowl), oro: luz(ZONA.bar), violeta: luz(ZONA.frente),
     derrames: Object.fromEntries(Object.entries(ZONA).map(([id, c]) => [id, derrame(c)])),
     fachadas: [fachada('#1c1b2a', 0.17, ['#ffcf8a', '#ffb05a', '#ff8ac8', '#7ad8ff']), fachada('#161b2a', 0.14, ['#ffd9a0', '#7ad8ff', '#c98a45'])],
-    costado: costado(), techo: new THREE.MeshBasicMaterial({ color: 0x080a14, fog: false, side: THREE.DoubleSide }),
-    letrero: new THREE.MeshBasicMaterial({ map: letrero(), transparent: true })
+    costado: costado(), techo: new THREE.MeshBasicMaterial({ color: 0x080a14, fog: false, side: THREE.DoubleSide })
   });
 }
 const gris = new THREE.Color();
 /* Lo que cambia con cada ambiente: cuánto brillan los neones y las ventanas, y cuánto color pierden (gris: 0 a 1) */
 export function pintarMateriales({ neon = 1, ventanas = 0.62, gris: apagado = 0, techo }) {
   const tenir = c => { const l = c.r * 0.3 + c.g * 0.5 + c.b * 0.2; return gris.setRGB(l, l, l).lerp(c, 1 - apagado).multiplyScalar(neon); };
-  [M.magenta, M.cian, M.oro, M.violeta, ...Object.values(M.derrames)].forEach(m => m.color.copy(tenir(m.userData.color)));
+  [M.magenta, M.cian, M.oro, M.violeta, M.ampolleta, ...M.haces, ...Object.values(M.derrames)].forEach(m => m.color.copy(tenir(m.userData.color)));
   Object.values(ZONA).forEach((c, i) => M.lamina.userData.hilos[i].copy(tenir(new THREE.Color(c))));
-  M.letrero.color.setScalar(Math.min(1, neon));
+  M.carteles.forEach(m => m.color.setScalar(neon)); // sus letras traen el color puesto
+  M.murales.forEach(m => { m.emissiveIntensity = m.userData.brillo * neon; });
   [...M.fachadas, M.costado].forEach(m => { m.emissiveIntensity = ventanas; });
   M.pasarela.emissiveIntensity = ventanas * 0.5;
   M.techo.color.setHex(techo);

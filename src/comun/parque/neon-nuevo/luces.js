@@ -4,7 +4,7 @@ const foco = (x, y, r, rgb, a, b) => [x, y, r, `rgba(${rgb},${a})`, `rgba(${rgb}
 const nubes = (a, b, c) => [a, b, c].map(rgb => `rgba(${rgb},0.03)`);
 export const LUCES_LOCALHOST = {
   neon: { // casi negro: alumbran los neones, el bar y las ventanas
-    exposicion: 1.24, bruma: [0x080a14, 0.0125], hemi: [0x8aa0e8, 0x1a1030, 1.25], principal: [0xe4ecff, 2.9], contraluz: [0x19e3ff, 1.5], lateral: [0xff2fa8, 22], relleno: [0x19e3ff, 16],
+    exposicion: 1.24, bruma: [0x080a14, 0.0125], hemi: [0x8aa0e8, 0x1a1030, 1.25], principal: [0xe4ecff, 2.9], contraluz: [0x19e3ff, 1.1], lateral: [0xff2fa8, 22], relleno: [0x19e3ff, 16],
     local: { techo: 0x080a14 },
     cielo: { cielo: [[0, '#070812'], [0.5, '#0c0d1c'], [1, '#05060c']], colorNubes: nubes('255,47,168', '255,179,71', '148,120,184') },
     reflejos: { cielo: [[0, '#04060e'], [0.34, '#0c1224'], [0.47, '#1a1634'], [0.52, '#1c1128'], [0.58, '#080a14'], [1, '#030409']],

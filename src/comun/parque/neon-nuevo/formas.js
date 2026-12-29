@@ -9,7 +9,7 @@ import { M } from './materiales.js';
 
 const TRAMOS = 14, CADA = Math.PI / 40;
 /* Triángulos sueltos, con la normal hacia donde mira la cara. Si cada punto trae la suya (en las posiciones 3 a 5), la superficie se ve lisa */
-function malla(caras) {
+export function malla(caras) {
   const pos = [], uv = [], nor = [];
   for (const [a, b, c, d] of caras) for (const p of d ? [a, b, c, a, c, d] : [a, b, c]) { pos.push(p[0], p[1], p[2]); if (p.length > 3) nor.push(p[3], p[4], p[5]); uv.push(p[0] / 4, (p[1] + p[2]) / 4); }
   const g = new THREE.BufferGeometry();
@@ -121,12 +121,9 @@ function plataforma(g) {
 function muros(g) {
   const poner = ponerEn(g), E = 0.3, muro = (x0, x1, z0, z1, alto) => poner.caja(x1 - x0, alto, z1 - z0, M.muro, X((x0 + x1) / 2), alto / 2, Z((z0 + z1) / 2), { sombra: true });
   muro(-E, ANCHO + E, -E, 0, 4.2); muro(-E, 0, 0, FONDO, 3.2); muro(ANCHO, ANCHO + E, 0, FONDO, 3.2); muro(-E, ANCHO + E, FONDO, FONDO + E, 2.6);
-  // El hueco entre los quarters de atrás: un muro macizo, con el letrero encima
+  // El hueco entre los quarters de atrás: un muro macizo. Encima va el DJ (ver pub.js)
   const { x0, x1 } = LETRERO, ancho = x1 - x0;
   poner.caja(ancho, 3.1, PIE, M.muro, X((x0 + x1) / 2), 1.55, Z(PIE / 2), { sombra: true });
-  poner.caja(ancho - 0.3, 2.5, 0.16, M.negro, X((x0 + x1) / 2), 4.75, Z(PIE - 0.3), { sombra: true });
-  poner(new THREE.PlaneGeometry(ancho - 0.6, 2.2), M.letrero, X((x0 + x1) / 2), 4.75, Z(PIE - 0.21), { recibe: false });
-  [x0 + 1, x1 - 1].forEach(x => poner.barra([X(x), 3.1, Z(PIE - 0.4)], [X(x), 4, Z(PIE - 0.4)], 0.05, M.acero, {}, 8));
 }
 function banca(g) {
   const poner = ponerEn(g);

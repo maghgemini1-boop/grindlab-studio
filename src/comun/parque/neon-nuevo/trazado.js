@@ -140,7 +140,7 @@ export const CURVAS = [
 ];
 // Altura del piso en cualquier punto: la usan la cámara y las luces. Fuera del parque hay muro: altísimo, para que la cámara no pase
 export function piso(x, z) {
-  if (Math.abs(x) > ANCHO / 2 - 0.1 || Math.abs(z) > FONDO / 2 - 0.1) return 30;
+  if (Math.abs(x) > ANCHO / 2 - 0.1 || Math.abs(z) > FONDO / 2 - 0.1 || enCaja(x, z, LETRERO.x0, LETRERO.x1, 0, PIE)) return 30; // los muros, y el bloque del DJ
   const r = alturaDeRampa(x, z);
   if (r !== null) return r;
   for (const e of ESCALERAS) if (enCaja(x, z, e.x0, e.x1, RAMPA.z1, RAMPA.z2)) return (e.tipo === 'kink' ? getKinkGroundY : getDownGroundY)(z - Z(BAJADAS)) + 0.12;

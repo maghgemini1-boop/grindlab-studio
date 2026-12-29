@@ -187,6 +187,9 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Localhost Skatepub (antes "Neon nuevo"; por dentro sigue como `neonNuevo`): formas y pintura del piso | `comun/parque/neon-nuevo/formas.js` |
 | Localhost Skatepub: materiales, y el color de cada zona (`ZONA`) | `comun/parque/neon-nuevo/materiales.js` |
 | Localhost Skatepub: edificios, pasarelas y lo que quedó de la azotea | `comun/parque/neon-nuevo/torres.js` |
+| Localhost Skatepub: el bar, el DJ, el Root Lounge, la escoba trofeo y las guirnaldas | `comun/parque/neon-nuevo/pub.js` |
+| Localhost Skatepub: letreros de neón (textos en inglés) | `comun/parque/neon-nuevo/letreros.js`, y se colocan en `pub.js` |
+| Localhost Skatepub: grafitis (textos en inglés). Los dibujos son los de Neon | `comun/parque/neon-nuevo/murales.js` y `comun/parque/grafitis.js` |
 | Localhost Skatepub: los cuatro ambientes de luz | `comun/parque/neon-nuevo/luces.js` |
 | Quarter pipes del fondo | `comun/parque/quarters.js` |
 | Edificios y dónde va cada letrero | `comun/parque/ciudad.js` |
