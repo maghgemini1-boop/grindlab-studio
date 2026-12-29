@@ -4,7 +4,7 @@
    Con el interruptor "skate" encendido, la pública parte en una página de inicio para elegir deporte, y se repite en
      dist/patin/index.html y dist/skate/index.html, que en la web abren directo el suyo. Con doble clic todas muestran el inicio;
      para abrir directo: index.html#skate
-   Con el interruptor "paginas", además salen la portada, la Historia y La Mordida, con las palabras de textos/.
+   Con el interruptor "paginas", además salen la portada, la Historia, La Mordida, La ciudad y la Guía, con las palabras de textos/.
    Junto a la página pública van sus iconos, el manifest y sw.js (ver src/publico), para poder instalarla en el teléfono.
      npm run construir            versión para usar y compartir
      npm run trabajar             igual, pero se rehace sola cada vez que guardas un cambio
@@ -30,10 +30,10 @@ const externo = opcion('--three-externo');
 const laboratorio = !opcion('--publico') && (!opcion('--vercel') || process.env.VERCEL_ENV === 'preview');
 const conSkate = hayNovedad('skate', laboratorio); // la página de inicio y el skate; apagado, nada de eso entra a la página
 
-/* La portada nueva, la Historia y La Mordida (ver src/paginas). Sus direcciones abren contenido, no la app. En grindlab.tech la
+/* La portada nueva y las páginas de contenido (ver src/paginas). Sus direcciones abren contenido, no la app. En grindlab.tech la
    portada ocupa "/"; en tu computador queda en dist/portada/, para que dist/index.html siga trayendo los deportes. */
 const conPaginas = conSkate && hayNovedad('paginas', laboratorio), enLaWeb = opcion('--vercel');
-const SUELTAS = conPaginas ? ['/historia', '/la-mordida', ...(enLaWeb ? ['/'] : [])] : [];
+const SUELTAS = conPaginas ? ['/historia', '/la-mordida', '/ciudad', '/guia', ...(enLaWeb ? ['/'] : [])] : [];
 
 /* Los deportes que recién parten: se abren desde "Cookin'", en la página de inicio. Cada uno tiene su interruptor, con su mismo nombre. */
 const NUEVOS = [
@@ -258,7 +258,7 @@ async function construir() {
   if (externo) salida = salida.replace('</head>', '<script data-grindlab src="three.min.js"></script>\n</head>');
   await mkdir(ruta('dist/estudio'), { recursive: true });
   if (!conSkate) await Promise.all(['patin', 'skate', 'inicio'].map(d => rm(ruta(`dist/${d}`), { recursive: true, force: true })));
-  await Promise.all(['portada', 'historia', 'la-mordida', 'paginas'].map(d => rm(ruta(`dist/${d}`), { recursive: true, force: true }))); // se rehacen abajo, si corresponden
+  await Promise.all(['portada', 'historia', 'la-mordida', 'ciudad', 'guia', 'paginas'].map(d => rm(ruta(`dist/${d}`), { recursive: true, force: true }))); // se rehacen abajo, si corresponden
   await Promise.all(NUEVOS.filter(d => !abiertos.includes(d)).map(d => rm(ruta(`dist/${d.id}`), { recursive: true, force: true }))); // lo que dejó una construcción anterior
   const archivos = {};
   if (externo) archivos['dist/GrindLab_v2_pruebas.html'] = salida; // sin trucos adentro: cada prueba pone los suyos

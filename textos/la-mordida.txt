@@ -94,6 +94,19 @@ Los talleres
 Locales escondidos en los niveles medios, donde mecánicos veteranos fresan acero y bronce para adaptar La Mordida a cada equipo.
 
 Nadie guarda los planos en un archivo conectado: viven en papel plastificado, plantillas de metal y memoria de oficio.
+[talleres.dibujo]
+Un taller escondido, con la Mordida a medio armar sobre el banco y planos de papel en la pared
+
+[rutas.dibujo]
+Cables flojos con empalmes abajo y un megatroncal grueso y recto que baja desde las alturas
+
+[crews.titulo]
+Las crews
+[crews.texto]
+Los Riders no tienen jefe ni sede. Se juntan en grupos chicos, por disciplina, por barrio o por el taller donde arreglan sus piezas.
+
+Lo que los une es moverse libres y dominar su equipo. El resto de la ciudad no siempre lo agradece.
+
 [talleres.boton]
 Elige tu deporte
 [talleres.enlace]

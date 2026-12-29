@@ -5,6 +5,10 @@ Deportes
 Historia
 [menu.mordida]
 La Mordida
+[menu.ciudad]
+La ciudad
+[menu.guia]
+Guía
 
 # Pie de todas las páginas
 [pie.aviso]

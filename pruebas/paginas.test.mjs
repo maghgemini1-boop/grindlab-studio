@@ -36,7 +36,7 @@ async function armar(enLaWeb, abiertos = [], cambia = (_, t) => t) {
 test('en la web la portada ocupa "/", y no queda ningún hueco sin llenar ni ningún texto sin usar', async () => {
   const { archivos, avisos } = await armar(true);
   assert.deepEqual(avisos, []);
-  for (const f of ['dist/index.html', 'dist/historia/index.html', 'dist/la-mordida/index.html']) {
+  for (const f of ['dist/index.html', ...['historia', 'la-mordida', 'ciudad', 'guia'].map(p => `dist/${p}/index.html`)]) {
     const h = archivos[f];
     assert.ok(h, f);
     assert.doesNotMatch(h, /\{\{|undefined|\[object/, f);

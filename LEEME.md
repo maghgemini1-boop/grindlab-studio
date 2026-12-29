@@ -14,7 +14,7 @@ En la web hay estas direcciones:
 |---|---|
 | `/` | La página pública, de solo lectura: ver trucos, armar Switch-Ups, cambiar spot, cámara y avatar. Con el interruptor `skate` encendido, primero se elige el deporte. |
 | `/patin` y `/skate` | Directo a cada deporte. Existen solo con ese interruptor encendido. |
-| `/historia` y `/la-mordida` | Páginas de contenido. Existen solo con el interruptor `paginas`, que además pone la portada nueva en `/`. |
+| `/historia`, `/la-mordida`, `/ciudad` y `/guia` | Páginas de contenido. Existen solo con el interruptor `paginas`, que además pone la portada nueva en `/`. |
 | `/estudio` | Estudio completo, para configurar. No es secreta, pero lo que alguien edite ahí queda solo en su navegador. |
 
 El código está repartido en `src/`. Un comando junta todo y genera esos archivos.
@@ -29,12 +29,12 @@ El código está repartido en `src/`. Un comando junta todo y genera esos archiv
    los trucos del skate estén bien hechos.
    Úsalo antes de subir un cambio.
 
-## Portada, Historia y La Mordida
+## Portada y páginas de contenido
 
 Van con el interruptor `paginas` (necesita `skate`). Las palabras están en la carpeta `textos/` y se cambian desde GitHub, sin tocar código: ver `textos/LEEME.md`.
 
 - En los enlaces de prueba de Vercel, la portada nueva ocupa `/`.
-- En tu computador quedan en `dist/portada/`, `dist/historia/` y `dist/la-mordida/`; `dist/index.html` sigue trayendo los deportes.
+- En tu computador quedan en `dist/portada/`, `dist/historia/`, `dist/la-mordida/`, `dist/ciudad/` y `dist/guia/`; `dist/index.html` sigue trayendo los deportes.
 
 ## Cambiar los trucos que ve el público
 
@@ -103,7 +103,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Quiero cambiar… | Dónde (dentro de `src/`) |
 |---|---|
 | Encender o apagar una función nueva para el público | `comun/base/novedades.js` |
-| Textos de la portada, Historia y La Mordida | `textos/` (fuera de `src/`) |
+| Textos de la portada y las páginas de contenido | `textos/` (fuera de `src/`) |
 | Orden de esas páginas, sus estilos, fotos y dibujos | `paginas/armar.mjs`, `estilos/paginas.css`, `publico/paginas/` y `paginas/dibujos/` |
 | Estudio compartido: pantallas y botones | `comun/estudio/panel.js` y `comun/estudio/controles.js` |
 | Estudio compartido: el archivo que se envía, guardar e importar | `comun/estudio/formato.js` y `comun/estudio/biblioteca.js` |

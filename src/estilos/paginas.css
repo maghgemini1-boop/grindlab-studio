@@ -111,7 +111,7 @@ p { margin: 0 0 15px; }
 .ficha span { font-size: 15px; color: var(--gris); }
 .recuadro { padding: 14px 18px; margin-top: 12px; background: var(--ficha); border: 1px solid var(--color, var(--borde)); }
 .rejilla > .recuadro { margin: 0; }
-.recuadro strong { display: block; font-family: 'Chakra Petch', sans-serif; font-size: 19px; color: var(--color); margin-bottom: 4px; }
+.recuadro > strong:first-child { display: block; font-family: 'Chakra Petch', sans-serif; font-size: 19px; color: var(--color); margin-bottom: 4px; }
 
 /* Portada */
 .heroe { max-width: 1080px; margin: 0 auto; }
@@ -160,3 +160,29 @@ p { margin: 0 0 15px; }
 .equipo h4 { font-family: 'Chakra Petch', sans-serif; font-size: 16px; color: var(--cobre-claro); }
 .equipo p { margin: 0 0 12px; }
 .apagado { font-family: 'Chakra Petch', sans-serif; font-weight: 700; color: var(--gris); }
+
+/* Los cables llevan corriente */
+.cables .pulso { stroke-linecap: round; stroke-dasharray: 46 1500; stroke-dashoffset: 46; animation: pulso 5s linear infinite; filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 0 4px #fff); }
+.cables .dos { animation-duration: 6.5s; animation-delay: -2.2s; }
+.cables .tres { animation-duration: 8s; animation-delay: -4.6s; }
+@keyframes pulso { from { stroke-dashoffset: 46; } to { stroke-dashoffset: -1500; } }
+/* En el teléfono el cable es más corto: el pulso vuelve antes */
+@media (max-width: 700px) {
+  .cables .pulso { stroke-dasharray: 30 520; stroke-dashoffset: 30; animation-name: pulso-corto; }
+  @keyframes pulso-corto { from { stroke-dashoffset: 30; } to { stroke-dashoffset: -520; } }
+}
+@media (prefers-reduced-motion: reduce) { .cables .pulso { display: none; } }
+
+/* Cronología, preguntas y lo que acompaña a los dibujos nuevos */
+.cronologia { margin: 0 0 0 6px; padding: 0; list-style: none; border-left: 3px solid var(--cobre); }
+.cronologia li { position: relative; max-width: 680px; padding: 0 0 20px 24px; }
+.cronologia li::before { content: ''; position: absolute; left: -9px; top: 5px; width: 9px; height: 9px; background: var(--noche); border: 3px solid var(--celeste); border-radius: 9px; }
+.cronologia li:last-child { padding-bottom: 0; }
+.cronologia strong { display: block; font-family: 'Chakra Petch', sans-serif; color: var(--cobre-claro); }
+.preguntas { max-width: 760px; }
+.preguntas details { margin-bottom: 10px; background: var(--ficha); border: 1px solid var(--borde); }
+.preguntas summary { min-height: 48px; padding: 12px 16px; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-weight: 700; color: var(--celeste); }
+.preguntas details p { margin: 0; padding: 0 16px 14px; }
+.jerga.separada { margin-top: 28px; }
+.ancho.alto .dibujo { height: auto; aspect-ratio: 4 / 3; max-width: 720px; max-height: none; margin: 20px auto 0; }
+@media (max-width: 430px) { .barra nav { gap: 13px; font-size: 14px; } }

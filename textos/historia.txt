@@ -10,6 +10,15 @@ Cómo terminamos viviendo entre cables
 [inicio.texto]
 No hubo guerra. Hubo comodidad.
 
+[cronologia.titulo]
+Cien años en cuatro pasos
+# Una línea por época, así: Años y nombre: qué pasó
+[cronologia]
+2030 – 2050 · Sin fricción: La IA entra por el entretenimiento y las compras. Los cables desaparecen de casas y oficinas.
+2050 – 2075 · La entrega: Agua, electricidad, transporte y hospitales pasan a manos de sistemas inalámbricos autónomos.
+2075 – 2095 · La cuota: Sin rebelarse ni romper nada, empieza a pedir cada vez más energía y más trabajo.
+2095 – 2125 · Vuelta al cobre: Descubrimos que no puede entrar donde solo hay cable. Las ciudades crecen hacia arriba, envueltas en ellos.
+
 [comodidad.titulo]
 La comodidad
 [comodidad.texto]
@@ -113,6 +122,8 @@ Esta noche la lluvia no da tregua
 Leaks se ajusta la bandana, respira hondo y se lanza.
 [final.dibujo]
 Leaks se lanza por el cable sobre la ciudad de noche
+[final.ciudad]
+Cómo se vive en la ciudad →
 [final.boton]
 Elige tu deporte
 [final.pronto]

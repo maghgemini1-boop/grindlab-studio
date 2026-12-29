@@ -6,19 +6,22 @@ import { leerTextos } from './textos.mjs';
 import { icono, PRONTO } from './iconos.mjs';
 
 const FOTOS = ['soul', 'skyhood', 'oasis', 'wiredville', 'leaks'];
-const DIBUJOS = ['comodidad', 'pausa', 'cable', 'mordida', 'lluvia'];
+const DIBUJOS = ['comodidad', 'pausa', 'cable', 'mordida', 'lluvia', 'empalmador', 'sorda', 'taller', 'rutas'];
 
 const CABLES = `<svg class="cables" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true">
 <path d="M0 8C260 86 520 70 700 24S1040 74 1200 16" stroke="#c8763a" stroke-width="4"/>
 <path d="M0 30C240 84 690 86 900 40S1120 26 1200 50" stroke="#2c2154" stroke-width="9"/>
 <path d="M0 30C240 84 690 86 900 40S1120 26 1200 50" stroke="#00e5ff" stroke-width="1.5"/>
 <path d="M0 4C420 62 800 68 1200 6" stroke="#ff1fa8" stroke-width="2"/>
-<path d="M330 56V80" stroke="#c8763a" stroke-width="2"/><path d="M905 40V72" stroke="#2c2154" stroke-width="3"/></svg>`;
+<path d="M330 56V80" stroke="#c8763a" stroke-width="2"/><path d="M905 40V72" stroke="#2c2154" stroke-width="3"/>
+<path class="pulso" d="M0 8C260 86 520 70 700 24S1040 74 1200 16" stroke="#ffd9b0" stroke-width="4"/>
+<path class="pulso dos" d="M0 30C240 84 690 86 900 40S1120 26 1200 50" stroke="#aef4ff" stroke-width="3"/>
+<path class="pulso tres" d="M0 4C420 62 800 68 1200 6" stroke="#ffc2e6" stroke-width="3"/></svg>`;
 const TIRA = '<div class="tira" aria-hidden="true"></div>';
 
 export async function armarPaginas({ leer, leerBinario, estilos, logo, cabeza, poner, enLaWeb, abiertos }) {
   const general = leerTextos(await leer('textos/general.txt'), 'general.txt');
-  const [portada, historia, mordida] = await Promise.all(['portada', 'historia', 'la-mordida']
+  const [portada, historia, mordida, ciudad, guia] = await Promise.all(['portada', 'historia', 'la-mordida', 'ciudad', 'guia']
     .map(async n => leerTextos(await leer(`textos/${n}.txt`), `${n}.txt`)));
 
   const archivos = {};
@@ -34,6 +37,8 @@ export async function armarPaginas({ leer, leerBinario, estilos, logo, cabeza, p
     portada: enLaWeb ? '/' : '../portada/index.html',
     historia: enLaWeb ? '/historia' : '../historia/index.html',
     mordida: enLaWeb ? '/la-mordida' : '../la-mordida/index.html',
+    ciudad: enLaWeb ? '/ciudad' : '../ciudad/index.html',
+    guia: enLaWeb ? '/guia' : '../guia/index.html',
     deporte: d => (enLaWeb ? `/${d}` : `../${d}/index.html#${d}`)
   };
   const dibujos = Object.fromEntries(await Promise.all(DIBUJOS.map(async n => [n, (await leer(`src/paginas/dibujos/${n}.svg`)).trim()])));
@@ -51,7 +56,7 @@ export async function armarPaginas({ leer, leerBinario, estilos, logo, cabeza, p
   const marca = await logo('logo', 'role="img" aria-label="GrindLab"');
   const marcaPie = await logo('logo-pie', 'aria-hidden="true"');
   const menu = `<header class="barra"><a href="${ir.portada}" class="marca">${marca}</a>
-<nav aria-label="Secciones"><a href="${ir.portada}#deportes">${general.t('menu.deportes')}</a><a href="${ir.historia}">${general.t('menu.historia')}</a><a href="${ir.mordida}">${general.t('menu.mordida')}</a></nav></header>`;
+<nav aria-label="Secciones"><a href="${ir.portada}#deportes">${general.t('menu.deportes')}</a><a href="${ir.historia}">${general.t('menu.historia')}</a><a href="${ir.mordida}">${general.t('menu.mordida')}</a><a href="${ir.ciudad}">${general.t('menu.ciudad')}</a><a href="${ir.guia}">${general.t('menu.guia')}</a></nav></header>`;
   const pie = `<footer class="pie"><div class="caja"><div class="firma"><img src="${raiz}iconos/icono-192.png" alt="" width="52" height="52">${marcaPie}</div><p>${general.t('pie.aviso')}</p></div></footer>`;
 
   const pagina = (ruta, t, cuerpo, extra = '') => {
@@ -95,6 +100,7 @@ ${seccion(`${lema(portada, 'cuento.lema')}${titulo(portada, 'cuento.titulo')}<p 
 ${CABLES}
 ${seccion(`${titulo(portada, 'deportes.titulo')}<div class="rejilla">${deporte('patin', 'magenta')}${deporte('skate', 'celeste')}</div>
 <h3 class="pronto">${portada.t('deportes.pronto')}</h3><ul class="chips">${chips}</ul>${nota(portada, 'nota.titulo', 'nota.texto')}`, 'deportes')}
+${seccion(`${lema(portada, 'visor.lema', 'celeste')}${titulo(portada, 'visor.titulo')}<div class="rejilla cuatro">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<div class="recuadro ${['celeste', 'magenta', 'cobre', 'lila'][(n - 1) % 4]}"><strong>${portada.t(`visor.${n}`)}</strong>${portada.t(`visor.${n}.texto`)}</div>`).join('')}</div><p><a class="enlace" href="${ir.guia}">${portada.t('visor.enlace')}</a></p>`)}
 ${TIRA}
 ${seccion(`${lema(portada, 'parques.lema')}${titulo(portada, 'parques.titulo')}<div class="rejilla">${['skyhood', 'oasis', 'wiredville'].map(parque).join('')}</div>`)}`;
   // Los enlaces de antes a un deporte (grindlab.tech/#skate) siguen llegando a él
@@ -107,6 +113,7 @@ ${seccion(`${lema(portada, 'parques.lema')}${titulo(portada, 'parques.titulo')}<
   const nivel = (k, img, parqueNombre) => `<figure class="ficha"><img src="${foto(img)}" alt="${portada.plano(`parques.${parqueNombre}`)}" loading="lazy"><figcaption><strong>${historia.t(`ciudad.${k}`)}</strong><em>${portada.t(`parques.${parqueNombre}`)}</em><span>${historia.t(`ciudad.${k}.texto`)}</span></figcaption></figure>`;
   const cuento = `<section class="portadilla"><div class="caja">${lema(historia, 'inicio.lema', 'celeste')}<h1 class="gl">${historia.t('inicio.titulo')}</h1><p class="destacado">${historia.t('inicio.texto')}</p></div></section>
 ${CABLES}
+${seccion(`${titulo(historia, 'cronologia.titulo')}<ol class="cronologia">${historia.lista('cronologia').map(([a, b]) => `<li><strong>${a}</strong>${b}</li>`).join('')}</ol>`)}
 ${capitulo('comodidad', dibujo('comodidad', historia, 'comodidad.dibujo'))}
 ${capitulo('pausa', dibujo('pausa', historia, 'pausa.dibujo'), { color: 'magenta', alReves: true })}
 ${capitulo('cable', dibujo('cable', historia, 'cable.dibujo'), { color: 'celeste', extra: tarjeta('cable.eter', 'celeste') + tarjeta('cable.red', 'cobre') })}
@@ -118,7 +125,7 @@ ${CABLES}
 ${seccion(`${titulo(historia, 'jerga.titulo', 'celeste')}<dl class="rejilla jerga">${historia.lista('jerga').map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`)}
 ${TIRA}
 ${seccion(`${titulo(historia, 'final.titulo')}<p>${historia.t('final.texto')}</p><div class="ancho">${dibujo('lluvia', historia, 'final.dibujo')}</div>
-<p><a class="boton" href="${ir.portada}#deportes">${historia.t('final.boton')}</a></p><p class="apagados">${icono('slide')}${icono('quads')}${icono('bmx')}<span>${historia.t('final.pronto')}</span></p>`)}`;
+<p class="acciones"><a class="boton" href="${ir.portada}#deportes">${historia.t('final.boton')}</a><a class="enlace" href="${ir.ciudad}">${historia.t('final.ciudad')}</a></p><p class="apagados">${icono('slide')}${icono('quads')}${icono('bmx')}<span>${historia.t('final.pronto')}</span></p>`)}`;
   archivos['dist/historia/index.html'] = pagina('/historia', historia, cuento);
 
   // --- La Mordida
@@ -134,12 +141,36 @@ ${seccion(`${titulo(mordida, 'equipo.titulo', 'celeste')}<div class="rejilla cua
 ${TIRA}
 ${seccion(`${lema(mordida, 'regla.lema')}${titulo(mordida, 'regla.titulo', 'grande')}<p class="angosto">${mordida.t('regla.texto')}</p>${nota(mordida, 'regla.nota', 'regla.nota.texto')}`)}
 ${CABLES}
-${seccion(`${titulo(mordida, 'rutas.titulo')}<div class="rejilla">${ruta('bajas', 'celeste')}${ruta('mega', 'magenta')}</div>`)}
+${seccion(`${titulo(mordida, 'rutas.titulo')}<div class="rejilla">${ruta('bajas', 'celeste')}${ruta('mega', 'magenta')}</div><div class="ancho alto">${dibujo('rutas', mordida, 'rutas.dibujo')}</div>`)}
+${seccion(`<div class="capitulo al-reves"><div>${titulo(mordida, 'crews.titulo', 'magenta')}${mordida.parrafos('crews.texto')}</div>${dibujo('taller', mordida, 'talleres.dibujo')}</div>`)}
 ${seccion(`${titulo(mordida, 'talleres.titulo', 'celeste')}${mordida.parrafos('talleres.texto')}<p class="acciones"><a class="boton" href="${ir.portada}#deportes">${mordida.t('talleres.boton')}</a><a class="enlace" href="${ir.historia}">${mordida.t('talleres.enlace')}</a></p>`)}`;
   archivos['dist/la-mordida/index.html'] = pagina('/la-mordida', mordida, pieza);
 
+  // --- La ciudad
+  const portadilla = (t, destacado) => `<section class="portadilla"><div class="caja">${lema(t, 'inicio.lema', 'celeste')}<h1 class="gl">${t.t('inicio.titulo')}</h1>${destacado ? `<p class="destacado">${t.t('inicio.destacado')}</p>` : ''}<p class="angosto">${t.t('inicio.texto')}</p></div></section>`;
+  const cuadro = (t, k, color) => `<div class="recuadro ${color}"><strong>${t.t(k)}</strong>${t.t(`${k}.texto`)}</div>`;
+  const fichas = (t, k, clase = '') => `<dl class="rejilla jerga ${clase}">${t.lista(k).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
+  const urbe = `${portadilla(ciudad, true)}
+${CABLES}
+${seccion(`${titulo(ciudad, 'vida.titulo')}<div class="rejilla">${cuadro(ciudad, 'vida.marana', 'magenta')}${cuadro(ciudad, 'vida.barrio', 'cobre')}${cuadro(ciudad, 'vida.copas', 'celeste')}</div>`)}
+${seccion(`<div class="capitulo"><div>${titulo(ciudad, 'oficios.titulo')}${ciudad.parrafos('oficios.texto')}</div>${dibujo('empalmador', ciudad, 'oficios.dibujo')}</div>${fichas(ciudad, 'oficios', 'separada')}`)}
+${TIRA}
+${seccion(`${titulo(ciudad, 'cuerpo.titulo')}<p class="angosto">${ciudad.t('cuerpo.texto')}</p><div class="rejilla">${cuadro(ciudad, 'cuerpo.tienda', 'celeste')}${cuadro(ciudad, 'cuerpo.legal', 'lila')}${cuadro(ciudad, 'cuerpo.bajo', 'magenta')}</div>`)}
+${CABLES}
+${seccion(`<div class="capitulo al-reves"><div>${titulo(ciudad, 'senales.titulo')}${ciudad.parrafos('senales.texto')}<p><a class="enlace" href="${ir.mordida}">${ciudad.t('senales.boton')}</a></p></div>${dibujo('sorda', ciudad, 'senales.dibujo')}</div>`)}`;
+  archivos['dist/ciudad/index.html'] = pagina('/ciudad', ciudad, urbe);
+
+  // --- Guía
+  const ayuda = `${portadilla(guia)}
+${CABLES}
+${seccion(`${titulo(guia, 'preguntas.titulo')}<div class="preguntas">${guia.lista('preguntas').map(([a, b]) => `<details><summary>${a}</summary><p>${b}</p></details>`).join('')}</div>`)}
+${seccion(`${titulo(guia, 'patin.titulo')}${fichas(guia, 'patin')}`)}
+${TIRA}
+${seccion(`${titulo(guia, 'skate.titulo')}${fichas(guia, 'skate')}<p class="acciones"><a class="boton" href="${ir.deporte('patin')}">${guia.t('final.boton')}</a></p>`)}`;
+  archivos['dist/guia/index.html'] = pagina('/guia', guia, ayuda);
+
   // Un texto que ya no se usa casi siempre es un nombre mal escrito: se avisa
-  [[general, 'general'], [portada, 'portada'], [historia, 'historia'], [mordida, 'la-mordida']]
+  [[general, 'general'], [portada, 'portada'], [historia, 'historia'], [mordida, 'la-mordida'], [ciudad, 'ciudad'], [guia, 'guia']]
     .forEach(([t, n]) => t.sobran().forEach(k => console.warn(`AVISO: textos/${n}.txt trae [${k}], que ninguna página usa`)));
 
   return { archivos, fotos: FOTOS.map(n => `/paginas/${n}.jpg?v=${v}`) };

@@ -46,6 +46,46 @@ En seco
 [nota.texto]
 Antes de La Mordida, todo Rider entrena el truco en limpio. Para eso está este laboratorio.
 
+# Lo que se puede hacer en el visor
+[visor.lema]
+tu laboratorio
+[visor.titulo]
+Qué puedes hacer
+[visor.1]
+Míralo desde donde quieras
+[visor.1.texto]
+Gira alrededor del truco, acércate y fíjate dónde va cada pie.
+[visor.2]
+Cámara lenta
+[visor.2.texto]
+Cambia la velocidad, de 0.25x a 2x, y detente en el momento justo.
+[visor.3]
+Busca tu truco
+[visor.3.texto]
+Filtra por tipo o escribe su nombre.
+[visor.4]
+Sorpréndeme
+[visor.4.texto]
+Un truco al azar tras otro, para descubrir los que no conocías.
+[visor.5]
+Tu propio personaje
+[visor.5.texto]
+Elige quién rueda, cámbiale la ropa y los colores, y guárdalo.
+[visor.6]
+Graba un video
+[visor.6.texto]
+Guarda el truco en video para verlo después o mandárselo a tu gente.
+[visor.7]
+Combos
+[visor.7.texto]
+En patín: encadena varios trucos sin bajarte.
+[visor.8]
+Tres parques
+[visor.8.texto]
+El mismo truco en la azotea, en el neón o bajo tierra.
+[visor.enlace]
+Preguntas frecuentes y glosario →
+
 # Parques
 [parques.lema]
 elige dónde rodar
