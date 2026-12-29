@@ -175,6 +175,8 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Underground Wiredville: vitrales, letreros y materiales | `comun/parque/subterraneo/materiales.js` |
 | Underground Wiredville: los cuatro ambientes de luz | `comun/parque/subterraneo/luces.js` |
 | Botones para elegir skatepark y nombre al llegar | `comun/interfaz/selector-parque.js` |
+| Neon nuevo (interruptor `neonNuevo`, en construcción): medidas y dónde va cada cosa | `comun/parque/neon-nuevo/trazado.js` |
+| Neon nuevo: formas (media tubería, bowl, rampa en esquina, quarters) y colores | `comun/parque/neon-nuevo/formas.js` y `materiales.js` |
 | Quarter pipes del fondo | `comun/parque/quarters.js` |
 | Edificios y dónde va cada letrero | `comun/parque/ciudad.js` |
 | Ambientes de luz (Neón, Noir, Ocaso, Luna clara) | `comun/parque/ambientes.js` |

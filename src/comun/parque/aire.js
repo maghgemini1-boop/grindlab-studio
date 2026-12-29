@@ -17,7 +17,7 @@ const echado = s => (s <= -SE_ANTICIPA ? 0 : s >= SE_ANTICIPA ? s : (s + SE_ANTI
 const angulo = alto => Math.acos(1 - alto / R);
 
 // En un salto alto el cuerpo se echaría de más: se endereza lo que falte, sin cambiar cómo sale ni cómo cae. Los de siempre quedan igual
-const ES_ALTO = 0.86; // metros sobre el canto
+const ES_ALTO = 0.86, PARADO = 1.4; // metros sobre el canto; y desde qué ángulo del canto (radianes) ya queda casi vertical
 const sinPasarse = (a, fin) => { const tope = ACOSTADO - fin; return a <= fin ? a : fin + tope * Math.tanh((a - fin) / tope); };
 /* q: el quarter · costado: por dónde entra, a lo largo del canto · deriva: m/s hacia el costado · vuela: metros sobre el canto.
    Devuelve { entra, sale: { x, z, h, v }, ... } con las listas y los segundos clave, contados desde que entra:
@@ -56,8 +56,9 @@ export function pasada(q, { costado, deriva, vuela }) {
 
   // En el aire: sube y baja como cualquier cosa que se lanza, y pasa apenas por encima de la tarima
   const cae = Math.asin(Math.sin(fin) - APARTE), y1 = R * (1 - Math.cos(cae)), vuelo = (vy + Math.sqrt(vy * vy + 2 * G * (q.alto - y1))) / G, vCae = (G * vuelo - vy) / Math.sin(cae);
+  const alto = vuela > ES_ALTO || fin > PARADO;
   const f0 = R * Math.sin(fin), f1 = R * Math.sin(cae), empuja = vCanto * Math.cos(fin) * vuelo, k = Math.round(vuelo / 0.02);
-  const gira0 = vCanto / R * vuelo, gira1 = vCae / R * vuelo, endereza = vuela > ES_ALTO ? Math.max(SE_ENDEREZA, (gira0 + gira1) / 8 + 0.2) : SE_ENDEREZA, tope = a => (vuela > ES_ALTO ? sinPasarse(a, fin) : a), h0 = SUBE - gama(vCanto, fin), h1 = SUBE + gama(vCae, cae);
+  const gira0 = vCanto / R * vuelo, gira1 = vCae / R * vuelo, endereza = alto ? Math.max(SE_ENDEREZA, (gira0 + gira1) / 8 + 0.2) : SE_ENDEREZA, tope = a => (alto ? sinPasarse(a, fin) : a), h0 = SUBE - gama(vCanto, fin), h1 = SUBE + gama(vCae, cae);
   for (let i = 1; i <= k; i++) {
     const u = i / k, w = u * u * (3 - 2 * u), a = u * vuelo;
     pone(f0 + (f1 - f0) * w + empuja * u * (1 - u) ** 2, q.alto + vy * a - G * a * a / 2, total(Math.max(1.6, Math.abs(vy - G * a))), tope(fin + (cae - fin) * w + gira0 * u * (1 - u) ** 2 + gira1 * u * u * (1 - u) - endereza * loma(u)), h0 + (h1 - h0) * w, 1, 1, vuelo / k);

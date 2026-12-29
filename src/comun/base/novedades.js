@@ -21,6 +21,7 @@ export const NOVEDADES = {
   escalera: false, // al volver a subir, corre por los peldaños en vez de dar pasitos
   aire: false, // en los quarters sube hasta el canto, sale con un poco de aire y cae en fakie o con un 180
   aereos: false, // Estudio del patín > Aéreos: crear saltos en el quarter, con giros, mortales y agarres
+  neonNuevo: false, // Neon rediseñado para los aéreos: por ahora, un lugar aparte en la hoja Parque
   caida: true // la caída, y "Mala suerte" en Estudio
 };
 

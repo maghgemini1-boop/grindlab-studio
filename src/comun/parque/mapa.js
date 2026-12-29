@@ -1,6 +1,7 @@
 /* El plano para andar por cada parque: qué estorba, dónde suben las escaleras y dónde están los quarters.
    Va en las coordenadas propias del parque y se escribe a mano a partir de lo que arman los otros módulos: si allá se
    mueve algo, aquí también. No dibuja nada; lo usan el recorrido entre trucos (rutas.js) y su cámara. */
+import { ANCHO, ARRIBA, ESCALERAS, FONDO, LETRERO, nivel as nivelNeon, PIE, QUARTERS, RAMPA, TUBO, X, Z } from './neon-nuevo/trazado.js';
 import { DECK_H, KINK_MID_H, LEDGE_LEN, LEDGE_TOP_Y, LEDGE_WIDTH, LUGARES_LIBRES, OBSTACLE_META } from './medidas.js';
 
 // limites: por dónde se puede rodar. vista: hasta dónde puede ir la cámara.
@@ -84,6 +85,21 @@ const PLANOS = {
       { eje: 'z', abajo: 19.4, arriba: 12, de: -7.6, hasta: 7.2, base: 0, tipo: 'kink' }
     ],
     quarters: [{ x: 2.2, z: -51.6, mira: 0, ancho: 9, alto: 1.65, base: 2.96 }, { x: 3.2, z: 56.2, mira: Math.PI, ancho: 8, alto: 1.5, base: 0 }]
+  },
+  /* Por ahora se patina en lo plano, las escaleras y los tramos rectos de los quarters. La rampa, las esquinas curvas y el bowl cuentan como estorbo
+     hasta que el patinador sepa andar por ellos */
+  neonNuevo: {
+    limites: [X(0.6), X(ANCHO - 0.6), Z(0.6), Z(FONDO - 0.6)], vista: [X(-1), X(ANCHO + 1), Z(-1), Z(FONDO + 1)],
+    nivel: nivelNeon, pisos: [[X(ARRIBA.x0), X(ANCHO), Z(0), Z(ARRIBA.z1), DECK_H]],
+    cajas: [
+      [X(RAMPA.x0), X(RAMPA.x1), Z(RAMPA.z0), Z(RAMPA.z2), DECK_H], [X(LETRERO.x0), X(LETRERO.x1), Z(0), Z(PIE), 6],
+      [X(0), X(PIE + TUBO.esquina), Z(0), Z(PIE + TUBO.esquina), TUBO.alto], [X(0), X(PIE + TUBO.esquina), Z(TUBO.abajo - TUBO.esquina), Z(TUBO.hondo), TUBO.alto],
+      [X(3.6), X(14.2), Z(23.8), Z(37.4), 0.05], [X(0), X(0.7), Z(20.8), Z(23), 0.5],
+      [X(-1), X(ANCHO + 1), Z(-1), Z(0), MURO], [X(-1), X(ANCHO + 1), Z(FONDO), Z(FONDO + 1), MURO], [X(-1), X(0), Z(0), Z(FONDO), MURO], [X(ANCHO), X(ANCHO + 1), Z(0), Z(FONDO), MURO]
+    ],
+    redondos: [],
+    escaleras: ESCALERAS.map(e => ({ eje: 'z', abajo: Z(RAMPA.z2), arriba: Z(RAMPA.z1), de: X(e.x0 + 0.2), hasta: X(e.x1 - 0.2), base: 0, tipo: e.tipo })),
+    quarters: QUARTERS
   }
 };
 

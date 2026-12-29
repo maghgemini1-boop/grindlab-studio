@@ -8,6 +8,8 @@ import { seguirParque } from '../camara/camara.js';
 import { vapor } from '../efectos/clima.js';
 import { state } from '../estado/estado.js';
 import { armarAzotea } from './azotea/index.js';
+import { hayNovedad } from '../base/novedades.js';
+import { armarNeonNuevo } from './neon-nuevo/index.js';
 import { armarSubterraneo } from './subterraneo/index.js';
 import { ambiente, olvidarReflejos, ponerAmbiente } from './ambientes.js';
 import { BANCA } from './banca.js';
@@ -21,14 +23,16 @@ import { animarDrones } from './drones.js';
 export const PARQUES = {
   neon: { nombre: 'Neon Concrete Oasis', lema: 'Escondido en medio de la ciudad. Solo llegan los que saben.' },
   azotea: { nombre: 'Wireless Skyhood', lema: 'Azotea privada, nivel 94. Acceso restringido.', armar: armarAzotea },
-  subterraneo: { nombre: 'Underground Wiredville', lema: 'Donde bajan todos los cables de la ciudad. No toques el agua.', armar: armarSubterraneo }
+  subterraneo: { nombre: 'Underground Wiredville', lema: 'Donde bajan todos los cables de la ciudad. No toques el agua.', armar: armarSubterraneo },
+  ...(hayNovedad('neonNuevo') ? { neonNuevo: { nombre: 'Neon (nuevo)', lema: 'En construcción: el parque nuevo, pensado para volar.', armar: armarNeonNuevo } } : {})
 };
 /* Para las tomas del Free ride: espacio = metros libres al costado antes de toparse con un muro o el vidrio;
    voltear = spots de las orillas donde la toma lejana va por el otro lado. Clave: spot-lado. */
 const TOMAS = {
   neon: { espacio: { 'rail-right': DECK_EDGE_X - OBSTACLE_META.rail.centerX - 1.1 }, voltear: ['ledge-left', 'kink_rail-right'] },
   azotea: { espacio: { 'ledge-right': 4.1, 'suelo-left': 3.7, 'suelo-right': 3.7 }, voltear: [] },
-  subterraneo: { espacio: { 'ledge-right': 4.2, 'down_ledge-right': 3.3, 'kink_ledge-right': 3.3, 'down_rail-left': 3.9, 'kink_rail-left': 3.9, 'rail-right': 4.4, 'suelo-left': 3.4, 'suelo-right': 3.4 }, voltear: ['down_ledge-right', 'kink_ledge-right'] }
+  subterraneo: { espacio: { 'ledge-right': 4.2, 'down_ledge-right': 3.3, 'kink_ledge-right': 3.3, 'down_rail-left': 3.9, 'kink_rail-left': 3.9, 'rail-right': 4.4, 'suelo-left': 3.4, 'suelo-right': 3.4 }, voltear: ['down_ledge-right', 'kink_ledge-right'] },
+  neonNuevo: { espacio: { 'rail-right': 3, 'down_ledge-left': 3 }, voltear: ['kink_rail-right'] }
 };
 export const tomasDelParque = () => TOMAS[parque.id];
 export const parque = { id: 'neon', lugar: '' };
@@ -48,7 +52,8 @@ const _p = new THREE.Vector3(), _eje = new THREE.Vector3(0, 1, 0), _inversa = ne
 const VUELO = {
   neon: { x: [-14.9, 30.3], z: [-21.6, 15.4], techo: 6.1 },
   azotea: { x: [-24.3, 33], z: [-17.6, 25], techo: 7.2, borde: 1.3 },
-  subterraneo: { x: [-5.6, 5.6], z: [-52.4, 56.5], sobre: 4.8, angulo: 1.22 }
+  subterraneo: { x: [-5.6, 5.6], z: [-52.4, 56.5], sobre: 4.8, angulo: 1.22 },
+  neonNuevo: { x: [-26.5, 26.5], z: [-15.5, 18.5], techo: 6.1 }
 };
 let zona = null, zonaDe = '';
 // La misma zona vista desde el spot actual, con el lugar, el giro y el nivel de cada spot del parque
@@ -144,7 +149,8 @@ export function cambiarParque(id) {
   if (actual) actual.grupo.visible = true;
   parque.id = id;
   parque.lugar = '';
-  oasis.visible = vapor.visible = botella.visible = domo.visible = !actual; // los demás traen su propio cielo
+  oasis.visible = vapor.visible = botella.visible = !actual;
+  domo.visible = !actual || Boolean(actual.calle); // los demás traen su propio cielo
   suelo.altura = actual ? pisoPropio : getFloorY;
   suelo.muros = Boolean(actual && actual.muros);
   camera.far = actual ? actual.lejos : 160;

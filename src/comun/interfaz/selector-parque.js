@@ -67,10 +67,13 @@ export function siguienteParque() {
   elegirParque(ids[(ids.indexOf(parque.id) + 1) % ids.length]);
 }
 export function conectarSelectorParque() {
+  // Un lugar en prueba no está en index.html: su botón se agrega aquí
+  const opciones = document.getElementById('parque-opciones');
+  Object.keys(PARQUES).filter(id => !opciones.querySelector(`[data-parque="${id}"]`)).forEach(id => { const b = document.createElement('button'); Object.assign(b, { type: 'button', className: 'parque-btn' }); b.dataset.parque = id; opciones.append(b); });
   document.querySelectorAll('.parque-btn').forEach(b => {
     const nombre = document.createElement('span');
     nombre.textContent = PARQUES[b.dataset.parque].nombre;
-    b.innerHTML = `<svg viewBox="0 0 120 70" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${LUGARES[b.dataset.parque]}</svg>`;
+    b.innerHTML = `<svg viewBox="0 0 120 70" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${LUGARES[b.dataset.parque] || LUGARES.neon}</svg>`;
     b.append(nombre);
     b.addEventListener('click', () => elegirParque(b.dataset.parque));
   });

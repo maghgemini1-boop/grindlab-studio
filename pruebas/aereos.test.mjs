@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { abrir, crearNavegador } from './base.mjs';
 
 const { CAE, CAMPOS_PUBLICOS, ESQUEMA_AEREOS, FABRICA, leerPaquete, MOMENTOS, normalizarAereos, normalizarPaquete, paraElMotor, SALE, alturaQuePide, avanceAcrobacia, girosEn, guionDePractica, HACIA, leerRuta, lugarDePractica, mapaDe, NOVEDADES, rutaDePractica, segundosEnElAire, vueltaEn } = await abrir(crearNavegador());
-const PARQUES = ['neon', 'azotea', 'subterraneo'], R = 2.2;
+const PARQUES = ['neon', 'azotea', 'subterraneo', 'neonNuevo'], R = 2.2;
 
 test('en los tres parques hay dónde practicar, y a cualquier altura sale por el canto, no atraviesa nada y vuelve donde partió', () => {
   for (const parque of PARQUES) {
