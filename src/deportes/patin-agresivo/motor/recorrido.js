@@ -73,7 +73,7 @@ export function medirLlegada() {
 /* lugar: dónde queda, en el parque, el spot del truco que viene ({ x, y, z, mira, centro }). gira: cuánto se acaba de
    girar el parque para dejarlo bajo el patinador; las luces lo deshacen de a poco. */
 export function empezarPaseo(datos) {
-  Object.assign(paseo, datos);
+  Object.assign(paseo, { giroToma: 0 }, datos);
   state.recorrido = true;
   apunta.minimo = -Infinity; // si el spot que viene está más arriba, parte por debajo de él
   _luz.contra.copy(rimLight.position);

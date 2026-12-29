@@ -180,6 +180,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Lo mismo: cómo cruza el piso, sube, salta, desliza 7 metros y baja. Arriba usa las mismas poses del cajón | `deportes/patin-agresivo/motor/coping.js` (el camino) y `por-rampa.js` (el cuerpo) |
 | Entrar y salir del bowl saltando el borde, al seguir patinando | `comun/parque/neon-nuevo/trazado.js` (`puntaDelBowl`) |
 | Cuántas veces hace un combo al seguir patinando (interruptor `combosAlSeguir`) | `deportes/patin-agresivo/interfaz/seguir.js` |
+| Combo que recorre el bowl (interruptor `bowlLargo`): cuántos metros y a qué velocidad | `deportes/patin-agresivo/motor/tramo-largo.js` (los números) y `deslizamiento.js` |
 | Botones de los grupos Quarters y Bowl, en Parque y en Estudio | `deportes/patin-agresivo/interfaz/obstaculos.js` |
 | Doblar por la pared: esquinas curvas y bowl (altura, velocidad, saltos para entrar y salir) | `comun/parque/tallar.js` |
 | Neon nuevo: formas (media tubería, bowl, rampa en esquina, quarters) y colores | `comun/parque/neon-nuevo/formas.js` y `materiales.js` |

@@ -10,12 +10,13 @@ const PISO = 1;                  // metros de piso, antes de la curva: solo para
 const SALTA = 0.80, ENGANCHA = 0.25, CAE = 1.0, CAE_GIRANDO = 0.8; // metros de curva, bajo el coping, donde despega y donde cae
 export const salidaCon = giro => ({ pLand: 0.89 + giro * 0.045, giro }); // cuándo cae según el giro, de 0 a 1 (ver spinPower en cuadro.js)
 const DE_SIEMPRE = salidaCon(0);
-const avance = p => avancePorParque(p, 'rampa');
+const avance = p => (tramo ? tramo.avance(p) : avancePorParque(p, 'rampa'));
 
 // De qué vuelta se habla: la que se ve, o una punta que se está averiguando. lado: 1 izquierda, -1 derecha; giro: cuánto gira al salir
-let lugar = null, lado = 1, coping = 0, centro = 0, pLand = 0.89, giro = 0, fin = 1.48, largo = 3.26, cos = 1, sen = 0;
-export function hablarDe(id, sentido, donde, salida = DE_SIEMPRE) {
-  lugar = donde; lado = sentido; ({ pLand, giro } = salida);
+let lugar = null, tramo = null, lado = 1, coping = 0, centro = 0, pLand = 0.89, giro = 0, fin = 1.48, largo = 3.26, cos = 1, sen = 0;
+// enLargo: si es un combo que recorre el bowl, el tramo de deslizamiento.js
+export function hablarDe(id, sentido, donde, salida = DE_SIEMPRE, enLargo = null) {
+  lugar = donde; tramo = enLargo; lado = sentido; ({ pLand, giro } = salida);
   centro = infoDe(id).centerX; coping = getActiveCopingX(id, sentido);
   fin = Math.acos(1 - lugar.alto / R); largo = R * fin;
   cos = Math.cos(lugar.mira); sen = Math.sin(lugar.mira);
@@ -96,7 +97,7 @@ function elegirSalida() {
 /* Los caminos de ese lugar, o null si desde ahí no hay por dónde. Se calculan una vez y quedan anotados en el lugar */
 const ida = () => (lugar.ida === undefined ? lugar.ida = elegirIda() : lugar.ida);
 function salida() {
-  const salidas = lugar.salidas ||= {}, clave = giro.toFixed(3);
+  const salidas = lugar.salidas ||= {}, clave = giro.toFixed(3) + (tramo ? `|${tramo.largo.toFixed(2)}` : '');
   return salidas[clave] === undefined ? salidas[clave] = elegirSalida() : salidas[clave];
 }
 // Donde hay poco lugar para bajar el camino es más largo: ahí el tiempo va más lento, para que no corra. 1 = normal
@@ -112,11 +113,21 @@ export function enLaRampa(p) {
   return plano;
 }
 export const avanceEnRampa = avance;
+/* Cuánto ha girado el borde, en radianes, desde el medio de un truco normal hasta el momento p: solo en un deslizamiento largo, para que la cámara dé la
+   vuelta con él. Va promediado, porque al pasar de una curva a una recta el giro se corta de golpe */
+const SUAVE = 2.4, TOMA = 9;
+export function giroDelLargo(p) {
+  if (!tramo) return 0;
+  const z = Math.min(avance(p), avance(0.80)), rumbo = d => lugar.linea.en(lugar.s + lugar.sentido * Math.max(0, d), _q).h;
+  let suma = 0;
+  for (let i = 0; i < TOMA; i++) suma += rumbo(z + (i / (TOMA - 1) - 0.5) * 2 * SUAVE);
+  return suma / TOMA - rumbo(0);
+}
 /* Por dónde llega rodando (llega) o por dónde se va, en las coordenadas del parque: { x, z, h, v }, con v en metros por vuelta. Es donde empieza o
    termina la vuelta, y ahí se empalma el recorrido entre trucos. giro: el de la salida, de 0 a 1.
    null si desde ese lugar no hay por dónde */
-export function puntaDeRampa(id, sentido, donde, llega, giro = 0) {
-  hablarDe(id, sentido, donde, salidaCon(giro));
+export function puntaDeRampa(id, sentido, donde, llega, giro = 0, enLargo = null) {
+  hablarDe(id, sentido, donde, salidaCon(giro), enLargo);
   if (!(llega ? ida() : salida())) return null;
   const e = 0.001, { x, z } = enLaRampa(llega ? 0 : 1), q = enLaRampa(llega ? e : 1 - e), d = llega ? e : -e, dx = (q.x - x) / d, dz = (q.z - z) / d;
   return { ...alParque(x, z), h: Math.atan2(dx, dz) + lugar.mira, v: Math.hypot(dx, dz) };

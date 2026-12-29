@@ -23,6 +23,7 @@ export const NOVEDADES = {
   aereos: false, // Estudio del patín > Aéreos: crear saltos en el quarter, con giros, mortales y agarres
   neonNuevo: false, // Neon rediseñado para los aéreos: por ahora, un lugar aparte en la hoja Parque
   rampas: false, // Neon nuevo: deslizar en los copings, con su grupo de spots en Parque y en Estudio
+  bowlLargo: false, // en el bowl, los combos recorren el borde: con tres trucos, cerca de media vuelta
   combosAlSeguir: false, // al seguir patinando, a veces hace un combo en vez de un truco solo
   caida: true // la caída, y "Mala suerte" en Estudio
 };

@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { IS_READ_ONLY } from '../../../comun/base/arranque.js';
 import { deporte } from '../../../comun/base/deporte.js';
 import { hayNovedad } from '../../../comun/base/novedades.js';
-import { applyCameraPreset, trasladarCamara } from '../../../comun/camara/camara.js';
+import { applyCameraPreset, asentarGiro, trasladarCamara } from '../../../comun/camara/camara.js';
 import { state } from '../../../comun/estado/estado.js';
 import { showToast } from '../../../comun/interfaz/avisos.js';
 import { arrowGroup } from '../../../comun/parque/flechas.js';
@@ -27,6 +27,7 @@ import { prepareDodges } from '../motor/esquive.js';
 import { armarLinea, revisarLinea } from '../motor/free-ride.js';
 import { avancePorParque } from '../motor/peso.js';
 import { puntaDeRampa } from '../motor/coping.js';
+import { tramoLargo } from '../motor/deslizamiento.js';
 import { avanzarPaseo, empezarPaseo, leerPunta, medirLlegada, partePaseo, paseo, puntaDeLlegada, soltarCuerpo, terminarPaseo } from '../motor/recorrido.js';
 import { acompanar, esperarSalto, llegarCamara, moverCamara, pararse, planearCamara, seguirPlaneando, soltarCamara, tapaAlLlegar, tripode } from '../motor/recorrido-camara.js';
 import { armarGuion } from '../motor/recorrido-guion.js';
@@ -49,8 +50,9 @@ let pendiente = null;                       // cómo llega o de qué lado, elegi
 const recientes = [];
 const sinCamino = new Set();                // pares de spots que quedan muy lejos: no se vuelven a buscar
 
+const SIN_LARGO = { largo: 0 };
 const giroAlSalir = () => (state.switchUpActive ? state.switchUpExitSpin : state.exitSpin) / 630; // igual que spinPower en cuadro.js
-const desdeDonde = () => `${infoDe(state.obstacle).rampa ? giroAlSalir() : ''}|${parque.id}|${state.obstacle}|${state.sitio}|${state.ledgeSide}`;
+const desdeDonde = () => `${infoDe(state.obstacle).rampa ? `${giroAlSalir()} ${(tramoLargo() || SIN_LARGO).largo}` : ''}|${parque.id}|${state.obstacle}|${state.sitio}|${state.ledgeSide}`;
 const paraQue = () => `${desdeDonde()}|${filtro.tipo}|${filtro.nivel}`; // con otro filtro, el que ya estaba listo no sirve
 const lugarDe = (lugares, id, lado, sitio) => ({ y: 0, ...(lugares ? lugares[claveDeLugar(id, lado, sitio)] : { x: infoDe(id).centerX, z: 0, mira: 0 }), centro: infoDe(id).centerX });
 // Los de siempre y, donde las hay, las rampas
@@ -65,7 +67,7 @@ const puede = () => state.seguir && !estaCayendo() && !state.freeRide && !state.
 
 // La punta de un truco en las coordenadas del parque: por dónde llega rodando (llega) o por dónde se va
 function puntaEnParque(lugar, id, lado, llega) {
-  if (infoDe(id).rampa) { const r = puntaDeRampa(id, lado === 'left' ? 1 : -1, lugar, llega, llega ? 0 : giroAlSalir()); return r && { ...r, v: r.v * VUELTA }; }
+  if (infoDe(id).rampa) { const r = puntaDeRampa(id, lado === 'left' ? 1 : -1, lugar, llega, llega ? 0 : giroAlSalir(), llega ? null : tramoLargo()); return r && { ...r, v: r.v * VUELTA }; }
   const signo = lado === 'left' ? 1 : -1, { isKink } = OBSTACLE_META[id], p = llega ? 0 : 1;
   const x = getActiveCopingX(id, signo) - signo * (COPING_X_ABS + CARRIL_INICIO) - lugar.centro, z = avancePorParque(p, isKink);
   const c = Math.cos(lugar.mira), s = Math.sin(lugar.mira);
@@ -151,9 +153,10 @@ function salir() {
   empalme.sale = false;
   empalme.llega = true;
   const giro = mudarParque(state.obstacle, _movido), gira = Math.atan2(Math.sin(giro), Math.cos(giro));
+  const giroToma = asentarGiro();
   trasladarCamara(_movido, giro);
   tripode.iba.applyMatrix4(_movido);
-  empezarPaseo({ ruta, guion, mapa, lugar, sale, llega: puntaDeLlegada(), gira, flechas: flechas.applyMatrix4(_movido), t: sobra / VUELTA, ritmoSale: ritmo, alCortar: cortado });
+  empezarPaseo({ ruta, guion, mapa, lugar, sale, llega: puntaDeLlegada(), gira, giroToma, flechas: flechas.applyMatrix4(_movido), t: sobra / VUELTA, ritmoSale: ritmo, alCortar: cortado });
   planearCamara(modo, modo === 'cine' ? tomaDeLlegada(tapaAlLlegar) : null);
   document.body.classList.add('paseando');
   elScrubber.disabled = true; // la barra cuenta cuánto falta: no hay truco que recorrer con el dedo hasta que llegue

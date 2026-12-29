@@ -35,7 +35,7 @@ export function planearCamara(modo, llegada, de = 0) {
   const rel = corta(desde.theta - rumbo[Math.min(m - 1, Math.round(de / FINO))]);
   // El último ángulo se cuenta desde el rumbo con que llega, que puede llevar vueltas enteras. El dron sirve por cualquier lado: no lo cruza
   // A la esquina y al bowl se llega atravesado: la toma se cuenta desde el spot, no desde el rumbo con que llega o con que salió
-  const alFin = rumbo[m - 1] - alReves, delSpot = de ? rel : rel + corta(rumbo[0] - paseo.gira);
+  const alFin = rumbo[m - 1] - alReves, delSpot = de ? rel : rel + corta(rumbo[0] - paseo.gira) - paseo.giroToma; // giroToma: lo que la cámara dio de vuelta en el bowl
   let hasta = llegada || { theta: alFin - corta(alFin) + (sale.lado === llega.lado || state.camPreset === 'dron' ? delSpot : -delSpot), phi: desde.phi, radius: desde.radius, yOffset: desde.yOffset };
   let medio = null;
   if (modo !== 'sigue') {

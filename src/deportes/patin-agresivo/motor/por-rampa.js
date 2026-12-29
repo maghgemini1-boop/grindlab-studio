@@ -11,8 +11,9 @@ import { contactLight, fillLight, keyLight, neonMagentaLight } from '../../../co
 import { COPING_X_ABS } from '../../../comun/parque/medidas.js';
 import { lugarActivo } from '../../../comun/parque/parques.js';
 import { smoothstep } from '../../../comun/util/matematica.js';
-import { avanceEnRampa, bordeEn, calmaEn, enLaRampa, hablarDe } from './coping.js';
+import { avanceEnRampa, bordeEn, calmaEn, enLaRampa, giroDelLargo, hablarDe } from './coping.js';
 import { fr } from './cuadro.js';
+import { tramoLargo } from './deslizamiento.js';
 import { llevarCuerpoA, soltarCuerpo } from './recorrido.js';
 import { CARRIL_INICIO } from './rodar.js';
 
@@ -26,14 +27,14 @@ const _gira = new THREE.Quaternion(), _dobla = new THREE.Quaternion(), _nada = n
 const _cuerpo = new THREE.Vector3(), _pose = new THREE.Vector3(), _alla = new THREE.Vector3(), _corre = new THREE.Vector3(), _arriba = new THREE.Vector3(0, 1, 0);
 const AL_PIE = -3; // la cámara puede mirar así de abajo: el pie de la rampa queda bajo el piso del cajón
 let llevado = false;
-const hablarDelQueSeVe = () => hablarDe(state.obstacle, fr.sideSign, lugarActivo(), { pLand: fr.pLand, giro: fr.spinPower });
+const hablarDelQueSeVe = () => hablarDe(state.obstacle, fr.sideSign, lugarActivo(), { pLand: fr.pLand, giro: fr.spinPower }, tramoLargo());
 export const calmaEnRampa = p => { if (!enRampa()) return 1; hablarDelQueSeVe(); return calmaEn(p); }; // ver ritmo.js
 const lugarEn = (p, out) => { const { x, y, z } = enLaRampa(p); return out.set(x, y, z); };
 // Puntos por donde pasa la vuelta, para que la cámara quieta los tenga a todos en cuadro
 export function huellaEnRampa() {
   if (!enRampa()) return null;
   hablarDelQueSeVe();
-  return [0.22, 0.32, 0.44, 0.60, 0.80, 0.86, 0.91].map(p => { const b = bordeEn(avanceEnRampa(p)); return p < 0.4 || p > 0.82 ? lugarEn(p, new THREE.Vector3()) : new THREE.Vector3(b.x, 0.5, b.z); });
+  return [0.22, 0.32, 0.44, 0.53, 0.62, 0.71, 0.80, 0.86, 0.91].map(p => { const b = bordeEn(avanceEnRampa(p)); return p < 0.4 || p > 0.82 ? lugarEn(p, new THREE.Vector3()) : new THREE.Vector3(b.x, 0.5, b.z); });
 }
 // La estela dobla con el coping
 export function estelaEnRampa(z, out) { hablarDelQueSeVe(); const b = bordeEn(z); out[0] = b.x; out[1] = b.z; out[2] = b.nx; out[3] = b.nz; }
@@ -44,6 +45,7 @@ export function soltarDeRampa() {
   llevado = false;
   if (apunta.minimo === AL_PIE) apunta.minimo = 0.32;
   apunta.asoma = false;
+  apunta.gira = 0;
   soltarCuerpo();
 }
 const efectos = [haloLeft, haloRight, contactLight], luces = [keyLight, neonMagentaLight, fillLight];
@@ -54,6 +56,7 @@ export function llevarARampa(p, chispas) {
   llevado = true;
   apunta.minimo = AL_PIE;
   apunta.asoma = true;
+  apunta.gira = state.camFixed ? 0 : giroDelLargo(p);
   const s = fr.sideSign, sobre = p >= 0.44 && p <= 0.80, { x: bx, z: bz, dobla } = bordeEn(fr.travelZ);
   if (sobre && Math.abs(dobla) < 1e-6) return; // sobre un coping recto, la pose de siempre
   _dobla.setFromAxisAngle(_arriba, dobla);

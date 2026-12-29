@@ -10,7 +10,11 @@ import { headPivot, loQueSobresale, pelvisGroup } from '../avatar/esqueleto.js';
 
 // Punto que sigue la cámara; el deporte activo lo mueve en cada cuadro
 export const sceneFocus = new THREE.Vector3(0, 0.95, 0);
-export const apunta = { minimo: 0.32, asoma: false }; // lo más abajo que mira; quien baje del piso del spot lo suelta
+// gira: lo que la cámara va dando vuelta con el patinador, además de cam.theta (al recorrer el bowl)
+export const apunta = { minimo: 0.32, asoma: false, gira: 0 };
+const angulo = () => cam.theta + apunta.gira;
+// Al salir a patinar, esa vuelta pasa a ser parte de la toma. Devuelve cuánto era
+export function asentarGiro() { const { gira } = apunta; cam.theta += gira; apunta.gira = 0; return gira; } // lo más abajo que mira; quien baje del piso del spot lo suelta
 export const cam = { theta: -0.95, phi: 1.18, radius: 3.15, target: new THREE.Vector3(0, 0.95, 0), yOffset: 0 };
 const camFollow = new THREE.Vector3(0, 0.95, 0);
 const camPan = new THREE.Vector3();
@@ -62,7 +66,7 @@ function asomarse(radio, dt) {
   if (apunta.asoma) {
     let mejor = -1;
     for (let k = 0; k < 8 && cam.phi - k * PASO_ALZA > MAS_ALTO; k++) {
-      const phi = cam.phi - k * PASO_ALZA, plano = radio * Math.sin(phi), dx = plano * Math.sin(cam.theta), dz = plano * Math.cos(cam.theta), libre = Math.min(parteLibre(dx, radio * Math.cos(phi), dz), seVenLosPies(dx, radio * Math.cos(phi), dz));
+      const phi = cam.phi - k * PASO_ALZA, plano = radio * Math.sin(phi), dx = plano * Math.sin(angulo()), dz = plano * Math.cos(angulo()), libre = Math.min(parteLibre(dx, radio * Math.cos(phi), dz), seVenLosPies(dx, radio * Math.cos(phi), dz));
       if (libre > mejor + 0.06) { mejor = libre; meta = k * PASO_ALZA; }
       if (libre > 0.94) break;
     }
@@ -77,7 +81,7 @@ function clampPan() {
   camPan.z = THREE.MathUtils.clamp(camPan.z, -22, 22);
 }
 function moveCamera(right, up, forward) {
-  const s = Math.sin(cam.theta), c = Math.cos(cam.theta);
+  const s = Math.sin(angulo()), c = Math.cos(angulo());
   camPan.x += c * right - s * forward;
   camPan.z += -s * right - c * forward;
   camPan.y += up;
@@ -448,7 +452,7 @@ export function updateCamera(dt = 1 / 60) {
   quedarAlFrente();
   aplicarSubida(dt);
   const radio = distancia(), phi = asomarse(radio, dt), sinPhi = Math.sin(phi);
-  const dx = radio * sinPhi * Math.sin(cam.theta), dy = radio * Math.cos(phi), dz = radio * sinPhi * Math.cos(cam.theta);
+  const dx = radio * sinPhi * Math.sin(angulo()), dy = radio * Math.cos(phi), dz = radio * sinPhi * Math.cos(angulo());
   const libre = Math.min(cercania.tope, parteLibre(dx, dy, dz));
   cerca += (libre - cerca) * (1 - Math.pow(0.72, dt * 60));
   if (cerca > 0.999) cerca = 1;

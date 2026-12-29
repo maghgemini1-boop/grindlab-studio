@@ -82,3 +82,29 @@ test('al bowl se entra saltando el borde y se sale igual, y se empalma justo con
   });
   assert.ok(falla / pruebas < 0.15, `no encontró cómo entrar o salir ${falla} de ${pruebas} veces`); // ahí se va a otro punto
 });
+test('en el bowl un combo recorre el borde a velocidad pareja', () => {
+  // Cambios repartidos por igual, como parte un combo nuevo
+  const combo = (n, giro = 0) => app.armarTramo(n, { giros: giro * (n - 1), ventanas: Array.from({ length: n - 1 }, (_, i) => { const c = 0.44 + 0.36 * (i + 1) / n; return { desde: c - 0.034, hasta: c + 0.034, giro: giro * Math.PI / 180 }; }) });
+  const largos = [2, 3, 4, 6, 12].map(n => combo(n).largo);
+  assert.ok(largos[0] > 12 && largos[0] < 17 && largos[1] > 16 && largos[1] < 23 && largos.every((l, i) => l < 36.001 && (!i || l >= largos[i - 1] - 1e-9)), String(largos));
+  for (const [n, giro] of [[2, 0], [3, 360], [4, 180], [6, 0]]) {
+    const tramo = combo(n, giro);
+    cerca(tramo.avance(0.80) - tramo.avance(0.44), tramo.largo, 'metros', 1e-6);
+    for (let p = 0.001, z = tramo.avance(0), v = 0; p <= 1; p += 0.001) { // sin saltos ni vueltas atrás
+      const q = tramo.avance(p), d = q - z;
+      assert.ok(d > 0.004 && d < 0.3, `${n} trucos: avanza ${d} en ${p.toFixed(3)}`);
+      if (v && (p < 0.44 || p > 0.802)) assert.ok(Math.abs(d - v) < 0.004, `${n} trucos: tirón en ${p.toFixed(3)}, de ${v} a ${d}`);
+      z = q; v = d;
+    }
+    for (const id of ['bowl_curva', 'bowl_recto']) for (const sentido of [1, -1]) for (const s of puntosDe(id)) for (const exitSpin of [0, 360, 630]) { // desde cualquier punto hay por dónde bajar
+      app.hablarDe(id, sentido, lugarDeRampa(id, sentido, s), app.salidaCon(exitSpin / 630), tramo);
+      assert.ok(app.hayCamino(), `${id} en ${s} con ${n} trucos`);
+      cerca(app.giroDelLargo(0.3), 0, 'la cámara parte quieta', 1e-9);
+      cerca(Math.sign(app.giroDelLargo(0.9)), -sentido, 'la cámara gira hacia adentro');
+    }
+  }
+});
+test('el deslizamiento largo parte apagado para el público, y solo es del bowl', () => {
+  assert.equal(NOVEDADES.bowlLargo, false);
+  assert.deepEqual(Object.keys(RAMPAS_META).filter(id => RAMPAS_META[id].vuelta), ['bowl_curva', 'bowl_recto']);
+});

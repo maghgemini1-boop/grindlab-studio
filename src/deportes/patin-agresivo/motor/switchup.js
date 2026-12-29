@@ -427,6 +427,19 @@ function mitadDeCambio(centers, k, tr) {
   const minimo = tr.spinDeg >= 360 ? 0.036 : tr.spinDeg ? 0.032 : 0.028;
   return Math.min(maxHalf, Math.max(minimo, tr.halfFrac * (SU_GRIND_SPAN / N)));
 }
+// Desde y hasta cuándo dura cada cambio, y cuánto gira el cuerpo en él (0 si no es un giro grande). giros: la suma, en grados
+export function ventanasDeCambio(resolved, sideSign) {
+  const { transitions } = computeSwitchUpSequencePlan(resolved, sideSign), centers = getSwitchUpCutCenters(resolved.length);
+  return {
+    ventanas: transitions.map((tr, i) => { const half = mitadDeCambio(centers, i + 1, tr); return { desde: centers[i + 1] - half, hasta: centers[i + 1] + half, giro: tr.spinDeg > 0 ? Math.abs(tr.deltaYaw) : 0 }; }),
+    giros: girosQueSuman(resolved)
+  };
+}
+// Los grados que piden más tiempo: el giro propio de un cambio no cuenta
+export const girosQueSuman = resolved => resolved.slice(0, -1).reduce((suma, a, i) => {
+  const giro = normalizeTransitionSpin(a.trick, resolved[i + 1].trick, a.spinOut || 0);
+  return esGiroPropio(a, resolved[i + 1], giro) ? suma : suma + giro;
+}, 0);
 /* Carga antes de cada cambio y amortiguación después. Se suman todas las de la secuencia: así, aunque dos
    cambios queden muy juntos, ninguna se corta a la mitad. */
 function sumarCargasDeCambio(p, centers, plan) {
