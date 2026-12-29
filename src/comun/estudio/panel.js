@@ -189,6 +189,8 @@ export function crearEstudio(taller, caja) {
   });
   return {
     trucos: () => mis.todos(),
+    // Suma los de un archivo ya leído, sin borrar ni cambiar los que hay
+    sumar(contenido) { const r = mis.importar(contenido); pintar(); return r; },
     // Se abrió la hoja: vuelve a poner en pantalla el truco que se estaba editando
     abrir() { if (vista === 'editor' && este()) taller.mostrar(este(), false); pintar(); },
     cerrar() { repetir(false); },

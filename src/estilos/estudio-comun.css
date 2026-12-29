@@ -51,6 +51,10 @@
 
 /* Aéreos, en el Estudio del patín */
 #studio-tab-aereos .aviso-altura { margin: 14px 0 4px; padding: 8px 12px; border: 2px solid var(--tinta); border-radius: var(--corte-chico); font-weight: 600; }
-#studio-tab-aereos .aviso-altura.falta { background-color: var(--sol); }
+#studio-tab-aereos .aviso-altura { background-color: var(--sol); }
+@media (max-width: 559px), (max-width: 767px) and (orientation: portrait) { body.practicando[data-sheet="estudio"] #side-panel { height: 50dvh; } }
 body.practicando :is(#btn-grabar, #btn-al-terminar) { display: none; } /* aquí no hay truco que grabar ni que seguir */
 body.practicando #linea-tiempo #time-scrubber { --riel: linear-gradient(90deg, rgba(244, 240, 228, 0.3) 0 var(--sale), var(--spray) var(--sale) var(--cae), rgba(244, 240, 228, 0.3) var(--cae)); }
+/* Dentro del Estudio del patín los grupos llevan caja propia: aquí no */
+#panel-studio-content #studio-tab-aereos details { border: 0; border-top: 2px solid var(--papel-hondo); border-radius: 0; }
+#panel-studio-content #studio-tab-aereos summary { min-height: 48px; }

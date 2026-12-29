@@ -31,7 +31,9 @@ const compilar = () => (compilado ||= build({
       export * from './src/deportes/patin-agresivo/motor/recorrido-guion.js';
       export * from './src/comun/parque/aire.js';
       export { NOVEDADES } from './src/comun/base/novedades.js';
-      export * from './src/deportes/patin-agresivo/motor/acrobacia.js';`,
+      export * from './src/deportes/patin-agresivo/motor/acrobacia.js';
+      export { ESQUEMA_AEREOS, FABRICA, MOMENTOS, normalizarAereos, paraElMotor, CAE, SALE } from './src/deportes/patin-agresivo/aereos/campos.js';
+      export { leerPaquete, normalizarPaquete, CAMPOS_PUBLICOS } from './src/deportes/patin-agresivo/estado/paquete.js';`,
     resolveDir: raiz
   },
   bundle: true, format: 'iife', globalName: 'app', write: false, logLevel: 'error'

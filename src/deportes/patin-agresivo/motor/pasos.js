@@ -513,6 +513,7 @@ export function finishArms() {
   _animHandPosR.addVectors(_animShR, fr.finalHandOffsetR);
   apartarDelTorso(_animHandPosL, cuerpoActivo.spec);
   apartarDelTorso(_animHandPosR, cuerpoActivo.spec);
+  if (fr.manos) fr.manos(_animHandPosL, _animHandPosR, _animShL, _animShR); // solo en un aéreo (recorrido-aereo.js)
   _animEPolePosL.addVectors(_animShL, fr.finalPoleOffsetL);
   _animEPolePosR.addVectors(_animShR, fr.finalPoleOffsetR);
 

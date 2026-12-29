@@ -9,6 +9,7 @@ import { showToast } from '../../../comun/interfaz/avisos.js';
 import {
   guardado, guardarSuerte, normalizeSwitchUpConfig, saveCategoryConfig, saveCustomTricksAndMeta, saveTrickLayout
 } from '../estado/guardado.js';
+import { aereos } from '../aereos/coleccion.js';
 import { leerPaquete, normalizarQuitados } from '../estado/paquete.js';
 import { clonePose, getTrickById, getTrickIds, versionDisponible } from '../estado/lista-trucos.js';
 import { saveAvatarConfig, state } from '../../../comun/estado/estado.js';
@@ -131,7 +132,7 @@ export function conectarImportar() {
       if (!raw) throw new Error('El contenido está vacío.');
       if (raw.length > 5 * 1024 * 1024) throw new Error('El JSON supera el límite de 5 MB.');
       const parsed = leerPaquete(raw);
-      if (!isPlainRecord(parsed) || !(parsed.customPoses || parsed.customTricks || parsed.trickMeta || parsed.activePose || parsed.ledgeFoot || parsed.avatar || parsed.avatares || parsed.trickOrder || parsed.hiddenTricks || parsed.categories || parsed.switchUp || parsed.malaSuerte)) throw new Error('No se reconocieron datos de GrindLab.');
+      if (!isPlainRecord(parsed) || !(parsed.customPoses || parsed.customTricks || parsed.trickMeta || parsed.activePose || parsed.ledgeFoot || parsed.avatar || parsed.avatares || parsed.trickOrder || parsed.hiddenTricks || parsed.categories || parsed.switchUp || parsed.malaSuerte || parsed.aereos)) throw new Error('No se reconocieron datos de GrindLab.');
 
       // Validar todo antes de modificar el estado: una importación fallida no aplica cambios parciales.
       if (parsed.customPoses !== undefined) validateImportedMap(parsed.customPoses, 'customPoses');
@@ -195,6 +196,7 @@ export function conectarImportar() {
         normalizeSwitchUpCuts(state.switchUpQueue.length);
         saveSwitchUpConfig();
       }
+      if (parsed.aereos) aereos.sumar(parsed.aereos); // se suman: los que ya había siguen igual
       if (parsed.avatares) sumarAvatares(parsed.avatares);
       if (parsed.avatar && isPlainRecord(parsed.avatar)) {
         state.avatar = normalizeAvatarConfig(parsed.avatar);

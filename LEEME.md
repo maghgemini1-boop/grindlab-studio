@@ -129,7 +129,9 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Recorrido: zancadas, curvas, pasos en la escalera, vueltas y 360 | `deportes/patin-agresivo/motor/recorrido-guion.js` |
 | Quarters: por dónde pasan los patines, cuánto vuela y dónde cae | `comun/parque/aire.js` |
 | Quarters: qué hace el cuerpo (agacharse, recoger las piernas, el 180, la caída). Aquí se suman los trucos aéreos | `deportes/patin-agresivo/motor/recorrido-quarter.js` |
-| Aéreos: la pestaña de Estudio para practicar en el quarter (interruptor `aereos`) | `deportes/patin-agresivo/interfaz/aereos.js` |
+| Aéreos (interruptor `aereos`): cómo se ven en Estudio, la cámara y la práctica en el quarter | `deportes/patin-agresivo/interfaz/aereos.js` |
+| Aéreos: qué se puede mover, con sus topes y nombres, y los momentos | `deportes/patin-agresivo/aereos/campos.js` |
+| Aéreos: qué hace el cuerpo en el aire, y los agarres | `deportes/patin-agresivo/motor/recorrido-aereo.js` |
 | Aéreos: a qué ritmo gira, el mortal, cuánto recoge las piernas y cuánta altura pide | `deportes/patin-agresivo/motor/acrobacia.js` |
 | Aéreos: en qué quarter se practica y por dónde pasa | `lugarDePractica` y `rutaDePractica`, en `comun/parque/aire.js` |
 | Recorrido: cámara | `deportes/patin-agresivo/motor/recorrido-camara.js` |
@@ -235,6 +237,13 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 - Todo dato que venga de afuera (un archivo importado o lo guardado en el navegador) pasa por `normalizarPose` y compañía antes de usarse. Una pose nueva con más campos los declara en `estado/pose.js`.
 - La página pública guarda el avatar, la lista de avatares y el Switch-Up de cada visita con claves propias (terminan en `_publico_v1`), sin tocar lo de Estudio.
 - Tus poses y trucos creados en la app viven en el navegador hasta que los exportas a `mis-trucos.json`. Respáldalos seguido con Exportar.
+
+## Los aéreos
+
+- Los crea su autor en Estudio > Aéreos. Se guardan en su propia lista del navegador, sin tocar las poses ni los trucos de siempre.
+- Viajan en el mismo archivo de **Exportar** (`mis-trucos.json`), en el campo `aereos`. Al importar o al recuperar un respaldo se suman: nunca borran los que ya hay.
+- Las claves de `campos.js` no se cambian: están en los archivos ya guardados.
+- Todavía no salen en la lista de trucos ni en Seguir patinando.
 
 ## Los tipos de truco
 

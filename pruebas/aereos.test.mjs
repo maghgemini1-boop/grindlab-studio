@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { abrir, crearNavegador } from './base.mjs';
 
-const { alturaQuePide, avanceAcrobacia, girosEn, guionDePractica, HACIA, leerRuta, lugarDePractica, mapaDe, NOVEDADES, rutaDePractica, segundosEnElAire, vueltaEn } = await abrir(crearNavegador());
+const { CAE, CAMPOS_PUBLICOS, ESQUEMA_AEREOS, FABRICA, leerPaquete, MOMENTOS, normalizarAereos, normalizarPaquete, paraElMotor, SALE, alturaQuePide, avanceAcrobacia, girosEn, guionDePractica, HACIA, leerRuta, lugarDePractica, mapaDe, NOVEDADES, rutaDePractica, segundosEnElAire, vueltaEn } = await abrir(crearNavegador());
 const PARQUES = ['neon', 'azotea', 'subterraneo'], R = 2.2;
 
 test('en los tres parques hay dónde practicar, y a cualquier altura sale por el canto, no atraviesa nada y vuelve donde partió', () => {
@@ -55,5 +55,30 @@ test('el mortal parte y termina derecho, y avisa si le falta altura', () => {
   assert.equal(Object.keys(HACIA).length, 8);
   const pide = (giro, mortal) => alturaQuePide({ giro, mortal });
   assert.ok(pide(180, 0) <= 40 && pide(0, 1) <= 120 && pide(0, 1) > 60 && pide(0, 3) > 220 && pide(-540, 0) === pide(540, 0));
+});
+const uno = (cambios = {}) => ({ id: 'rprueba0001', deporte: 'patin-aereo', nombre: 'De prueba', autor: 'Ana', nivel: 'pro', tipo: 'mezclas', nota: '', creado: 5, cambiado: 9, ficha: { ...FABRICA, altura: 150, manoD: 'd' }, toques: { arriba: { iX: 12, mdY: -20 } }, ...cambios });
+test('un aéreo va y vuelve en el archivo de Exportar sin perder nada, y un archivo sin aéreos no trae el campo', () => {
+  const texto = JSON.stringify({ schema: 'grindlab-base-v3', trickOrder: ['soul'], aereos: [uno()] });
+  assert.deepEqual(leerPaquete(texto).aereos, [uno()]);
+  assert.ok(CAMPOS_PUBLICOS.includes('aereos'));
+  assert.equal('aereos' in normalizarPaquete({ trickOrder: [] }), false);
+});
+test('lo que llega de afuera se limpia: valores fuera de rango, claves raras y trucos de otro deporte', () => {
+  const [a] = normalizarAereos([uno({ nombre: '<b>x</b>', ficha: { altura: 9999, giro: 200, mortal: -4, hacia: 'nada', manoI: 7 }, toques: { arriba: { iX: 900, nada: 3 }, otro: { iX: 1 } } })]);
+  assert.deepEqual([a.ficha.altura, a.ficha.giro, a.ficha.mortal, a.ficha.hacia, a.ficha.manoI], [220, 180, 0, 'atras', 'no']);
+  assert.deepEqual(a.toques, { arriba: { iX: 45 } });
+  assert.ok(!/[<>]/.test(a.nombre));
+  assert.deepEqual(normalizarAereos([uno({ deporte: 'skate' }), null, 3]), []);
+  assert.deepEqual(normalizarAereos('nada'), []);
+});
+test('lo corregido a mano solo vale en el aire, y su momento cae dentro del vuelo', () => {
+  assert.ok(MOMENTOS.every(m => m.p > SALE && m.p < CAE));
+  for (const [clave, filas] of Object.entries(paraElMotor(uno()).curvas)) {
+    assert.ok(ESQUEMA_AEREOS.controles.some(c => c.clave === clave));
+    for (const [p, v] of filas) if (p <= SALE || p >= CAE) assert.equal(v, 0);
+  }
+  assert.equal(paraElMotor({ ficha: FABRICA, toques: {} }).curvas, null);
+  const claves = [...ESQUEMA_AEREOS.campos, ...ESQUEMA_AEREOS.controles].map(c => c.clave);
+  assert.equal(new Set(claves).size, claves.length, 'hay dos campos con la misma clave');
 });
 test('para el público sigue apagado', () => assert.equal(NOVEDADES.aereos, false));

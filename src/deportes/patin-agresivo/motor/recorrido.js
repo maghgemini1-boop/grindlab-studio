@@ -5,7 +5,7 @@
    sin que se note el cambio. */
 import * as THREE from 'three';
 import { armL, armR, legL, legR } from '../../../comun/avatar/extremidades.js';
-import { chestPivot, headPivot, pelvisGroup } from '../../../comun/avatar/esqueleto.js';
+import { chestPivot, headPivot, pelvisGroup, shAnchorL, shAnchorR } from '../../../comun/avatar/esqueleto.js';
 import { empezarVida, terminarVida } from '../../../comun/avatar/vida.js';
 import { apunta, sceneFocus } from '../../../comun/camara/camara.js';
 import { state } from '../../../comun/estado/estado.js';
@@ -28,6 +28,7 @@ import {
   solveLegs, syncGrindEffects, updateLowerBody
 } from './pasos.js';
 import { ejeDe, recogeEn, vueltaEn } from './acrobacia.js';
+import { acercarPies, manosAereas, posturaAerea } from './recorrido-aereo.js';
 import { compasEnEscalera, CORRE, girosEn, pieEnEscalera } from './recorrido-guion.js';
 import { cuerpoEnQuarter, miradaEnQuarter } from './recorrido-quarter.js';
 import { CARRIL_INICIO, computeRollPoseInto, girarRodada } from './rodar.js';
@@ -171,6 +172,7 @@ export function dibujarPaseo(dt) {
   equilibrio.ladea = Math.asin(THREE.MathUtils.clamp(_x.y, -1, 1)) * -0.30 * Math.cos(_g.total + (_g.entera ? _g.giro : 0));
   equilibrio.inclina = enPaso * (CORRE ? 0.15 : 0.14);
   fr.eq = equilibrio;
+  if (vuelo) posturaAerea(vuelo, acrobacia, fr, mirada);
 
   placePelvis();
   poseTorso();
@@ -180,13 +182,16 @@ export function dibujarPaseo(dt) {
   chestPivot.getWorldQuaternion(_pecho);
   headPivot.quaternion.premultiply(_pecho).premultiply(_menos).premultiply(_pecho.invert());
   headPivot.updateMatrixWorld(true);
+  if (vuelo) acercarPies(vuelo, acrobacia, shAnchorL, shAnchorR);
   placeSkates();
   [skateL, skateR].forEach(patin => patin.wheels.forEach(w => { w.rotation.x = _r.s * 10.5 * _g.frente; }));
   solveLegs();
   updateLowerBody();
   computeGrindArms();
   blendSkatingArms();
+  fr.manos = vuelo ? manosAereas(vuelo, acrobacia, chestPivot.getWorldQuaternion(_pecho)) : null;
   finishArms();
+  fr.manos = null;
   terminarVida();
   syncGrindEffects();
   enfocar(t, T, rumbo);
