@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { DECK_H } from '../medidas.js';
 import { crearSpots } from '../piezas/spots.js';
 import { ponerEn, rincon } from '../piezas/taller.js';
-import { ANCHO, ARRIBA, BOWL, CENTRO, ESCALERAS, FONDO, largoDe, LETRERO, LUGARES, PIE, QUARTERS, RADIO, RAMPA, TUBO, X, Z } from './trazado.js';
+import { ABAJO, ANCHO, ARRIBA, BOWL, ESCALERAS, FONDO, largoDe, LETRERO, LUGARES, PIE, QUARTERS, RADIO, RAMPA, TUBO, X, Z } from './trazado.js';
 import { M } from './materiales.js';
 
 const TRAMOS = 14, CADA = Math.PI / 24;
@@ -68,11 +68,9 @@ function mediaTuberia(g) {
 }
 function rectos(g) {
   const caja = [0, ANCHO, 0, FONDO], fuera = p => hastaElMuro(p, caja);
-  const { x0, x1, alto } = CENTRO;
-  curva(g, recto(x0, FONDO - PIE, x1, FONDO - PIE, 0, 1), { alto, fuera, neon: M.cian });
-  const [arriba, abajo] = QUARTERS.slice(-2);
+  const arriba = QUARTERS.find(q => q.base);
   curva(g, recto(ARRIBA.x0, PIE, ANCHO, PIE, 0, -1), { alto: arriba.alto, base: DECK_H, fuera, neon: M.rojo });
-  curva(g, recto(ANCHO - abajo.ancho, FONDO - PIE, ANCHO, FONDO - PIE, 0, 1), { alto: abajo.alto, fuera, neon: M.magenta });
+  curva(g, recto(ABAJO.x0, FONDO - PIE, ABAJO.x1, FONDO - PIE, 0, 1), { alto: ABAJO.alto, fuera, neon: M.cian });
 }
 // Sobre un rectángulo redondeado, en el sentido del reloj visto desde arriba
 function contorno(x, z, ancho, largo, r) {

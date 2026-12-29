@@ -54,6 +54,10 @@ export function choquesDe(parque, lugares = spotsDelNeon(), spot = 'ledge') {
     if (e.eje === 'z') caja(e.de, e.hasta, Math.min(v0, v1), Math.max(v0, v1), e.base + y); else caja(Math.min(v0, v1), Math.max(v0, v1), e.de, e.hasta, e.base + y);
   }));
 
+  (planoDe(parque).inclinados || []).forEach(([x0, x1, z0, z1, y0, y1]) => {
+    const [ax, az] = punto(x0, z0), [bx, bz] = punto(x1, z1);
+    solidos.push({ x0: Math.min(ax, bx), x1: Math.max(ax, bx), z0: az, z1: bz, y0: y0 - baja, y1: y1 - baja, rampa: true, tapa0: false, tapa1: false }); // solo en parques donde los spots corren hacia +Z
+  });
   if (parque === 'neon') MURO_NEON.forEach(([z0, z1, y0, y1], i) => solidos.push({ x0: 15.68, x1: 15.92, z0, z1, y0: y0 + 0.14, y1: y1 + 0.14, rampa: true, tapa0: i === 0, tapa1: i === 2 }));
 
   Object.keys(OBSTACLE_META).forEach(id => {

@@ -230,6 +230,7 @@ function pies() {
         tobillo.y -= falta === null ? (_p.y - pisoEn(_p)) / _y.y : falta;
       }
     }
+    if (peso < 1 && _rampa.pisa && paseo.mapa.rampa) apoyarEnRampa(tobillo, quat);
     largo[pie] = 0;
     if (!peso) continue;
     enPaso = Math.max(enPaso, peso);
@@ -252,6 +253,21 @@ function pies() {
   else if (enPaso) fr.roll.armSwing = lerp(fr.roll.armSwing, THREE.MathUtils.clamp((largo[1] - largo[-1]) * 1.25, -1, 1), enPaso);
   return enPaso;
 }
+
+// En una rampa recta el patín se inclina con ella, a lo largo y a lo ancho
+const _adelante = new THREE.Vector3(), _apoyo = new THREE.Vector3(), LARGO_RAMPA = 0.13;
+function apoyarEnRampa(tobillo, quat) {
+  const cae = eje => {
+    _adelante.copy(eje).applyQuaternion(quat).applyQuaternion(_gira).setY(0).normalize();
+    _apoyo.copy(tobillo).applyQuaternion(_gira).add(_corre).addScaledVector(_adelante, LARGO_RAMPA);
+    const a = pisoEn(_apoyo);
+    return Math.atan2(a - pisoEn(_apoyo.addScaledVector(_adelante, -2 * LARGO_RAMPA)), 2 * LARGO_RAMPA);
+  };
+  const sube = cae(DE_FRENTE), ladea = cae(DE_LADO);
+  if (Math.abs(sube) > 0.5 || Math.abs(ladea) > 0.5) return; // un borde, no una rampa
+  quat.multiply(_menos.setFromAxisAngle(DE_FRENTE, ladea)).multiply(_menos.setFromAxisAngle(DE_LADO, -sube));
+}
+const DE_FRENTE = new THREE.Vector3(0, 0, 1), DE_LADO = new THREE.Vector3(1, 0, 0);
 
 /* Al correr la cadera baja al recibir el peso y sube con cada empujón, se carga sobre el pie que pisa y gira con la pierna que va
    adelante; el pecho gira al revés, con los brazos. */

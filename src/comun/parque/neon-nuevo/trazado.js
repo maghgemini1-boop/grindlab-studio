@@ -6,26 +6,28 @@ export const ANCHO = 56, FONDO = 39.5, RADIO = 2.2, PIE = 3.3; // PIE: del muro 
 export const X = x => x - ANCHO / 2, Z = z => z - FONDO / 2;
 export const largoDe = alto => RADIO * Math.sin(Math.acos(1 - alto / RADIO));
 
+export const ABAJO = { x0: 15, x1: ANCHO, alto: 2 }; // el quarter de adelante, de una sola pieza
 export const CENTRO = { x0: 15, x1: 28.5, alto: 2 }; // la línea del centro, con un quarter alto en cada punta
 // La media tubería: un solo quarter que dobla dos veces, y atrás sigue de largo hasta el final del centro. abajo: el pie del tramo de adelante
 export const TUBO = { alto: CENTRO.alto, esquina: 1.5, atras: PIE, abajo: 16.3, hondo: 19.6, termina: CENTRO.x1, terminaAbajo: 13 };
-export const RAMPA = { x0: 28.9, x1: 36.3, z0: PIE, z1: 14.5, z2: 21.9 }; // z1 a z2: la esquina, que también se sube desde adelante
+export const RAMPA = { x0: 28.9, x1: 36.3, z0: PIE, z1: 17.5, z2: 24.9 }; // z1 a z2: la esquina, que también se sube desde adelante
 export const ARRIBA = { x0: RAMPA.x1, x1: ANCHO, z1: RAMPA.z1 };
-export const ESCALERAS = [{ x0: 36.5, x1: 45.8, tipo: 'recta' }, { x0: 46.4, x1: 55.8, tipo: 'kink' }];
+export const ESCALERAS = [{ x0: RAMPA.x1, x1: 46.1, tipo: 'recta' }, { x0: 46.1, x1: ANCHO, tipo: 'kink' }];
 export const BOWL = { x: 8.9, z: 30.6, ancho: 10, largo: 13, esquina: 4.6, hondo: 1.5 };
 export const LETRERO = { x0: 28.7, x1: 36.1 };
 
 // Los quarters rectos, por donde ya se puede patinar: centro del pie de la curva, hacia dónde mira, ancho, alto y piso
 const PI = Math.PI;
+// A la media tubería se entra pasando entre el cajón y la baranda, hacia el fondo
+const porElCentro = azar => ({ x: X(azar(20.4, 22.6)), z: Z(azar(18, 24)), h: PI + azar(-0.05, 0.25), r: azar(1.9, 3.2) });
 export const QUARTERS = [
   { x: X((TUBO.esquina + PIE + TUBO.termina) / 2), z: Z(PIE), mira: 0, ancho: TUBO.termina - PIE - TUBO.esquina, alto: TUBO.alto, base: 0 },
-  { x: X(PIE), z: Z((PIE + TUBO.abajo) / 2), mira: PI / 2, ancho: TUBO.abajo - PIE - TUBO.esquina * 2, alto: TUBO.alto, base: 0 },
+  { x: X(PIE), z: Z((PIE + TUBO.abajo) / 2), mira: PI / 2, ancho: TUBO.abajo - PIE - TUBO.esquina * 2, alto: TUBO.alto, base: 0, antes: porElCentro },
   { x: X((TUBO.esquina + PIE + TUBO.terminaAbajo) / 2), z: Z(TUBO.abajo), mira: PI, ancho: TUBO.terminaAbajo - PIE - TUBO.esquina, alto: TUBO.alto, base: 0 },
-  { x: X((CENTRO.x0 + CENTRO.x1) / 2), z: Z(FONDO - PIE), mira: PI, ancho: CENTRO.x1 - CENTRO.x0, alto: CENTRO.alto, base: 0 },
   { x: X((ARRIBA.x0 + ANCHO) / 2), z: Z(PIE), mira: 0, ancho: ANCHO - ARRIBA.x0, alto: 1.5, base: DECK_H },
-  { x: X((29.2 + ANCHO) / 2), z: Z(FONDO - PIE), mira: PI, ancho: ANCHO - 29.2, alto: 1.65, base: 0 }
+  { x: X((ABAJO.x0 + ABAJO.x1) / 2), z: Z(FONDO - PIE), mira: PI, ancho: ABAJO.x1 - ABAJO.x0, alto: ABAJO.alto, base: 0 }
 ];
-const BAJADAS = (RAMPA.z1 + RAMPA.z2) / 2, MEDIO = 19.4;
+const BAJADAS = (RAMPA.z1 + RAMPA.z2) / 2, MEDIO = 22.4;
 export const LUGARES = {
   ledge: { x: X(17.8), z: Z(MEDIO), mira: 0 }, rail: { x: X(25.2), z: Z(MEDIO), mira: 0 },
   down_ledge: { x: X(38.6), z: Z(BAJADAS), mira: 0 }, down_rail: { x: X(43.3), z: Z(BAJADAS), mira: 0 },
@@ -41,6 +43,17 @@ export function alturaDeRampa(x, z) {
   if (!enCaja(x, z, RAMPA.x0, RAMPA.x1, RAMPA.z0, RAMPA.z2)) return null;
   const largo = RAMPA.x1 - RAMPA.x0, u = (x - X(RAMPA.x0)) / largo, v = (Z(RAMPA.z2) - z) / (RAMPA.z2 - RAMPA.z1);
   return DECK_H * Math.min(u, v);
+}
+/* Por dónde se sube la rampa al seguir patinando: de costado, viniendo de la media tubería, o en diagonal por la cara de adelante.
+   Devuelve las paradas de la ruta (ver comun/parque/rutas.js). sale y llega: de dónde viene y a dónde va; azar(a, b) */
+export function paradasDeRampa(sale, llega, azar) {
+  const { x0, x1, z0, z1, z2 } = RAMPA, entre = (a, b, v) => Math.max(a, Math.min(b, v));
+  if (azar(0, 1) < (sale.x > X(x1) ? 0.75 : 0.25)) { // de frente: sube cruzando la cara hacia la plataforma
+    const x = azar(x0 + 2.6, x1 - 1.2), h = PI * azar(0.70, 0.82);
+    return [{ x: X(x - 1.6), z: Z(z2 + 0.9), h, r: azar(1.9, 3) }, { x: X(x1 + 1), z: Z(z1 - azar(1.6, 3)), h: PI * azar(0.55, 0.75), r: azar(1.6, 2.6) }];
+  }
+  const z = entre(Z(z0 + 1.6), Z(z1 - 1.4), sale.z + (llega.z - sale.z) * azar(0.2, 1) + azar(-2, 2)), h = PI / 2 + azar(-0.12, 0.12);
+  return [{ x: X(x0 - 0.8), z, h, r: azar(1.9, 3.2) }, { x: X(x1 + 0.9), z: entre(Z(z0 + 1.6), Z(z1 - 1.4), z + Math.cos(h) * 9), h, r: azar(1.6, 2.8) }];
 }
 // Altura del piso en cualquier punto: la usan la cámara y las luces. Fuera del parque hay muro
 export function piso(x, z) {

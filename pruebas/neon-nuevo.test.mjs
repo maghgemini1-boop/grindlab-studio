@@ -32,3 +32,23 @@ test('al seguir patinando hay camino entre los obstáculos, sin chocar', () => {
   }
 });
 test('para el público sigue apagado', () => assert.equal(NOVEDADES.neonNuevo, false));
+test('para subir usa la rampa, y en el camino aprovecha todos los quarters rectos', () => {
+  const punta = (id, lado, z) => ({ x: LUGARES[id].x + lado * 1.61, z: LUGARES[id].z + z, h: 0, v: 4.55 }), out = {}, ids = Object.keys(OBSTACLE_META), usados = new Set();
+  let suben = 0, porRampa = 0, conAire = 0, total = 0;
+  for (let vez = 0; vez < 7; vez++) for (const de of ids) for (const a of ids) {
+    const pasos = buscarRuta(mapa, punta(de, vez % 2 ? 1 : -1, 7.8), punta(a, vez % 3 ? 1 : -1, -13.2));
+    let r;
+    do r = pasos.next(); while (!r.done);
+    const ruta = r.value;
+    if (!ruta) continue;
+    total++;
+    if (/down|kink/.test(a)) { suben++; if (!ruta.escala.includes(1)) porRampa++; }
+    if (ruta.aire) { conAire++; leerRuta(ruta, ruta.aire.canto, out); usados.add(QUARTERS.indexOf(mapa.quarterEn(out.x, out.z, 0.4).q)); }
+    // Sin escalones en el camino: ni saltos de altura ni pasar por el aire al subir
+    for (let i = 1; i < ruta.n; i++) if (!(ruta.aire && ruta.t[i] > ruta.aire.entra && ruta.t[i - 1] < ruta.aire.sale) && !ruta.escala[i]) assert.ok(Math.abs(ruta.y[i] - ruta.y[i - 1]) < 0.09, `${de} a ${a}: salta ${(ruta.y[i] - ruta.y[i - 1]).toFixed(2)}`);
+  }
+  assert.ok(total > 235, `solo ${total} caminos`);
+  assert.ok(porRampa / suben > 0.8, `por la rampa ${porRampa} de ${suben}`);
+  assert.ok(conAire / total > 0.55, `con aéreo ${conAire} de ${total}`);
+  assert.ok([0, 1, 3, 4].every(i => usados.has(i)), `usa ${[...usados]}`);
+});

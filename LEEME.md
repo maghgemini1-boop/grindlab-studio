@@ -272,6 +272,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 - Por eso los cajones, barandas y escaleras de todos los parques tienen las mismas medidas (`medidas.js`), y la banca siempre lleva un muro atrás.
 - Neon Concrete Oasis se arma al abrir la página; los demás, la primera vez que alguien los visita.
 - `mapa.js` es el plano para andar entre trucos (cajas, postes, escaleras y quarters de cada parque) y está escrito a mano. **Si mueves o agregas algo que estorbe, anótalo ahí**, o el patinador lo atravesará al seguir patinando. Un parque nuevo necesita su plano.
+- Un parque puede tener una rampa recta para subir de nivel (`rampa`, en `mapa.js`): al seguir patinando se prefiere a la escalera. Hoy la tiene solo Neon nuevo.
 - Al seguir patinando, el parque se acomoda para el spot que viene apenas parte el recorrido, y el patinador se dibuja lejos de ahí hasta que llega. Para bajar de nivel no usa las escaleras: baja haciendo un truco.
 
 ## Para que ande bien en teléfonos
