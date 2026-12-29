@@ -138,6 +138,7 @@ p { margin: 0 0 15px; }
 
 /* Historia y La Mordida */
 .portadilla { padding: 28px 20px 36px; }
+.portadilla h1 + .angosto { margin-top: 14px; }
 .capitulo { display: flex; flex-wrap: wrap; align-items: center; gap: 36px; }
 .capitulo > div:first-child { flex: 1 1 320px; }
 .capitulo.al-reves { flex-direction: row-reverse; }
@@ -185,4 +186,18 @@ p { margin: 0 0 15px; }
 .preguntas details p { margin: 0; padding: 0 16px 14px; }
 .jerga.separada { margin-top: 28px; }
 .ancho.alto .dibujo { height: auto; aspect-ratio: 4 / 3; max-width: 720px; max-height: none; margin: 20px auto 0; }
-@media (max-width: 430px) { .barra nav { gap: 13px; font-size: 14px; } }
+/* En el teléfono el menú va en dos filas parejas */
+@media (max-width: 480px) { .barra nav { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; width: 100%; gap: 0 12px; font-size: 14px; } }
+
+/* Grinds: cada truco con su dibujo. Los dibujos son de línea negra sobre blanco: se invierten para ir sobre oscuro */
+.trucos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; margin-top: 18px; }
+.trucos.anchos { grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); }
+.truco { display: flex; flex-direction: column; background: var(--ficha); border: 1px solid var(--borde); scroll-margin-top: 12px; }
+.truco img, .laminas img { display: block; filter: invert(1) brightness(.92); mix-blend-mode: screen; }
+.truco img { width: 100%; height: 440px; object-fit: contain; padding: 12px; }
+.anchos .truco img { height: auto; }
+.truco > div { padding: 0 16px 6px; }
+.truco h3 { font-size: 30px; color: var(--celeste); margin-bottom: 8px; }
+.truco p { font-size: 15px; }
+.laminas { align-items: center; }
+.laminas img { width: 100%; height: auto; max-height: 520px; object-fit: contain; }

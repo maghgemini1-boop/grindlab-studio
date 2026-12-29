@@ -14,7 +14,7 @@ En la web hay estas direcciones:
 |---|---|
 | `/` | La página pública, de solo lectura: ver trucos, armar Switch-Ups, cambiar spot, cámara y avatar. Con el interruptor `skate` encendido, primero se elige el deporte. |
 | `/patin` y `/skate` | Directo a cada deporte. Existen solo con ese interruptor encendido. |
-| `/historia`, `/la-mordida`, `/ciudad` y `/guia` | Páginas de contenido. Existen solo con el interruptor `paginas`, que además pone la portada nueva en `/`. |
+| `/historia`, `/la-mordida`, `/ciudad`, `/grinds` (con `/grinds-soul` y `/grinds-frame`) y `/guia` | Páginas de contenido. Existen solo con el interruptor `paginas`, que además pone la portada nueva en `/`. |
 | `/estudio` | Estudio completo, para configurar. No es secreta, pero lo que alguien edite ahí queda solo en su navegador. |
 
 El código está repartido en `src/`. Un comando junta todo y genera esos archivos.
@@ -34,7 +34,7 @@ El código está repartido en `src/`. Un comando junta todo y genera esos archiv
 Van con el interruptor `paginas` (necesita `skate`). Las palabras están en la carpeta `textos/` y se cambian desde GitHub, sin tocar código: ver `textos/LEEME.md`.
 
 - En los enlaces de prueba de Vercel, la portada nueva ocupa `/`.
-- En tu computador quedan en `dist/portada/`, `dist/historia/`, `dist/la-mordida/`, `dist/ciudad/` y `dist/guia/`; `dist/index.html` sigue trayendo los deportes.
+- En tu computador quedan en `dist/portada/`, `dist/historia/`, `dist/la-mordida/`, `dist/ciudad/`, `dist/grinds/`, `dist/grinds-soul/`, `dist/grinds-frame/` y `dist/guia/`; `dist/index.html` sigue trayendo los deportes.
 
 ## Cambiar los trucos que ve el público
 

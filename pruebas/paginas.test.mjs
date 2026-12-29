@@ -36,7 +36,7 @@ async function armar(enLaWeb, abiertos = [], cambia = (_, t) => t) {
 test('en la web la portada ocupa "/", y no queda ningún hueco sin llenar ni ningún texto sin usar', async () => {
   const { archivos, avisos } = await armar(true);
   assert.deepEqual(avisos, []);
-  for (const f of ['dist/index.html', ...['historia', 'la-mordida', 'ciudad', 'guia'].map(p => `dist/${p}/index.html`)]) {
+  for (const f of ['dist/index.html', ...['historia', 'la-mordida', 'ciudad', 'guia', 'grinds', 'grinds-soul', 'grinds-frame'].map(p => `dist/${p}/index.html`)]) {
     const h = archivos[f];
     assert.ok(h, f);
     assert.doesNotMatch(h, /\{\{|undefined|\[object/, f);
@@ -60,4 +60,14 @@ test('lo que se cambia en textos/ se ve en la página, también dentro de los di
   const { archivos } = await armar(true, [], (f, t) => (f === 'textos/historia.txt' ? t.replace('muerde aquí', 'muerde acá <ya>') : t));
   assert.match(archivos['dist/historia/index.html'], />muerde acá &lt;ya&gt;<\/text>/);
   assert.match(archivos['dist/la-mordida/index.html'], />muerde acá &lt;ya&gt;<\/text>/);
+});
+test('cada truco de Grinds tiene su dibujo, y todos los dibujos se guardan para verlos sin internet', async () => {
+  const { archivos, fotos } = await armar(true);
+  const todo = ['grinds', 'grinds-soul', 'grinds-frame'].map(p => archivos[`dist/${p}/index.html`]).join('');
+  const usados = [...todo.matchAll(/src="\/(paginas\/grinds\/[^"]+)"/g)].map(m => m[1]);
+  assert.equal(new Set(usados).size, 25);
+  for (const u of usados) {
+    assert.ok(fotos.includes(`/${u}`), u);
+    assert.ok(archivos[`dist/${u.split('?')[0]}`], u);
+  }
 });

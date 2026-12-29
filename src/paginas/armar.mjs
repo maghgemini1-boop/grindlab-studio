@@ -1,4 +1,4 @@
-/* Las páginas de contenido (portada, Historia y La Mordida): HTML sin código, para que se lean rápido y los buscadores las entiendan.
+/* Las páginas de contenido (portada, Historia, La Mordida, La ciudad, Grinds y Guía): HTML sin código, para que se lean rápido y los buscadores las entiendan.
    Las palabras salen de textos/; aquí solo va el orden. construir.mjs las arma con el interruptor "paginas".
    enLaWeb: las direcciones de grindlab.tech. Si no, van relativas a dist/, para revisarlas en el computador. */
 import { createHash } from 'node:crypto';
@@ -7,6 +7,10 @@ import { icono, PRONTO } from './iconos.mjs';
 
 const FOTOS = ['soul', 'skyhood', 'oasis', 'wiredville', 'leaks'];
 const DIBUJOS = ['comodidad', 'pausa', 'cable', 'mordida', 'lluvia', 'empalmador', 'sorda', 'taller', 'rutas'];
+
+// Un dibujo por truco, sacado de los manuales de nomenclatura
+const GRINDS = ['anatomia-costado', 'anatomia-abajo', 'makio', 'soul', 'acid', 'soyale', 'mizou', 'pornstar', 'mistrial', 'alley-oop', 'truespin', 'zerospin',
+  'frontside', 'backside', 'neutro', 'royale', 'farv', 'backslide', 'torque', 'fastslide', 'pudslide', 'de-frente', 'frame-zerospin', 'inspin', 'outspin'];
 
 const CABLES = `<svg class="cables" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true">
 <path d="M0 8C260 86 520 70 700 24S1040 74 1200 16" stroke="#c8763a" stroke-width="4"/>
@@ -21,14 +25,15 @@ const TIRA = '<div class="tira" aria-hidden="true"></div>';
 
 export async function armarPaginas({ leer, leerBinario, estilos, logo, cabeza, poner, enLaWeb, abiertos }) {
   const general = leerTextos(await leer('textos/general.txt'), 'general.txt');
-  const [portada, historia, mordida, ciudad, guia] = await Promise.all(['portada', 'historia', 'la-mordida', 'ciudad', 'guia']
+  const [portada, historia, mordida, ciudad, guia, grinds, soul, frame] = await Promise.all(['portada', 'historia', 'la-mordida', 'ciudad', 'guia', 'grinds', 'grinds-soul', 'grinds-frame']
     .map(async n => leerTextos(await leer(`textos/${n}.txt`), `${n}.txt`)));
 
   const archivos = {};
-  const fotos = await Promise.all(FOTOS.map(n => leerBinario(`src/publico/paginas/${n}.jpg`)));
-  const huella = createHash('sha256'); fotos.forEach(f => huella.update(f));
+  const imagenes = [...FOTOS.map(n => `${n}.jpg`), ...GRINDS.map(n => `grinds/${n}.webp`)];
+  const datos = await Promise.all(imagenes.map(n => leerBinario(`src/publico/paginas/${n}`)));
+  const huella = createHash('sha256'); datos.forEach(f => huella.update(f));
   const v = huella.digest('hex').slice(0, 10);
-  FOTOS.forEach((n, i) => { archivos[`dist/paginas/${n}.jpg`] = fotos[i]; });
+  imagenes.forEach((n, i) => { archivos[`dist/paginas/${n}`] = datos[i]; });
 
   // Desde una página guardada en una carpeta (dist/historia/index.html), dist/ queda un nivel más arriba
   const raiz = enLaWeb ? '/' : '../';
@@ -39,6 +44,9 @@ export async function armarPaginas({ leer, leerBinario, estilos, logo, cabeza, p
     mordida: enLaWeb ? '/la-mordida' : '../la-mordida/index.html',
     ciudad: enLaWeb ? '/ciudad' : '../ciudad/index.html',
     guia: enLaWeb ? '/guia' : '../guia/index.html',
+    grinds: enLaWeb ? '/grinds' : '../grinds/index.html',
+    soul: enLaWeb ? '/grinds-soul' : '../grinds-soul/index.html',
+    frame: enLaWeb ? '/grinds-frame' : '../grinds-frame/index.html',
     deporte: d => (enLaWeb ? `/${d}` : `../${d}/index.html#${d}`)
   };
   const dibujos = Object.fromEntries(await Promise.all(DIBUJOS.map(async n => [n, (await leer(`src/paginas/dibujos/${n}.svg`)).trim()])));
@@ -56,7 +64,7 @@ export async function armarPaginas({ leer, leerBinario, estilos, logo, cabeza, p
   const marca = await logo('logo', 'role="img" aria-label="GrindLab"');
   const marcaPie = await logo('logo-pie', 'aria-hidden="true"');
   const menu = `<header class="barra"><a href="${ir.portada}" class="marca">${marca}</a>
-<nav aria-label="Secciones"><a href="${ir.portada}#deportes">${general.t('menu.deportes')}</a><a href="${ir.historia}">${general.t('menu.historia')}</a><a href="${ir.mordida}">${general.t('menu.mordida')}</a><a href="${ir.ciudad}">${general.t('menu.ciudad')}</a><a href="${ir.guia}">${general.t('menu.guia')}</a></nav></header>`;
+<nav aria-label="Secciones"><a href="${ir.portada}#deportes">${general.t('menu.deportes')}</a><a href="${ir.historia}">${general.t('menu.historia')}</a><a href="${ir.mordida}">${general.t('menu.mordida')}</a><a href="${ir.ciudad}">${general.t('menu.ciudad')}</a><a href="${ir.grinds}">${general.t('menu.grinds')}</a><a href="${ir.guia}">${general.t('menu.guia')}</a></nav></header>`;
   const pie = `<footer class="pie"><div class="caja"><div class="firma"><img src="${raiz}iconos/icono-192.png" alt="" width="52" height="52">${marcaPie}</div><p>${general.t('pie.aviso')}</p></div></footer>`;
 
   const pagina = (ruta, t, cuerpo, extra = '') => {
@@ -99,7 +107,7 @@ ${pie}
 ${seccion(`${lema(portada, 'cuento.lema')}${titulo(portada, 'cuento.titulo')}<p class="destacado">${portada.t('cuento.destacado')}</p><p class="angosto">${portada.t('cuento.texto')}</p><p><a class="enlace" href="${ir.historia}">${portada.t('cuento.enlace')}</a></p>`)}
 ${CABLES}
 ${seccion(`${titulo(portada, 'deportes.titulo')}<div class="rejilla">${deporte('patin', 'magenta')}${deporte('skate', 'celeste')}</div>
-<h3 class="pronto">${portada.t('deportes.pronto')}</h3><ul class="chips">${chips}</ul>${nota(portada, 'nota.titulo', 'nota.texto')}`, 'deportes')}
+<h3 class="pronto">${portada.t('deportes.pronto')}</h3><ul class="chips">${chips}</ul>${nota(portada, 'nota.titulo', 'nota.texto')}<p><a class="enlace" href="${ir.grinds}">${portada.t('deportes.grinds')}</a></p>`, 'deportes')}
 ${seccion(`${lema(portada, 'visor.lema', 'celeste')}${titulo(portada, 'visor.titulo')}<div class="rejilla cuatro">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<div class="recuadro ${['celeste', 'magenta', 'cobre', 'lila'][(n - 1) % 4]}"><strong>${portada.t(`visor.${n}`)}</strong>${portada.t(`visor.${n}.texto`)}</div>`).join('')}</div><p><a class="enlace" href="${ir.guia}">${portada.t('visor.enlace')}</a></p>`)}
 ${TIRA}
 ${seccion(`${lema(portada, 'parques.lema')}${titulo(portada, 'parques.titulo')}<div class="rejilla">${['skyhood', 'oasis', 'wiredville'].map(parque).join('')}</div>`)}`;
@@ -169,9 +177,46 @@ ${TIRA}
 ${seccion(`${titulo(guia, 'skate.titulo')}${fichas(guia, 'skate')}<p class="acciones"><a class="boton" href="${ir.deporte('patin')}">${guia.t('final.boton')}</a></p>`)}`;
   archivos['dist/guia/index.html'] = pagina('/guia', guia, ayuda);
 
+  // --- Grinds: cómo se nombran, y los trucos de cada familia con su dibujo
+  const lamina = (n, alt) => `<img src="${raiz}paginas/grinds/${n}.webp?v=${v}" alt="${alt}" loading="lazy">`;
+  const truco = (t, k) => `<article class="truco" id="${k.replace('frame-', '')}">${lamina(k, t.plano(k))}<div><h3>${t.t(k)}</h3>${t.parrafos(`${k}.texto`)}</div></article>`;
+  const trucos = (t, lista, clase = '') => `<div class="trucos ${clase}">${lista.map(k => truco(t, k)).join('')}</div>`;
+  const grupo = (t, k, lista, color = '', clase = '') => seccion(`${titulo(t, `${k}.titulo`, color)}<p class="angosto">${t.t(`${k}.texto`)}</p>${trucos(t, lista, clase)}`);
+  const ver3d = t => `<a class="boton" href="${ir.deporte('patin')}">${t.t('ver.boton')}</a>`;
+  const familia = (k, color) => `<div class="recuadro ${color}"><strong>${grinds.t(`familias.${k}`)}</strong>${grinds.t(`familias.${k}.texto`)}<br><a class="enlace" href="${ir[k]}">${grinds.t(`familias.${k}.enlace`)}</a></div>`;
+
+  const nombres = `${portadilla(grinds)}
+${CABLES}
+${seccion(`${titulo(grinds, 'anatomia.titulo')}<div class="rejilla laminas">${['costado', 'abajo'].map(k => lamina(`anatomia-${k}`, grinds.plano(`anatomia.${k}`))).join('')}</div>${fichas(grinds, 'anatomia.partes', 'separada')}`)}
+${TIRA}
+${seccion(`${titulo(grinds, 'nombre.titulo', 'celeste')}<p class="angosto">${grinds.t('nombre.texto')}</p>${fichas(grinds, 'nombre.ejemplos')}`)}
+${CABLES}
+${seccion(`${titulo(grinds, 'familias.titulo')}<div class="rejilla">${familia('soul', 'magenta')}${familia('frame', 'celeste')}</div><p class="acciones">${ver3d(grinds)}</p>`)}`;
+  archivos['dist/grinds/index.html'] = pagina('/grinds', grinds, nombres);
+
+  const deSoul = `${portadilla(soul)}
+${CABLES}
+${seccion(`${titulo(soul, 'base.titulo')}${trucos(soul, ['makio'])}`)}
+${grupo(soul, 'atras', ['soul', 'acid', 'soyale'], 'magenta')}
+${TIRA}
+${grupo(soul, 'adelante', ['mizou', 'pornstar', 'mistrial'], 'celeste')}
+${CABLES}
+${seccion(`${titulo(soul, 'entradas.titulo')}<p class="angosto">${soul.t('entradas.texto')}</p>${trucos(soul, ['alley-oop', 'truespin', 'zerospin'])}<p class="acciones">${ver3d(soul)}<a class="enlace" href="${ir.frame}">${soul.t('otra.enlace')}</a></p>`)}`;
+  archivos['dist/grinds-soul/index.html'] = pagina('/grinds-soul', soul, deSoul);
+
+  const deFrame = `${portadilla(frame)}
+${CABLES}
+${grupo(frame, 'orientacion', ['frontside', 'backside'])}
+${seccion(`${titulo(frame, 'dos.titulo', 'magenta')}${trucos(frame, ['neutro', 'royale', 'farv'])}<div class="recuadro cobre"><strong>${frame.t('cruzados.titulo')}</strong>${frame.t('cruzados.texto')}</div>`)}
+${TIRA}
+${grupo(frame, 'uno', ['backslide', 'torque', 'fastslide', 'pudslide'], 'celeste', 'anchos')}
+${CABLES}
+${seccion(`${titulo(frame, 'entradas.titulo')}<p class="angosto">${frame.t('entradas.texto')}</p>${trucos(frame, ['de-frente', 'frame-zerospin', 'inspin', 'outspin'])}<p class="acciones">${ver3d(frame)}<a class="enlace" href="${ir.soul}">${frame.t('otra.enlace')}</a></p>`)}`;
+  archivos['dist/grinds-frame/index.html'] = pagina('/grinds-frame', frame, deFrame);
+
   // Un texto que ya no se usa casi siempre es un nombre mal escrito: se avisa
-  [[general, 'general'], [portada, 'portada'], [historia, 'historia'], [mordida, 'la-mordida'], [ciudad, 'ciudad'], [guia, 'guia']]
+  [[general, 'general'], [portada, 'portada'], [historia, 'historia'], [mordida, 'la-mordida'], [ciudad, 'ciudad'], [guia, 'guia'], [grinds, 'grinds'], [soul, 'grinds-soul'], [frame, 'grinds-frame']]
     .forEach(([t, n]) => t.sobran().forEach(k => console.warn(`AVISO: textos/${n}.txt trae [${k}], que ninguna página usa`)));
 
-  return { archivos, fotos: FOTOS.map(n => `/paginas/${n}.jpg?v=${v}`) };
+  return { archivos, fotos: imagenes.map(n => `/paginas/${n}?v=${v}`) };
 }

@@ -1,0 +1,90 @@
+[buscador.titulo]
+Trucos de Frame (H-block) en patín agresivo | GrindLab
+[buscador.descripcion]
+Frontside, Backside, Royale, Farv, Unity, Savannah, Backslide, Torque, Fastslide y Pudslide: qué parte del patín apoya en cada uno.
+
+[inicio.lema]
+de lado al borde
+[inicio.titulo]
+Frame
+[inicio.texto]
+El patinador encaja perpendicular al obstáculo, sobre el centro del frame. Las variaciones salen de cómo inclinas los tobillos, en qué groove apoyas y hacia dónde miras.
+
+[orientacion.titulo]
+Frontside o Backside
+[orientacion.texto]
+Vale para todos los trucos de esta familia.
+[frontside]
+Frontside (FS)
+[frontside.texto]
+Deslizas de cara al obstáculo: el pecho y las puntas miran hacia el cajón, o hacia el lado por el que entraste si es una baranda.
+[backside]
+Backside (BS)
+[backside.texto]
+Deslizas de espaldas: los talones apuntan al cajón y las puntas miran hacia afuera.
+
+[dos.titulo]
+Trucos de dos pies
+[neutro]
+Frontside y Backside
+[neutro.texto]
+El grind básico: los dos pies derechos sobre el H-block, sin doblar los tobillos hacia los lados.
+[royale]
+Royale
+[royale.texto]
+Piernas inclinadas hacia atrás, contra el avance. El pie de atrás apoya el groove externo y el de adelante el groove interno, los dos con el H-block.
+[farv]
+Fahrvergnügen (Farv)
+[farv.texto]
+El espejo del Royale, también llamado Full Torque: piernas hacia adelante. El pie de adelante apoya el groove externo y el de atrás el groove interno.
+[cruzados.titulo]
+Unity y Savannah
+[cruzados.texto]
+Los dos van con las piernas cruzadas sobre el H-block. Los separa el pie que va liderando: el de adelante en el Unity, el de atrás en el Savannah.
+
+[uno.titulo]
+Trucos de un pie
+[uno.texto]
+Cada uno toma una sola pierna del Royale o del Farv. El otro pie va en el aire.
+[backslide]
+Backslide
+[backslide.texto]
+El pie de atrás del Royale. La pierna se arquea hacia adentro para apoyar el groove externo y el H-block.
+[torque]
+Torque (Front Torque)
+[torque.texto]
+El pie de adelante del Farv. La pierna se arquea hacia afuera, en espejo al Backslide, sobre el groove externo y el H-block.
+[fastslide]
+Fastslide
+[fastslide.texto]
+El pie de adelante del Royale, sobre el groove interno y el H-block.
+[pudslide]
+Pudslide
+[pudslide.texto]
+El pie de atrás del Farv, sobre el groove interno y el H-block.
+
+[entradas.titulo]
+Cómo se entra
+[entradas.texto]
+Aquí no hay Alley-oop ni Truespin: como quedas de lado, los giros son otros.
+[de-frente]
+De frente
+[de-frente.texto]
+Llegas de frente y giras un cuarto de vuelta (90°) para quedar de lado.
+[frame-zerospin]
+Zerospin
+[frame-zerospin.texto]
+Llegas de espaldas (fakie) y saltas directo al H-block, sin girar.
+[inspin]
+Inspin (270°)
+[inspin.texto]
+El pariente del Alley-oop: giras 270° mirando hacia el obstáculo.
+[outspin]
+Outspin (270°)
+[outspin.texto]
+El pariente del Truespin: giras 270° hacia el otro lado, a ciegas.
+
+[otra.enlace]
+← Los trucos de Soul
+[ver.boton]
+Verlos en 3D

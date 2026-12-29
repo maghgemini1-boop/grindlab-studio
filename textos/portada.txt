@@ -103,3 +103,7 @@ La Maraña. Solo llegan los que saben.
 Underground Wiredville
 [parques.wiredville.texto]
 El Subsuelo. Donde bajan todos los cables.
+
+# Enlace a la sección Grinds, bajo los deportes
+[deportes.grinds]
+Cómo se nombran los grinds del patín →

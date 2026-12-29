@@ -7,6 +7,8 @@ Historia
 La Mordida
 [menu.ciudad]
 La ciudad
+[menu.grinds]
+Grinds
 [menu.guia]
 Guía
 
