@@ -158,6 +158,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Publicidad de neón (textos y dibujos) | `comun/parque/letreros.js` |
 | Neon: murales y rayados (textos, monos, colores) | `comun/parque/grafitis.js` |
 | Neon: drones que cruzan el parque | `comun/parque/drones.js` |
+| Localhost Skatepub: drones (cuántos, cada cuánto) y por dónde vuelan | `comun/parque/neon-nuevo/drones.js` y `vuelos.js` |
 | Skyhood: shows de drones (figuras y tiempos) | `comun/parque/azotea/show.js` |
 | Wiredville: ratones con neón | `comun/parque/subterraneo/ratones.js` |
 | Wiredville: letreros pintados a mano (textos y dibujos) | `comun/parque/subterraneo/letreros.js` |

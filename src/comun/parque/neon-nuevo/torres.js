@@ -2,7 +2,7 @@
    ver el cielo. Nada de esto se puede tocar: está fuera de los muros, o más arriba de donde llega la cámara. */
 import * as THREE from 'three';
 import { azar, entre, ponerEn } from '../piezas/taller.js';
-import { ANCHO, FONDO, X, Z } from './trazado.js';
+import { ANCHO, FONDO, PASARELAS, X, Z } from './trazado.js';
 import { M } from './materiales.js';
 
 const HONDO = -6; // los edificios siguen hacia abajo
@@ -21,13 +21,6 @@ function torres(g) {
   hilera(-8, 54, (z, w) => torre(-15 - entre(0, 1.2), z, 12, w));
   hilera(-8, 54, (z, w) => torre(70 + entre(0, 1.2), z, 12, w));
 }
-// Las pasarelas: de dónde a dónde, a qué altura, qué ancho y de qué color es su luz. Las abiertas no tienen techo ni ventanas
-const PASARELAS = [
-  [[-10, 4], [66, 2], 17, 3.2, 'magenta'], [[-10, 8], [66, 13], 20, 3.4, 'oro'], [[14, -4], [20, 52], 24.5, 3, 'cian'], [[44, -4], [38, 52], 22.5, 3.2, 'violeta'],
-  [[-10, 24], [66, 19], 27.5, 4, 'magenta'], [[-10, 35], [66, 38], 22.8, 3.2, 'cian'], [[-10, 12], [66, 2], 31, 4.5, 'oro'], [[-2, -4], [4, 52], 30, 4, 'violeta'],
-  [[56, -4], [60, 52], 29, 4, 'oro'], [[28, -4], [31, 52], 33.5, 5, 'magenta'], [[-10, 30], [66, 30], 35, 5, 'cian'], [[-10, 4], [66, 8], 37, 6, 'violeta'], [[-10, 45], [66, 44], 30, 5, 'magenta'],
-  [[-10, -2], [25, -2], 15.6, 1.8, 'cian', true], [[40, -2], [66, -2], 12.6, 1.8, 'oro', true]
-];
 function pasarela(padre, [de, a, y, ancho, color, abierta]) {
   const A = new THREE.Vector3(X(de[0]), y, Z(de[1])), B = new THREE.Vector3(X(a[0]), y, Z(a[1])), largo = A.distanceTo(B), g = new THREE.Group(), poner = ponerEn(g), sola = { recibe: false };
   if (abierta) {

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { lugarDeRampa, puntoAlAzar } from './bordes.js';
 import { pintarCielo, scene } from '../escena.js';
 import { sembrar, unir } from '../piezas/taller.js';
+import { armarDrones } from './drones.js';
 import { armarFormas } from './formas.js';
 import { LUCES_LOCALHOST } from './luces.js';
 import { armarMurales } from './murales.js';
@@ -20,10 +21,11 @@ export function armarNeonNuevo() {
   const latir = armarPub(pub);
   unir(formas); unir(lejos); unir(pub);
   grupo.add(formas, lejos, pub, murales);
+  const volar = armarDrones(grupo);
   scene.add(grupo);
   return {
     id: 'neonNuevo', grupo, lugares: LUGARES, lugarDeRampa, puntoAlAzar, piso, muros: true, ambientes: LUCES_LOCALHOST, lejos: 160, flechas: [0xffffff, 1], calle: true, // calle: usa el cielo de Neon
     pintar(a) { pintarCielo(a.cielo); pintarMateriales(a.local); },
-    mojar: mojarPiso, animar: latir
+    mojar: mojarPiso, animar(seg) { latir(seg); if (volar) volar(seg); }
   };
 }

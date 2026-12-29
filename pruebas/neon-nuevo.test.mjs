@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { abrir, crearNavegador } from './base.mjs';
 
-const { armarGuion, buscarRuta, girosEn, leerRuta, mapaDe, NEON, NOVEDADES, OBSTACLE_META } = await abrir(crearNavegador());
+const { armarGuion, buscarRuta, girosEn, leerRuta, mapaDe, NEON, NOVEDADES, OBSTACLE_META, VUELOS } = await abrir(crearNavegador());
 const { ANCHO, BOWL, CURVAS, curvaEn, ESCALERAS, FONDO, LUGARES, nivel, piso, QUARTERS, RAMPA, TUBO, X, Z } = NEON, mapa = mapaDe('neonNuevo', LUGARES);
 
 test('el plano calza: todo queda adentro, y la rampa y las escaleras llegan justo a la plataforma', () => {
@@ -77,4 +77,15 @@ test('carveando las esquinas y el bowl va pegado a la pared, sin tirones, y nunc
     if (k === 0) assert.ok(alto > 0.5 && alto < 1.4, `sube ${alto}`);
     assert.ok(Math.abs(p.y[0]) < 0.01 && Math.abs(p.y[p.y.length - 1]) < 0.01, 'no parte o no termina en el piso');
   }
+});
+test('los drones tienen por dónde bajar, y ninguna ruta atraviesa una pasarela, un muro ni el letrero', () => {
+  const { cabeDron, POZOS, RONDAS, rutaLibre, pasada, enParque } = VUELOS;
+  // La ruta se revisa a saltos y con holgura: entre dos puntos puede rozarla, pero nunca meterse
+  const cabe = ({ x, y, z }) => [[0, 0, 0], [0.3, 0, 0], [-0.3, 0, 0], [0, 0.3, 0], [0, -0.3, 0], [0, 0, 0.3], [0, 0, -0.3]].some(([a, b, c]) => cabeDron({ x: x + a, y: y + b, z: z + c }));
+  assert.ok(POZOS.length >= 8, `solo ${POZOS.length} pozos`);
+  Object.entries(RONDAS).forEach(([id, r]) => assert.ok(rutaLibre(r, 300), `la ronda ${id} choca`));
+  const lugar = enParque(2.5);
+  let encontro = 0;
+  for (let i = 0; i < 120; i++) { const x = Math.random() * 50 - 25, z = Math.random() * 34 - 17, r = pasada(lugar(x, z), lugar(x + 9, z + 4)); if (r) { encontro++; assert.ok(r.getSpacedPoints(400).every(p => p.y > 24.5 || cabe(p))); } }
+  assert.ok(encontro > 90, `solo encontró ${encontro} de 120`);
 });

@@ -32,6 +32,7 @@ const compilar = () => (compilado ||= build({
       export * from './src/comun/parque/aire.js';
       export * as NEON from './src/comun/parque/neon-nuevo/trazado.js';
       export * as BORDES from './src/comun/parque/neon-nuevo/bordes.js';
+      export * as VUELOS from './src/comun/parque/neon-nuevo/vuelos.js';
       export * from './src/deportes/patin-agresivo/motor/coping.js';
       export * from './src/deportes/patin-agresivo/motor/tramo-largo.js';
       export { NOVEDADES } from './src/comun/base/novedades.js';
