@@ -69,7 +69,6 @@ function mediaTuberia(g) {
 function rectos(g) {
   const caja = [0, ANCHO, 0, FONDO], fuera = p => hastaElMuro(p, caja);
   const { x0, x1, alto } = CENTRO;
-  curva(g, recto(x0, PIE, x1, PIE, 0, -1), { alto, fuera, neon: M.cian });
   curva(g, recto(x0, FONDO - PIE, x1, FONDO - PIE, 0, 1), { alto, fuera, neon: M.cian });
   const [arriba, abajo] = QUARTERS.slice(-2);
   curva(g, recto(ARRIBA.x0, PIE, ANCHO, PIE, 0, -1), { alto: arriba.alto, base: DECK_H, fuera, neon: M.rojo });

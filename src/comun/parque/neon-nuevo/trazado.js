@@ -6,9 +6,9 @@ export const ANCHO = 56, FONDO = 39.5, RADIO = 2.2, PIE = 3.3; // PIE: del muro 
 export const X = x => x - ANCHO / 2, Z = z => z - FONDO / 2;
 export const largoDe = alto => RADIO * Math.sin(Math.acos(1 - alto / RADIO));
 
-// La media tubería: un solo quarter que dobla dos veces. abajo: el pie del tramo de adelante; termina: hasta dónde llega a la derecha
-export const TUBO = { alto: 1.65, esquina: 1.5, atras: PIE, abajo: 16.3, hondo: 19.6, termina: 14, terminaAbajo: 13 };
-export const CENTRO = { x0: 15, x1: 28.5, alto: 2 };
+export const CENTRO = { x0: 15, x1: 28.5, alto: 2 }; // la línea del centro, con un quarter alto en cada punta
+// La media tubería: un solo quarter que dobla dos veces, y atrás sigue de largo hasta el final del centro. abajo: el pie del tramo de adelante
+export const TUBO = { alto: CENTRO.alto, esquina: 1.5, atras: PIE, abajo: 16.3, hondo: 19.6, termina: CENTRO.x1, terminaAbajo: 13 };
 export const RAMPA = { x0: 28.9, x1: 36.3, z0: PIE, z1: 14.5, z2: 21.9 }; // z1 a z2: la esquina, que también se sube desde adelante
 export const ARRIBA = { x0: RAMPA.x1, x1: ANCHO, z1: RAMPA.z1 };
 export const ESCALERAS = [{ x0: 36.5, x1: 45.8, tipo: 'recta' }, { x0: 46.4, x1: 55.8, tipo: 'kink' }];
@@ -21,7 +21,6 @@ export const QUARTERS = [
   { x: X((TUBO.esquina + PIE + TUBO.termina) / 2), z: Z(PIE), mira: 0, ancho: TUBO.termina - PIE - TUBO.esquina, alto: TUBO.alto, base: 0 },
   { x: X(PIE), z: Z((PIE + TUBO.abajo) / 2), mira: PI / 2, ancho: TUBO.abajo - PIE - TUBO.esquina * 2, alto: TUBO.alto, base: 0 },
   { x: X((TUBO.esquina + PIE + TUBO.terminaAbajo) / 2), z: Z(TUBO.abajo), mira: PI, ancho: TUBO.terminaAbajo - PIE - TUBO.esquina, alto: TUBO.alto, base: 0 },
-  { x: X((CENTRO.x0 + CENTRO.x1) / 2), z: Z(PIE), mira: 0, ancho: CENTRO.x1 - CENTRO.x0, alto: CENTRO.alto, base: 0 },
   { x: X((CENTRO.x0 + CENTRO.x1) / 2), z: Z(FONDO - PIE), mira: PI, ancho: CENTRO.x1 - CENTRO.x0, alto: CENTRO.alto, base: 0 },
   { x: X((ARRIBA.x0 + ANCHO) / 2), z: Z(PIE), mira: 0, ancho: ANCHO - ARRIBA.x0, alto: 1.5, base: DECK_H },
   { x: X((29.2 + ANCHO) / 2), z: Z(FONDO - PIE), mira: PI, ancho: ANCHO - 29.2, alto: 1.65, base: 0 }
