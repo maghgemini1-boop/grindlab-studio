@@ -97,6 +97,23 @@ export function unirPasada(a, p, b) {
   r.aire = { entra: t0, curva: t0 + p.curva, canto: t0 + p.canto, cae: t0 + p.cae, plano: t0 + p.plano, sale: t1, de: a.n - 1, a: a.n + m - 2 };
   return r;
 }
+/* Al que empieza o termina dentro del bowl se le agrega ese pedazo (tallar.js): antes, después o ninguno. r tiene que ir solo por el piso */
+export function agregarPuntas(antes, r, despues) {
+  const partes = [antes, r, despues].filter(Boolean), out = {};
+  let vuelta = 0, s = 0, t = 0, fin = null;
+  for (const p of partes) {
+    const n = p.x.length;
+    if (fin !== null) vuelta = Math.round((fin - p.h[0]) / (Math.PI * 2)) * Math.PI * 2;
+    for (const k of ['x', 'y', 'z', 'v', 'ux', 'uz', 'rampa', 'escala', 'k', 'h', 's', 't']) {
+      const mas = k === 'h' ? vuelta : k === 's' ? s : k === 't' ? t : 0, lista = out[k] ||= [];
+      for (let i = fin === null ? 0 : 1; i < n; i++) lista.push(p[k] ? p[k][i] + mas : 0);
+    }
+    if (p.curvo) out.curvo = { de: t, a: t + p.dura, vuelos: p.curvo.vuelos.map(v => v.map(x => x + t)) };
+    fin = p.h[n - 1] + vuelta; s += p.s[n - 1]; t += p.dura;
+  }
+  for (const k in out) if (k !== 'curvo') out[k] = (k === 'rampa' || k === 'escala' ? Uint8Array : Float64Array).from(out[k]);
+  return Object.assign(out, { n: out.x.length, largo: s, dura: t, quarter: r.quarter });
+}
 // El quarter y el punto del canto con más piso libre por delante, para tomar vuelo derecho
 const TOMA_VUELO = [6, 5, 4, 3, 2]; // metros de piso, según lo que quepa
 export function lugarDePractica(mapa) {

@@ -176,7 +176,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Underground Wiredville: los cuatro ambientes de luz | `comun/parque/subterraneo/luces.js` |
 | Botones para elegir skatepark y nombre al llegar | `comun/interfaz/selector-parque.js` |
 | Neon nuevo (interruptor `neonNuevo`, en construcción): medidas y dónde va cada cosa | `comun/parque/neon-nuevo/trazado.js` |
-| Deslizar en el coping de una rampa (interruptor `rampas`): dónde queda cada una (`enCoping`), y cómo sube, salta y baja. Arriba usa las mismas poses del cajón. En la esquina y el bowl el cuerpo dobla con el borde, y en el bowl cruza el fondo para llegar | `comun/parque/neon-nuevo/trazado.js` y `deportes/patin-agresivo/motor/por-rampa.js` |
+| Deslizar en el coping de una rampa (interruptor `rampas`): dónde queda cada una (`enCoping`), y cómo sube, salta y baja. Arriba usa las mismas poses del cajón. En la esquina y el bowl el cuerpo dobla con el borde, y en el bowl cruza el fondo para llegar. También salen al seguir patinando (`interfaz/seguir.js`): al bowl se entra y se sale saltando el borde (`puntaDelBowl`) | `comun/parque/neon-nuevo/trazado.js` y `deportes/patin-agresivo/motor/por-rampa.js` |
 | Botones del grupo Rampas, en Parque y en Estudio | `deportes/patin-agresivo/interfaz/obstaculos.js` |
 | Doblar por la pared: esquinas curvas y bowl (altura, velocidad, saltos para entrar y salir) | `comun/parque/tallar.js` |
 | Neon nuevo: formas (media tubería, bowl, rampa en esquina, quarters) y colores | `comun/parque/neon-nuevo/formas.js` y `materiales.js` |

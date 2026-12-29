@@ -35,6 +35,10 @@ export function armarGuion(mapa, r, partida, llegada, azar = Math.random) {
   const antesDe = entradas.length ? Math.min(...entradas) : -1, despuesDe = curvo ? Math.max(curvo.a, sube[1]) : aire ? aire.plano : sube[1];
   if (partida === -1) {
     let t = antesDe > 0 ? buscar(0.45, antesDe, 0.1, GIRO, 99) : -1;
+    if (t < 0 && curvo && curvo.de === 0) { // viene saliendo del bowl: sale en fakie y se da vuelta afuera
+      t = buscar(curvo.a + 0.1, r.dura - 1.4, 0.1, GIRO, 99);
+      if (t < 0) return null;
+    }
     if (t < 0 && (aire || curvo)) return null;
     if (t < 0) t = buscar(0.45, r.dura * 0.6, 0.1, GIRO, 3.2);
     if (t < 0) t = buscar(0.45, r.dura * 0.6, 0.1, GIRO, 99);

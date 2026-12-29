@@ -163,7 +163,7 @@ function cuerpoLibre(mapa, r) {
 
 /* Busca el recorrido de `sale` a `llega` ({ x, z, h, v }): dirección en radianes, velocidad en m/s. Es un generador: cede
    el paso seguido para repartir el trabajo en muchos cuadros. Devuelve el recorrido, o null si no encontró. */
-export function* buscarRuta(mapa, sale, llega, { intentos = 300, quieren = 6, tope = Infinity } = {}) {
+export function* buscarRuta(mapa, sale, llega, { intentos = 300, quieren = 6, tope = Infinity, soloPiso = false } = {}) {
   const avanza = (p, d) => ({ x: p.x + Math.sin(p.h) * d, z: p.z + Math.cos(p.h) * d, h: p.h });
   const parte = avanza(sale, RECTA), acaba = avanza(llega, -RECTA - 0.15);
   const y0 = mapa.altura(sale.x, sale.z), y1 = mapa.altura(llega.x, llega.z), sube = Math.round((y1 - y0) / 1.48), hasta = Math.min(tope, sube ? DURA.porEscalera[sube] : DURA.max);
@@ -192,7 +192,7 @@ export function* buscarRuta(mapa, sale, llega, { intentos = 300, quieren = 6, to
     return unirPasada(a, p, b);
   };
   let va = null;
-  if (CON_AIRE && quarters(y1).length && Math.random() < 0.85) for (let i = 0; i < INSISTE && buenas.length < (mapa.rampa ? 1 : 2); i++) { // en el parque grande, la primera que sirva: la más corta sería siempre la misma
+  if (CON_AIRE && !soloPiso && quarters(y1).length && Math.random() < 0.85) for (let i = 0; i < INSISTE && buenas.length < (mapa.rampa ? 1 : 2); i++) { // en el parque grande, la primera que sirva: la más corta sería siempre la misma
     if (i % 2) yield; // cada intento mide dos caminos: se reparte más
     if (!mapa.rampa || i % INSISTE_EN_UNO === 0) va = elige();
     const r = porElAire(va);

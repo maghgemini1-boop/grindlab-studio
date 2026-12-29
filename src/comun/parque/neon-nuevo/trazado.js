@@ -1,7 +1,7 @@
 /* El plano del Neon nuevo, en metros. Se escribe contando desde la esquina de atrás a la izquierda (x a la derecha, z hacia adelante), como en el
    dibujo aprobado, y X() y Z() lo pasan a las coordenadas del parque, que tienen el centro al medio. Aquí no se dibuja nada. */
-import { redondear } from '../../util/curvas.js';
-import { columnaEn } from '../../util/matematica.js';
+import { dubins, recorrer, redondear } from '../../util/curvas.js';
+import { columnaEn, smoothstep } from '../../util/matematica.js';
 import { tallar } from '../tallar.js';
 import { DECK_H, getDownGroundY, getKinkGroundY, LEDGE_WIDTH } from '../medidas.js';
 
@@ -33,17 +33,20 @@ export const QUARTERS = [
 const BAJADAS = (RAMPA.z1 + RAMPA.z2) / 2, MEDIO = 22.4;
 // Un spot en el coping: el borde queda justo donde va el canto del cajón. Hacia un lado o hacia el otro, según por dónde se entra (ver parques.js)
 const ALTO_DE_TRUCO = 0.532; // altura de la tarima en las coordenadas del truco
-// x, z: el pie de la curva al medio del truco · hondo: el bowl, que va hacia abajo · r: radio del pie, si el borde dobla · cruza: ver por-rampa.js
-function enCoping(id, x, z, mira, alto, { hondo = false, r = 0, cruza = null } = {}) {
+// x, z: el pie de la curva al medio del truco · hondo: el bowl, que va hacia abajo · r: radio del pie, si el borde dobla · camino: de dónde parte (por la izquierda y por la
+// derecha) y hacia dónde vuelve cuando no cabe rodar junto al borde (ver por-rampa.js); conecta: cómo se entra y se sale, si no es rodando
+const enPlano = ([x, z]) => ({ x: X(x), z: Z(z) });
+function enCoping(id, x, z, mira, alto, { hondo = false, r = 0, camino = null } = {}) {
   const largo = largoDe(alto), adentro = largo + LEDGE_WIDTH / 2, baja = alto - ALTO_DE_TRUCO, p = { x: x - Math.sin(mira) * adentro, z: z - Math.cos(mira) * adentro, y: hondo ? -ALTO_DE_TRUCO : baja, alto, baja };
   if (r) Object.assign(p, { r: r + largo, arco: (r + largo) * PI / 4 });
-  if (cruza) Object.assign(p, { cruza, curva: curvaEn });
-  return { [id]: { ...p, mira: mira + PI / 2 }, [`${id}-der`]: { ...p, mira: mira - PI / 2 } };
+  if (camino) Object.assign(p, { vuelve: enPlano(camino.vuelve), curva: camino.curva, conecta: camino.conecta });
+  const parte = k => (camino ? { cruza: enPlano(camino.parte[k]) } : {});
+  return { [id]: { ...p, mira: mira + PI / 2, ...parte(0) }, [`${id}-der`]: { ...p, mira: mira - PI / 2, ...parte(1) } };
 }
 // En el bowl, la esquina de atrás a la derecha, que mira al resto del parque
 function bowlEnCoping() {
   const { x, z, ancho, largo, esquina, hondo } = BOWL, r = esquina - largoDe(hondo), en = r * Math.SQRT1_2;
-  return enCoping('bowl', X(x + ancho / 2 - esquina + en), Z(z - largo / 2 + esquina - en), -PI / 4, hondo, { hondo: true, r, cruza: { x: X(7.7), z: Z(34.2) } });
+  return enCoping('bowl', X(x + ancho / 2 - esquina + en), Z(z - largo / 2 + esquina - en), -PI / 4, hondo, { hondo: true, r, camino: { parte: [[7.5, 31.6], [8.5, 33.9]], vuelve: [8.9, 31.5], curva: bowlEn, conecta: puntaDelBowl } });
 }
 export const LUGARES = {
   ledge: { x: X(17.8), z: Z(MEDIO), mira: 0 }, rail: { x: X(25.2), z: Z(MEDIO), mira: 0 },
@@ -51,7 +54,7 @@ export const LUGARES = {
   kink_ledge: { x: X(48.6), z: Z(BAJADAS), mira: 0 }, kink_rail: { x: X(52.9), z: Z(BAJADAS), mira: 0 },
   suelo: { x: X(21.6), z: Z(MEDIO), mira: 0 },
   ...enCoping('quarter', X(37), Z(FONDO - PIE), PI, ABAJO.alto),
-  ...enCoping('esquina', X(PIE + TUBO.esquina * (1 - Math.SQRT1_2)), Z(PIE + TUBO.esquina * (1 - Math.SQRT1_2)), PI / 4, TUBO.alto, { r: TUBO.esquina }),
+  ...enCoping('esquina', X(PIE + TUBO.esquina * (1 - Math.SQRT1_2)), Z(PIE + TUBO.esquina * (1 - Math.SQRT1_2)), PI / 4, TUBO.alto, { r: TUBO.esquina, camino: { parte: [[10, 10], [10, 10]], vuelve: [10, 10], curva: tuboEn } }),
   ...bowlEnCoping(),
   descanso: { x: X(0.42), z: Z(21.9), mira: PI / 2 }
 };
@@ -82,6 +85,9 @@ const caja = (x, z, cx, cz, a, b, r) => { // distancia hacia afuera de ese rect�
   return dx > dz ? [dx - r, sx, 0] : [dz - r, 0, sz];
 };
 const LARGO_TUBO = 60, entraBowl = largoDe(BOWL.hondo), PIE_BOWL = { a: BOWL.ancho / 2 - entraBowl, b: BOWL.largo / 2 - entraBowl, r: BOWL.esquina - entraBowl };
+// Lo mismo sin recortar: en lo plano, fondo es negativo
+function bowlEn(x, z) { const [fondo, nx, nz] = caja(x - X(0), z - Z(0), BOWL.x, BOWL.z, PIE_BOWL.a, PIE_BOWL.b, PIE_BOWL.r); return { fondo, nx, nz }; }
+function tuboEn(x, z) { const [fondo, nx, nz] = caja(x - X(0), z - Z(0), PIE + LARGO_TUBO, (TUBO.atras + TUBO.abajo) / 2, LARGO_TUBO, (TUBO.abajo - TUBO.atras) / 2, TUBO.esquina); return { fondo, nx, nz }; }
 export function curvaEn(x, z) {
   const px = x - X(0), pz = z - Z(0);
   if (Math.abs(px - BOWL.x) < BOWL.ancho / 2 + 0.1 && Math.abs(pz - BOWL.z) < BOWL.largo / 2 + 0.1) {
@@ -121,6 +127,31 @@ function caminoDelBowl(azar) {
   recta(cx, borde - 0.002, medio - lado * r);
   van.push({ x: X(borde - 0.002), z: Z(medio - lado * r) });
   return van;
+}
+// Donde se junta con el truco va parado derecho: se endereza en el último metro. lado: 1 = al principio, -1 = al final
+function derecho(l, lado) {
+  const n = l.x.length - 1, largo = l.s[n];
+  l.s.forEach((s, i) => { const w = smoothstep(0, 1.1, lado > 0 ? s : largo - s); l.ux[i] *= w; l.uz[i] *= w; });
+  return l;
+}
+/* Para deslizar en el bowl al seguir patinando: salta adentro por el costado derecho, el que da al parque, y da la vuelta por el fondo hasta quedar en
+   `punta` ({ x, z, h, v }), donde empieza el truco. Al irse (entra en falso), de `punta` sale por ese mismo costado. null si no hubo cómo */
+export function puntaDelBowl(punta, entra, azar) {
+  const { x, z, ancho } = BOWL, borde = X(x + ancho / 2), recto = PIE_BOWL.b - PIE_BOWL.r, H = PI / 2, ADENTRO = 3.1, CADA = 0.06;
+  for (let i = 0; i < 60; i++) {
+    const r = azar(1.4, 2), pz = Z(z + azar(-1, 1) * recto), lejos = borde - ADENTRO, tramo = (a, b) => dubins(a.x, a.z, a.h, b.x, b.z, b.h, r)[0];
+    const op = entra ? tramo({ x: lejos, z: pz, h: -H }, punta) : tramo(punta, { x: lejos, z: pz, h: H });
+    if (!op || op.largo > 13) continue;
+    const de = entra ? { x: lejos, z: pz, h: -H } : punta, { xs, zs } = recorrer(de.x, de.z, de.h, op.tramos.map(([g, m]) => [g, m, r]), CADA), medio = Array.from(xs, (v, k) => ({ x: v, z: zs[k] }));
+    if (medio.some(p => bowlEn(p.x, p.z).fondo > 1.25)) continue;
+    const n = Math.round(ADENTRO / CADA), recta = Array.from({ length: n }, (_, k) => ({ x: borde - 0.002 - (ADENTRO - 0.002) * k / n, z: pz }));
+    const camino = entra ? [...recta, ...medio] : [...medio, ...recta.reverse()];
+    if (!entra) return derecho(tallar(curvaEn, camino, { v: punta.v, bota: { v: 1.6 } }), 1);
+    // Tiene que terminar justo a la velocidad con que parte el truco
+    const cae = { v: azar(4.4, 4.9), sube: azar(0.8, 1.2) }, prueba = tallar(curvaEn, camino, { v: punta.v, cae });
+    return derecho(tallar(curvaEn, camino, { v: Math.sqrt(Math.max(4, 2 * punta.v ** 2 - prueba.sale.v ** 2)), cae }), -1);
+  }
+  return null;
 }
 // Lo que se carvea, para rutas.js: el piso en que está, cuánto se elige, por dónde llegar y cómo se arma
 export const CURVAS = [

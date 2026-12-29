@@ -5,13 +5,15 @@
 import * as THREE from 'three';
 import { IS_READ_ONLY } from '../../../comun/base/arranque.js';
 import { deporte } from '../../../comun/base/deporte.js';
+import { hayNovedad } from '../../../comun/base/novedades.js';
 import { applyCameraPreset, trasladarCamara } from '../../../comun/camara/camara.js';
 import { state } from '../../../comun/estado/estado.js';
 import { showToast } from '../../../comun/interfaz/avisos.js';
 import { arrowGroup } from '../../../comun/parque/flechas.js';
 import { mapaDe } from '../../../comun/parque/mapa.js';
-import { COPING_X_ABS, getActiveCopingX, getObstacleInfo, OBSTACLE_META } from '../../../comun/parque/medidas.js';
-import { lugaresDelParque, mudarParque, parque } from '../../../comun/parque/parques.js';
+import { COPING_X_ABS, getActiveCopingX, infoDe, OBSTACLE_META, RAMPAS_META } from '../../../comun/parque/medidas.js';
+import { agregarPuntas } from '../../../comun/parque/aire.js';
+import { claveDeLugar, lugaresDelParque, mudarParque, parque } from '../../../comun/parque/parques.js';
 import { buscarRuta, DURA } from '../../../comun/parque/rutas.js';
 import { guardado } from '../estado/guardado.js';
 import { extractPoseFromEntry } from '../estado/lista-trucos.js';
@@ -23,6 +25,7 @@ import { empalme, fr } from '../motor/cuadro.js';
 import { prepareDodges } from '../motor/esquive.js';
 import { armarLinea, revisarLinea } from '../motor/free-ride.js';
 import { avancePorParque } from '../motor/peso.js';
+import { puntaDeRampa } from '../motor/por-rampa.js';
 import { avanzarPaseo, empezarPaseo, leerPunta, medirLlegada, partePaseo, paseo, puntaDeLlegada, soltarCuerpo, terminarPaseo } from '../motor/recorrido.js';
 import { acompanar, esperarSalto, llegarCamara, moverCamara, pararse, planearCamara, seguirPlaneando, soltarCamara, tapaAlLlegar, tripode } from '../motor/recorrido-camara.js';
 import { armarGuion } from '../motor/recorrido-guion.js';
@@ -46,16 +49,19 @@ const sinCamino = new Set();                // pares de spots que quedan muy lej
 
 const desdeDonde = () => `${parque.id}|${state.obstacle}|${state.ledgeSide}`;
 const paraQue = () => `${desdeDonde()}|${filtro.tipo}|${filtro.nivel}`; // con otro filtro, el que ya estaba listo no sirve
-const lugarDe = (lugares, id) => ({ y: 0, ...(lugares ? lugares[id] : { x: OBSTACLE_META[id].centerX, z: 0, mira: 0 }), centro: OBSTACLE_META[id].centerX });
+const lugarDe = (lugares, id, lado) => ({ y: 0, ...(lugares ? lugares[claveDeLugar(id, lado)] : { x: infoDe(id).centerX, z: 0, mira: 0 }), centro: infoDe(id).centerX });
+// Los de siempre y, donde las hay, las rampas
+const spotsDe = lugares => [...Object.keys(OBSTACLE_META), ...(hayNovedad('rampas') && lugares ? Object.keys(RAMPAS_META).filter(id => lugares[id]) : [])];
 const ajustes = () => ({ startMode: state.startMode, entryMode: state.entryMode, entrySpin: state.entrySpin, exitSpin: state.exitSpin, exitSpinDir: state.exitSpinDir });
 // En Estudio, en Combos o en Variar se está trabajando en un truco: ese se repite hasta cerrar la hoja
 const hojaVariar = document.getElementById('trucos-este');
 const variando = () => state.sheet === 'trucos' && !hojaVariar.classList.contains('hidden');
 // Si se cayó, no hay cómo salir rodando: lo intenta de nuevo
-const puede = () => state.seguir && !getObstacleInfo().rampa && !estaCayendo() && !state.freeRide && !state.poseDirty && !pendiente && state.sheet !== 'estudio' && state.sheet !== 'switchup' && !variando();
+const puede = () => state.seguir && !estaCayendo() && !state.freeRide && !state.poseDirty && !pendiente && state.sheet !== 'estudio' && state.sheet !== 'switchup' && !variando();
 
 // La punta de un truco en las coordenadas del parque: por dónde llega rodando (llega) o por dónde se va
 function puntaEnParque(lugar, id, lado, llega) {
+  if (infoDe(id).rampa) { const r = puntaDeRampa(id, lado === 'left' ? 1 : -1, lugar, llega, avancePorParque); return { ...r, v: r.v * VUELTA }; }
   const signo = lado === 'left' ? 1 : -1, { isKink } = OBSTACLE_META[id], p = llega ? 0 : 1;
   const x = getActiveCopingX(id, signo) - signo * (COPING_X_ABS + CARRIL_INICIO) - lugar.centro, z = avancePorParque(p, isKink);
   const c = Math.cos(lugar.mira), s = Math.sin(lugar.mira);
@@ -66,9 +72,9 @@ function puntaEnParque(lugar, id, lado, llega) {
    si no hay ninguno, lo que se pueda. */
 const LARGO_A_VECES = 0.15;
 function ordenarSpots(mapa, lugares) {
-  const nivel = (id, llega) => { const p = puntaEnParque(lugarDe(lugares, id), id, state.ledgeSide, llega); return mapa.altura(p.x, p.z); };
+  const nivel = (id, llega) => { if (infoDe(id).rampa) return 0; const p = puntaEnParque(lugarDe(lugares, id, state.ledgeSide), id, state.ledgeSide, llega); return mapa.altura(p.x, p.z); };
   const aqui = nivel(state.obstacle, false);
-  return Object.keys(OBSTACLE_META).map(id => {
+  return spotsDe(lugares).map(id => {
     const sube = Math.round((nivel(id, true) - aqui) / 1.48);
     const peso = (recientes.includes(id) ? 0.35 : 1) * (id === state.obstacle ? 0.25 : 1) * [1, 0.45, 0.02][Math.max(0, sube)];
     return [Math.pow(Math.random(), 1 / peso), id];
@@ -76,16 +82,21 @@ function ordenarSpots(mapa, lugares) {
 }
 
 // Todo lo que hace falta para el próximo truco. Cede el paso seguido; `valores` son los que deben estar puestos al seguir.
+const azar = (a, b) => a + (b - a) * Math.random();
 function* armarProximo(este) {
-  const filas = hayFiltro() ? trucosDe() : [], aqui = desdeDonde(), lugares = lugaresDelParque(), mapa = mapaDe(parque.id, lugares), sale = puntaEnParque(lugarDe(lugares, state.obstacle), state.obstacle, state.ledgeSide, false);
+  const filas = hayFiltro() ? trucosDe() : [], aqui = desdeDonde(), lugares = lugaresDelParque(), mapa = mapaDe(parque.id, lugares), aca = lugarDe(lugares, state.obstacle, state.ledgeSide), sale = puntaEnParque(aca, state.obstacle, state.ledgeSide, false);
   const orden = ordenarSpots(mapa, lugares), vueltas = [...orden.map(id => [id, Math.random() < LARGO_A_VECES ? Infinity : DURA.max]), ...orden.map(id => [id, Infinity])];
   for (const [id, tope] of vueltas) {
+    if (aca.conecta && id === state.obstacle) continue; // salir del bowl para volver a entrar, no
     const primero = Math.random() < 0.5 ? 'left' : 'right';
     for (const ledgeSide of [primero, primero === 'left' ? 'right' : 'left']) {
-      const lugar = lugarDe(lugares, id), tramo = `${aqui}>${id}|${ledgeSide}|${tope}`;
+      const lugar = lugarDe(lugares, id, ledgeSide), tramo = `${aqui}>${id}|${ledgeSide}|${tope}`;
       if (sinCamino.has(tramo)) continue;
-      const ruta = yield* buscarRuta(mapa, sale, puntaEnParque(lugar, id, ledgeSide, true), { tope });
-      if (!ruta) { sinCamino.add(tramo); continue; }
+      const llega = puntaEnParque(lugar, id, ledgeSide, true), deAdentro = aca.conecta && aca.conecta(sale, false, azar), haciaAdentro = lugar.conecta && lugar.conecta(llega, true, azar);
+      if (aca.conecta && !deAdentro || lugar.conecta && !haciaAdentro) continue;
+      const suelto = deAdentro || haciaAdentro, directa = yield* buscarRuta(mapa, deAdentro ? deAdentro.sale : sale, haciaAdentro ? haciaAdentro.entra : llega, { tope, soloPiso: Boolean(suelto) });
+      if (!directa) { sinCamino.add(tramo); continue; }
+      const ruta = suelto ? agregarPuntas(deAdentro, directa, haciaAdentro) : directa;
       for (let i = 0; i < 8; i++) {
         const linea = armarLinea({ solo: true, spot: id, filas }), { trickId, variation } = linea.switchUpQueue[0];
         const startMode = linea.switchUpStartMode;
@@ -235,7 +246,7 @@ export function pasoSeguir(dt) {
 }
 
 // --- Lo que se ve: el nombre ya es el del truco que viene, y la barra muestra cuánto falta para llegar
-const NOMBRES = { ledge: 'al cajón', rail: 'a la baranda', down_ledge: 'al cajón en bajada', down_rail: 'a la baranda en bajada', kink_ledge: 'al cajón con quiebre', kink_rail: 'a la baranda con quiebre' };
+const NOMBRES = { ledge: 'al cajón', rail: 'a la baranda', down_ledge: 'al cajón en bajada', down_rail: 'a la baranda en bajada', kink_ledge: 'al cajón con quiebre', kink_rail: 'a la baranda con quiebre', quarter: 'al quarter', esquina: 'a la esquina', bowl: 'al bowl' };
 const linea = document.getElementById('linea-tiempo');
 function avisar() {
   linea.style.setProperty('--camino', `${(partePaseo() * 100).toFixed(1)}%`);

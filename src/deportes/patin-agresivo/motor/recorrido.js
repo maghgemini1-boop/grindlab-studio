@@ -23,6 +23,7 @@ import { quieto } from './equilibrio.js';
 import { NO_DODGE } from './esquive.js';
 import { mirada, repartirMirada } from './mirada.js';
 import { updateSceneForProgress } from './mover.js';
+import { soltarDeRampa } from './por-rampa.js';
 import {
   blendSkatingArms, computeGrindArms, finishArms, placePelvis, placeSkates, placeSpotGuides, poseApproach, poseTorso,
   solveLegs, syncGrindEffects, updateLowerBody
@@ -63,6 +64,8 @@ export function medirLlegada() {
   state.recorrido = false;
   updateSceneForProgress(0);
   state.recorrido = true;
+  soltarDeRampa(); // si va a una rampa, eso la dejó puesta
+  apunta.minimo = -Infinity;
   sceneFocus.copy(_foco);
   paseo.llega = leerPunta();
 }

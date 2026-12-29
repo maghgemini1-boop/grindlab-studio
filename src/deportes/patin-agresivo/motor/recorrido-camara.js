@@ -34,7 +34,9 @@ export function planearCamara(modo, llegada, de = 0) {
   const lento = redondear(crudo, 11), rumbo = crudo.map((h, i) => (i < m / 2 ? h + (lento[i] - h) * smoothstep(0, 24, i) : h + (lento[i] - h) * smoothstep(0, 24, m - 1 - i))), desde = { theta: cam.theta, phi: cam.phi, radius: cam.radius, yOffset: cam.yOffset };
   const rel = corta(desde.theta - rumbo[Math.min(m - 1, Math.round(de / FINO))]);
   // El último ángulo se cuenta desde el rumbo con que llega, que puede llevar vueltas enteras. El dron sirve por cualquier lado: no lo cruza
-  let hasta = llegada || { theta: rumbo[m - 1] - alReves + (sale.lado === llega.lado || state.camPreset === 'dron' ? rel : -rel), phi: desde.phi, radius: desde.radius, yOffset: desde.yOffset };
+  // A la esquina y al bowl se llega atravesado: la toma se cuenta desde el spot, no desde el rumbo con que llega o con que salió
+  const alFin = rumbo[m - 1] - alReves, delSpot = de ? rel : rel + corta(rumbo[0] - paseo.gira);
+  let hasta = llegada || { theta: alFin - corta(alFin) + (sale.lado === llega.lado || state.camPreset === 'dron' ? delSpot : -delSpot), phi: desde.phi, radius: desde.radius, yOffset: desde.yOffset };
   let medio = null;
   if (modo !== 'sigue') {
     // Una toma de seguimiento del lado en que ya está; en pantallas angostas, casi de frente o de atrás

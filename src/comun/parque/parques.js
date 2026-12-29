@@ -75,7 +75,7 @@ export function zonaDeVuelo() {
 }
 
 /* A una rampa se sube por un solo lado: para entrar por la izquierda o por la derecha se corre en un sentido o en el otro, y cada uno tiene su lugar */
-export const claveDeLugar = spot => (infoDe(spot) && infoDe(spot).rampa && state.ledgeSide === 'right' ? `${spot}-der` : spot);
+export const claveDeLugar = (spot, lado = state.ledgeSide) => (infoDe(spot) && infoDe(spot).rampa && lado === 'right' ? `${spot}-der` : spot);
 export const lugarActivo = () => (actual ? actual.lugares[claveDeLugar(state.obstacle)] : null);
 // Acomoda el parque para el spot (o la banca) que se va a dibujar
 export function ubicarParque(spot) {
