@@ -52,7 +52,7 @@ function borde(lado) {
   return [V(x + entre(-6, 6), 25, z + s * 14), V(x, entre(9, 11), z)];
 }
 /* Dos puntos por donde pasar: detrás del patinador, visto desde la cámara de ese momento, y de lado a lado de la imagen.
-   visto: { ojo, foco, mira } en las coordenadas del parque. enParque(x, z): ese lugar, sin salirse y a la altura que toca */
+   visto: { ojo, foco, mira, inclina } en las coordenadas del parque; inclina: cuánto sube o baja la mirada por metro. enParque(x, z): ese lugar, sin salirse y a la altura que toca */
 export function cruzar({ foco, mira }, enParque) {
   const lejos = entre(3.5, 8), ancho = entre(4, 7) * (Math.random() < 0.5 ? 1 : -1);
   return [1, -1].map(s => enParque(foco.x + mira.x * lejos + mira.z * ancho * s, foco.z + mira.z * lejos - mira.x * ancho * s));
@@ -75,10 +75,13 @@ const OFICIOS = {
    trazar(baja, visto): la ruta de una pasada, o null si no encontró por dónde · rondas: [{ ruta, vel, color, haz, caja, en }], los que dan vueltas siempre,
    por una ruta cerrada; en: en qué parte empieza, de 0 a 1 · aparece: si parten a la vista, qué parte de la ruta demoran en crecer y en achicarse ·
    apuro: [altura, cuántas veces más rápido] van por encima de esa altura, para llegar antes de que el patinador se vaya ·
-   alLlegar: de 0 a 1, cuántas veces sale una pasada apenas el patinador aparece en otro lugar (Free ride, o al elegir otro spot) */
-export function crearFlota({ grupo, trazar: trazarRuta, cuantos = CUANTOS, espera = ESPERA, primera = PRIMERA, neones = NEONES, aparece = 0, apuro = null, alLlegar = 0, escala = ESCALA, rondas = [] }) {
+   alLlegar: de 0 a 1, cuántas veces sale una pasada apenas el patinador aparece en otro lugar (Free ride, o al elegir otro spot) ·
+   aparta: a cuántos metros del patinador y de la cámara empieza a levantarse para no estorbar */
+export function crearFlota({ grupo, trazar: trazarRuta, cuantos = CUANTOS, espera = ESPERA, primera = PRIMERA, neones = NEONES, aparece = 0, apuro = null, alLlegar = 0, aparta = [4.2, 3.2], escala = ESCALA, rondas = [] }) {
   const punto = createGlowTexture('rgba(255,255,255,1)', 'rgba(255,255,255,0.25)'), flota = Array.from({ length: cuantos }, () => armarDron(punto)), fijos = rondas.map(() => armarDron(punto));
-  const visto = { ojo: V(0, 0, 0), foco: V(0, 0, 0), mira: V(0, 0, 1) }, estaba = V(0, 0, 0);
+  const visto = { ojo: V(0, 0, 0), foco: V(0, 0, 0), mira: V(0, 0, 1), inclina: 0 }, estaba = V(0, 0, 0);
+  // Si un punto del parque se ve desde la cámara, y no queda entre ella y el patinador
+  visto.enCuadro = p => { const { x, y, z } = _p.copy(p).applyMatrix4(grupo.matrixWorld).project(camera); return Math.abs(x) < 0.9 && Math.abs(y) < 0.8 && z < 1 && p.distanceTo(visto.ojo) > visto.ojo.distanceTo(visto.foco) + 1; };
   let proximo = null, antesT = null;
   const vestir = (d, color, { caja: lleva, haz }) => { d.neon.color.setHex(color); d.halo.material.color.setHex(color); d.haz.material.color.setHex(color); d.bulto.visible = d.cinta.visible = Boolean(lleva); d.haz.visible = Boolean(haz); };
   [...flota, ...fijos].forEach(d => { d.g.scale.setScalar(escala); grupo.add(d.g); });
@@ -98,7 +101,7 @@ export function crearFlota({ grupo, trazar: trazarRuta, cuantos = CUANTOS, esper
   // Si va a pasar justo donde está el patinador o la cámara, se levanta un poco antes: nunca tapa la vista
   function esquivar(p) {
     let arriba = 0;
-    for (const [q, alto, r] of [[visto.foco, ALTO_LIBRE, 4.2], [visto.ojo, 1.5, 3.2]]) {
+    for (const [q, alto, r] of [[visto.foco, ALTO_LIBRE, aparta[0]], [visto.ojo, 1.5, aparta[1]]]) {
       const cerca = 1 - THREE.MathUtils.smoothstep(Math.hypot(p.x - q.x, p.z - q.z), r * 0.4, r);
       if (cerca > 0) arriba = Math.max(arriba, (q.y + alto - p.y) * cerca);
     }
@@ -114,7 +117,9 @@ export function crearFlota({ grupo, trazar: trazarRuta, cuantos = CUANTOS, esper
     antesT = t;
     _alReves.copy(grupo.matrixWorld).invert(); // el parque puede estar corrido y girado (ver parques.js)
     visto.ojo.copy(camera.position).applyMatrix4(_alReves); visto.foco.copy(sceneFocus).applyMatrix4(_alReves);
-    camera.getWorldDirection(visto.mira).transformDirection(_alReves).setY(0).normalize();
+    camera.getWorldDirection(visto.mira);
+    visto.inclina = visto.mira.y / (Math.hypot(visto.mira.x, visto.mira.z) || 1);
+    visto.mira.transformDirection(_alReves).setY(0).normalize();
     if (proximo === null) proximo = t + primera;
     if (alLlegar && estaba.distanceTo(visto.foco) > 5 && Math.random() < alLlegar) proximo = Math.min(proximo, t + 0.2);
     estaba.copy(visto.foco);

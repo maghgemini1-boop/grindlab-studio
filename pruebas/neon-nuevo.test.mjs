@@ -84,7 +84,7 @@ test('los drones tienen por dónde bajar, y ninguna ruta atraviesa una pasarela,
   const cabe = ({ x, y, z }) => [[0, 0, 0], [0.3, 0, 0], [-0.3, 0, 0], [0, 0.3, 0], [0, -0.3, 0], [0, 0, 0.3], [0, 0, -0.3]].some(([a, b, c]) => cabeDron({ x: x + a, y: y + b, z: z + c }));
   assert.ok(POZOS.length >= 8, `solo ${POZOS.length} pozos`);
   Object.entries(RONDAS).forEach(([id, r]) => assert.ok(rutaLibre(r, 300), `la ronda ${id} choca`));
-  const lugar = enParque(2.5);
+  const lugar = enParque(2.5, { ojo: { x: 0, y: 1.8, z: 0 }, inclina: -0.1 });
   let encontro = 0;
   for (let i = 0; i < 120; i++) { const x = Math.random() * 50 - 25, z = Math.random() * 34 - 17, r = pasada(lugar(x, z), lugar(x + 9, z + 4)); if (r) { encontro++; assert.ok(r.getSpacedPoints(400).every(p => p.y > 24.5 || cabe(p))); } }
   assert.ok(encontro > 90, `solo encontró ${encontro} de 120`);

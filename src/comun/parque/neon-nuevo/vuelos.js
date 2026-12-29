@@ -28,13 +28,15 @@ for (let a = -6; a <= 61; a += 1.5) for (let b = 4; b <= 48; b += 1.5) {
   if (libre) POZOS.push([X(a), Z(b)]);
 }
 const pozoCerca = p => Array.from({ length: 5 }, () => POZOS[Math.floor(Math.random() * POZOS.length)]).sort((m, n) => Math.hypot(m[0] - p.x, m[1] - p.z) - Math.hypot(n[0] - p.x, n[1] - p.z))[0];
-export const enParque = baja => (x, z) => {
+// La altura sale de la cámara: un poco más arriba del centro de la imagen, para que se vea pasar. alto: lo más que se eleva del piso
+export const enParque = (alto, { ojo, inclina }) => (x, z) => {
   x = Math.max(X(3), Math.min(X(ANCHO - 3), x)); z = Math.max(Z(5.5), Math.min(Z(FONDO - 4.2), z));
-  return V(x, Math.max(0, piso(x, z)) + baja + entre(0, 0.5), z);
+  const suelo = Math.max(0, piso(x, z)), y = ojo.y + Math.hypot(x - ojo.x, z - ojo.z) * (inclina + entre(0.10, 0.27));
+  return V(x, Math.max(suelo + 1.5, Math.min(suelo + alto + 1.6, y)), z);
 };
 /* Una pasada: baja por un pozo, cruza por a y b, y se va por otro. null si no encontró por dónde */
-export function pasada(a, b) {
-  for (let i = 0; i < 12; i++) {
+export function pasada(a, b, intentos = 12) {
+  for (let i = 0; i < intentos; i++) {
     const [p, q] = [pozoCerca(a), pozoCerca(b)], hacia = ([x, z], c, y) => V(x + (c.x - x) * 0.45, y, z + (c.z - z) * 0.45);
     const ruta = new THREE.CatmullRomCurve3([V(p[0], CIELO, p[1]), V(p[0], BAJO, p[1]), hacia(p, a, entre(7.5, 9)), a, b, hacia(q, b, entre(7.5, 9)), V(q[0], BAJO, q[1]), V(q[0], CIELO, q[1])], false, 'centripetal');
     if (rutaLibre(ruta)) return ruta;
