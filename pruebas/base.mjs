@@ -31,6 +31,8 @@ const compilar = () => (compilado ||= build({
       export * from './src/deportes/patin-agresivo/motor/recorrido-guion.js';
       export * from './src/comun/parque/aire.js';
       export * as NEON from './src/comun/parque/neon-nuevo/trazado.js';
+      export * as BORDES from './src/comun/parque/neon-nuevo/bordes.js';
+      export * from './src/deportes/patin-agresivo/motor/coping.js';
       export { NOVEDADES } from './src/comun/base/novedades.js';
       export * from './src/deportes/patin-agresivo/motor/acrobacia.js';
       export { ESQUEMA_AEREOS, FABRICA, MOMENTOS, normalizarAereos, paraElMotor, CAE, SALE } from './src/deportes/patin-agresivo/aereos/campos.js';

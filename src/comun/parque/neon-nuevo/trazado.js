@@ -3,7 +3,7 @@
 import { dubins, recorrer, redondear } from '../../util/curvas.js';
 import { columnaEn, smoothstep } from '../../util/matematica.js';
 import { tallar } from '../tallar.js';
-import { DECK_H, getDownGroundY, getKinkGroundY, LEDGE_WIDTH } from '../medidas.js';
+import { DECK_H, getDownGroundY, getKinkGroundY } from '../medidas.js';
 
 export const ANCHO = 56, FONDO = 39.5, RADIO = 2.2, PIE = 3.3; // PIE: del muro a donde parte la curva, tarima incluida
 export const X = x => x - ANCHO / 2, Z = z => z - FONDO / 2;
@@ -31,31 +31,11 @@ export const QUARTERS = [
   { x: X((ABAJO.x0 + ABAJO.x1) / 2), z: Z(FONDO - PIE), mira: PI, ancho: ABAJO.x1 - ABAJO.x0, alto: ABAJO.alto, base: 0 }
 ];
 const BAJADAS = (RAMPA.z1 + RAMPA.z2) / 2, MEDIO = 22.4;
-// Un spot en el coping: el borde queda justo donde va el canto del cajón. Hacia un lado o hacia el otro, según por dónde se entra (ver parques.js)
-const ALTO_DE_TRUCO = 0.532; // altura de la tarima en las coordenadas del truco
-// x, z: el pie de la curva al medio del truco · hondo: el bowl, que va hacia abajo · r: radio del pie, si el borde dobla · camino: de dónde parte (por la izquierda y por la
-// derecha) y hacia dónde vuelve cuando no cabe rodar junto al borde (ver por-rampa.js); conecta: cómo se entra y se sale, si no es rodando
-const enPlano = ([x, z]) => ({ x: X(x), z: Z(z) });
-function enCoping(id, x, z, mira, alto, { hondo = false, r = 0, camino = null } = {}) {
-  const largo = largoDe(alto), adentro = largo + LEDGE_WIDTH / 2, baja = alto - ALTO_DE_TRUCO, p = { x: x - Math.sin(mira) * adentro, z: z - Math.cos(mira) * adentro, y: hondo ? -ALTO_DE_TRUCO : baja, alto, baja };
-  if (r) Object.assign(p, { r: r + largo, arco: (r + largo) * PI / 4 });
-  if (camino) Object.assign(p, { vuelve: enPlano(camino.vuelve), curva: camino.curva, conecta: camino.conecta });
-  const parte = k => (camino ? { cruza: enPlano(camino.parte[k]) } : {});
-  return { [id]: { ...p, mira: mira + PI / 2, ...parte(0) }, [`${id}-der`]: { ...p, mira: mira - PI / 2, ...parte(1) } };
-}
-// En el bowl, la esquina de atrás a la derecha, que mira al resto del parque
-function bowlEnCoping() {
-  const { x, z, ancho, largo, esquina, hondo } = BOWL, r = esquina - largoDe(hondo), en = r * Math.SQRT1_2;
-  return enCoping('bowl', X(x + ancho / 2 - esquina + en), Z(z - largo / 2 + esquina - en), -PI / 4, hondo, { hondo: true, r, camino: { parte: [[7.5, 31.6], [8.5, 33.9]], vuelve: [8.9, 31.5], curva: bowlEn, conecta: puntaDelBowl } });
-}
 export const LUGARES = {
   ledge: { x: X(17.8), z: Z(MEDIO), mira: 0 }, rail: { x: X(25.2), z: Z(MEDIO), mira: 0 },
   down_ledge: { x: X(38.6), z: Z(BAJADAS), mira: 0 }, down_rail: { x: X(43.3), z: Z(BAJADAS), mira: 0 },
   kink_ledge: { x: X(48.6), z: Z(BAJADAS), mira: 0 }, kink_rail: { x: X(52.9), z: Z(BAJADAS), mira: 0 },
   suelo: { x: X(21.6), z: Z(MEDIO), mira: 0 },
-  ...enCoping('quarter', X(37), Z(FONDO - PIE), PI, ABAJO.alto),
-  ...enCoping('esquina', X(PIE + TUBO.esquina * (1 - Math.SQRT1_2)), Z(PIE + TUBO.esquina * (1 - Math.SQRT1_2)), PI / 4, TUBO.alto, { r: TUBO.esquina, camino: { parte: [[10, 10], [10, 10]], vuelve: [10, 10], curva: tuboEn } }),
-  ...bowlEnCoping(),
   descanso: { x: X(0.42), z: Z(21.9), mira: PI / 2 }
 };
 const enCaja = (x, z, x0, x1, z0, z1) => x > X(x0) && x < X(x1) && z > Z(z0) && z < Z(z1);
@@ -86,8 +66,8 @@ const caja = (x, z, cx, cz, a, b, r) => { // distancia hacia afuera de ese rect�
 };
 const LARGO_TUBO = 60, entraBowl = largoDe(BOWL.hondo), PIE_BOWL = { a: BOWL.ancho / 2 - entraBowl, b: BOWL.largo / 2 - entraBowl, r: BOWL.esquina - entraBowl };
 // Lo mismo sin recortar: en lo plano, fondo es negativo
-function bowlEn(x, z) { const [fondo, nx, nz] = caja(x - X(0), z - Z(0), BOWL.x, BOWL.z, PIE_BOWL.a, PIE_BOWL.b, PIE_BOWL.r); return { fondo, nx, nz }; }
-function tuboEn(x, z) { const [fondo, nx, nz] = caja(x - X(0), z - Z(0), PIE + LARGO_TUBO, (TUBO.atras + TUBO.abajo) / 2, LARGO_TUBO, (TUBO.abajo - TUBO.atras) / 2, TUBO.esquina); return { fondo, nx, nz }; }
+export function bowlEn(x, z) { const [fondo, nx, nz] = caja(x - X(0), z - Z(0), BOWL.x, BOWL.z, PIE_BOWL.a, PIE_BOWL.b, PIE_BOWL.r); return { fondo, nx, nz }; }
+export function tuboEn(x, z) { const [fondo, nx, nz] = caja(x - X(0), z - Z(0), PIE + LARGO_TUBO, (TUBO.atras + TUBO.abajo) / 2, LARGO_TUBO, (TUBO.abajo - TUBO.atras) / 2, TUBO.esquina); return { fondo, nx, nz }; }
 export function curvaEn(x, z) {
   const px = x - X(0), pz = z - Z(0);
   if (Math.abs(px - BOWL.x) < BOWL.ancho / 2 + 0.1 && Math.abs(pz - BOWL.z) < BOWL.largo / 2 + 0.1) {

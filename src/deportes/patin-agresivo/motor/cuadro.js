@@ -11,7 +11,7 @@ import { getResolvedSwitchUpItems, ultimoGiroSU } from './switchup-giros.js';
 import { buildGrindWorldTargets, caderaAlAlcance, evaluateSwitchUpFrame, prolongarTruco } from './switchup.js';
 import { equilibrioEnTruco, quieto } from './equilibrio.js';
 import { mediaVuelta } from './rodar.js';
-import { avancePorParque, golpeEntrada, golpeSalida, pesoEnMomento } from './peso.js';
+import { avancePorParque, golpeEntrada, golpeSalida, pesoEnMomento, rutaDe } from './peso.js';
 
 /* Cuadro actual: todo lo que las funciones de abajo comparten para una posición p.
    Es un solo objeto reutilizado, para no generar basura en cada cuadro. */
@@ -41,7 +41,7 @@ export function computeFrame(p, dodge) {
   fr.copingX = getActiveCopingX(state.obstacle, fr.sideSign);
   fr.approachGroundY = fr.obsInfo.isDown ? DECK_H : 0;
 
-  fr.travelZ = avancePorParque(p, fr.obsInfo.isKink);
+  fr.travelZ = avancePorParque(p, rutaDe(fr.obsInfo));
   fr.activeGroundY = getActiveGroundY(fr.travelZ);
   const suItems = fr.suItems = state.switchUpActive ? getResolvedSwitchUpItems() : null;
   const suActiveNow = Boolean(suItems && suItems.length >= 1);
@@ -51,7 +51,7 @@ export function computeFrame(p, dodge) {
   const activeExitSpinDir = suActiveNow ? state.switchUpExitSpinDir : state.exitSpinDir;
   fr.startFacing = activeStartMode === 'fakie' ? -1 : 1;
   // En el aire el truco se prolonga derecho desde donde toca o suelta el spot, sin copiar los quiebres de más allá
-  const zSpot = p < 0.44 || p > 0.80 ? avancePorParque(p < 0.44 ? 0.44 : 0.80, fr.obsInfo.isKink) : fr.travelZ;
+  const zSpot = p < 0.44 || p > 0.80 ? avancePorParque(p < 0.44 ? 0.44 : 0.80, rutaDe(fr.obsInfo)) : fr.travelZ;
   fr.suFrame = suActiveNow ? evaluateSwitchUpFrame(fr.p, zSpot, fr.sideSign, fr.p * 4, suItems) : null;
   fr.grind = fr.suFrame ? fr.suFrame.grind : buildGrindWorldTargets(zSpot, fr.sideSign, fr.p * 4);
   prolongarTruco(fr.grind, fr.travelZ - zSpot);

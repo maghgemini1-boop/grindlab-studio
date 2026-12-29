@@ -66,11 +66,17 @@ export const LUGARES_LIBRES = {
   suelo: { label: 'Piso', short: 'Piso', centerX: -6.4, isRail: false, isDown: false, isKink: false, libre: true }
 };
 /* Las rampas donde se desliza en el coping (interruptor rampas). También van aparte: por ahora solo las tiene Neon nuevo, y se llega a ellas subiendo
-   por la curva (ver patin-agresivo/motor/por-rampa.js). Arriba, el borde calza con el del cajón. */
+   por la curva (ver patin-agresivo/motor/por-rampa.js). Arriba, el borde calza con el del cajón. Cada botón es una parte de un borde, y el punto
+   exacto puede cambiar: state.sitio (ver parque/neon-nuevo/bordes.js). curva: hay muros o esquinas cerca, y la cámara se queda del lado abierto */
+const rampa = (grupo, boton, label, a, curva = false) => ({ grupo, boton, label, short: label, a, centerX: -10.0, isRail: false, isDown: false, isKink: false, rampa: true, curva });
 export const RAMPAS_META = {
-  quarter: { label: 'Quarter', short: 'Quarter', centerX: -10.0, isRail: false, isDown: false, isKink: false, rampa: true },
-  esquina: { label: 'Esquina', short: 'Esquina', centerX: -10.0, isRail: false, isDown: false, isKink: false, rampa: true, curva: true }, // la de la media tubería
-  bowl: { label: 'Bowl', short: 'Bowl', centerX: -10.0, isRail: false, isDown: false, isKink: false, rampa: true, curva: true }
+  q_adelante: rampa('Quarters', 'Adelante', 'Quarter de adelante', 'al quarter de adelante'),
+  q_atras: rampa('Quarters', 'Atrás', 'Quarter de atrás', 'al quarter de atrás'),
+  q_arriba: rampa('Quarters', 'Arriba', 'Quarter de arriba', 'al quarter de arriba'),
+  q_pared: rampa('Quarters', 'Pared', 'Pared', 'a la pared', true),
+  q_esquina: rampa('Quarters', 'Esquina', 'Esquina', 'a la esquina', true),
+  bowl_curva: rampa('Bowl', 'Curva', 'Curva del bowl', 'a la curva del bowl', true),
+  bowl_recto: rampa('Bowl', 'Recto', 'Recto del bowl', 'al recto del bowl', true)
 };
 export const infoDe = id => OBSTACLE_META[id] || LUGARES_LIBRES[id] || RAMPAS_META[id];
 export function getObstacleInfo(obsId = state.obstacle) {

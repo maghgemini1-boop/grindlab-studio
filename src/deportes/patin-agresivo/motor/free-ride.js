@@ -45,10 +45,10 @@ function entradasQueCalzan({ t, variacion }, startMode, entryMode) {
   return getValidEntrySpinsForTrick(t).filter(entrySpin => !caeAlOtroLado(trick, pose, { startMode, entryMode, entrySpin }));
 }
 
-/* simple: un solo truco, sin adornos. solo: un solo truco. spot: dónde (vacío = el que toque).
+/* simple: un solo truco, sin adornos. solo: un solo truco. cuantos: esa cantidad. spot: dónde (vacío = el que toque).
    filas: de cuáles elegir, [{ t, variacion }]; vacío = de todos los de la lista */
-export function armarLinea({ simple = false, solo = false, spot = '', filas = [] } = {}) {
-  const elegidos = elegirTrucos(simple || solo ? 1 : conPeso(CUANTOS), filas.length ? filas : trucosParaElegir()), trucos = elegidos.map(x => x.t);
+export function armarLinea({ simple = false, solo = false, cuantos = 0, spot = '', filas = [] } = {}) {
+  const elegidos = elegirTrucos(simple || solo ? 1 : cuantos || conPeso(CUANTOS), filas.length ? filas : trucosParaElegir()), trucos = elegidos.map(x => x.t);
   const entrada = simple ? 'direct' : conPeso([['direct', 62], ['alleyoop', 21], ['truespin', 17]]);
   const ultimo = trucos[trucos.length - 1], startMode = !simple && moneda(0.2) ? 'fakie' : 'regular';
   return {

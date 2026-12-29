@@ -74,8 +74,16 @@ export function zonaDeVuelo() {
   return zona;
 }
 
-/* A una rampa se sube por un solo lado: para entrar por la izquierda o por la derecha se corre en un sentido o en el otro, y cada uno tiene su lugar */
-export const claveDeLugar = (spot, lado = state.ledgeSide) => (infoDe(spot) && infoDe(spot).rampa && lado === 'right' ? `${spot}-der` : spot);
+/* A una rampa se sube por un solo lado: para entrar por la izquierda o por la derecha se corre en un sentido o en el otro. Cada sentido y cada punto del
+   borde es un lugar, que se calcula la primera vez */
+export function claveDeLugar(spot, lado = state.ledgeSide, sitio = state.sitio) {
+  if (!infoDe(spot) || !infoDe(spot).rampa || !actual) return spot;
+  const clave = `${spot}|${lado}|${sitio === null ? 'fijo' : sitio.toFixed(3)}`;
+  actual.lugares[clave] ||= actual.lugarDeRampa(spot, lado === 'right' ? -1 : 1, sitio === null ? undefined : sitio);
+  return clave;
+}
+export const hayRampas = () => Boolean(actual && actual.lugarDeRampa);
+export const sitioAlAzar = (spot, azar) => (infoDe(spot).rampa ? actual.puntoAlAzar(spot, azar) : null);
 export const lugarActivo = () => (actual ? actual.lugares[claveDeLugar(state.obstacle)] : null);
 // Acomoda el parque para el spot (o la banca) que se va a dibujar
 export function ubicarParque(spot) {
@@ -145,7 +153,7 @@ alBajarCalidad(() => soltarOcultos());
 export function cambiarParque(id) {
   if (!PARQUES[id] || id === parque.id) return;
   const { armar } = PARQUES[id];
-  if (infoDe(state.obstacle).rampa) state.obstacle = 'ledge'; // las rampas para deslizar son de un solo parque
+  if (infoDe(state.obstacle).rampa) Object.assign(state, { obstacle: 'ledge', sitio: null }); // las rampas para deslizar son de un solo parque
   if (actual) actual.grupo.visible = false;
   if (calidadBaja()) { // antes de armar el nuevo, para no tener los dos en memoria
     actual = null;

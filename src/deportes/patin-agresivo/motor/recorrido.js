@@ -40,7 +40,7 @@ const AL_SPOT = COPING_X_ABS + CARRIL_INICIO; // del carril en que rueda hasta e
 /* Lo que se está recorriendo. t: segundos de ruta; ritmo: a qué velocidad avanza ese tiempo (al salir manda el truco
    de antes, al llegar el que viene). */
 export const paseo = { ruta: null, guion: null, mapa: null, t: 0, ritmoSale: 1, sale: null, llega: null, lugar: null, donde: '', gira: 0, pasando: false, alCortar: null, acrobacia: null }; // acrobacia: solo en un aéreo (acrobacia.js)
-const queViene = () => `${parque.id}|${state.obstacle}|${state.ledgeSide}|${state.switchUpActive}|${state.freeRide}|${state.studyPose}|${state.startMode}|${state.progress}`;
+const queViene = () => `${parque.id}|${state.obstacle}|${state.sitio}|${state.ledgeSide}|${state.switchUpActive}|${state.freeRide}|${state.studyPose}|${state.startMode}|${state.progress}`;
 
 // Cómo está el cuerpo en la punta de un truco que se acaba de dibujar: hacia dónde va, hacia dónde mira y de qué lado
 export function leerPunta() {
@@ -83,6 +83,7 @@ export function terminarPaseo(cortado = false) {
   if (!state.recorrido) return;
   state.recorrido = false;
   apunta.minimo = 0.32;
+  apunta.asoma = false;
   rimLight.position.copy(_luz.contra);
   arrowGroup.rotation.y = 0;
   paseo.acrobacia = null;
@@ -139,6 +140,7 @@ export function dibujarPaseo(dt) {
   if (!paseo.pasando && queViene() !== paseo.donde) { terminarPaseo(true); return false; }
   const { ruta, guion, t } = paseo, T = ruta.dura;
   soltarCuerpo();
+  apunta.asoma = Boolean(ruta.curvo); // en el bowl y en las esquinas el borde puede taparlo
   computeFrame(0, NO_DODGE);
   fr.rodillas = null;
   fr.dodgeU = fr.turnedYaw = 0;

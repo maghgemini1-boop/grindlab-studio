@@ -104,7 +104,7 @@ export function pasoFreeRide() {
 }
 
 // Botones que piden un truco u obstáculo propio (también terminan el descanso)
-export const DE_TRUCOS = '#spot-opciones button, #rampa-opciones button, #lista-trucos button, #combos-listos button, #btn-step-prev, #btn-step-next, [data-vista="este"], [data-sheet="estudio"], [data-sheet="switchup"]';
+export const DE_TRUCOS = '#spot-opciones button, body .rampa-opciones button, #lista-trucos button, #combos-listos button, #btn-step-prev, #btn-step-next, [data-vista="este"], [data-sheet="estudio"], [data-sheet="switchup"]';
 export function conectarFreeRide() {
   conectarFreeRideAvatar();
   document.getElementById('texto-sorpresa').textContent = NOMBRE_FREE_RIDE;
