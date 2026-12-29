@@ -52,7 +52,7 @@ import { conectarDescanso } from './interfaz/descanso.js';
 import { conectarAjustarTruco } from './interfaz/ajustar-truco.js';
 import { conectarHojaTrucos } from './interfaz/hoja-trucos.js';
 import { conectarHojaCamara } from './interfaz/hoja-camara.js';
-import { conectarObstaculos } from './interfaz/obstaculos.js';
+import { agregarRampas, conectarObstaculos } from './interfaz/obstaculos.js';
 import { conectarAjustes } from './interfaz/ajustes.js';
 import { conectarMirando } from './interfaz/mirando.js';
 import { conectarMalaSuerte } from './interfaz/mala-suerte.js';
@@ -62,6 +62,7 @@ import { conectarGrabar } from './interfaz/grabar.js';
 import { init } from './base/inicio.js';
 
 export function iniciarPatinAgresivo() {
+  agregarRampas();
   conectarSwitchupCola();
   conectarPaneles();
   conectarPasarTruco();

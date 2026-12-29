@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { deporte } from '../../../comun/base/deporte.js';
 import { sceneFocus } from '../../../comun/camara/camara.js';
 import { state } from '../../../comun/estado/estado.js';
-import { LEDGE_TOP_Y } from '../../../comun/parque/medidas.js';
+import { getObstacleInfo, LEDGE_TOP_Y } from '../../../comun/parque/medidas.js';
 import { ubicarParque } from '../../../comun/parque/parques.js';
 import { pelvisGroup } from '../../../comun/avatar/esqueleto.js';
 import { apagarVida, empezarVida, terminarVida } from '../../../comun/avatar/vida.js';
@@ -12,6 +12,8 @@ import { caidaMira, caidaSigue, dibujarCaida, levantar, vueltaNueva } from './ca
 import { computeFrame, fr } from './cuadro.js';
 import { dibujarDescanso } from './descanso.js';
 import { buscarMirada } from './mirada.js';
+import { avancePorParque } from './peso.js';
+import { enRampa, llevarARampa, soltarDeRampa } from './por-rampa.js';
 import { dibujarPaseo } from './recorrido.js';
 import {
   applyDodge, blendSkatingArms, computeGrindArms, finishArms, placePelvis, placeSkates, placeSpotGuides,
@@ -42,9 +44,10 @@ const queSeVe = () => `${state.activeTrickId}|${state.variation}|${state.obstacl
    dt: segundos desde el cuadro anterior, solo al reproducir; suma la vida del cuerpo. Sin él sale la pose exacta,
    salvo que se redibuje el mismo momento recién pausado: ahí la vida termina de apagarse (ver bucle.js). */
 export function updateSceneForProgress(p, dt = 0) {
+  if (!dodgeTrial) soltarDeRampa();
   if (state.descanso && !dodgeTrial) { isCurrentlyGrinding = false; levantar(); dibujarDescanso(); return; }
   if (state.recorrido && !dodgeTrial && dibujarPaseo(dt)) { isCurrentlyGrinding = false; vueltaNueva(); return; }
-  if (!dodgeTrial && caidaSigue(p, dt)) {
+  if (!dodgeTrial && !getObstacleInfo().rampa && caidaSigue(p, dt)) {
     ubicarParque(state.obstacle);
     computeFrame(p, NO_DODGE);
     dibujarCaida(dt);
@@ -98,7 +101,7 @@ export function updateSceneForProgress(p, dt = 0) {
   terminarVida();
   syncGrindEffects();
   updateSceneFocus();
-  caidaMira(p, dt);
+  if (enRampa()) llevarARampa(p, avancePorParque); else caidaMira(p, dt); // en las rampas todavía no se cae
 }
 
 export const sparkOrigin = new THREE.Vector3(0.35, LEDGE_TOP_Y, 0);

@@ -23,6 +23,7 @@ function poner(id) {
   cambiarParque(id);
   aplicarClima(); // cada parque recuerda si llueve
   marcar();
+  document.dispatchEvent(new CustomEvent('otro-parque'));
 }
 // Al llegar a otro parque con la cámara de siempre, se abre la vista para que se vea el lugar; al volver al primero, vuelve la normal.
 // Si elegiste otra cámara, o estás en un modo con la suya, se respeta.

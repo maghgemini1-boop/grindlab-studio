@@ -12,8 +12,8 @@ import { lugarDePractica, rutaDePractica } from '../../../comun/parque/aire.js';
 import { camera } from '../../../comun/parque/escena.js';
 import { arrowGroup } from '../../../comun/parque/flechas.js';
 import { mapaDe } from '../../../comun/parque/mapa.js';
-import { OBSTACLE_META } from '../../../comun/parque/medidas.js';
-import { lugaresDelParque, parque } from '../../../comun/parque/parques.js';
+import { infoDe } from '../../../comun/parque/medidas.js';
+import { claveDeLugar, lugaresDelParque, parque } from '../../../comun/parque/parques.js';
 import { CAE, CAMPO_ALTURA, ESQUEMA_AEREOS, FABRICA, GRUPOS, normalizarAereos, paraElMotor, SALE, ZONAS } from '../aereos/campos.js';
 import { aereos } from '../aereos/coleccion.js';
 import { alturaQuePide } from '../motor/acrobacia.js';
@@ -38,8 +38,8 @@ let truco = NEUTRO, aereo = paraElMotor(NEUTRO), vista = 'lado', camaraAntes = n
 function armar(t = 0) {
   const lugares = lugaresDelParque(), spot = state.obstacle, mapa = mapaDe(parque.id, lugares), lugar = lugarElegido ||= lugarDePractica(mapa);
   if (!lugar) return false;
-  const { centerX } = OBSTACLE_META[spot], ruta = rutaDePractica(lugar.q, { ...lugar, vuela: aereo.altura / 100 }), punta = { frente: 1, hombro: 0, lado: 0, rumbo: 0, baja: 0.2, centro: 0 };
-  const datos = { ruta, guion: guionDePractica(ruta, aereo.giro), mapa, lugar: { y: 0, ...(lugares ? lugares[spot] : { x: centerX, z: 0, mira: 0 }), centro: centerX }, sale: punta, llega: punta, acrobacia: aereo, t: Math.min(t, ruta.dura - 0.01) };
+  const { centerX } = infoDe(spot), ruta = rutaDePractica(lugar.q, { ...lugar, vuela: aereo.altura / 100 }), punta = { frente: 1, hombro: 0, lado: 0, rumbo: 0, baja: 0.2, centro: 0 };
+  const datos = { ruta, guion: guionDePractica(ruta, aereo.giro), mapa, lugar: { y: 0, ...(lugares ? lugares[claveDeLugar(spot)] : { x: centerX, z: 0, mira: 0 }), centro: centerX }, sale: punta, llega: punta, acrobacia: aereo, t: Math.min(t, ruta.dura - 0.01) };
   if (state.recorrido) Object.assign(paseo, datos); else empezarPaseo({ ...datos, gira: 0, flechas: arrowGroup.position.clone(), alCortar: soltar });
   const { style } = document.body, parte = v => `${(v / ruta.dura * 100).toFixed(1)}%`;
   style.setProperty('--sale', parte(ruta.aire.canto));

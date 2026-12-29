@@ -108,7 +108,7 @@ const _pies = new THREE.Vector3();
 function seguirPies(dt) {
   pies.leer();
   _pies.lerpVectors(pies.a, pies.b, 0.5);
-  camFollow.set(_pies.x, camFollow.y + (Math.max(0.2, _pies.y + (encuadre.escala < 1 || camera.aspect > 1.2 ? 0.04 : 0.16)) - camFollow.y) * (1 - Math.pow(0.70, dt * 60)), _pies.z);
+  camFollow.set(_pies.x, camFollow.y + (Math.max(0.2 + Math.min(0, apunta.minimo), _pies.y + (encuadre.escala < 1 || camera.aspect > 1.2 ? 0.04 : 0.16)) - camFollow.y) * (1 - Math.pow(0.70, dt * 60)), _pies.z);
   const separa = Math.abs((pies.b.x - pies.a.x) * Math.cos(cam.theta) - (pies.b.z - pies.a.z) * Math.sin(cam.theta)) / 2 + MEDIO_PATIN;
   anchoPies += (separa - anchoPies) * (1 - Math.pow(separa > anchoPies ? 0.80 : 0.97, dt * 60)); // se abre rápido y se cierra lento
 }

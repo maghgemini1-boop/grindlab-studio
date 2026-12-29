@@ -37,6 +37,7 @@ import { _dodgeVec, _rawKneeL, _rawKneeR, dodgeTrial, kneeTrackAt, NO_DODGE, swi
 import { acercarCadera, SUAVE } from './alcance.js';
 import { fr } from './cuadro.js';
 import { mirada, mirar } from './mirada.js';
+import { zancadaEnRampa } from './por-rampa.js';
 import {
   agachada, bajadaPieSalida, brazosAlTruco, brazosArriba, brazosAtras, cargaEntrada, encogeEntrada, encogeSalida,
   subidaPieEntrada, viajePieEntrada
@@ -45,6 +46,7 @@ import {
 // Flechas, sombra y luces sobre el spot activo
 export function placeSpotGuides() {
   // Todos los obstáculos permanecen visibles en el mismo skatepark; las flechas guían el spot activo
+  arrowGroup.visible = !fr.obsInfo.rampa; // las flechas van pintadas en el piso, y en una rampa no hay
   arrowGroup.position.set(fr.copingX - fr.sideSign * 1.35, fr.approachGroundY, fr.obsInfo.isKink ? -9.6 : -7.8);
   // Seguimiento dinámico de sombras y baños neón sobre el spot activo del skatepark
   keyLight.position.set(fr.obsInfo.centerX - 4.6, fr.activeGroundY + 9.0, fr.travelZ + 4.4);
@@ -69,7 +71,7 @@ export function rollBeforeTrick() {
   const approachLane = THREE.MathUtils.lerp(CARRIL_INICIO, 0.72, smoothstep(0.08, 0.96, approachU));
   fr.roll = computeRollPoseInto(
     fr.travelZ, fr.sideSign, fr.copingX, fr.approachGroundY, zancadaEntrada(fr.p), fr.startFacing,
-    (1.0 - cargaEntrada(fr.p)) * (fr.dirVuelta ? zancadaTrasVuelta(fr.p) : 1), agachada(fr.p), approachLane, _rollPose
+    (1.0 - cargaEntrada(fr.p)) * (fr.dirVuelta ? zancadaTrasVuelta(fr.p) : 1) * (fr.obsInfo.rampa ? zancadaEnRampa(fr.p) : 1), agachada(fr.p), approachLane, _rollPose
   );
   if (fr.vuelta && fr.vuelta < 1) girarRodada(fr.roll, fr.vuelta, -fr.dirVuelta * Math.PI * (1 - smoothstep(0, 1, fr.vuelta)));
 }
@@ -192,7 +194,7 @@ export function poseExit() {
   const exitU = THREE.MathUtils.clamp((fr.p - 0.80) / 0.20, 0, 1);
   const roll = fr.roll = computeRollPoseInto(
     fr.travelZ, fr.sideSign, fr.copingX, getActiveGroundY(fr.travelZ), zancadaSalida(fr.p), fr.landFacing,
-    fr.dirVuelta ? 0 : smoothstep(fr.pLand + 0.025, 0.995, fr.p),
+    fr.dirVuelta ? 0 : smoothstep(fr.pLand + 0.025, 0.995, fr.p) * (fr.obsInfo.rampa ? zancadaEnRampa(fr.p) : 1),
     fr.landImpact * (0.28 + fr.spinPower * 0.12),
     THREE.MathUtils.lerp(0.72, CARRIL_INICIO, smoothstep(0, 1, exitU)),
     _rollPose

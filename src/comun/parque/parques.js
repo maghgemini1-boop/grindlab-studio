@@ -73,10 +73,14 @@ export function zonaDeVuelo() {
   return zona;
 }
 
+/* A una rampa se sube por un solo lado: para entrar por la izquierda o por la derecha se corre en un sentido o en el otro, y cada uno tiene su lugar */
+export const claveDeLugar = spot => (infoDe(spot) && infoDe(spot).rampa && state.ledgeSide === 'right' ? `${spot}-der` : spot);
+export const lugarActivo = () => (actual ? actual.lugares[claveDeLugar(state.obstacle)] : null);
 // Acomoda el parque para el spot (o la banca) que se va a dibujar
-export function ubicarParque(lugar) {
+export function ubicarParque(spot) {
+  const lugar = claveDeLugar(spot);
   if (!actual || parque.lugar === lugar) return;
-  const { grupo, lugares } = actual, desde = lugares[lugar], hasta = destino(lugar), giro = hasta.mira - desde.mira;
+  const { grupo, lugares } = actual, desde = lugares[lugar], hasta = destino(spot), giro = hasta.mira - desde.mira;
   const antes = parque.lugar && state.camFixed ? _paso.copy(grupo.matrix).invert() : null, giroAntes = grupo.rotation.y;
   _p.set(desde.x, 0, desde.z).applyAxisAngle(_eje, giro);
   grupo.rotation.y = giro;
@@ -140,6 +144,7 @@ alBajarCalidad(() => soltarOcultos());
 export function cambiarParque(id) {
   if (!PARQUES[id] || id === parque.id) return;
   const { armar } = PARQUES[id];
+  if (infoDe(state.obstacle).rampa) state.obstacle = 'ledge'; // las rampas para deslizar son de un solo parque
   if (actual) actual.grupo.visible = false;
   if (calidadBaja()) { // antes de armar el nuevo, para no tener los dos en memoria
     actual = null;

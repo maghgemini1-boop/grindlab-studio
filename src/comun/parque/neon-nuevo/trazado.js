@@ -3,7 +3,7 @@
 import { redondear } from '../../util/curvas.js';
 import { columnaEn } from '../../util/matematica.js';
 import { tallar } from '../tallar.js';
-import { DECK_H, getDownGroundY, getKinkGroundY } from '../medidas.js';
+import { DECK_H, getDownGroundY, getKinkGroundY, LEDGE_WIDTH } from '../medidas.js';
 
 export const ANCHO = 56, FONDO = 39.5, RADIO = 2.2, PIE = 3.3; // PIE: del muro a donde parte la curva, tarima incluida
 export const X = x => x - ANCHO / 2, Z = z => z - FONDO / 2;
@@ -31,11 +31,18 @@ export const QUARTERS = [
   { x: X((ABAJO.x0 + ABAJO.x1) / 2), z: Z(FONDO - PIE), mira: PI, ancho: ABAJO.x1 - ABAJO.x0, alto: ABAJO.alto, base: 0 }
 ];
 const BAJADAS = (RAMPA.z1 + RAMPA.z2) / 2, MEDIO = 22.4;
+// Un spot en el coping: el borde queda justo donde va el canto del cajón. Hacia un lado o hacia el otro, según por dónde se entra (ver parques.js)
+const ALTO_DE_TRUCO = 0.532; // altura de la tarima en las coordenadas del truco
+function enCoping(id, x, z, mira, alto) {
+  const adentro = largoDe(alto) + LEDGE_WIDTH / 2, p = { x: x - Math.sin(mira) * adentro, z: z - Math.cos(mira) * adentro, y: alto - ALTO_DE_TRUCO, alto };
+  return { [id]: { ...p, mira: mira + PI / 2 }, [`${id}-der`]: { ...p, mira: mira - PI / 2 } };
+}
 export const LUGARES = {
   ledge: { x: X(17.8), z: Z(MEDIO), mira: 0 }, rail: { x: X(25.2), z: Z(MEDIO), mira: 0 },
   down_ledge: { x: X(38.6), z: Z(BAJADAS), mira: 0 }, down_rail: { x: X(43.3), z: Z(BAJADAS), mira: 0 },
   kink_ledge: { x: X(48.6), z: Z(BAJADAS), mira: 0 }, kink_rail: { x: X(52.9), z: Z(BAJADAS), mira: 0 },
   suelo: { x: X(21.6), z: Z(MEDIO), mira: 0 },
+  ...enCoping('quarter', X(37), Z(FONDO - PIE), PI, ABAJO.alto),
   descanso: { x: X(0.42), z: Z(21.9), mira: PI / 2 }
 };
 const enCaja = (x, z, x0, x1, z0, z1) => x > X(x0) && x < X(x1) && z > Z(z0) && z < Z(z1);

@@ -130,25 +130,25 @@ button.combo { display: block; width: 100%; min-height: 58px; padding: 8px 12px 
 #switchup-groove-filter-row { margin-top: 6px; }
 
 /* --- Cámara --- */
-#tomas-camara, #parque-opciones, #spot-opciones, #opciones-luces { display: grid; gap: 9px; }
+#tomas-camara, #parque-opciones, :is(#spot-opciones, #rampa-opciones), #opciones-luces { display: grid; gap: 9px; }
 #tomas-camara { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 #tomas-camara.nueve { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
-button.toma, #spot-opciones button, #parque-opciones button, #opciones-luces button { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 2px solid var(--tinta); border-radius: var(--corte-chico); background-color: #fff; font-family: var(--letra); font-weight: 700; font-size: 16px; line-height: 1.02; text-align: center; }
-.toma > span, #spot-opciones span, #parque-opciones span, #opciones-luces span { flex: 1; display: grid; place-items: center; min-height: 34px; padding: 3px 4px 4px; }
-.toma svg, #spot-opciones svg { width: 100%; background: var(--lila); border-bottom: 2px solid var(--tinta); fill: #8f82c4; stroke: none; }
+button.toma, :is(#spot-opciones, #rampa-opciones) button, #parque-opciones button, #opciones-luces button { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 2px solid var(--tinta); border-radius: var(--corte-chico); background-color: #fff; font-family: var(--letra); font-weight: 700; font-size: 16px; line-height: 1.02; text-align: center; }
+.toma > span, :is(#spot-opciones, #rampa-opciones) span, #parque-opciones span, #opciones-luces span { flex: 1; display: grid; place-items: center; min-height: 34px; padding: 3px 4px 4px; }
+.toma svg, :is(#spot-opciones, #rampa-opciones) svg { width: 100%; background: var(--lila); border-bottom: 2px solid var(--tinta); fill: #8f82c4; stroke: none; }
 .toma svg { aspect-ratio: 72 / 50; }
 .toma .luz { fill: var(--papel); stroke: var(--tinta); stroke-width: 2; stroke-linejoin: round; }
-.toma .linea, #spot-opciones .linea { fill: none; stroke: var(--tinta); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-#spot-opciones .borde { fill: none; stroke: var(--spray); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; paint-order: stroke; }
-#side-panel button.toma[aria-pressed="true"], #spot-opciones button[aria-pressed="true"], #parque-opciones button[aria-pressed="true"], #opciones-luces button[aria-pressed="true"] { background-color: var(--tinta); color: var(--papel); box-shadow: 0 0 0 3px var(--spray); }
-.toma[aria-pressed="true"] svg, #spot-opciones [aria-pressed="true"] svg { background: var(--sol); }
+.toma .linea, :is(#spot-opciones, #rampa-opciones) .linea { fill: none; stroke: var(--tinta); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+:is(#spot-opciones, #rampa-opciones) .borde { fill: none; stroke: var(--spray); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; paint-order: stroke; }
+#side-panel button.toma[aria-pressed="true"], :is(#spot-opciones, #rampa-opciones) button[aria-pressed="true"], #parque-opciones button[aria-pressed="true"], #opciones-luces button[aria-pressed="true"] { background-color: var(--tinta); color: var(--papel); box-shadow: 0 0 0 3px var(--spray); }
+.toma[aria-pressed="true"] svg, :is(#spot-opciones, #rampa-opciones) [aria-pressed="true"] svg { background: var(--sol); }
 
 /* --- Parque --- */
 #panel-parque-content h3 { margin: 16px 0 8px; }
 #panel-parque-content h3:first-child { margin-top: 0; }
-#parque-opciones, #spot-opciones { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#parque-opciones, :is(#spot-opciones, #rampa-opciones) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 #parque-opciones svg { width: 100%; aspect-ratio: 120 / 70; border-bottom: 2px solid var(--tinta); }
-#spot-opciones svg { aspect-ratio: 96 / 58; }
+:is(#spot-opciones, #rampa-opciones) svg { aspect-ratio: 96 / 58; }
 #opciones-luces { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 #opciones-luces i { display: block; height: 30px; border-bottom: 2px solid var(--tinta); }
 button.fila-interruptor, #side-panel button#btn-quality { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; height: auto; padding: 0; background-color: transparent; color: var(--tinta); border: 0; border-radius: 0; border-bottom: 2px solid rgba(11, 8, 19, 0.14); font-family: var(--letra); font-weight: 700; font-size: 19px; text-align: left; }
@@ -178,7 +178,7 @@ button.fila-interruptor, #side-panel button#btn-quality { display: flex; align-i
   :is(#side-panel, #grabadora-hoja)::before { clip-path: polygon(0 6px, 5% 1px, 11% 5px, 18% 0, 27% 4px, 34% 1px, 43% 6px, 52% 2px, 60% 5px, 69% 0, 77% 4px, 86% 1px, 93% 6px, 100% 2px, 100% 100%, 0 100%); }
   :is(#side-panel, #grabadora-hoja)::after { clip-path: polygon(0 11px, 5% 6px, 11% 10px, 18% 5px, 27% 9px, 34% 6px, 43% 11px, 52% 7px, 60% 10px, 69% 5px, 77% 9px, 86% 6px, 93% 11px, 100% 7px, 100% 100%, 0 100%); }
   #hoja-cabeza { padding-top: 14px; }
-  .toma, #spot-opciones button { font-size: 15px; }
+  .toma, :is(#spot-opciones, #rampa-opciones) button { font-size: 15px; }
 }
 @media (max-width: 379px) {
   #tomas-camara.nueve { gap: 5px; }
@@ -208,3 +208,7 @@ button.fila-interruptor, #side-panel button#btn-quality { display: flex; align-i
   #copy-pose-select { min-height: 44px; }
   #btn-pose-undo, #btn-pose-redo, #btn-reset-speeds { min-width: 44px; }
 }
+
+/* Las rampas para deslizar se ofrecen solo en el parque que las tiene */
+body:not([data-parque="neonNuevo"]) .de-rampas { display: none !important; }
+#studio-obstacle h3.de-rampas { margin-top: 12px; }

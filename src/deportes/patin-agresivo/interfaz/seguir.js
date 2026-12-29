@@ -10,7 +10,7 @@ import { state } from '../../../comun/estado/estado.js';
 import { showToast } from '../../../comun/interfaz/avisos.js';
 import { arrowGroup } from '../../../comun/parque/flechas.js';
 import { mapaDe } from '../../../comun/parque/mapa.js';
-import { COPING_X_ABS, getActiveCopingX, OBSTACLE_META } from '../../../comun/parque/medidas.js';
+import { COPING_X_ABS, getActiveCopingX, getObstacleInfo, OBSTACLE_META } from '../../../comun/parque/medidas.js';
 import { lugaresDelParque, mudarParque, parque } from '../../../comun/parque/parques.js';
 import { buscarRuta, DURA } from '../../../comun/parque/rutas.js';
 import { guardado } from '../estado/guardado.js';
@@ -52,7 +52,7 @@ const ajustes = () => ({ startMode: state.startMode, entryMode: state.entryMode,
 const hojaVariar = document.getElementById('trucos-este');
 const variando = () => state.sheet === 'trucos' && !hojaVariar.classList.contains('hidden');
 // Si se cayó, no hay cómo salir rodando: lo intenta de nuevo
-const puede = () => state.seguir && !estaCayendo() && !state.freeRide && !state.poseDirty && !pendiente && state.sheet !== 'estudio' && state.sheet !== 'switchup' && !variando();
+const puede = () => state.seguir && !getObstacleInfo().rampa && !estaCayendo() && !state.freeRide && !state.poseDirty && !pendiente && state.sheet !== 'estudio' && state.sheet !== 'switchup' && !variando();
 
 // La punta de un truco en las coordenadas del parque: por dónde llega rodando (llega) o por dónde se va
 function puntaEnParque(lugar, id, lado, llega) {

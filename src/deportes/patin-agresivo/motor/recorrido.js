@@ -100,9 +100,10 @@ export function soltarCuerpo() {
   for (const o of quietas) { o.position.set(0, 0, 0); o.quaternion.identity(); }
   pelvisGroup.parent.updateMatrixWorld(true);
 }
-function llevarCuerpo() {
-  for (const o of quietas) { o.position.copy(_corre); o.quaternion.copy(_gira); }
-  for (const o of sueltas) { o.position.applyQuaternion(_gira).add(_corre); o.quaternion.premultiply(_gira); }
+const llevarCuerpo = () => llevarCuerpoA(_corre, _gira);
+export function llevarCuerpoA(corre, gira) {
+  for (const o of quietas) { o.position.copy(corre); o.quaternion.copy(gira); }
+  for (const o of sueltas) { o.position.applyQuaternion(gira).add(corre); o.quaternion.premultiply(gira); }
   pelvisGroup.parent.updateMatrixWorld(true);
 }
 
