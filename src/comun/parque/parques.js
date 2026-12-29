@@ -16,7 +16,7 @@ import { BANCA } from './banca.js';
 import { camera, domo, scene } from './escena.js';
 import { arrowGroup } from './flechas.js';
 import { botella } from '../avatar/objetos.js';
-import { DECK_EDGE_X, getFloorY, infoDe, OBSTACLE_META, suelo } from './medidas.js';
+import { DECK_EDGE_X, getFloorY, infoDe, OBSTACLE_META, RAMPAS_META, suelo } from './medidas.js';
 import { oasis } from './neon.js';
 import { animarDrones } from './drones.js';
 
@@ -32,7 +32,7 @@ const TOMAS = {
   neon: { espacio: { 'rail-right': DECK_EDGE_X - OBSTACLE_META.rail.centerX - 1.1 }, voltear: ['ledge-left', 'kink_rail-right'] },
   azotea: { espacio: { 'ledge-right': 4.1, 'suelo-left': 3.7, 'suelo-right': 3.7 }, voltear: [] },
   subterraneo: { espacio: { 'ledge-right': 4.2, 'down_ledge-right': 3.3, 'kink_ledge-right': 3.3, 'down_rail-left': 3.9, 'kink_rail-left': 3.9, 'rail-right': 4.4, 'suelo-left': 3.4, 'suelo-right': 3.4 }, voltear: ['down_ledge-right', 'kink_ledge-right'] },
-  neonNuevo: { espacio: { 'rail-right': 3, 'down_ledge-left': 3 }, voltear: ['kink_rail-right'] }
+  neonNuevo: { espacio: { 'rail-right': 3, 'down_ledge-left': 3, 'kink_rail-right': 1.4 }, voltear: ['kink_rail-right'] }
 };
 export const tomasDelParque = () => TOMAS[parque.id];
 export const parque = { id: 'neon', lugar: '' };
@@ -83,6 +83,8 @@ export function claveDeLugar(spot, lado = state.ledgeSide, sitio = state.sitio) 
   return clave;
 }
 export const hayRampas = () => Boolean(actual && actual.lugarDeRampa);
+// Donde se puede hacer un truco en este parque: los de siempre y, donde las hay, las rampas
+export const spotsDelParque = () => [...Object.keys(OBSTACLE_META), ...(hayNovedad('rampas') && hayRampas() ? Object.keys(RAMPAS_META) : [])];
 export const sitioAlAzar = (spot, lado, azar) => (infoDe(spot).rampa ? actual.puntoAlAzar(spot, lado === 'right' ? -1 : 1, azar) : null);
 export const lugarActivo = () => (actual ? actual.lugares[claveDeLugar(state.obstacle)] : null);
 // Acomoda el parque para el spot (o la banca) que se va a dibujar

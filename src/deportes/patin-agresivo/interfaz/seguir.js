@@ -11,9 +11,9 @@ import { state } from '../../../comun/estado/estado.js';
 import { showToast } from '../../../comun/interfaz/avisos.js';
 import { arrowGroup } from '../../../comun/parque/flechas.js';
 import { mapaDe } from '../../../comun/parque/mapa.js';
-import { COPING_X_ABS, getActiveCopingX, infoDe, OBSTACLE_META, RAMPAS_META } from '../../../comun/parque/medidas.js';
+import { COPING_X_ABS, getActiveCopingX, infoDe, OBSTACLE_META } from '../../../comun/parque/medidas.js';
 import { agregarPuntas } from '../../../comun/parque/aire.js';
-import { claveDeLugar, hayRampas, lugaresDelParque, mudarParque, parque, sitioAlAzar } from '../../../comun/parque/parques.js';
+import { claveDeLugar, lugaresDelParque, mudarParque, parque, sitioAlAzar, spotsDelParque } from '../../../comun/parque/parques.js';
 import { buscarRuta, DURA } from '../../../comun/parque/rutas.js';
 import { guardado } from '../estado/guardado.js';
 import { mirarCombo } from '../estado/estado-patin.js';
@@ -55,8 +55,6 @@ const giroAlSalir = () => (state.switchUpActive ? state.switchUpExitSpin : state
 const desdeDonde = () => `${infoDe(state.obstacle).rampa ? `${giroAlSalir()} ${(tramoLargo() || SIN_LARGO).largo}` : ''}|${parque.id}|${state.obstacle}|${state.sitio}|${state.ledgeSide}`;
 const paraQue = () => `${desdeDonde()}|${filtro.tipo}|${filtro.nivel}`; // con otro filtro, el que ya estaba listo no sirve
 const lugarDe = (lugares, id, lado, sitio) => ({ y: 0, ...(lugares ? lugares[claveDeLugar(id, lado, sitio)] : { x: infoDe(id).centerX, z: 0, mira: 0 }), centro: infoDe(id).centerX });
-// Los de siempre y, donde las hay, las rampas
-const spotsDe = () => [...Object.keys(OBSTACLE_META), ...(hayNovedad('rampas') && hayRampas() ? Object.keys(RAMPAS_META) : [])];
 const COMBO = 0.38, DE_TRES = 0.35; // cuántas veces hace un combo, y cuántas de esas es de tres trucos
 const ajustes = () => ({ startMode: state.startMode, entryMode: state.entryMode, entrySpin: state.entrySpin, exitSpin: state.exitSpin, exitSpinDir: state.exitSpinDir });
 // En Estudio, en Combos o en Variar se está trabajando en un truco: ese se repite hasta cerrar la hoja
@@ -80,7 +78,7 @@ const LARGO_A_VECES = 0.15;
 function ordenarSpots(mapa, lugares) {
   const nivel = (id, llega) => { const lugar = lugarDe(lugares, id, state.ledgeSide, null); if (infoDe(id).rampa) return lugar.nivel; const p = puntaEnParque(lugar, id, state.ledgeSide, llega); return mapa.altura(p.x, p.z); };
   const aqui = nivel(state.obstacle, false);
-  return spotsDe().map(id => {
+  return spotsDelParque().map(id => {
     const sube = Math.round((nivel(id, true) - aqui) / 1.48);
     const peso = (recientes.includes(id) ? 0.35 : 1) * (id === state.obstacle ? 0.25 : 1) * [1, 0.45, 0.02][Math.max(0, sube)];
     return [Math.pow(Math.random(), 1 / peso), id];

@@ -84,6 +84,7 @@ function rodear(radio, phi, dt) {
     };
     meta = (dt > 1e-3 && _avance.length() < SALTO ? desde(ANTES / dt) : null) ?? desde(0) ?? rodeo.v;
   }
+  if (deUna) { rodeo.v = meta; rodeo.vel = 0; }
   deAPoco(rodeo, meta, CORRE_EN, dt);
 }
 const PASO_ALZA = 0.12, MAS_ALTO = 0.55, SUBE_EN = 0.55;
@@ -214,6 +215,7 @@ const apuntaMas = () => (deCuerpoEntero() && !encuadre.video ? loQueSobresale() 
 let alTiro = false; // hubo un corte: la imagen no se desliza hasta su tamaño, parte en él
 // Corte directo a una toma. Con cámara fija, queda como un trípode apuntando al centro del spot.
 export function encuadrar({ theta, phi, radius, yOffset }, centro = null) {
+  deUna = true; // corta a otra toma: en una rampa parte ya acomodada
   viaje = null;
   Object.assign(cam, { theta, phi, radius, yOffset });
   radioToma = radius;

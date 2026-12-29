@@ -11,7 +11,7 @@ import { contactLight, fillLight, keyLight, neonMagentaLight } from '../../../co
 import { COPING_X_ABS } from '../../../comun/parque/medidas.js';
 import { lugarActivo } from '../../../comun/parque/parques.js';
 import { smoothstep } from '../../../comun/util/matematica.js';
-import { avanceEnRampa, bordeEn, calmaEn, enLaRampa, giroDelBorde, hablarDe, rumboEn } from './coping.js';
+import { avanceEnRampa, bordeEn, calmaEn, enLaRampa, giroDelBorde, hablarDe, hayCamino, rumboEn, salidaCon } from './coping.js';
 import { fr } from './cuadro.js';
 import { tramoLargo } from './deslizamiento.js';
 import { llevarCuerpoA, soltarCuerpo } from './recorrido.js';
@@ -34,6 +34,11 @@ let deVuelta = 0, antesP = 0, elLugar = null;
 const quedaEn = p => 1 - smoothstep(0, 0.34, p); // qué parte falta por deshacer
 const corta = a => Math.atan2(Math.sin(a), Math.cos(a));
 const hablarDelQueSeVe = () => hablarDe(state.obstacle, fr.sideSign, lugarActivo(), { pLand: fr.pLand, giro: fr.spinPower }, tramoLargo());
+// Si hay por dónde llegar y por dónde irse con lo que dice el estado, sin dibujarlo
+export function hayCaminoDeRampa() {
+  hablarDe(state.obstacle, state.ledgeSide === 'left' ? 1 : -1, lugarActivo(), salidaCon((state.switchUpActive ? state.switchUpExitSpin : state.exitSpin) / 630), tramoLargo());
+  return hayCamino();
+}
 export const calmaEnRampa = p => { if (!enRampa()) return 1; hablarDelQueSeVe(); return calmaEn(p); }; // ver ritmo.js
 const lugarEn = (p, out) => { const { x, y, z } = enLaRampa(p); return out.set(x, y, z); };
 // Puntos por donde pasa la vuelta, para que la cámara quieta los tenga a todos en cuadro
@@ -63,7 +68,7 @@ export function llevarARampa(p, chispas) {
   apunta.minimo = AL_PIE;
   apunta.asoma = p < 0.30 ? 0.08 : 0.3; // al empezar se ve entero, hasta las ruedas
   const aca = lugarActivo();
-  const repite = aca === elLugar && p < antesP - 0.5;
+  const repite = aca === elLugar && p < antesP - 0.5 && state.camPreset !== 'cine'; // Cine corta a otra toma: no hay nada que disimular
   if (aca !== elLugar) { elLugar = aca; deVuelta = 0; } // otro spot: no viene de repetir
   else if (repite) { // empieza otra vuelta
     const ruta = [0.01, 0.05, 0.09, 0.13, 0.17, 0.21, 0.25].map(q => { const l = enLaRampa(q); return { x: l.x, y: l.y + 0.95, z: l.z, base: giroDelBorde(q), queda: quedaEn(q) }; });
