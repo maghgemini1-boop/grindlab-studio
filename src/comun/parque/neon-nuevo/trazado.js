@@ -1,5 +1,8 @@
 /* El plano del Neon nuevo, en metros. Se escribe contando desde la esquina de atrás a la izquierda (x a la derecha, z hacia adelante), como en el
    dibujo aprobado, y X() y Z() lo pasan a las coordenadas del parque, que tienen el centro al medio. Aquí no se dibuja nada. */
+import { redondear } from '../../util/curvas.js';
+import { columnaEn } from '../../util/matematica.js';
+import { tallar } from '../tallar.js';
 import { DECK_H, getDownGroundY, getKinkGroundY } from '../medidas.js';
 
 export const ANCHO = 56, FONDO = 39.5, RADIO = 2.2, PIE = 3.3; // PIE: del muro a donde parte la curva, tarima incluida
@@ -55,6 +58,58 @@ export function paradasDeRampa(sale, llega, azar) {
   const z = entre(Z(z0 + 1.6), Z(z1 - 1.4), sale.z + (llega.z - sale.z) * azar(0.2, 1) + azar(-2, 2)), h = PI / 2 + azar(-0.12, 0.12);
   return [{ x: X(x0 - 0.8), z, h, r: azar(1.9, 3.2) }, { x: X(x1 + 0.9), z: entre(Z(z0 + 1.6), Z(z1 - 1.4), z + Math.cos(h) * 9), h, r: azar(1.6, 2.8) }];
 }
+/* --- Las curvas: la media tubería completa y el bowl. Se miden con la distancia al pie, que rodea un rectángulo de puntas redondas --- */
+const caja = (x, z, cx, cz, a, b, r) => { // distancia hacia afuera de ese rectángulo, y en qué dirección crece
+  const dx = Math.abs(x - cx) - a + r, dz = Math.abs(z - cz) - b + r, sx = Math.sign(x - cx) || 1, sz = Math.sign(z - cz) || 1;
+  if (dx > 0 && dz > 0) { const d = Math.hypot(dx, dz) || 1e-6; return [d - r, sx * dx / d, sz * dz / d]; }
+  return dx > dz ? [dx - r, sx, 0] : [dz - r, 0, sz];
+};
+const LARGO_TUBO = 60, entraBowl = largoDe(BOWL.hondo), PIE_BOWL = { a: BOWL.ancho / 2 - entraBowl, b: BOWL.largo / 2 - entraBowl, r: BOWL.esquina - entraBowl };
+export function curvaEn(x, z) {
+  const px = x - X(0), pz = z - Z(0);
+  if (Math.abs(px - BOWL.x) < BOWL.ancho / 2 + 0.1 && Math.abs(pz - BOWL.z) < BOWL.largo / 2 + 0.1) {
+    const [fondo, nx, nz] = caja(px, pz, BOWL.x, BOWL.z, PIE_BOWL.a, PIE_BOWL.b, PIE_BOWL.r);
+    return fondo <= entraBowl + 0.03 ? { fondo: Math.min(fondo, entraBowl), base: -BOWL.hondo, nx, nz } : null;
+  }
+  const { atras, abajo, hondo, terminaAbajo, esquina: r, alto } = TUBO;
+  if (px < 0 || px > terminaAbajo || pz < 0 || pz > hondo) return null; // más a la derecha solo sigue el tramo de atrás, que es recto
+  const [fondo, nx, nz] = caja(px, pz, PIE + LARGO_TUBO, (atras + abajo) / 2, LARGO_TUBO, (abajo - atras) / 2, r);
+  return fondo > 0 && fondo <= largoDe(alto) ? { fondo, base: 0, nx, nz } : null;
+}
+/* Por dónde se carvea la media tubería: entra pegado a un tramo, sube en la primera esquina, sigue por la pared, vuelve a subir en la segunda y sale
+   por el otro tramo. [metros de camino, cuánto se mete en la curva]; negativo es todavía en el piso */
+const AFUERA = -0.85;
+function caminoDelTubo(azar) {
+  const { atras, abajo, esquina: r } = TUBO, H = PI / 2, cx = PIE + r, x0 = azar(13.6, 15), x1 = azar(12.9, 14.2), arco = r * H, recta = abajo - atras - 2 * r, alto = azar(0.86, 1.02);
+  const largo = [x0 - cx, arco, recta, arco, x1 - cx], suma = largo.reduce((v, m) => [...v, v[v.length - 1] + m], [0]);
+  const filas = [[0, AFUERA], [Math.max(0.5, suma[1] - 5.6), AFUERA], [suma[1] + arco * 0.5, 1.95 * alto], [suma[2] + recta / 2, 1.4 * alto], [suma[3] + arco * 0.5, 1.95 * alto], [suma[4] + 5.4, AFUERA], [suma[5], AFUERA]];
+  const pie = m => { // el punto del pie a esos metros, y hacia dónde sube
+    let k = 0;
+    while (k < 4 && m > suma[k + 1]) k++;
+    const d = m - suma[k], a = k === 1 ? -H - d / r : -PI - d / r;
+    return k === 0 ? [x0 - d, atras, 0, -1] : k === 1 ? [cx + Math.cos(a) * r, atras + r + Math.sin(a) * r, Math.cos(a), Math.sin(a)] : k === 2 ? [PIE, atras + r + d, -1, 0]
+      : k === 3 ? [cx + Math.cos(a) * r, abajo - r + Math.sin(a) * r, Math.cos(a), Math.sin(a)] : [cx + d, abajo, 0, 1];
+  };
+  const n = Math.round(suma[5] / 0.06), lista = Array.from({ length: n + 1 }, (_, i) => { const m = suma[5] * i / n, [x, z, nx, nz] = pie(m), f = columnaEn(filas, 1, m); return { x: X(x + nx * f), z: Z(z + nz * f) }; });
+  const [xs, zs] = ['x', 'z'].map(k => redondear(Float64Array.from(lista, p => p[k]), 10)), suave = lista.map((_, i) => ({ x: xs[i], z: zs[i] })); // sin quiebres al entrar y salir de las esquinas
+  return azar(0, 1) < 0.5 ? suave : suave.reverse(); // al revés sale por atrás, derecho hacia la rampa
+}
+/* El bowl: salta adentro por el costado derecho, da la vuelta subiendo por la pared del fondo y sale por donde entró, unos metros más allá */
+function caminoDelBowl(azar) {
+  const { x, z, ancho } = BOWL, borde = x + ancho / 2, recto = PIE_BOWL.b - PIE_BOWL.r, r = azar(1.45, 1.75), lado = azar(0, 1) < 0.5 ? 1 : -1, medio = z + azar(-1, 1) * Math.max(0, recto - r), cx = x - PIE_BOWL.a - azar(1.3, 1.6) + r, van = [];
+  const recta = (a, b, pz) => { const n = Math.round(Math.abs(b - a) / 0.06); for (let i = 0; i < n; i++) van.push({ x: X(a + (b - a) * i / n), z: Z(pz) }); };
+  recta(borde, cx, medio + lado * r);
+  const n = Math.round(PI * r / 0.06);
+  for (let i = 0; i < n; i++) { const a = PI * i / n; van.push({ x: X(cx - Math.sin(a) * r), z: Z(medio + lado * Math.cos(a) * r) }); }
+  recta(cx, borde - 0.002, medio - lado * r);
+  van.push({ x: X(borde - 0.002), z: Z(medio - lado * r) });
+  return van;
+}
+// Lo que se carvea, para rutas.js: el piso en que está, cuánto se elige, por dónde llegar y cómo se arma
+export const CURVAS = [
+  { base: 0, veces: 3, antes: porElCentro, armar: azar => tallar(curvaEn, caminoDelTubo(azar), { v: azar(5.9, 6.5) }) },
+  { base: 0, veces: 1, armar: azar => tallar(curvaEn, caminoDelBowl(azar), { v: azar(5, 5.5), cae: { v: azar(4.4, 4.9), sube: azar(0.8, 1.2) }, bota: { v: 1.6 } }) }
+];
 // Altura del piso en cualquier punto: la usan la cámara y las luces. Fuera del parque hay muro
 export function piso(x, z) {
   if (Math.abs(x) > ANCHO / 2 || Math.abs(z) > FONDO / 2) return 0;

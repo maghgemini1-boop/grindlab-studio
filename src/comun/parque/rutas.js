@@ -16,6 +16,7 @@ const INCLINA = 0.62;         // hasta dónde se echa hacia adentro, en radianes
 export const DURA = { min: 4, max: 9, porEscalera: hayNovedad('escalera') ? [0, 12.8, 16] : [0, 12, 14.5], ideal: 6.2 };
 
 const CON_AIRE = hayNovedad('aire'); // los quarters se suben hasta el canto y se sale volando; si no, se dobla sobre ellos
+const CARVEA = 0.45, CARVEANDO = 7;  // cuántas veces va a una esquina curva o al bowl en vez de un quarter recto, y los segundos de más que se le dan
 const EN_GRANDE = 4;                 // lo mismo, en un parque con rampa: los quarters quedan más lejos entre sí
 const POR_EL_AIRE = 2.4, INSISTE = 160, INSISTE_EN_UNO = 54;  // segundos de más que se aceptan si pasa por un quarter, y cuántas veces se prueba antes de ir por otro lado
 const POR_RAMPA = 0.92, EN_RAMPA = 6.6;  // cuántas veces prefiere la rampa a la escalera, y a cuántos m/s la sube
@@ -176,18 +177,18 @@ export function* buscarRuta(mapa, sale, llega, { intentos = 300, quieren = 6, to
   const buenas = [];
   /* A qué quarter va. En el parque con rampa se elige uno antes de buscar y se insiste con él: si cambiara en cada intento, saldría siempre el más
      fácil. antesDeSubir: el aéreo va primero, y con ese vuelo sube */
-  const elige = () => { const antesDeSubir = Boolean(sube && mapa.rampa) && Math.random() < 0.6; return { antesDeSubir, q: uno(quarters(antesDeSubir ? y0 : y1)) }; };
-  const porElAire = ({ q, antesDeSubir }) => { // sube la escalera, si hace falta, y de ahí al quarter. Va derecho un poco antes, para tomar velocidad, y un poco después, para perderla
-    const p = pasadaAlAzar(q, sube && !antesDeSubir ? acaba : parte, acaba), antes = azar(0.8, 4), despues = azar(1.2, 5.5), paradas = [{ ...parte, r: azar(1.45, 3) }];
+  const elige = () => { const antesDeSubir = Boolean(sube && mapa.rampa) && Math.random() < 0.6; return { antesDeSubir, q: uno(quarters(antesDeSubir ? y0 : y1)), curva: mapa.curvas.length && (antesDeSubir || !sube) && Math.random() < CARVEA ? uno(mapa.curvas.flatMap(c => Array(c.veces).fill(c))) : null }; };
+  const porElAire = ({ q, antesDeSubir, curva }) => { // sube la escalera, si hace falta, y de ahí al quarter. Va derecho un poco antes, para tomar velocidad, y un poco después, para perderla
+    const donde = curva || q, p = curva ? curva.armar(azar) : pasadaAlAzar(q, sube && !antesDeSubir ? acaba : parte, acaba), antes = azar(0.8, 4), despues = azar(1.2, 5.5), paradas = [{ ...parte, r: azar(1.45, 3) }];
     const suben = escaleras.flatMap(tramo => paraSubir(tramo, antesDeSubir ? p.sale : parte));
     if (!antesDeSubir) paradas.push(...suben);
-    if (q.antes) paradas.push(q.antes(azar)); // para entrar ahí hay que rodear algo
+    if (donde.antes) paradas.push(donde.antes(azar)); // para entrar ahí hay que rodear algo
     paradas.push({ ...avanza(p.entra, -antes), r: azar(1.9, 3.2) });
     const ida = unir(mapa, paradas), vuelta = ida && unir(mapa, [{ ...avanza(p.sale, despues), r: azar(1.9, 3.2) }, ...(antesDeSubir ? suben : []), { ...acaba, r: azar(1.45, 3) }]);
     if (!vuelta) return null;
     const a = medir(mapa, sale.x, sale.z, sale.h, [[0, RECTA, 1], ...ida, [0, antes, 1]], sale.v, p.entra.v);
     const b = a && medir(mapa, p.sale.x, p.sale.z, p.sale.h, [[0, despues, 1], ...vuelta, [0, RECTA + 0.15, 1]], p.sale.v, llega.v);
-    if (!b || a.dura + p.dura + b.dura > hasta + (mapa.rampa ? EN_GRANDE : POR_EL_AIRE) || a.rampa.some(Boolean) || b.rampa.some(Boolean) || !cuerpoLibre(mapa, a) || !cuerpoLibre(mapa, b)) return null;
+    if (!b || a.dura + p.dura + b.dura > hasta + (curva ? CARVEANDO : mapa.rampa ? EN_GRANDE : POR_EL_AIRE) || a.rampa.some(Boolean) || b.rampa.some(Boolean) || !cuerpoLibre(mapa, a) || !cuerpoLibre(mapa, b)) return null;
     return unirPasada(a, p, b);
   };
   let va = null;
@@ -197,7 +198,7 @@ export function* buscarRuta(mapa, sale, llega, { intentos = 300, quieren = 6, to
     const r = porElAire(va);
     if (r) buenas.push(Object.assign(r, { quarter: true, nota: r.dura + Math.random() }));
   }
-  for (let i = 0; i < intentos && buenas.length < quieren && !(buenas[0] && buenas[0].aire); i++) {
+  for (let i = 0; i < intentos && buenas.length < quieren && !(buenas[0] && (buenas[0].aire || buenas[0].curvo)); i++) {
     if (i % 6 === 5) yield;
     const parada = (nivel, zona, cerca) => { const qs = quarters(nivel); return !CON_AIRE && qs.length && Math.random() < 0.6 ? paradaEnQuarter(uno(qs), cerca) : paradaEnPiso(mapa, nivel, zona); };
     const paradas = [{ ...parte, r: azar(1.45, 3) }], medias = sube ? 0 : i < 40 ? uno([0, 1, 1]) : uno([1, 1, 2]);

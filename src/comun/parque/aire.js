@@ -92,6 +92,7 @@ export function unirPasada(a, p, b) {
     largo: s1 + b.largo, dura: t1 + b.dura
   };
   r.n = r.x.length;
+  if (p.curvo) { r.curvo = { de: t0, a: t1, vuelos: p.curvo.vuelos.map(v => v.map(x => x + t0)) }; return r; } // fue por una pared, sin despegar del canto (tallar.js)
   // Los segundos clave, y entre qué momentos va la pasada
   r.aire = { entra: t0, curva: t0 + p.curva, canto: t0 + p.canto, cae: t0 + p.cae, plano: t0 + p.plano, sale: t1, de: a.n - 1, a: a.n + m - 2 };
   return r;

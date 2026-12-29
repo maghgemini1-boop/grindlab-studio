@@ -30,7 +30,7 @@ import {
 import { ejeDe, recogeEn, vueltaEn } from './acrobacia.js';
 import { acercarPies, manosAereas, posturaAerea } from './recorrido-aereo.js';
 import { compasEnEscalera, CORRE, girosEn, pieEnEscalera } from './recorrido-guion.js';
-import { cuerpoEnQuarter, miradaEnQuarter } from './recorrido-quarter.js';
+import { cuerpoEnCurva, cuerpoEnQuarter, miradaEnQuarter } from './recorrido-quarter.js';
 import { CARRIL_INICIO, computeRollPoseInto, girarRodada } from './rodar.js';
 
 const { lerp } = THREE.MathUtils, TOBILLO = 0.22, ARRIBA = new THREE.Vector3(0, 1, 0);
@@ -119,7 +119,9 @@ export function alMundo({ x, y, z }, out) {
 }
 // Cuánto le falta a ese punto para tocar la curva del quarter, medido hacia ella. Fuera de la curva, null
 function hastaLaCurva(p) {
-  const { lugar, mapa } = paseo, s = Math.sin(lugar.mira), c = Math.cos(lugar.mira), dx = p.x - lugar.centro, e = mapa.quarterEn(dx * c + p.z * s + lugar.x, -dx * s + p.z * c + lugar.z, 0.3);
+  const { lugar, mapa } = paseo, s = Math.sin(lugar.mira), c = Math.cos(lugar.mira), dx = p.x - lugar.centro;
+  if (paseo.ruta.curvo) { const w = mapa.curvaEn(dx * c + p.z * s + lugar.x, -dx * s + p.z * c + lugar.z); return w && w.fondo > 0 ? RADIO_QUARTER - Math.hypot(w.fondo, RADIO_QUARTER - (p.y + lugar.y - w.base)) : null; }
+  const e = mapa.quarterEn(dx * c + p.z * s + lugar.x, -dx * s + p.z * c + lugar.z, 0.3);
   return e && e.fondo > 0 ? RADIO_QUARTER - Math.hypot(e.fondo, RADIO_QUARTER - (p.y + lugar.y - e.q.base)) : null;
 }
 function pisoEn(p) {
@@ -146,7 +148,7 @@ export function dibujarPaseo(dt) {
   fr.roll = computeRollPoseInto(fr.travelZ, fr.sideSign, fr.copingX, piso, lee(guion.fase), _g.frente, lee(guion.zancada), lee(guion.agacha), CARRIL_INICIO, _rollPose);
   if (_g.u) girarRodada(fr.roll, _g.u, _g.giro);
   else if (_g.vuela) girarRodada(fr.roll, 0, _g.giro);
-  cuerpoEnQuarter(ruta.aire, t, _g.aire === 1, _rampa);
+  if (ruta.curvo) cuerpoEnCurva(ruta.curvo, t, _rampa); else cuerpoEnQuarter(ruta.aire, t, _g.aire === 1, _rampa);
   const { acrobacia } = paseo, vuelo = acrobacia && !_rampa.pisa ? (t - ruta.aire.canto) / (ruta.aire.cae - ruta.aire.canto) : 0;
   if (vuelo) { const r = recogeEn(vuelo, acrobacia); _rampa.encoge += r; _rampa.echa += r * 1.6; }
   fr.roll.pelvisPos.y -= _rampa.encoge;
@@ -322,7 +324,7 @@ function enfocar(t, T, rumbo) {
   const x = aca + hacia(paseo.sale, 1 - smoothstep(0, 1.8, t)) + hacia(paseo.llega, smoothstep(T - 1.8, T, t));
   poner(_foco, x, alto);
   if (paseo.acrobacia) _foco.y += EN_UN_AEREO; // va más arriba en la pantalla: que la cabeza no se corte
-  else if (_rampa.peso) _foco.y -= _rampa.peso * SE_QUEDA * (_r.y - paseo.ruta.y[paseo.ruta.aire.de]); // la cámara no sube todo lo que sube él: así se nota la altura
+  else if (_rampa.peso && paseo.ruta.aire) _foco.y -= _rampa.peso * SE_QUEDA * (_r.y - paseo.ruta.y[paseo.ruta.aire.de]); // la cámara no sube todo lo que sube él: así se nota la altura
   sceneFocus.copy(_foco);
 }
 

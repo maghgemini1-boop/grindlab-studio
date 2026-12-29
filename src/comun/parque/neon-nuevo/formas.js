@@ -7,7 +7,7 @@ import { ponerEn, rincon } from '../piezas/taller.js';
 import { ABAJO, ANCHO, ARRIBA, BOWL, ESCALERAS, FONDO, largoDe, LETRERO, LUGARES, PIE, QUARTERS, RADIO, RAMPA, TUBO, X, Z } from './trazado.js';
 import { M } from './materiales.js';
 
-const TRAMOS = 14, CADA = Math.PI / 24;
+const TRAMOS = 14, CADA = Math.PI / 40;
 /* Triángulos sueltos, con la normal hacia donde mira la cara. Si cada punto trae la suya (en las posiciones 3 a 5), la superficie se ve lisa */
 function malla(caras) {
   const pos = [], uv = [], nor = [];
