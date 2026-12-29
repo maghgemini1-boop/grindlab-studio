@@ -24,7 +24,7 @@ export const PARQUES = {
   neon: { nombre: 'Neon Concrete Oasis', lema: 'Escondido en medio de la ciudad. Solo llegan los que saben.' },
   azotea: { nombre: 'Wireless Skyhood', lema: 'Azotea privada, nivel 94. Acceso restringido.', armar: armarAzotea },
   subterraneo: { nombre: 'Underground Wiredville', lema: 'Donde bajan todos los cables de la ciudad. No toques el agua.', armar: armarSubterraneo },
-  ...(hayNovedad('neonNuevo') ? { neonNuevo: { nombre: 'Neon (nuevo)', lema: 'En construcción: el parque nuevo, pensado para volar.', armar: armarNeonNuevo } } : {})
+  ...(hayNovedad('neonNuevo') ? { neonNuevo: { nombre: 'Localhost Skatepub', lema: 'Los bohemios lo encontraron, lo limpiaron y subieron el volumen. Déjalo limpio o no vuelves.', armar: armarNeonNuevo } } : {})
 };
 /* Para las tomas del Free ride: espacio = metros libres al costado antes de toparse con un muro o el vidrio;
    voltear = spots de las orillas donde la toma lejana va por el otro lado. Clave: spot-lado. */

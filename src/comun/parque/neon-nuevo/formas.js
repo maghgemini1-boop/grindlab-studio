@@ -1,4 +1,4 @@
-/* Las formas del Neon nuevo: piso con el hoyo del bowl, la media tubería, quarters, rampa en esquina, plataforma, escaleras y muros.
+/* Las formas de Localhost Skatepub: piso con el hoyo del bowl, la media tubería, quarters, rampa en esquina, plataforma, escaleras y muros.
    Una curva se arma recorriendo su pie: cada punto dice hacia dónde sube, y con eso salen iguales las rectas, las esquinas y el bowl. */
 import * as THREE from 'three';
 import { DECK_H } from '../medidas.js';
@@ -69,8 +69,8 @@ function mediaTuberia(g) {
 function rectos(g) {
   const caja = [0, ANCHO, 0, FONDO], fuera = p => hastaElMuro(p, caja);
   const arriba = QUARTERS.find(q => q.base);
-  curva(g, recto(ARRIBA.x0, PIE, ANCHO, PIE, 0, -1), { alto: arriba.alto, base: DECK_H, fuera, neon: M.rojo });
-  curva(g, recto(ABAJO.x0, FONDO - PIE, ABAJO.x1, FONDO - PIE, 0, 1), { alto: ABAJO.alto, fuera, neon: M.cian });
+  curva(g, recto(ARRIBA.x0, PIE, ANCHO, PIE, 0, -1), { alto: arriba.alto, base: DECK_H, fuera, neon: M.oro });
+  curva(g, recto(ABAJO.x0, FONDO - PIE, ABAJO.x1, FONDO - PIE, 0, 1), { alto: ABAJO.alto, fuera, neon: M.violeta });
 }
 // Sobre un rectángulo redondeado, en el sentido del reloj visto desde arriba
 function contorno(x, z, ancho, largo, r) {
@@ -81,8 +81,8 @@ function bowl(g) {
   const { x, z, ancho, largo, esquina: r, hondo } = BOWL, entra = largoDe(hondo), poner = ponerEn(g);
   const pie = contorno(x, z, ancho - entra * 2, largo - entra * 2, r - entra);
   curva(g, pie, { alto: hondo, base: -hondo, cerrada: true, neon: M.cian });
-  const fondo = new THREE.Shape(pie.map(p => new THREE.Vector2(X(p.x), -Z(p.z))));
-  poner(new THREE.ShapeGeometry(fondo), M.lamina, 0, -hondo + 0.002, 0, { rx: -Math.PI / 2 });
+  const fondo = new THREE.Shape(pie.map(p => new THREE.Vector2(X(p.x + p.nx * 0.12), -Z(p.z + p.nz * 0.12)))); // pasa un poco por debajo de la curva, para que no se vea la unión
+  poner(new THREE.ShapeGeometry(fondo), M.lamina, 0, -hondo - 0.001, 0, { rx: -Math.PI / 2 });
 }
 function suelo(g) {
   const poner = ponerEn(g), forma = new THREE.Shape(), a = ANCHO / 2, f = FONDO / 2;
@@ -90,6 +90,19 @@ function suelo(g) {
   const { x, z, ancho, largo, esquina: r } = BOWL;
   forma.holes.push(new THREE.Path(contorno(x, z, ancho, largo, r).map(p => new THREE.Vector2(X(p.x), -Z(p.z)))));
   poner(new THREE.ShapeGeometry(forma), M.piso, 0, 0, 0, { rx: -Math.PI / 2 });
+}
+// Una franja pintada en el piso que sigue un contorno: líneas de luz, y el derrame de los neones
+function franja(g, pie, ancho, mat) {
+  const lista = [...pie, pie[0]], en = (p, d) => [X(p.x + p.nx * d), 0.008, Z(p.z + p.nz * d)], caras = [];
+  for (let i = 0; i < lista.length - 1; i++) { const [p, q] = [lista[i], lista[i + 1]]; caras.push([en(p, ancho / 2), en(p, -ancho / 2), en(q, -ancho / 2), en(q, ancho / 2)]); }
+  ponerEn(g)(malla(caras), mat, 0, 0, 0, { recibe: false });
+}
+function pintura(g) {
+  const poner = ponerEn(g), derrame = (zona, ancho, largo, x, z, y = 0.014) => { poner(new THREE.PlaneGeometry(ancho, largo), M.derrames[zona], X(x), y, Z(z), { rx: -Math.PI / 2, recibe: false }).renderOrder = 1; };
+  franja(g, contorno(BOWL.x, BOWL.z, 12.6, 15.5, 6), 0.09, M.cian);
+  franja(g, contorno(21.6, 22.5, 11, 8.6, 1), 0.09, M.magenta);
+  poner(new THREE.PlaneGeometry(8.4, 8.4), M.puerto, X(42.5), 0.006, Z(31), { rx: -Math.PI / 2 });
+  derrame('bowl', 14, 17, BOWL.x, BOWL.z); derrame('bowl', 7, 9, BOWL.x, BOWL.z, 0.012 - BOWL.hondo); derrame('tubo', 9, 13, 21.6, 23); derrame('tubo', 12, 9, 8, 10); derrame('frente', 12, 6, 47, 33); derrame('frente', 12, 6, 24, 33.5); derrame('bar', 5, 14, 2.8, 30);
 }
 function rampaEnEsquina(g) {
   const poner = ponerEn(g), y = DECK_H, { x0, x1, z0, z1, z2 } = RAMPA, p = (x, alto, z) => [X(x), alto, Z(z)];
@@ -121,7 +134,7 @@ function banca(g) {
   [-0.8, 0.8].forEach(x => poner.caja(0.14, 0.38, 0.4, M.acero, x, 0.19, 0, { sombra: true }));
 }
 export function armarFormas(g) {
-  suelo(g); mediaTuberia(g); rectos(g); bowl(g); rampaEnEsquina(g); plataforma(g); muros(g);
+  suelo(g); mediaTuberia(g); rectos(g); bowl(g); pintura(g); rampaEnEsquina(g); plataforma(g); muros(g);
   const { ARMAR, escalera } = crearSpots({ cuerpo: M.cajon, canto: M.coping, refuerzo: M.acero, barra: M.coping, pilar: M.acero, pie: M.acero, escalon: M.escalon, nariz: M.acero, hilo: M.cian });
   Object.entries(ARMAR).forEach(([id, armar]) => { const { x, z, mira } = LUGARES[id]; armar(rincon(g, x, z, mira)); });
   ESCALERAS.forEach(e => escalera(rincon(g, X((e.x0 + e.x1) / 2), LUGARES.down_ledge.z), e.x1 - e.x0 - 0.4, e.tipo === 'kink'));

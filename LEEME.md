@@ -184,7 +184,10 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Combo que recorre el bowl (interruptor `bowlLargo`): cuántos metros y a qué velocidad | `deportes/patin-agresivo/motor/tramo-largo.js` (los números) y `deslizamiento.js` |
 | Botones de los grupos Quarters y Bowl, en Parque y en Estudio | `deportes/patin-agresivo/interfaz/obstaculos.js` |
 | Doblar por la pared: esquinas curvas y bowl (altura, velocidad, saltos para entrar y salir) | `comun/parque/tallar.js` |
-| Neon nuevo: formas (media tubería, bowl, rampa en esquina, quarters) y colores | `comun/parque/neon-nuevo/formas.js` y `materiales.js` |
+| Localhost Skatepub (antes "Neon nuevo"; por dentro sigue como `neonNuevo`): formas y pintura del piso | `comun/parque/neon-nuevo/formas.js` |
+| Localhost Skatepub: materiales, y el color de cada zona (`ZONA`) | `comun/parque/neon-nuevo/materiales.js` |
+| Localhost Skatepub: edificios, pasarelas y lo que quedó de la azotea | `comun/parque/neon-nuevo/torres.js` |
+| Localhost Skatepub: los cuatro ambientes de luz | `comun/parque/neon-nuevo/luces.js` |
 | Quarter pipes del fondo | `comun/parque/quarters.js` |
 | Edificios y dónde va cada letrero | `comun/parque/ciudad.js` |
 | Ambientes de luz (Neón, Noir, Ocaso, Luna clara) | `comun/parque/ambientes.js` |
