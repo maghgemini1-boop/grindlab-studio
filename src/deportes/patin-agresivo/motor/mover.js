@@ -13,7 +13,7 @@ import { computeFrame, fr } from './cuadro.js';
 import { dibujarDescanso } from './descanso.js';
 import { buscarMirada } from './mirada.js';
 import { avancePorParque } from './peso.js';
-import { enRampa, llevarARampa, soltarDeRampa } from './por-rampa.js';
+import { enRampa, huellaEnRampa, llevarARampa, soltarDeRampa } from './por-rampa.js';
 import { dibujarPaseo } from './recorrido.js';
 import {
   applyDodge, blendSkatingArms, computeGrindArms, finishArms, placePelvis, placeSkates, placeSpotGuides,
@@ -101,10 +101,11 @@ export function updateSceneForProgress(p, dt = 0) {
   terminarVida();
   syncGrindEffects();
   updateSceneFocus();
-  if (enRampa()) llevarARampa(p, avancePorParque); else caidaMira(p, dt); // en las rampas todavía no se cae
+  if (enRampa()) llevarARampa(p, avancePorParque, sparkOrigin); else caidaMira(p, dt); // en las rampas todavía no se cae
 }
 
 export const sparkOrigin = new THREE.Vector3(0.35, LEDGE_TOP_Y, 0);
 export let isCurrentlyGrinding = false;
 
 deporte.dibujar = updateSceneForProgress;
+deporte.huella = () => huellaEnRampa(avancePorParque);

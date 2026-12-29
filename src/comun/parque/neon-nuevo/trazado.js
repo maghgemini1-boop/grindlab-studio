@@ -33,9 +33,17 @@ export const QUARTERS = [
 const BAJADAS = (RAMPA.z1 + RAMPA.z2) / 2, MEDIO = 22.4;
 // Un spot en el coping: el borde queda justo donde va el canto del cajón. Hacia un lado o hacia el otro, según por dónde se entra (ver parques.js)
 const ALTO_DE_TRUCO = 0.532; // altura de la tarima en las coordenadas del truco
-function enCoping(id, x, z, mira, alto) {
-  const adentro = largoDe(alto) + LEDGE_WIDTH / 2, p = { x: x - Math.sin(mira) * adentro, z: z - Math.cos(mira) * adentro, y: alto - ALTO_DE_TRUCO, alto };
+// x, z: el pie de la curva al medio del truco · hondo: el bowl, que va hacia abajo · r: radio del pie, si el borde dobla · cruza: ver por-rampa.js
+function enCoping(id, x, z, mira, alto, { hondo = false, r = 0, cruza = null } = {}) {
+  const largo = largoDe(alto), adentro = largo + LEDGE_WIDTH / 2, baja = alto - ALTO_DE_TRUCO, p = { x: x - Math.sin(mira) * adentro, z: z - Math.cos(mira) * adentro, y: hondo ? -ALTO_DE_TRUCO : baja, alto, baja };
+  if (r) Object.assign(p, { r: r + largo, arco: (r + largo) * PI / 4 });
+  if (cruza) Object.assign(p, { cruza, curva: curvaEn });
   return { [id]: { ...p, mira: mira + PI / 2 }, [`${id}-der`]: { ...p, mira: mira - PI / 2 } };
+}
+// En el bowl, la esquina de atrás a la derecha, que mira al resto del parque
+function bowlEnCoping() {
+  const { x, z, ancho, largo, esquina, hondo } = BOWL, r = esquina - largoDe(hondo), en = r * Math.SQRT1_2;
+  return enCoping('bowl', X(x + ancho / 2 - esquina + en), Z(z - largo / 2 + esquina - en), -PI / 4, hondo, { hondo: true, r, cruza: { x: X(7.7), z: Z(34.2) } });
 }
 export const LUGARES = {
   ledge: { x: X(17.8), z: Z(MEDIO), mira: 0 }, rail: { x: X(25.2), z: Z(MEDIO), mira: 0 },
@@ -43,6 +51,8 @@ export const LUGARES = {
   kink_ledge: { x: X(48.6), z: Z(BAJADAS), mira: 0 }, kink_rail: { x: X(52.9), z: Z(BAJADAS), mira: 0 },
   suelo: { x: X(21.6), z: Z(MEDIO), mira: 0 },
   ...enCoping('quarter', X(37), Z(FONDO - PIE), PI, ABAJO.alto),
+  ...enCoping('esquina', X(PIE + TUBO.esquina * (1 - Math.SQRT1_2)), Z(PIE + TUBO.esquina * (1 - Math.SQRT1_2)), PI / 4, TUBO.alto, { r: TUBO.esquina }),
+  ...bowlEnCoping(),
   descanso: { x: X(0.42), z: Z(21.9), mira: PI / 2 }
 };
 const enCaja = (x, z, x0, x1, z0, z1) => x > X(x0) && x < X(x1) && z > Z(z0) && z < Z(z1);
@@ -117,9 +127,9 @@ export const CURVAS = [
   { base: 0, veces: 3, antes: porElCentro, armar: azar => tallar(curvaEn, caminoDelTubo(azar), { v: azar(5.9, 6.5) }) },
   { base: 0, veces: 1, armar: azar => tallar(curvaEn, caminoDelBowl(azar), { v: azar(5, 5.5), cae: { v: azar(4.4, 4.9), sube: azar(0.8, 1.2) }, bota: { v: 1.6 } }) }
 ];
-// Altura del piso en cualquier punto: la usan la cámara y las luces. Fuera del parque hay muro
+// Altura del piso en cualquier punto: la usan la cámara y las luces. Fuera del parque hay muro: altísimo, para que la cámara no pase
 export function piso(x, z) {
-  if (Math.abs(x) > ANCHO / 2 || Math.abs(z) > FONDO / 2) return 0;
+  if (Math.abs(x) > ANCHO / 2 - 0.1 || Math.abs(z) > FONDO / 2 - 0.1) return 30;
   const r = alturaDeRampa(x, z);
   if (r !== null) return r;
   for (const e of ESCALERAS) if (enCaja(x, z, e.x0, e.x1, RAMPA.z1, RAMPA.z2)) return (e.tipo === 'kink' ? getKinkGroundY : getDownGroundY)(z - Z(BAJADAS)) + 0.12;
@@ -127,5 +137,7 @@ export function piso(x, z) {
     const s = Math.sin(q.mira), c = Math.cos(q.mira), dx = x - q.x, dz = z - q.z, f = -(dx * s + dz * c);
     if (f > 0 && f < PIE + 0.1 && Math.abs(dx * c - dz * s) < q.ancho / 2 + 0.1) return q.base + (f < largoDe(q.alto) ? RADIO - Math.sqrt(RADIO ** 2 - f * f) : q.alto);
   }
+  const c = curvaEn(x, z); // las esquinas de la media tubería y el bowl
+  if (c) return c.base + RADIO - Math.sqrt(RADIO ** 2 - Math.max(0, c.fondo) ** 2);
   return nivel(x, z);
 }

@@ -68,7 +68,9 @@ export const LUGARES_LIBRES = {
 /* Las rampas donde se desliza en el coping (interruptor rampas). También van aparte: por ahora solo las tiene Neon nuevo, y se llega a ellas subiendo
    por la curva (ver patin-agresivo/motor/por-rampa.js). Arriba, el borde calza con el del cajón. */
 export const RAMPAS_META = {
-  quarter: { label: 'Quarter', short: 'Quarter', centerX: -10.0, isRail: false, isDown: false, isKink: false, rampa: true }
+  quarter: { label: 'Quarter', short: 'Quarter', centerX: -10.0, isRail: false, isDown: false, isKink: false, rampa: true },
+  esquina: { label: 'Esquina', short: 'Esquina', centerX: -10.0, isRail: false, isDown: false, isKink: false, rampa: true, curva: true }, // la de la media tubería
+  bowl: { label: 'Bowl', short: 'Bowl', centerX: -10.0, isRail: false, isDown: false, isKink: false, rampa: true, curva: true }
 };
 export const infoDe = id => OBSTACLE_META[id] || LUGARES_LIBRES[id] || RAMPAS_META[id];
 export function getObstacleInfo(obsId = state.obstacle) {

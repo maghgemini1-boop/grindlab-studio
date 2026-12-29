@@ -16,7 +16,7 @@ export function armarNeonNuevo() {
   grupo.add(formas);
   scene.add(grupo);
   return {
-    id: 'neonNuevo', grupo, lugares: LUGARES, piso, ambientes: AMBIENTES, lejos: 160, flechas: [0xffffff, 1], calle: true, // calle: usa el cielo de Neon
+    id: 'neonNuevo', grupo, lugares: LUGARES, piso, muros: true, ambientes: AMBIENTES, lejos: 160, flechas: [0xffffff, 1], calle: true, // calle: usa el cielo de Neon
     pintar(a) { pintarCielo(a.cielo); },
     mojar() {}, animar() {}
   };

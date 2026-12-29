@@ -86,6 +86,14 @@ function plantar() {
   const [LLEGA, SALE] = camera.aspect < 0.9 || encuadre.video ? [-6.4, 4.6] : [-9, 7.4];
   const { x } = centro(), lado = getSideSign(), piso = z => getObstacleCopingY(state.obstacle, z) - getObstacleCopingY(state.obstacle, 0);
   const puntos = [[LLEGA, AL_LADO], [-2.5, 0], [2.7, 0], [SALE, AL_LADO]].flatMap(([z, abre]) => [0, ALTO].map(y => new THREE.Vector3(x - lado * abre, y + piso(z), z)));
+  // En una rampa sube y baja: el deporte dice por dónde pasa
+  const huella = deporte.huella && deporte.huella();
+  if (huella) {
+    const medio = new THREE.Box3().setFromPoints(huella).getCenter(new THREE.Vector3()), todos = huella.flatMap(h => [0, ALTO].map(y => h.clone().setY(h.y + y)));
+    medio.y += 0.95;
+    ponerTripode(medio, todos, todos.filter((_, i) => i % 2), true);
+    return;
+  }
   // A un cuerpo que sobresale se le apunta eso más arriba: la coronilla queda donde queda la del de siempre
   ponerTripode(new THREE.Vector3(x - lado * AL_LADO / 2, 0.95 + (encuadre.video ? 0 : loQueSobresale()), (LLEGA + SALE) / 2), puntos, puntos.filter((_, i) => i % 2));
 }

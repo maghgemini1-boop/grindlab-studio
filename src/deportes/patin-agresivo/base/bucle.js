@@ -10,6 +10,7 @@ import { animarParque } from '../../../comun/parque/parques.js';
 import { medirCuadro } from '../../../comun/base/calidad.js';
 import { avanceDelCuadro } from '../motor/ritmo.js';
 import { prepareDodges } from '../motor/esquive.js';
+import { rumboEnRampa } from '../motor/por-rampa.js';
 import { isCurrentlyGrinding, sparkOrigin, updateSceneForProgress } from '../motor/mover.js';
 import { pasoDescanso } from '../motor/descanso.js';
 import { activeCamKeys, sceneFocus, seguirParque, updateCamera, updateCameraFreeMove } from '../../../comun/camara/camara.js';
@@ -67,7 +68,7 @@ export function pasoEscena(dt, seg, ritmo = 1) {
   if (haloRight.visible) haloRight.scale.set(pulse, pulse, 1);
 
   pasoRostro(dt * ritmo);
-  updateSparks(dt * ritmo, isCurrentlyGrinding, sparkOrigin, chispas.color);
+  updateSparks(dt * ritmo, isCurrentlyGrinding, sparkOrigin, chispas.color, rumboEnRampa());
   updateDust(dt * ritmo, seg);
   animarParque(seg);
   updateCameraFreeMove(dt);

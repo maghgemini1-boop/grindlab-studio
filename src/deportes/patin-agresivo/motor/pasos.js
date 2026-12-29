@@ -37,7 +37,7 @@ import { _dodgeVec, _rawKneeL, _rawKneeR, dodgeTrial, kneeTrackAt, NO_DODGE, swi
 import { acercarCadera, SUAVE } from './alcance.js';
 import { fr } from './cuadro.js';
 import { mirada, mirar } from './mirada.js';
-import { zancadaEnRampa } from './por-rampa.js';
+import { estelaEnRampa, zancadaEnRampa } from './por-rampa.js';
 import {
   agachada, bajadaPieSalida, brazosAlTruco, brazosArriba, brazosAtras, cargaEntrada, encogeEntrada, encogeSalida,
   subidaPieEntrada, viajePieEntrada
@@ -562,7 +562,7 @@ export function syncGrindEffects() {
   // Estela luminosa sobre el coping detrás del patinador (cinta que copia cada pendiente y kink)
   grindTrailMesh.visible = fr.isGrinding;
   if (fr.isGrinding) {
-    updateGrindTrailRibbon(fr.copingX, fr.travelZ + 0.06);
+    updateGrindTrailRibbon(fr.copingX, fr.travelZ + 0.06, fr.obsInfo.rampa ? estelaEnRampa : null);
     grindTrailMesh.material.color.setHex(chispas.color);
     grindTrailMesh.material.opacity = state.studyPose ? 0.35 : 0.65;
   }

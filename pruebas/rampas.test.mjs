@@ -17,6 +17,18 @@ test('el coping de la rampa queda justo donde va el canto del cajón, por los do
     assert.ok(Math.abs(alto - l.y - app.LEDGE_TOP_Y) < 0.02);
   }
 });
+test('en la esquina y en el bowl, el arco calza con el coping de verdad', () => {
+  const { BOWL, curvaEn, LUGARES, largoDe } = NEON;
+  for (const [id, hondo] of [['esquina', 2], ['bowl', BOWL.hondo]]) for (const [clave, s] of [[id, 1], [`${id}-der`, -1]]) {
+    const l = LUGARES[clave], cx = -s * 0.55;
+    assert.ok(l.arco > 2.6, 'el truco completo tiene que caber en la curva');
+    for (const m of [-l.arco, -1, 0, 1, l.arco]) {
+      const a = m / l.r, dentro = 0.01, dx = cx - s * l.r + (l.r - dentro) * s * Math.cos(a), dz = (l.r - dentro) * Math.sin(a), c = Math.cos(l.mira), t = Math.sin(l.mira);
+      const en = curvaEn(l.x + dx * c + dz * t, l.z - dx * t + dz * c);
+      assert.ok(en && Math.abs(en.fondo - (largoDe(hondo) - dentro)) < 0.002, `${clave} no calza a ${m} m`);
+    }
+  }
+});
 test('las rampas van aparte de los obstáculos y apagadas para el público', () => {
   assert.equal(NOVEDADES.rampas, false);
   Object.keys(RAMPAS_META).forEach(id => { assert.ok(!(id in OBSTACLE_META)); assert.ok(app.infoDe(id).rampa); });

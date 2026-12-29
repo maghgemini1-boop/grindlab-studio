@@ -10,7 +10,7 @@ import { headPivot, loQueSobresale, pelvisGroup } from '../avatar/esqueleto.js';
 
 // Punto que sigue la cámara; el deporte activo lo mueve en cada cuadro
 export const sceneFocus = new THREE.Vector3(0, 0.95, 0);
-export const apunta = { minimo: 0.32 }; // lo más abajo que mira; quien baje del piso del spot lo suelta
+export const apunta = { minimo: 0.32, asoma: false }; // lo más abajo que mira; quien baje del piso del spot lo suelta
 export const cam = { theta: -0.95, phi: 1.18, radius: 3.15, target: new THREE.Vector3(0, 0.95, 0), yOffset: 0 };
 const camFollow = new THREE.Vector3(0, 0.95, 0);
 const camPan = new THREE.Vector3();
@@ -49,6 +49,28 @@ function parteLibre(dx, dy, dz) {
   return 1;
 }
 
+/* En una rampa el borde puede tapar al patinador. Ahí la cámara sube lo justo para asomarse, antes de tener que acercarse */
+function seVenLosPies(dx, dy, dz) {
+  const t = cam.target, y = suelo.altura(t.x, t.z) + 0.3;
+  for (let i = 1; i < 12; i++) { const u = i / 12; if (y + (t.y + dy - y) * u < suelo.altura(t.x + dx * u, t.z + dz * u) + 0.06) return u; }
+  return 1;
+}
+const PASO_ALZA = 0.12, MAS_ALTO = 0.55;
+let alza = 0;
+function asomarse(radio, dt) {
+  let meta = 0;
+  if (apunta.asoma) {
+    let mejor = -1;
+    for (let k = 0; k < 8 && cam.phi - k * PASO_ALZA > MAS_ALTO; k++) {
+      const phi = cam.phi - k * PASO_ALZA, plano = radio * Math.sin(phi), dx = plano * Math.sin(cam.theta), dz = plano * Math.cos(cam.theta), libre = Math.min(parteLibre(dx, radio * Math.cos(phi), dz), seVenLosPies(dx, radio * Math.cos(phi), dz));
+      if (libre > mejor + 0.06) { mejor = libre; meta = k * PASO_ALZA; }
+      if (libre > 0.94) break;
+    }
+  }
+  alza += (meta - alza) * (1 - Math.pow(0.80, dt * 60));
+  if (alza < 0.001) alza = 0;
+  return cam.phi - alza;
+}
 function clampPan() {
   camPan.x = THREE.MathUtils.clamp(camPan.x, -28, 36);
   camPan.y = THREE.MathUtils.clamp(camPan.y, -1.2, 6.5);
@@ -216,12 +238,20 @@ function seVeDesde(punto, centro, theta, radius) {
   return !_rayo.intersectObjects(scene.children, true).some(c => c.point.distanceTo(pelvisGroup.position) > 1.4 && macizo(c.object));
 }
 /* visto: los puntos del recorrido que no puede tapar nada (la cabeza al llegar, en el truco y al salir) */
-export function ponerTripode(centro, puntos, visto) {
+// dandoVuelta: prueba todo alrededor y se queda donde el recorrido cabe más de cerca; en una rampa cualquiera de los lados puede ser muro
+export function ponerTripode(centro, puntos, visto, dandoVuelta = false) {
   viaje = null;
   setCameraFixed(true);
   camPan.set(0, 0, 0);
   cam.phi = THREE.MathUtils.clamp(cam.phi, 1.05, 1.62);
   camFollow.copy(centro);
+  if (dandoVuelta) {
+    const VUELTA = 24, cabe = ({ theta, phi, falta }) => suelo.altura(centro.x + Math.sin(phi) * Math.sin(theta) * falta, centro.z + Math.sin(phi) * Math.cos(theta) * falta) < 20;
+    const vistas = [1.25, 1.0].flatMap(phi => Array.from({ length: VUELTA }, (_, i) => { cam.theta = i / VUELTA * Math.PI * 2; cam.phi = phi; return { theta: cam.theta, phi, falta: distanciaPara(centro, puntos) }; })).filter(cabe).sort((a, b) => a.falta - b.falta);
+    const mejor = vistas.find(l => { cam.phi = l.phi; return visto.every(p => seVeDesde(p, centro, l.theta, l.falta)); }) || vistas[0];
+    if (mejor) { cam.theta = mejor.theta; cam.phi = mejor.phi; cam.radius = Math.max(1.6, mejor.falta / encuadre.lejos); }
+    return;
+  }
   // Primero desde donde se está mirando; si ahí estorba un pilar o un muro, desde los otros tres lados
   const inicial = cam.theta, lados = [inicial, -inicial, Math.PI - inicial, Math.PI + inicial].map(theta => {
     cam.theta = theta;
@@ -417,8 +447,8 @@ export function updateCamera(dt = 1 / 60) {
   cam.target.copy(camFollow).add(camPan);
   quedarAlFrente();
   aplicarSubida(dt);
-  const sinPhi = Math.sin(cam.phi), radio = distancia();
-  const dx = radio * sinPhi * Math.sin(cam.theta), dy = radio * Math.cos(cam.phi), dz = radio * sinPhi * Math.cos(cam.theta);
+  const radio = distancia(), phi = asomarse(radio, dt), sinPhi = Math.sin(phi);
+  const dx = radio * sinPhi * Math.sin(cam.theta), dy = radio * Math.cos(phi), dz = radio * sinPhi * Math.cos(cam.theta);
   const libre = Math.min(cercania.tope, parteLibre(dx, dy, dz));
   cerca += (libre - cerca) * (1 - Math.pow(0.72, dt * 60));
   if (cerca > 0.999) cerca = 1;
