@@ -65,7 +65,7 @@ test('cada truco de Grinds tiene su dibujo, y todos los dibujos se guardan para 
   const { archivos, fotos } = await armar(true);
   const todo = ['grinds', 'grinds-soul', 'grinds-frame'].map(p => archivos[`dist/${p}/index.html`]).join('');
   const usados = [...todo.matchAll(/src="\/(paginas\/grinds\/[^"]+)"/g)].map(m => m[1]);
-  assert.equal(new Set(usados).size, 25);
+  assert.equal(new Set(usados).size, 27);
   for (const u of usados) {
     assert.ok(fotos.includes(`/${u}`), u);
     assert.ok(archivos[`dist/${u.split('?')[0]}`], u);

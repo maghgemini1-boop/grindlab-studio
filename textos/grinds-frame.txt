@@ -40,7 +40,45 @@ El espejo del Royale, también llamado Full Torque: piernas hacia adelante. El p
 [cruzados.titulo]
 Unity y Savannah
 [cruzados.texto]
-Los dos van con las piernas cruzadas sobre el H-block. Los separa el pie que va liderando: el de adelante en el Unity, el de atrás en el Savannah.
+Los dos van con las piernas cruzadas sobre el H-block. Lo que los separa es qué pie va liderando el deslizamiento.
+[unity]
+Unity
+[unity.texto]
+Lidera el pie de adelante: el de la pierna que cruza **por delante**.
+[savannah]
+Savannah
+[savannah.texto]
+Lidera el pie de atrás: el de la pierna que cruza **por detrás**.
+
+[confusion.titulo]
+Por qué se confunden
+[confusion.texto]
+En los primeros años los trucos se bautizaban casi a diario, sin un sistema común. Todavía no se distinguía entre Alley-oop y Truespin, y por costumbre casi todo grind deslizado hacia atrás terminaba llamándose Alley-oop.
+
+Así, muchos llamaron **Alley-oop Unity** a la posición en que lidera el pie de atrás, guardaron **Savannah** solo para la entrada con giro de 270° y le dijeron **Truespin Savannah** a la variante que gira hacia afuera. Ningún otro truco de H-block cambia de nombre por cómo se entra.
+
+[regla.titulo]
+La propuesta: dos reglas
+[regla.texto]
+**Uno.** Alley-oop y Truespin se usan solo para giros de 180°, que en los trucos de H-block no existen.
+
+**Dos.** Unity y Savannah se distinguen solo por el pie que lidera. El giro se dice aparte, como en cualquier otro truco.
+
+[nombres.titulo]
+Los nombres, antes y ahora
+# Una línea por variante, así: Nombre propuesto: cómo se hace. Antes: cómo se le decía
+[nombres.lista]
+Frontside Unity: De frente, de cara al obstáculo, lidera el pie de adelante. Antes: igual.
+Backside Unity: De frente, de espaldas al obstáculo, lidera el pie de adelante. Antes: igual.
+Frontside Savannah: De frente, de cara al obstáculo, lidera el pie de atrás. Antes: Alley-oop Unity.
+Backside Savannah: De frente, de espaldas al obstáculo, lidera el pie de atrás. Antes: Backside Savannah o Alley-oop Backside Unity.
+270 Backside Savannah: Con giro de 270°, de espaldas, lidera el pie de atrás. Antes: Savannah, a secas.
+Zerospin Savannah (FS o BS): Desde fakie y sin girar, lidera el pie de atrás. Antes: sin un nombre claro.
+
+[fuente.texto]
+Basado en el video «How One Trick BROKE Rollerblading... Unity vs. Savannah Explained!», de Butch Lehman (canal Roll Minnesota). Los nombres siguen siendo tema de debate en la comunidad.
+[fuente.enlace]
+Ver el video en YouTube →
 
 [uno.titulo]
 Trucos de un pie

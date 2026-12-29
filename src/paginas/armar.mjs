@@ -10,7 +10,7 @@ const DIBUJOS = ['comodidad', 'pausa', 'cable', 'mordida', 'lluvia', 'empalmador
 
 // Un dibujo por truco, sacado de los manuales de nomenclatura
 const GRINDS = ['anatomia-costado', 'anatomia-abajo', 'makio', 'soul', 'acid', 'soyale', 'mizou', 'pornstar', 'mistrial', 'alley-oop', 'truespin', 'zerospin',
-  'frontside', 'backside', 'neutro', 'royale', 'farv', 'backslide', 'torque', 'fastslide', 'pudslide', 'de-frente', 'frame-zerospin', 'inspin', 'outspin'];
+  'frontside', 'backside', 'neutro', 'royale', 'farv', 'unity', 'savannah', 'backslide', 'torque', 'fastslide', 'pudslide', 'de-frente', 'frame-zerospin', 'inspin', 'outspin'];
 
 const CABLES = `<svg class="cables" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true">
 <path d="M0 8C260 86 520 70 700 24S1040 74 1200 16" stroke="#c8763a" stroke-width="4"/>
@@ -207,8 +207,13 @@ ${seccion(`${titulo(soul, 'entradas.titulo')}<p class="angosto">${soul.t('entrad
   const deFrame = `${portadilla(frame)}
 ${CABLES}
 ${grupo(frame, 'orientacion', ['frontside', 'backside'])}
-${seccion(`${titulo(frame, 'dos.titulo', 'magenta')}${trucos(frame, ['neutro', 'royale', 'farv'])}<div class="recuadro cobre"><strong>${frame.t('cruzados.titulo')}</strong>${frame.t('cruzados.texto')}</div>`)}
+${seccion(`${titulo(frame, 'dos.titulo', 'magenta')}${trucos(frame, ['neutro', 'royale', 'farv'])}`)}
 ${TIRA}
+${seccion(`${titulo(frame, 'cruzados.titulo', 'cobre')}<p class="angosto">${frame.t('cruzados.texto')}</p>${trucos(frame, ['unity', 'savannah'], 'anchos')}
+<div class="rejilla"><div class="recuadro magenta"><strong>${frame.t('confusion.titulo')}</strong>${frame.parrafos('confusion.texto')}</div><div class="recuadro celeste"><strong>${frame.t('regla.titulo')}</strong>${frame.parrafos('regla.texto')}</div></div>
+<h3 class="subtitulo">${frame.t('nombres.titulo')}</h3>${fichas(frame, 'nombres.lista')}
+<p class="fuente">${frame.t('fuente.texto')} <a class="enlace" href="https://www.youtube.com/watch?v=UosCCqHaYp8" target="_blank" rel="noopener">${frame.t('fuente.enlace')}</a></p>`)}
+${CABLES}
 ${grupo(frame, 'uno', ['backslide', 'torque', 'fastslide', 'pudslide'], 'celeste', 'anchos')}
 ${CABLES}
 ${seccion(`${titulo(frame, 'entradas.titulo')}<p class="angosto">${frame.t('entradas.texto')}</p>${trucos(frame, ['de-frente', 'frame-zerospin', 'inspin', 'outspin'])}<p class="acciones">${ver3d(frame)}<a class="enlace" href="${ir.soul}">${frame.t('otra.enlace')}</a></p>`)}`;
