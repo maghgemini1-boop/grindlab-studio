@@ -1,0 +1,12 @@
+<svg class="arte" viewBox="0 0 1440 780" preserveAspectRatio="xMaxYMax slice" role="img" aria-label="Rascacielos blancos sobre las nubes, con drones que forman un anuncio en el cielo">
+<defs><linearGradient id="dia" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfeeff"/><stop offset="1" stop-color="#e9f9ff"/></linearGradient></defs>
+<rect width="1440" height="780" fill="url(#dia)"/>
+<path d="M640 780V420h70v360zM760 780V330h56v450z" fill="#d6f2fd"/>
+<path d="M850 780V250l70-46 70 46v530zM1040 780V120h130v660zM1240 780V300h160v480z" fill="#ffffff"/>
+<path d="M920 204l70 46v530h-70zM1118 120h52v660h-52zM1334 300h66v480h-66z" fill="#7cc4ea"/>
+<path d="M1030 330h150v16h-150zM1030 500h150v16h-150zM1226 430h188v16h-188z" fill="#a49fd0"/>
+<path d="M1262 430v-34h54v34M1274 396v34M1290 396v34M1304 396v34" fill="none" stroke="#7cc4ea" stroke-width="3"/>
+<path fill="#ff2f6d" d="M1010 34h7v7h-7zM1021.5 34h7v7h-7zM1033 34h7v7h-7zM1067.5 34h7v7h-7zM1102 34h7v7h-7zM1113.5 34h7v7h-7zM1159.5 34h7v7h-7zM1217 34h7v7h-7zM1263 34h7v7h-7zM1297.5 34h7v7h-7zM1309 34h7v7h-7zM1332 34h7v7h-7zM1343.5 34h7v7h-7zM1355 34h7v7h-7zM1389.5 34h7v7h-7zM1021.5 46h7v7h-7zM1056 46h7v7h-7zM1079 46h7v7h-7zM1102 46h7v7h-7zM1125 46h7v7h-7zM1148 46h7v7h-7zM1171 46h7v7h-7zM1217 46h7v7h-7zM1263 46h7v7h-7zM1286 46h7v7h-7zM1343.5 46h7v7h-7zM1378 46h7v7h-7zM1401 46h7v7h-7zM1021.5 58h7v7h-7zM1056 58h7v7h-7zM1079 58h7v7h-7zM1102 58h7v7h-7zM1125 58h7v7h-7zM1148 58h7v7h-7zM1171 58h7v7h-7zM1217 58h7v7h-7zM1263 58h7v7h-7zM1297.5 58h7v7h-7zM1343.5 58h7v7h-7zM1378 58h7v7h-7zM1401 58h7v7h-7zM1021.5 70h7v7h-7zM1056 70h7v7h-7zM1079 70h7v7h-7zM1102 70h7v7h-7zM1125 70h7v7h-7zM1148 70h7v7h-7zM1171 70h7v7h-7zM1217 70h7v7h-7zM1263 70h7v7h-7zM1309 70h7v7h-7zM1343.5 70h7v7h-7zM1378 70h7v7h-7zM1401 70h7v7h-7zM1021.5 82h7v7h-7zM1067.5 82h7v7h-7zM1102 82h7v7h-7zM1113.5 82h7v7h-7zM1159.5 82h7v7h-7zM1217 82h7v7h-7zM1228.5 82h7v7h-7zM1240 82h7v7h-7zM1263 82h7v7h-7zM1286 82h7v7h-7zM1297.5 82h7v7h-7zM1343.5 82h7v7h-7zM1389.5 82h7v7h-7z"/>
+<path d="M560 690Q640 600 740 650T930 620T1120 650T1300 610T1460 640V780H560z" fill="#ffffff"/>
+<path d="M0 760Q200 690 420 730T800 710T1130 736T1460 700V780H0z" fill="#8b7fe0"/>
+</svg>

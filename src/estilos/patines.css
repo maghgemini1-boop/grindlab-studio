@@ -1,0 +1,13 @@
+/* Los deportes de comun/patines. Todo va bajo body.de-patines, para no tocar al patín ni al skate */
+body.de-patines :is(
+  #panel-studio-content, #studio-tabs, #pose-actions, #import-modal, #trick-modal, #panel-custom-tag, #btn-ajustar-truco, #btn-sheet-trucos, #panel-trucos-content, #trucos-vistas,
+  #btn-sheet-switchup, #panel-switchup-content, #switchup-btn-dot, #switchup-scrubber-ticks, #btn-step-prev, #btn-step-next, #btn-free-ride, #bienvenida,
+  #btn-al-terminar, #al-terminar, #btn-descanso, #free-ride-avatar, #hud-telemetry, #hud-etiquetas, #hud-trick-subtitle, #trick-description
+) { display: none !important; }
+body.de-patines.sin-obstaculos :is(#spot-opciones, #panel-parque-content h3:has(#spot-actual)) { display: none; }
+body.de-patines #btn-sheet-studio { display: flex; }
+body.de-patines #spot-opciones .mod-btn:disabled { opacity: 0.35; }
+/* De pie, siempre el mismo alto: la cámara se acomoda a él */
+@media (max-width: 559px), (max-width: 767px) and (orientation: portrait) { body.de-patines[data-sheet="estudio"] #side-panel { height: 50dvh; } }
+/* Sin flechas para pasar de truco, el nombre ocupa todo su lugar */
+body.de-patines #trick-info-hud { grid-template-columns: minmax(0, auto) !important; justify-content: start; }

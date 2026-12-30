@@ -73,3 +73,11 @@ export function sobrante(x, s) {
 }
 // Se acerca a un tope sin chocar con él
 export const topeSuave = (x, tope) => tope * Math.tanh(x / tope);
+// El alto de un salto: 0 al partir, 1 en la mitad, 0 al llegar
+export const parabola = u => 4 * u * (1 - u);
+// De 0 a 1 a velocidad pareja, con las puntas suaves: en el aire nada acelera solo
+export function parejo(u, desde, hasta, r = 0.18) {
+  const x = Math.min(1, Math.max(0, (u - desde) / (hasta - desde))), q = 2 * r * (1 - r);
+  if (x < r) return x * x / q;
+  return x > 1 - r ? 1 - (1 - x) * (1 - x) / q : (x - r / 2) / (1 - r);
+}

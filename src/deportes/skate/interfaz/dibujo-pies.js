@@ -1,6 +1,6 @@
 /* La tabla y los dos pies vistos desde arriba, y las siluetas de Frontside y Backside. En centímetros: la nariz va hacia la derecha,
    que es hacia donde se rueda. Los números son los del motor. Goofy es el mismo dibujo, en espejo. */
-import { PUESTAS } from '../datos/puestas.js';
+import { puestaDe } from '../datos/puestas.js';
 import { PUNTO } from '../motor/apoyos.js';
 import { ANCHO, EJE_Z, LARGO, MEDIO_PIE, PUNTA } from '../motor/medidas.js';
 import { giroApoyo, ledgeSideDe, RAD } from '../motor/signos.js';
@@ -14,7 +14,7 @@ const pie = ({ a, c, gira }, clase) => `<path class="${clase}" transform="transl
 const tornillos = z => [-2.7, 2.7].flatMap(x => [-2.1, 2.1].map(y => `<circle cx="${cm(z) + x}" cy="${y}" r=".75"/>`)).join('');
 
 export function dibujoPies({ puesta, apoyo }, { pie: postura, cara }) {
-  const { delante, atras } = PUESTAS[puesta], letra = (p, texto) => `<text x="${cm(p.a)}" y="${cm(p.c) * postura + 1.7}">${texto}</text>`;
+  const { delante, atras } = puestaDe(puesta), letra = (p, texto) => `<text x="${cm(p.a)}" y="${cm(p.c) * postura + 1.7}">${texto}</text>`;
   let borde = '', encima = '', avance = `${FLECHA} transform="translate(47.25 8.5)"/>`, avanceBorde = '';
   if (apoyo) {
     const lado = ledgeSideDe(cara, postura) === 'left' ? 1 : -1, g = apoyo.en === 'ruedasTras' ? 90 : giroApoyo(apoyo.giro, lado) * postura; // en el manual no hay borde: se marca el eje que rueda

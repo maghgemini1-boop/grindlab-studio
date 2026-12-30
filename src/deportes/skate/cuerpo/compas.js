@@ -8,7 +8,7 @@ import { columnaEn, lerpN, porPendientes, smoothstep as S } from '../../../comun
 import { calcularCuadro, crearCuadro } from '../motor/cuadro.js';
 import { parabola } from '../motor/vuelo.js';
 import { RAD } from '../motor/signos.js';
-import { ALTO, CADERAS, IMPULSO } from './caderas.js';
+import { ALTO, caderaDe, IMPULSO } from './caderas.js';
 import { estiloDe, personaje } from './estilo.js';
 
 const PASO = 0.002, LARGO_QUIEBRE = 0.35;
@@ -32,7 +32,7 @@ function armar(c) {
   const en = p => { calcularCuadro(p, truco, c, aux); return marcoDe(aux, { x: 0, y: 0, z: 0 }); };
   const rueda = ALTO.rueda + yo.alto, hondo = estilo.agacha * yo.carga, carga = rueda - (rueda - ALTO.carga) * hondo;
   const [, i0, i1] = tiempos.tramos.find(t => t[0] === 'empujar'), empuja = IMPULSO.map(([u, sube]) => [lerpN(i0, i1, u), rueda + sube, 0]);
-  const puesta = c.apoyo && CADERAS[c.apoyo.puesta];
+  const puesta = c.apoyo && caderaDe(c.apoyo);
 
   // Un salto de la cadera: de `desde` a `hasta`, con el alto `arriba` sobre la tabla en la mitad. Sale y llega con la velocidad de una parábola de verdad
   const saltar = (desde, hasta, y0, y1, arriba, parte = 0.7) => {

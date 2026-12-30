@@ -1,0 +1,19 @@
+<svg class="arte" viewBox="0 0 1440 780" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="Plano de la Mordida, una mandíbula mecánica bajo el patín que se cierra sobre el cable, con notas en dos letras distintas">
+<rect width="1440" height="780" fill="#ff2f6d"/>
+<path d="M600 0V780M700 0V780M800 0V780M900 0V780M1000 0V780M1100 0V780M1200 0V780M1300 0V780M1400 0V780M560 90H1440M560 190H1440M560 290H1440M560 390H1440M560 490H1440M560 590H1440M560 690H1440" stroke="#120a2b" stroke-opacity=".13" stroke-width="2"/>
+<g stroke="#120a2b" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+<path d="M780 180H1300L1270 244H810z" fill="#ffffff"/>
+<path d="M850 244H1230L1206 330H874z" fill="#241a52"/>
+<path d="M900 330C820 350 800 440 830 520C850 566 900 590 960 580L950 540C900 540 878 510 876 470C874 420 900 390 960 384L980 330z" fill="#ffffff"/>
+<path d="M1180 330C1260 350 1280 440 1250 520C1230 566 1180 590 1120 580L1130 540C1180 540 1202 510 1204 470C1206 420 1180 390 1120 384L1100 330z" fill="#ffffff"/>
+<path d="M876 440l26 14-25 16 28 14-20 16M1204 440l-26 14 25 16-28 14 20 16" fill="none"/>
+<circle cx="1040" cy="468" r="78" fill="#120a2b"/>
+<circle cx="940" cy="356" r="17" fill="#1fd6ff"/><circle cx="1140" cy="356" r="17" fill="#1fd6ff"/>
+<path d="M957 356l12-18 18 36 18-36 18 36 18-36 18 36 18-36 18 36 18-36 14 18" fill="none" stroke="#ffffff" stroke-width="6"/>
+</g>
+<circle cx="1040" cy="468" r="58" fill="#1fd6ff"/><g fill="#ffffff"><circle cx="1040" cy="468" r="15"/><circle cx="1040" cy="434" r="13"/><circle cx="1070" cy="451" r="13"/><circle cx="1070" cy="485" r="13"/><circle cx="1040" cy="502" r="13"/><circle cx="1010" cy="485" r="13"/><circle cx="1010" cy="451" r="13"/></g>
+<g fill="none" stroke="#120a2b" stroke-width="4" stroke-linecap="round"><path d="M1120 646Q1080 620 1052 564M1046 584l5-21 19 10"/><path d="M790 128Q812 150 826 172M808 168l19 6 1-20"/></g>
+<text x="700" y="112" font-family="Pincel, cursive" font-size="44" fill="#120a2b">se suelta con el talón</text>
+<text x="1090" y="690" font-family="Pincel, cursive" font-size="44" fill="#120a2b">muerde aquí</text>
+<g transform="rotate(-5 800 700)"><text x="716" y="664" font-family="Pincel, cursive" font-size="48" fill="#ffffff">así te matas.</text><text x="716" y="704" font-family="Pincel, cursive" font-size="48" fill="#ffffff">prueba al revés</text></g>
+</svg>

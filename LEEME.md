@@ -14,6 +14,8 @@ En la web hay estas direcciones:
 |---|---|
 | `/` | La página pública, de solo lectura: ver trucos, armar Switch-Ups, cambiar spot, cámara y avatar. Con el interruptor `skate` encendido, primero se elige el deporte. |
 | `/patin` y `/skate` | Directo a cada deporte. Existen solo con ese interruptor encendido. |
+| `/historia`, `/la-mordida`, `/ciudad`, `/grinds` (con `/grinds-soul` y `/grinds-frame`), `/guia`, `/privacidad` y `/quienes-somos` | Páginas de contenido. Existen solo con el interruptor `paginas`, que además pone la portada nueva en `/`. |
+| `/patin#ver=fs-royale` | El visor, abierto en ese truco. Es lo que usa el ▶ de las páginas de Grinds (`estado/pedido.js` del patín). Si le cambias el nombre a un truco, cámbialo también en `EN_VISOR`, en `src/paginas/armar.mjs`: las pruebas avisan. |
 | `/estudio` | Estudio completo, para configurar. No es secreta, pero lo que alguien edite ahí queda solo en su navegador. |
 
 El código está repartido en `src/`. Un comando junta todo y genera esos archivos.
@@ -27,6 +29,13 @@ El código está repartido en `src/`. Un comando junta todo y genera esos archiv
 4. `npm run probar` revisa en cerca de medio minuto, sin abrir el navegador, que guardar, exportar e importar siga funcionando y que
    los trucos del skate estén bien hechos.
    Úsalo antes de subir un cambio.
+
+## Portada y páginas de contenido
+
+Van con el interruptor `paginas` (necesita `skate`). Las palabras están en la carpeta `textos/` y se cambian desde GitHub, sin tocar código: ver `textos/LEEME.md`.
+
+- En los enlaces de prueba de Vercel, la portada nueva ocupa `/`.
+- En tu computador quedan en `dist/portada/`, `dist/historia/`, `dist/la-mordida/`, `dist/ciudad/`, `dist/grinds/`, `dist/grinds-soul/`, `dist/grinds-frame/`, `dist/guia/`, `dist/privacidad/` y `dist/quienes-somos/`; `dist/index.html` sigue trayendo los deportes.
 
 ## Cambiar los trucos que ve el público
 
@@ -95,6 +104,19 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Quiero cambiar… | Dónde (dentro de `src/`) |
 |---|---|
 | Encender o apagar una función nueva para el público | `comun/base/novedades.js` |
+| Textos de la portada y las páginas de contenido | `textos/` (fuera de `src/`) |
+| Orden de esas páginas, sus estilos, fotos y dibujos | `paginas/armar.mjs`, `estilos/paginas.css`, `publico/paginas/` y `paginas/dibujos/` |
+| Estudio compartido: pantallas y botones | `comun/estudio/panel.js` y `comun/estudio/controles.js` |
+| Estudio compartido: el archivo que se envía, guardar e importar | `comun/estudio/formato.js` y `comun/estudio/biblioteca.js` |
+| Estudio del skate: qué se puede mover, con sus topes y nombres | `deportes/skate/estudio/campos.js` |
+| Estudio del skate: los momentos y cómo pasa al motor | `deportes/skate/estudio/ficha.js` |
+| Deportes de patines (quads y slide): cómo se mueven los patines y el cuerpo | `comun/patines/cuadro.js` y `comun/patines/cuerpo.js` |
+| Deportes de patines: qué se puede mover en su Estudio | `comun/patines/estudio/campos.js` |
+| Deportes de patines: pantallas, vestidor y arranque | `comun/patines/app/` |
+| Deportes de patines: la bota, que comparten | `comun/patines/bota.js` |
+| Slide: las rayas y el polvo | `comun/efectos/derrape.js` |
+| Quads y slide: el patín en 3D y sus colores | `deportes/quads/equipo/` y `deportes/slide/equipo/` |
+| Quads y slide: de qué posturas se parte en Estudio | `deportes/quads/datos/muestras.js` y `deportes/slide/datos/muestras.js` |
 | Poses y textos de los trucos base | `deportes/patin-agresivo/datos/trucos.js` |
 | Trucos que ve el público | `deportes/patin-agresivo/datos/mis-trucos.json` |
 | Filtros de la lista: qué trucos van en cada tipo y nivel | `deportes/patin-agresivo/estado/tipos.js` |
@@ -116,6 +138,8 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | "Al terminar": repetir o seguir patinando; cómo elige el truco que viene | `deportes/patin-agresivo/interfaz/seguir.js` |
 | Recorrido entre trucos: cuerpo, luces y empalmes | `deportes/patin-agresivo/motor/recorrido.js` |
 | Recorrido: zancadas, curvas, pasos en la escalera, vueltas y 360 | `deportes/patin-agresivo/motor/recorrido-guion.js` |
+| Quarters: por dónde pasan los patines, cuánto vuela y dónde cae | `comun/parque/aire.js` |
+| Quarters: qué hace el cuerpo (agacharse, recoger las piernas, el 180, la caída). Aquí se suman los trucos aéreos | `deportes/patin-agresivo/motor/recorrido-quarter.js` |
 | Recorrido: cámara | `deportes/patin-agresivo/motor/recorrido-camara.js` |
 | Recorrido: por dónde va, cuánto dura, a qué velocidad | `comun/parque/rutas.js` |
 | Recorrido: qué estorba en cada parque | `comun/parque/mapa.js` |
@@ -289,6 +313,15 @@ El skate sirve de ejemplo. Hoy hay que tocar todo esto:
 8. `vercel.json`: sumar su dirección a la lista `patin|skate`.
 9. `src/publico/plantillas/portada-skate.html`: si su portada de carga lleva otro dibujo.
 10. `src/publico/inicio/`: su figura para el afiche.
+
+**Si es sobre patines** (dos patines sueltos, como los quads o los derrapes), casi todo está hecho en `comun/patines/`: el movimiento, el cuerpo, el Estudio, el
+vestidor y las pantallas. El deporte pone su patín, con los puntos por donde puede apoyar, sus colores y dos o tres posturas de partida: mira
+`deportes/quads/index.js`. Hacen falta los puntos 2, 3 y 8, y en `construir.mjs` basta una línea en `NUEVOS`. Un deporte que recién parte se abre desde "Cookin'", en la página de
+inicio, sin franja propia: en `inicio.html` su nombre lleva `data-llega`.
+
+Su Estudio no se programa de nuevo: `comun/estudio/panel.js` dibuja las pantallas con una lista de campos. El deporte pone esa lista
+(`campos.js`), los momentos del truco y cómo se pasa todo a su motor (`ficha.js`), y de qué trucos se puede partir (`index.js`). El skate
+sirve de ejemplo, en `deportes/skate/estudio/`. El patín sigue con el suyo.
 
 Antes del tercero conviene juntar en una sola lista el nombre, el interruptor, los textos y los estilos de cada deporte, y que
 `construir.mjs` saque de ahí los puntos 3, 4 y 8. También decidir si cada uno va en su propio archivo: hoy viajan todos en la misma página.

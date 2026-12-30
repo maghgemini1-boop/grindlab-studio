@@ -3,10 +3,11 @@
 
 /* Lo que es del patín y aquí no aplica: Estudio, combos, seguir patinando, la banca y qué toca cada patín */
 body[data-deporte="skate"] :is(
-  #btn-sheet-studio, #panel-studio-content, #studio-tabs, #pose-actions, #import-modal, #trick-modal, #panel-custom-tag, #btn-ajustar-truco,
+  #panel-studio-content, #studio-tabs, #pose-actions, #import-modal, #trick-modal, #panel-custom-tag, #btn-ajustar-truco,
   #btn-sheet-switchup, #panel-switchup-content, #switchup-btn-dot, #switchup-scrubber-ticks,
   #btn-al-terminar, #al-terminar, #btn-descanso, #free-ride-avatar, #hud-telemetry, #hud-etiquetas, #hud-trick-subtitle, #trick-description
 ) { display: none !important; }
+body[data-deporte="skate"].con-estudio #btn-sheet-studio { display: flex; } /* interruptor "estudios" */
 
 /* Trucos > Variar */
 body[data-deporte="skate"] #lugar-variaciones .opcion { margin-top: 16px; }

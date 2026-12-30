@@ -10,7 +10,7 @@ export const PUNTO = { ejes: 0, ejeTras: -EJE_Z, ejeDel: EJE_Z, ejeDelNariz: EJE
 export const rozaFierro = en => en.startsWith('eje'); // los grinds sacan chispas; los slides no
 
 /* La fila `apoyo` del truco, ya corregida por cajón o baranda. Se arma una vez por truco y lugar: en cada cuadro solo se lee */
-const listas = new Map();
+const listas = new WeakMap();
 export function apoyoDe(truco, spot) {
   if (!truco.apoyo) return null;
   let par = listas.get(truco);

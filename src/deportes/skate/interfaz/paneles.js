@@ -2,9 +2,11 @@
    Son los mismos elementos de la página que usa el patín; aquí solo se conecta lo que el skate tiene. */
 import { distanciaQueCabe } from '../../../comun/camara/cabe.js';
 import { encuadre } from '../../../comun/camara/camara.js';
+import { hayNovedad } from '../../../comun/base/novedades.js';
 import { deporte } from '../../../comun/base/deporte.js';
 import { state } from '../../../comun/estado/estado.js';
-import { ponerCapa, quitarCapa } from './atras.js';
+import { abrirEstudio, cerrarEstudio } from '../estudio/index.js';
+import { ponerCapa, quitarCapa } from '../../../comun/interfaz/atras.js';
 import { ajustarNombre } from './ficha.js';
 import { mostrarLista, verMarcado } from './lista.js';
 import { despertar } from './mirando.js';
@@ -16,7 +18,8 @@ const PANTALLA_CHICA = '(max-width: 767px), (pointer: coarse) and (max-height: 5
 const HOJA_ABAJO = window.matchMedia('(max-width: 559px), (max-width: 767px) and (orientation: portrait)');
 const HOJAS = {
   trucos: ['Trucos', 'panel-trucos-content'], avatar: ['Patinador', 'panel-avatar-content'], camara: ['Cámara', 'panel-camara-content'],
-  parque: ['Parque', 'panel-parque-content'], ajustes: ['Ajustes', 'panel-ajustes-content']
+  parque: ['Parque', 'panel-parque-content'], ajustes: ['Ajustes', 'panel-ajustes-content'],
+  ...(hayNovedad('estudios') ? { estudio: ['Estudio', 'panel-estudio-comun'] } : {})
 };
 let vista = 'lista'; // qué se ve en Trucos: la lista o el truco en pantalla
 
@@ -33,17 +36,17 @@ export function acomodar() {
 }
 // La cámara se aleja y corre la imagen para que el patinador quede al centro de lo que no está tapado
 // De pie se aleja más que en el patín: aquí va de lado, con los brazos abiertos, y no cabrían
-const AIRE_ABAJO = 16, AIRE_ARRIBA = 26;
+const AIRE_ABAJO = 16, AIRE_ARRIBA = 26, EN_ESTUDIO = [0.76, 0.10]; // en Estudio, más lejos y más abajo: en lo más alto del salto se ve de la cabeza a la tabla
 function ajustarEncuadre() {
   const w = window.innerWidth, h = window.innerHeight, chica = window.matchMedia(PANTALLA_CHICA).matches;
   const depie = Math.min(1, Math.max(0, (0.9 - w / h) / 0.4)), limpio = controlesOcultos(), abajo = HOJA_ABAJO.matches;
   const dock = limpio ? 0 : h - $('dock-barra').getBoundingClientRect().top + 20, hoja = state.panelOpen && abajo ? elSidePanel.offsetHeight : 0;
   const tapado = hoja ? hoja + $('dock-barra').offsetHeight : dock;
-  const libre = h - tapado - (hoja ? AIRE_ABAJO + AIRE_ARRIBA : chica && w > h ? 34 : chica ? 130 : 80);
+  const libre = h - tapado - (hoja ? AIRE_ABAJO + AIRE_ARRIBA : chica && w > h ? 34 : chica ? 130 : 80), [cabe, baja] = hoja && state.sheet === 'estudio' ? EN_ESTUDIO : [1, 0];
   encuadre.lejos = !chica ? 1.22 : 1 + 0.60 * depie + (w > h ? 0.12 : 0);
-  encuadre.cabe = distanciaQueCabe(Math.max(120, libre), h);
+  encuadre.cabe = distanciaQueCabe(Math.max(120, libre * cabe), h);
   encuadre.escala = hoja ? Math.max(0.34, libre / (h * 0.72)) : 1;
-  encuadre.sube = limpio ? 0 : Math.round((tapado + (hoja ? AIRE_ABAJO - AIRE_ARRIBA : -56)) / 2);
+  encuadre.sube = limpio ? 0 : Math.round((tapado + (hoja ? AIRE_ABAJO - AIRE_ARRIBA : -56)) / 2 - libre * baja);
   encuadre.piso = !limpio && abajo && !hoja ? h - $('playback-dock').getBoundingClientRect().top + 8 : 0;
   encuadre.corre = state.panelOpen && !abajo ? Math.round(elSidePanel.offsetWidth / 2) : 0;
 }
@@ -80,6 +83,7 @@ export function setSheet(name) {
   const antes = state.sheet, cerrar = antes === name, volverFoco = cerrar && elSidePanel.contains(document.activeElement);
   if (controlesOcultos() && !cerrar) mostrarControles(true);
   if (antes === 'avatar') cerrarVestidor();
+  if (antes === 'estudio') cerrarEstudio();
   state.sheet = cerrar ? null : name;
   state.panelOpen = Boolean(state.sheet);
   if (state.sheet) document.body.dataset.sheet = state.sheet;
@@ -88,6 +92,7 @@ export function setSheet(name) {
   document.querySelectorAll('.sheet-btn').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.sheet === state.sheet)));
   if (!cerrar) $('side-panel-scroll').scrollTop = 0;
   if (state.sheet === 'avatar') abrirVestidor();
+  if (state.sheet === 'estudio') abrirEstudio();
   if (cerrar) $('toast-msg').classList.remove('visible'); // el aviso era de esa hoja, y al cerrarla quedaría sobre la cara
   acomodar();
   if (!cerrar && name === 'trucos' && vista === 'lista') verMarcado();
@@ -97,6 +102,7 @@ export function setSheet(name) {
 }
 
 export function conectarPaneles() {
+  document.body.classList.toggle('con-estudio', 'estudio' in HOJAS);
   deporte.alCambiarTamano = acomodar;
   $('btn-hud').addEventListener('click', () => mostrarControles(controlesOcultos()));
   $('btn-nombre-truco').addEventListener('click', () => {
@@ -105,7 +111,7 @@ export function conectarPaneles() {
     else verTrucos('lista');
   });
   document.querySelectorAll('.sheet-btn').forEach(b => {
-    if (!HOJAS[b.dataset.sheet]) return; // Estudio y Combos son del patín
+    if (!HOJAS[b.dataset.sheet]) return; // Combos es del patín
     b.addEventListener('click', () => {
       if (b.dataset.sheet === 'trucos' && !state.sheet) vista = 'lista';
       setSheet(b.dataset.sheet);

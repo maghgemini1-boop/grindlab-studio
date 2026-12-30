@@ -1,10 +1,10 @@
 // Hoja Cámara: las mismas tomas del patín, cada una con un dibujo de lo que se verá
-import { alEncuadrar, applyCameraPreset, setCameraFixed, syncCameraModeUI } from '../../../comun/camara/camara.js';
-import { conectarCine, dejarQuieta, ponerCine } from '../../../comun/camara/cine.js';
-import { conectarDron, ponerDron } from '../../../comun/camara/dron.js';
-import { hayNovedad } from '../../../comun/base/novedades.js';
-import { state } from '../../../comun/estado/estado.js';
-import { crearBoton } from '../../../comun/interfaz/iconos.js';
+import { alEncuadrar, applyCameraPreset, setCameraFixed, syncCameraModeUI } from '../camara/camara.js';
+import { conectarCine, dejarQuieta, ponerCine } from '../camara/cine.js';
+import { conectarDron, ponerDron } from '../camara/dron.js';
+import { hayNovedad } from '../base/novedades.js';
+import { state } from '../estado/estado.js';
+import { crearBoton } from './iconos.js';
 
 // Dibujos de 72 x 54: el patinador va de lado sobre su tabla
 const TABLA = '<path class="linea" d="M-15 11c2 3 4 3 6 3H9c2 0 4 0 6-3M-8 17h.1M8 17h.1"/>';
@@ -26,6 +26,7 @@ export function ponerToma(id) {
   setCameraFixed(false);
   if (id === 'cine') ponerCine(); else if (id === 'dron') ponerDron(); else applyCameraPreset(id);
 }
+export const tomaPuesta = () => (state.camFixed ? 'fija' : state.camPreset);
 export function alternarQuieta() {
   if (!state.camFixed) dejarQuieta();
   else if (state.camPreset === 'cine') ponerCine();

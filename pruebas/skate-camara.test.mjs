@@ -8,7 +8,7 @@ const { app: { armado, bucle, camara, cine, deporte, escena, estado, hoja, medid
   export * as armado from './src/comun/avatar/armado.js';
   export * as bucle from './src/deportes/skate/base/bucle.js';
   export * as ui from './src/deportes/skate/interfaz/index.js';
-  export * as hoja from './src/deportes/skate/interfaz/hoja-camara.js';
+  export * as hoja from './src/comun/interfaz/hoja-camara.js';
   export * as sorpresa from './src/deportes/skate/interfaz/sorprendeme.js';
   export * as camara from './src/comun/camara/camara.js';
   export * as cine from './src/comun/camara/cine.js';

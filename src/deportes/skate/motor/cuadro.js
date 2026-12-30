@@ -6,7 +6,8 @@ import { apoyoDe, cabeceoDeManual, cabeceoDeSalida, poseApoyada, rozaFierro } fr
 import { agachaEn, avanceEn, carrilDe, faseEn, pisoBajo, tiemposDe } from './fases.js';
 import { EJE_Z, TOPE_COLA } from './medidas.js';
 import { ponerPies } from './pies.js';
-import { orientar, RAD } from './signos.js';
+import { abreAlAvance, ladeoANariz, orientar, RAD } from './signos.js';
+import { toque } from '../../../comun/estudio/toques.js';
 import { girarEnVuelo, girarRodando, golpeDeCola, narizDelPop, parabola, parejo, pivoteAlto, pivoteLargo, SUBE } from './vuelo.js';
 
 export { momentosDe } from './fases.js';
@@ -25,10 +26,10 @@ export const crearCuadro = () => ({
 });
 export const cuadro = crearCuadro();
 
-const crearPose = () => ({ x: 0, y: 0, z: 0, giro: 0, giroCuerpo: 0, cabeceo: 0, flip: 0, ladeo: 0, pend: 0, piso: 0, toca: new THREE.Vector3() });
+const crearPose = () => ({ x: 0, y: 0, z: 0, giro: 0, giroCuerpo: 0, cabeceo: 0, flip: 0, ladeo: 0, pend: 0, piso: 0, toca: new THREE.Vector3(), shove: 0 });
 const pose = crearPose(), otra = crearPose(); // pend: + el piso baja hacia el avance. ladeo: la tabla echada de lado sobre el obstáculo, con los pies encima; el flip gira sin ellos
 const _euler = new THREE.Euler(0, 0, 0, 'YXZ'), _pend = new THREE.Quaternion(), _x = new THREE.Vector3(1, 0, 0);
-const marco = new THREE.Quaternion(), suelta = new THREE.Quaternion();
+const Z = new THREE.Vector3(0, 0, 1), marco = new THREE.Quaternion(), suelta = new THREE.Quaternion();
 const BAJA = 0.325; // lo que sube la salida: 0,514 s con gravedad real
 
 function rodando(p, c, cabeceo) {
@@ -68,7 +69,7 @@ function volando(p, c) {
     pose.cabeceo = cabeceo;
     pose.ladeo = pose.pend = 0;
   }
-  pose.y += SUBE * parabola(u) + pivoteAlto(TOPE_COLA) * sobra;
+  pose.y += SUBE * (c.truco.sube || 1) * parabola(u) + pivoteAlto(TOPE_COLA) * sobra;
   pose.z += pivoteLargo(TOPE_COLA) * sobra;
 }
 function saliendo(p, c) {
@@ -106,7 +107,7 @@ export function calcularCuadro(p, truco, como, out = cuadro) {
   else rodando(p, c, c.fase === 'pop' ? golpeDeCola(c.u) : 0);
   if (c.fase === 'apoyo') tocar(c);
 
-  const { tabla } = c;
+  const { tabla } = c, a = truco.toques ? aMano(p, truco, c.pie) : 0;
   c.piso = pose.piso;
   c.giroCuerpo = pose.giroCuerpo;
   tabla.pos.set(pose.x, pose.y, pose.z);
@@ -114,10 +115,27 @@ export function calcularCuadro(p, truco, como, out = cuadro) {
   tabla.avance = avanceEn(p, c.spot);
   _pend.setFromAxisAngle(_x, pose.pend); // la pendiente se aplica en el mundo: sirve también con la tabla atravesada
   orientar(tabla.quat, _euler, pose.giro, pose.cabeceo, pose.flip + pose.ladeo).premultiply(_pend);
-  orientar(marco, _euler, pose.giroCuerpo, pose.cabeceo, pose.ladeo).premultiply(_pend);
+  orientar(marco, _euler, pose.giroCuerpo + a, pose.cabeceo, pose.ladeo).premultiply(_pend);
   orientar(suelta, _euler, pose.giroCuerpo, pose.cabeceo * 0.5).premultiply(_pend);
+  if (c.apoyo && truco.shove && p >= tiempos.salto) girarSobreSuEje(c, marco);
   ponerPies(c, tiempos, marco, suelta);
   return c;
+}
+/* Lo que se ajustó a mano en Estudio. Devuelve cuánto giró la tabla: los pies que la pisan giran con ella */
+function aMano(p, truco, pie) {
+  const gira = abreAlAvance(toque(truco, 'bGira', p), pie) * RAD;
+  pose.y += toque(truco, 'bAlto', p);
+  pose.cabeceo += toque(truco, 'bCabeceo', p) * RAD;
+  pose.ladeo += -ladeoANariz(toque(truco, 'bLadea', p), pie) * RAD; // + baja el canto de las puntas
+  pose.giro += gira;
+  return gira;
+}
+/* Un shove que termina sobre un obstáculo: la tabla queda dada vuelta respecto de los pies, así que gira sobre su propio eje, ya
+   inclinada como va el apoyo. Si no, al llegar daría un salto. */
+const _sobreSi = new THREE.Quaternion(), ARRIBA = new THREE.Vector3(0, 1, 0);
+function girarSobreSuEje({ p, tiempos, truco, pie, tabla }, marco) {
+  const giro = p < tiempos.cae ? pose.shove : abreAlAvance(truco.shove, pie) * RAD;
+  tabla.quat.copy(marco).multiply(_sobreSi.setFromAxisAngle(ARRIBA, giro)).multiply(_sobreSi.setFromAxisAngle(Z, pose.flip));
 }
 function pisoDe(c) { const { y, pend } = pose; pisoBajo(pose.z, c.spot, pose); pose.y = y; pose.pend = pend; }
 function tocar(c) {

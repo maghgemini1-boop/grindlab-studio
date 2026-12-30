@@ -7,7 +7,7 @@ import { cargar } from './base-skate.mjs';
 const { app: { armado, camara, cuadro, deporte, escena, esqueleto, estado, hoja, parques, preparar, signos }, THREE } = await cargar(`
   export * as preparar from './src/deportes/skate/preparar.js';
   export * as armado from './src/comun/avatar/armado.js';
-  export * as hoja from './src/deportes/skate/interfaz/hoja-camara.js';
+  export * as hoja from './src/comun/interfaz/hoja-camara.js';
   export * as camara from './src/comun/camara/camara.js';
   export * as cuadro from './src/deportes/skate/motor/cuadro.js';
   export * as signos from './src/deportes/skate/motor/signos.js';

@@ -15,6 +15,12 @@ export const NOVEDADES = {
   colores: true, // las pantallas con los colores del logo, y el glitch en los títulos (en Estudio, no)
   letras: true, // las letras de la app: Chakra Petch y Saira Condensed (en Estudio, no)
   giro90: true, // giros que calzan con Frontside y Backside, en los combos y en la entrada
+  paginas: true, // portada nueva, Historia y La Mordida (src/paginas), con los textos de textos/. Necesita "skate"
+  estudios: false, // Estudio compartido para crear trucos: por ahora, en el skate (en el patín sigue el suyo)
+  quads: false, // Quads: otro deporte, por ahora solo con su Estudio
+  slide: false, // Slide (derrapes): otro deporte, por ahora solo con su Estudio
+  escalera: false, // al volver a subir, corre por los peldaños en vez de dar pasitos
+  aire: false, // en los quarters sube hasta el canto, sale con un poco de aire y cae en fakie o con un 180
   caida: true // la caída, y "Mala suerte" en Estudio
 };
 

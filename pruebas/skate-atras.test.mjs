@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 
-const codigo = (await readFile(new URL('../src/deportes/skate/interfaz/atras.js', import.meta.url), 'utf8')).replace(/^export /gm, '');
+const codigo = (await readFile(new URL('../src/comun/interfaz/atras.js', import.meta.url), 'utf8')).replace(/^export /gm, '');
 const turno = () => new Promise(r => setTimeout(r, 1));
 
 async function abrir(estados = [{ desdeInicio: true }]) {

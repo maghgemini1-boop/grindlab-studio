@@ -1,0 +1,58 @@
+[buscador.titulo]
+Guía de GrindLab: preguntas y glosario de patín y skate
+[buscador.descripcion]
+Respuestas sobre GrindLab y las palabras del patín agresivo y del skate, explicadas simple.
+
+[inicio.lema]
+antes de rodar
+[inicio.titulo]
+Guía
+[inicio.texto]
+Cómo usar GrindLab y qué significa cada palabra.
+
+[preguntas.titulo]
+Preguntas frecuentes
+# Una línea por pregunta, así: ¿Pregunta?: respuesta
+[preguntas]
+¿Cuánto cuesta?: Nada. GrindLab es gratis.
+¿Tengo que instalar algo?: No. Se abre en el navegador del teléfono o del computador.
+¿Puedo tenerlo como app?: Sí. En Android, abre el menú del navegador y toca "Instalar app". En iPhone, toca Compartir y "Agregar a inicio".
+¿Funciona sin internet?: Sí, después de haberlo abierto una vez.
+¿Necesito una cuenta?: No. Tu personaje queda guardado en tu navegador.
+¿Qué deportes hay?: Patín agresivo y skate. Los demás están en camino.
+¿Sirve para aprender?: Sirve para entender cómo se ve cada truco y dónde va cada pie. Practicar es otra cosa: empieza de a poco, con casco y protecciones.
+
+[patin.titulo]
+Palabras del patín
+# Una línea por palabra, así: Palabra: lo que significa
+[patin]
+Grindear: Deslizarse con los patines sobre un borde o una baranda.
+Soul: La suela: la parte plana que sobresale al costado de la bota.
+H-Block: El bloque del centro del patín, entre las ruedas.
+Frame o Groove: Trucos que se apoyan en el centro o en los bordes del patín, sin la suela.
+Frontside y Backside: Entrar de frente o de espaldas al obstáculo.
+Topside: El pie pasa por encima y se apoya desde el otro lado.
+Negative: Apoyar la suela de adentro en vez de la de afuera.
+Fakie: Llegar rodando hacia atrás.
+Alley-Oop: Saltar girando hacia el obstáculo.
+Truespin: Saltar girando a ciegas, dándole la espalda.
+Combo: Cambiar de truco sin bajarse. También se dice switch-up.
+
+[skate.titulo]
+Palabras del skate
+[skate]
+Nariz y cola: Las puntas de la tabla: la de adelante y la de atrás.
+Lija: La cubierta áspera que agarra los pies.
+Ejes: Los fierros que sostienen las ruedas.
+Tornillos: Sujetan los ejes y se ven desde arriba: sirven de guía para poner los pies.
+Pop: El golpe de la cola contra el piso que levanta la tabla.
+Grind: Rozar un borde con los ejes.
+Slide: Deslizarse sobre la madera de la tabla.
+Frontside (FS): Con el pecho hacia el obstáculo, o hacia donde giras.
+Backside (BS): Con la espalda hacia el obstáculo, o hacia donde giras.
+Regular y Goofy: Con el pie izquierdo o con el derecho adelante.
+Fakie: Rodar hacia atrás.
+Cajón y baranda: Un bloque de cemento con canto, y un tubo de fierro.
+
+[final.boton]
+Abrir visor 3D

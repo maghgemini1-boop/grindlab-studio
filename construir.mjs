@@ -4,6 +4,7 @@
    Con el interruptor "skate" encendido, la pública parte en una página de inicio para elegir deporte, y se repite en
      dist/patin/index.html y dist/skate/index.html, que en la web abren directo el suyo. Con doble clic todas muestran el inicio;
      para abrir directo: index.html#skate
+   Con el interruptor "paginas", además salen la portada, la Historia, La Mordida, La ciudad, Grinds y la Guía, con las palabras de textos/.
    Junto a la página pública van sus iconos, el manifest y sw.js (ver src/publico), para poder instalarla en el teléfono.
      npm run construir            versión para usar y compartir
      npm run trabajar             igual, pero se rehace sola cada vez que guardas un cambio
@@ -16,6 +17,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { watch } from 'node:fs';
 import { hayNovedad } from './src/comun/base/novedades.js';
+import { armarPaginas } from './src/paginas/armar.mjs';
 import { CAMPOS_PUBLICOS, normalizarPaquete } from './src/deportes/patin-agresivo/estado/paquete.js';
 
 const opcion = nombre => process.argv.includes(nombre);
@@ -27,6 +29,17 @@ const externo = opcion('--three-externo');
    apagado: así nada se publica por error. */
 const laboratorio = !opcion('--publico') && (!opcion('--vercel') || process.env.VERCEL_ENV === 'preview');
 const conSkate = hayNovedad('skate', laboratorio); // la página de inicio y el skate; apagado, nada de eso entra a la página
+
+/* La portada nueva y las páginas de contenido (ver src/paginas). Sus direcciones abren contenido, no la app. En grindlab.tech la
+   portada ocupa "/"; en tu computador queda en dist/portada/, para que dist/index.html siga trayendo los deportes. */
+const conPaginas = conSkate && hayNovedad('paginas', laboratorio), enLaWeb = opcion('--vercel');
+const SUELTAS = conPaginas ? ['/historia', '/la-mordida', '/ciudad', '/grinds', '/grinds-soul', '/grinds-frame', '/guia', '/privacidad', '/quienes-somos', ...(enLaWeb ? ['/'] : [])] : [];
+
+/* Los deportes que recién parten: se abren desde "Cookin'", en la página de inicio. Cada uno tiene su interruptor, con su mismo nombre. */
+const NUEVOS = [
+  { id: 'quads', titulo: 'GrindLab: trucos de quads en 3D', descripcion: 'Crea y mira trucos de quads en 3D, en cámara lenta y desde cualquier ángulo. Gratis, en tu teléfono.', resumen: 'Crea y mira trucos de quads desde cualquier ángulo.' },
+  { id: 'slide', titulo: 'GrindLab: derrapes en patines en 3D', descripcion: 'Crea y mira derrapes en patines en 3D, en cámara lenta y desde cualquier ángulo. Gratis, en tu teléfono.', resumen: 'Crea y mira derrapes desde cualquier ángulo.' }
+], abiertos = conSkate ? NUEVOS.filter(d => hayNovedad(d.id, laboratorio)) : [];
 
 // Cambia import * as THREE por la variable global (solo para pruebas)
 const threeGlobal = { name: 'three-global', setup(b) {
@@ -60,10 +73,10 @@ ${resto}
 
 // conSkate: lo que lleva esta página. Estudio va siempre sin él, porque ahí no se puede abrir
 async function estilos(conSkate) {
-  const skate = 'src/deportes/skate/**/*.js'; // apagado, tampoco se miran sus clases
+  const skate = `src/deportes/{skate,${NUEVOS.map(d => d.id)}}/**/*.js`; // apagado, tampoco se miran sus clases
   const tw = await postcss([tailwind({ content: [ruta('src/index.html'), ruta('src/**/*.js'), ...(conSkate ? [] : [`!${ruta(skate)}`])] })])
     .process('@tailwind base;@tailwind components;@tailwind utilities;', { from: undefined });
-  const app = await leer('src/estilos/app.css'), suyos = conSkate ? `\n${await leer('src/estilos/skate.css')}` : '';
+  const app = await leer('src/estilos/app.css'), suyos = conSkate ? `\n${await leer('src/estilos/skate.css')}${abiertos.length ? await leer('src/estilos/patines.css') : ''}` : '';
   const { outputFiles } = await build({
     stdin: { contents: `@import "./letras.css";\n${app}\n${tw.css}${suyos}`, loader: 'css', resolveDir: ruta('src/estilos') },
     bundle: true, minify: !legible, write: false, outfile: 'app.css', loader: { '.woff2': 'dataurl' }, logLevel: 'error'
@@ -72,7 +85,7 @@ async function estilos(conSkate) {
 }
 async function codigo(conSkate) {
   const { outputFiles } = await build({
-    entryPoints: [ruta('src/main.js')], bundle: true, format: 'iife', target: 'es2020', charset: 'utf8', define: { __LABORATORIO__: String(laboratorio), __SKATE__: String(conSkate) },
+    entryPoints: [ruta('src/main.js')], bundle: true, format: 'iife', target: 'es2020', charset: 'utf8', define: { __LABORATORIO__: String(laboratorio), __SKATE__: String(conSkate), ...Object.fromEntries(NUEVOS.map(d => [`__${d.id.toUpperCase()}__`, String(conSkate && abiertos.includes(d))])) },
     minify: !legible, legalComments: 'inline', write: false, loader: { '.webp': 'dataurl' }, plugins: externo ? [porTurnos, threeGlobal] : [porTurnos], logLevel: 'error'
   });
   return outputFiles[0].text;
@@ -93,7 +106,7 @@ async function revisarOrden() {
 // Se avisa, sin detener nada, si la nitidez automática quedó sin conectar: la escena se vería siempre igual de pesada
 async function revisarNitidez() {
   for (const deporte of await readdir(ruta('src/deportes'))) {
-    const bucle = `src/deportes/${deporte}/base/bucle.js`;
+    const suyo = `src/deportes/${deporte}/base/bucle.js`, bucle = /comun\/patines/.test(await leer(`src/deportes/${deporte}/index.js`).catch(() => '')) ? 'src/comun/patines/app/bucle.js' : suyo;
     if (!/\bmedirCuadro\(/.test(await leer(bucle).catch(() => ''))) console.warn(`AVISO: ${bucle} no llama a medirCuadro(); la nitidez no se ajusta sola (ver src/comun/base/calidad.js)`);
   }
 }
@@ -148,7 +161,8 @@ async function sueltos(nombre) {
 }
 async function conInicio(html, poner) {
   const suyos = await sueltos('inicio');
-  const [inicio, extra] = await Promise.all(['inicio', 'portada-skate'].map(n => leer(`src/publico/plantillas/${n}.html`)));
+  const [crudo, extra] = await Promise.all(['inicio', 'portada-skate'].map(n => leer(`src/publico/plantillas/${n}.html`)));
+  const inicio = abiertos.reduce((t, { id }) => t.replace(new RegExp(`<span data-llega="${id}">([^]*?)</span>`), (_, d) => `<a class="i-listo" href="/${id}" data-deporte="${id}" data-titulo="{{titulo:/${id}}}">${d}</a>`), crudo); // de «Cookin'» a abierto
   const marcaInicio = await logo('i-logo', 'role="img" aria-label="GrindLab"');
   const pieza = n => extra.match(new RegExp(`<template data-va="${n}">([^]*?)</template>`))[1].trim();
   return [
@@ -194,7 +208,8 @@ const FICHAS = conSkate ? {
     titulo: 'GrindLab: trucos de skate en 3D',
     descripcion: 'Mira cada truco de skate en 3D, en cámara lenta y desde cualquier ángulo, y crea tu propio personaje. Gratis, en tu teléfono.',
     resumen: 'Mira cada truco de skate en cámara lenta y desde cualquier ángulo.', ...AFICHE
-  }
+  },
+  ...Object.fromEntries(abiertos.map(({ id, ...textos }) => [`/${id}`, { ...textos, ...AFICHE }]))
 } : { '/': DE_HOY };
 
 // Cómo se describe la app al instalarla
@@ -219,9 +234,17 @@ async function publicar(html, css) {
     .replace('initial-scale=1.0"', `initial-scale=1.0${esquivan ? ', viewport-fit=cover' : ''}"`);
   const para = ruta => base.replace(/<title>[^<]*<\/title>/, () => poner(Object.entries({ ...FICHAS[ruta], ruta }).reduce((t, [k, texto]) => t.replaceAll(`{{${k}}}`, texto), cabeza)));
   const [pagina, ...otras] = Object.keys(FICHAS).map(para), rutas = Object.keys(FICHAS).slice(1), enLista = lista => lista.map(x => `, '${x}'`).join('');
+  const paginas = conPaginas ? await armarPaginas({
+    leer, leerBinario: r => readFile(ruta(r)), estilos: await sueltos('paginas'), logo, cabeza, poner, enLaWeb, abiertos: abiertos.map(d => d.id)
+  }) : { archivos: {}, fotos: [] };
+  // Con la portada en "/", la app guardada para usar sin internet pasa a ser la de "/patin"
+  const app = conPaginas && enLaWeb ? '/patin' : '/', suyas = rutas.filter(r => r !== app);
   const manifest = poner(await leer(carpeta + 'manifest.webmanifest')).replace('{{descripcion}}', APP);
-  const sw = poner(await leer(carpeta + 'sw.js')).replace('{{fijos}}', () => enLista(imagenes.filter(n => n.endsWith('.webp')).map(n => `/${n}?v=${v}`))).replace('{{rutas}}', () => enLista(rutas));
-  const salida = { ...Object.fromEntries(rutas.map((r, i) => [`dist${r}/index.html`, otras[i]])), 'dist/index.html': pagina, 'dist/manifest.webmanifest': manifest, 'dist/sw.js': sw.replace('{{version}}', huella(pagina, manifest, sw)) };
+  const sw = poner(await leer(carpeta + 'sw.js')).replace('{{fijos}}', () => enLista(imagenes.filter(n => n.endsWith('.webp')).map(n => `/${n}?v=${v}`))).replace("'{{app}}'", () => `'${app}'`)
+    .replace("'/index.html'", () => (app === '/' ? "'/index.html'" : `'${app}/index.html'`))
+    .replace('{{rutas}}', () => enLista(suyas)).replace('/*{{sueltas}}*/', () => SUELTAS.map(x => `'${x}'`).join(', ')).replace('/*{{fotos}}*/', () => enLista(paginas.fotos));
+  const version = huella(pagina, manifest, sw, ...Object.values(paginas.archivos));
+  const salida = { ...Object.fromEntries(rutas.map((r, i) => [`dist${r}/index.html`, otras[i]])), 'dist/index.html': pagina, 'dist/manifest.webmanifest': manifest, 'dist/sw.js': sw.replace('{{version}}', version), ...paginas.archivos };
   imagenes.forEach((n, i) => { salida[`dist/${n}`] = datos[i]; });
   return salida;
 }
@@ -234,7 +257,9 @@ async function construir() {
   let [salida, css] = await armar(conSkate);
   if (externo) salida = salida.replace('</head>', '<script data-grindlab src="three.min.js"></script>\n</head>');
   await mkdir(ruta('dist/estudio'), { recursive: true });
-  if (!conSkate) await Promise.all(['patin', 'skate', 'inicio'].map(d => rm(ruta(`dist/${d}`), { recursive: true, force: true }))); // lo que dejó una construcción anterior
+  if (!conSkate) await Promise.all(['patin', 'skate', 'inicio'].map(d => rm(ruta(`dist/${d}`), { recursive: true, force: true })));
+  await Promise.all(['portada', 'historia', 'la-mordida', 'ciudad', 'grinds', 'grinds-soul', 'grinds-frame', 'guia', 'privacidad', 'quienes-somos', 'paginas'].map(d => rm(ruta(`dist/${d}`), { recursive: true, force: true }))); // se rehacen abajo, si corresponden
+  await Promise.all(NUEVOS.filter(d => !abiertos.includes(d)).map(d => rm(ruta(`dist/${d.id}`), { recursive: true, force: true }))); // lo que dejó una construcción anterior
   const archivos = {};
   if (externo) archivos['dist/GrindLab_v2_pruebas.html'] = salida; // sin trucos adentro: cada prueba pone los suyos
   else {
@@ -254,9 +279,10 @@ async function construir() {
 await construir();
 if (opcion('--vigilar')) {
   let espera;
-  watch(ruta('src'), { recursive: true }, () => {
+  const rehacer = () => {
     clearTimeout(espera);
     espera = setTimeout(() => construir().catch(e => console.error('Error:', e.message)), 120);
-  });
-  console.log('Vigilando src/. Ctrl + C para salir.');
+  };
+  for (const carpeta of ['src', 'textos']) watch(ruta(carpeta), { recursive: true }, rehacer);
+  console.log('Vigilando src/ y textos/. Ctrl + C para salir.');
 }

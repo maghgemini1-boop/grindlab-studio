@@ -2,7 +2,7 @@
    naipe. Así la tabla es igual por los dos lados y un shove-it, que la deja al revés, empalma con la vuelta siguiente.
    Medidas: 200 de ancho por 800 de largo, con la nariz arriba. Los ejes tapan de 170 a 250 y de 550 a 630.
    Capa: [color de relleno, forma, grosor de la línea de tinta]. Colores: dos (el que contrasta con la tabla), claro, tinta. */
-import { TONOS } from './tonos.js';
+import { TONOS } from '../../../comun/avatar/tonos.js';
 
 const TINTA = '#07060f', PAPEL = '#f4f0e4';
 const circulo = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0z`;

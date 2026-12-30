@@ -4,7 +4,7 @@
 import { falloPortada } from './comun/base/portada.js';
 import { ceder } from './comun/base/turnos.js';
 
-/* global __SKATE__ */ // lo pone construir.mjs según novedades.js: apagado, el skate ni siquiera entra a la página
+/* global __SKATE__, __QUADS__, __SLIDE__ */ // los pone construir.mjs según novedades.js: un deporte apagado ni siquiera entra a la página
 export const DEPORTES = {
   patin: {
     preparar: () => import('./deportes/patin-agresivo/index.js'),
@@ -14,6 +14,18 @@ export const DEPORTES = {
     skate: {
       preparar: async () => (await import('./deportes/skate/preparar.js')).prepararSkate(),
       iniciar: async () => (await import('./deportes/skate/index.js')).iniciarSkate()
+    }
+  } : {}),
+  ...(typeof __QUADS__ === 'undefined' || __QUADS__ ? {
+    quads: {
+      preparar: async () => (await import('./deportes/quads/index.js')).prepararQuads(),
+      iniciar: async () => (await import('./deportes/quads/index.js')).iniciarQuads()
+    }
+  } : {}),
+  ...(typeof __SLIDE__ === 'undefined' || __SLIDE__ ? {
+    slide: {
+      preparar: async () => (await import('./deportes/slide/index.js')).prepararSlide(),
+      iniciar: async () => (await import('./deportes/slide/index.js')).iniciarSlide()
     }
   } : {})
 };
