@@ -236,6 +236,8 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Cómo se elige en Sorpréndeme, y qué entiende el buscador | `estado/sorteo.js` y `buscador.js` |
 | Pantallas y botones | `interfaz/` y `estilos/skate.css` |
 | Desde qué lado se mira, y qué tan de frente (`ladoCamara` y `tresCuartos`) | `motor/dibujar.js` |
+| La caída (interruptor `caidaSkate`): cuándo pasa, cuántas hay y las maneras de caerse. La física es la misma del patín | `cuerpo/caida.js` |
+| La tabla suelta: cuánto pesa, rueda y raspa | `cuerpo/tabla-suelta.js` |
 | Que nada del parque tape la cámara | `base/despejado.js` |
 | Qué cierra el botón Atrás del teléfono | `interfaz/atras.js` |
 | Página para elegir deporte | `publico/plantillas/inicio.html` y `estilos/inicio.css` |

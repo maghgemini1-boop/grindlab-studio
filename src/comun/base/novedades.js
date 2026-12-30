@@ -26,6 +26,7 @@ export const NOVEDADES = {
   rampas: false, // Neon nuevo: deslizar en los copings, con su grupo de spots en Parque y en Estudio
   bowlLargo: false, // en el bowl, los combos recorren el borde: con tres trucos, cerca de media vuelta
   caidaRampas: false, // la caída también en los quarters y el bowl donde se desliza
+  caidaSkate: false, // el skater también se cae, y la tabla sale por su lado
   combosAlSeguir: false, // al seguir patinando, a veces hace un combo en vez de un truco solo
   caida: true // la caída, y "Mala suerte" en Estudio
 };
