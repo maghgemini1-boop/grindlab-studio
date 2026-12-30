@@ -147,6 +147,8 @@ button.toma, :is(#spot-opciones, .rampa-opciones) button, #parque-opciones butto
 #panel-parque-content h3 { margin: 16px 0 8px; }
 #panel-parque-content h3:first-child { margin-top: 0; }
 #parque-opciones, :is(#spot-opciones, .rampa-opciones) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#parque-opciones:has(:nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* con cuatro lugares, dos y dos */
+#parque-opciones:has(:nth-child(4)) svg { aspect-ratio: 120 / 50; }
 #parque-opciones svg { width: 100%; aspect-ratio: 120 / 70; border-bottom: 2px solid var(--tinta); }
 :is(#spot-opciones, .rampa-opciones) svg { aspect-ratio: 96 / 58; }
 #opciones-luces { grid-template-columns: repeat(4, minmax(0, 1fr)); }
