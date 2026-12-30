@@ -34,6 +34,7 @@ button#duelo-empezar { width: 100%; min-height: 50px; font-size: 22px; }
 
 /* --- Jugando: arriba el marcador y el truco, abajo los botones grandes --- */
 body.en-duelo :is(#barra-arriba, #playback-dock) { visibility: hidden; }
+body.en-duelo #bienvenida { display: none; }
 body.en-duelo #playback-dock * { visibility: hidden; pointer-events: none; }
 #duelo { --prende: var(--magenta, #ff1fa8); --elige: var(--celeste, #00e5ff); position: fixed; inset: 0; z-index: 27; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; color: #fbf8ff; font-family: var(--letra); }
 #duelo button { pointer-events: auto; font-family: var(--letra); }

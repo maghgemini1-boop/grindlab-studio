@@ -3,6 +3,7 @@ import { hayNovedad } from '../../../comun/base/novedades.js';
 import { copiarCamara, setCameraFixed, syncCameraModeUI, volverCamara } from '../../../comun/camara/camara.js';
 import { conectarDuelo, tomaDelDuelo } from '../../../comun/duelo/index.js';
 import { state } from '../../../comun/estado/estado.js';
+import { noPedirCaida, pedirCaida, segundosCayendo } from '../cuerpo/caida.js';
 import { ponerLado } from '../estado/guardado.js';
 import { irA, mostrarTruco, ponerAlDia, queLado } from '../interfaz/index.js';
 import { acomodar, setSheet, sumarHoja } from '../interfaz/paneles.js';
@@ -36,12 +37,27 @@ function salir() {
   acomodar();
   antes = null;
 }
+/* Ganar una letra es caerse: repite el truco que está en pantalla desde poco antes del salto, y termina en el suelo. */
+const ANTES_DEL_SALTO = 0.34, A_MAS_TARDAR = 0.5, EN_EL_SUELO = 2.2, LIMITE = 9000; // segundos en el suelo antes de seguir; ms, por si algo la detuvo
+let mirandola = 0;
+function caer(alTerminar) {
+  if (!hayNovedad('caidaSkate')) return false;
+  noCaer();
+  pedirCaida(A_MAS_TARDAR);
+  Object.assign(state, { playing: true, progress: ANTES_DEL_SALTO });
+  ponerAlDia(false); // el botón de pausa
+  const limite = performance.now() + LIMITE;
+  mirandola = setInterval(() => { if (segundosCayendo() > EN_EL_SUELO || performance.now() > limite) alTerminar(); }, 80);
+  return true;
+}
+function noCaer() { clearInterval(mirandola); noPedirCaida(); }
+
 export function conectarDueloSkate() {
   if (!hayNovedad('duelo')) return;
   conectarDuelo({
     id: 'skate', palabras: ['SKATE'], niveles: NIVELES_DUELO, familias: FAMILIAS_DUELO, extras: EXTRAS_DUELO,
     spots: () => [...document.querySelectorAll('#spot-opciones [data-val]')].map(b => [b.dataset.val, b.textContent]),
-    ponerSpot: irA, filas: filasDuelo, armar: (fila, extras) => armar(fila, extras, state.obstacle), mostrar, entrar, salir, alTamano: acomodar,
+    ponerSpot: irA, filas: filasDuelo, armar: (fila, extras) => armar(fila, extras, state.obstacle), mostrar, caer, noCaer, entrar, salir, alTamano: acomodar,
     hoja(abrir) {
       if (abrir) pararSorpresa();
       if (abrir !== (state.sheet === 'duelo')) setSheet('duelo');
