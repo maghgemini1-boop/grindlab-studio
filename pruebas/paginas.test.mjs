@@ -41,7 +41,7 @@ test('en la web la portada ocupa "/", y no queda ningún hueco sin llenar ni nin
     const h = archivos[f];
     assert.ok(h, f);
     assert.doesNotMatch(h, /\{\{|undefined|\[object/, f);
-    for (const [, destino] of h.matchAll(/(?:href|src)="([^"]+)"/g)) assert.match(destino, /^(\/|https:)/, `${f}: ${destino}`);
+    for (const [, destino] of h.matchAll(/(?:href|src)="([^"]+)"/g)) assert.match(destino, /^(\/|https:|mailto:[^@\s]+@[^@\s]+$)/, `${f}: ${destino}`);
   }
   assert.match(archivos['dist/index.html'], /href="\/patin"/);
   assert.match(archivos['dist/index.html'], /location\.replace/, 'los enlaces de antes (/#skate) siguen sirviendo');
