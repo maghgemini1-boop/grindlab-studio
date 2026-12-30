@@ -103,13 +103,15 @@ function pintarLetras(caja, palabra, cuantas) {
   caja.setAttribute('aria-label', cuantas ? `${cuantas} de ${palabra.length} letras: ${palabra.slice(0, cuantas)}` : 'Sin letras');
 }
 // toca: 0, 1 o null si ya terminó. dice: [qué pasó, a quién le toca]
-export function pintarJuego({ partida, avatares, truco, toca, dice, lugar, puedeDeshacer }) {
+// cae: quién se está cayendo, o null. Hasta que termina no se anuncia al ganador
+export function pintarJuego({ partida, avatares, cae, truco, toca, dice, lugar, puedeDeshacer }) {
+  const fin = partida.pierde !== null && cae === null, deQuien = fin ? 1 - partida.pierde : cae ?? toca;
   [0, 1].forEach(i => {
     const r = $(`duelo-rider-${i}`);
     pintarCara(r.querySelector('.duelo-mini'), avatares[i]);
     r.querySelector('b').textContent = partida.nombres[i];
     r.classList.toggle('toca', toca === i);
-    r.classList.toggle('gana', partida.pierde === 1 - i);
+    r.classList.toggle('gana', fin && partida.pierde === 1 - i);
     pintarLetras(r.lastChild, partida.palabra, partida.letras[i]);
   });
   const [nombre, detalle] = $('duelo-truco').children;
@@ -118,7 +120,8 @@ export function pintarJuego({ partida, avatares, truco, toca, dice, lugar, puede
   detalle.textContent = [truco.nivel, lugar].filter(Boolean).join(' · ');
   const [paso, turno] = $('duelo-aviso').children;
   paso.textContent = dice[0]; turno.textContent = dice[1];
-  const fin = partida.pierde !== null;
+  $('duelo-aviso').dataset.rider = deQuien;
+  $('duelo').classList.toggle('cayendo', cae !== null);
   $('duelo').classList.toggle('termino', fin);
   $('duelo').classList.toggle('ultima', partida.salva !== null);
   $('duelo-marcar').hidden = fin; $('duelo-final').hidden = !fin; $('duelo-otro').hidden = fin;

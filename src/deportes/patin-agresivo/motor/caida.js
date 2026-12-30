@@ -33,7 +33,7 @@ const encendida = hayNovedad('caida');
 const muneco = crearMuneco(), { pos, vel } = muneco;
 const previa = new Float64Array(pos.length);
 const ajustando = () => state.sheet === 'estudio' && state.studioTab === 'pose';
-let hayPrevia = false, cuando = -1, cayendo = false, pedida = false, probando = false, recienCayo = false, tocada = false;
+let hayPrevia = false, cuando = -1, cayendo = false, pedida = 0, probando = false, recienCayo = false, tocada = false;
 let ultimoP = -1, ultimoJugado = -1, clave = '', corrido = 0, rueda = 0;
 
 const v3 = () => new THREE.Vector3(), q4 = () => new THREE.Quaternion();
@@ -161,12 +161,15 @@ function sortear() {
   if (descansa || state.duelo || ajustando() || !encendida || performance.now() < ESPERA) return;
   if (Math.random() * 100 < guardado.malaSuerte) marcar();
 }
-function marcar() {
-  cuando = azar(DESDE, HASTA);
+function marcar(hasta = HASTA) {
+  cuando = azar(DESDE, hasta);
   prepararSusto();
 }
-// Botón de Estudio: la próxima pasada termina en el suelo
-export function pedirCaida() { pedida = true; }
+// La próxima pasada termina en el suelo, a más tardar en el momento `hasta`. Lo usan el botón de Estudio y el modo SKATE
+export function pedirCaida(hasta = HASTA) { pedida = hasta; }
+export const noPedirCaida = () => { pedida = 0; levantar(); };
+// Segundos desde que se soltó; 0 si no se está cayendo
+export const segundosCayendo = () => (cayendo ? muneco.tiempo : 0);
 
 /* Antes de dibujar el momento p. Devuelve true si este cuadro lo dibuja la caída.
    Con dt = 0 se está redibujando: el mismo momento se queda como está; otro momento es la barra, y ahí no hay caída. */
@@ -176,7 +179,7 @@ export function caidaSigue(p, dt) {
   if (cayendo && !(mismo && clave === queSeVe() && !state.studyPose)) levantar();
   if (dt > 0) {
     if (p < ultimoJugado - 0.3) { if (tocada) cuando = -1; else sortear(); tocada = false; }
-    if (pedida && p < DESDE - 0.02 && encendida) { pedida = false; probando = true; marcar(); }
+    if (pedida && p < DESDE - 0.02 && encendida) { marcar(pedida); pedida = 0; probando = true; }
     ultimoJugado = p;
   } else if (!mismo) { cuando = -1; if (!state.freeRide) tocada = true; }
   if (!mismo) hayPrevia = false;

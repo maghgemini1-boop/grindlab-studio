@@ -14,6 +14,7 @@ import { MOTION_KEYS, withTemporaryState } from '../interfaz/revision.js';
 import { cortarRecorrido, ponerSeguir } from '../interfaz/seguir.js';
 import { syncUI } from '../interfaz/sincronizar.js';
 import { fichaSU } from '../interfaz/switchup-ficha.js';
+import { noPedirCaida, pedirCaida, segundosCayendo } from '../motor/caida.js';
 import { revisarLinea } from '../motor/free-ride.js';
 import { armarValores, conPose, EXTRAS_DUELO, familiasDuelo, filasDuelo, NIVELES_DUELO, sirve } from './trucos.js';
 
@@ -44,6 +45,23 @@ function mostrar(truco) {
   updatePlayUI();
   return true;
 }
+/* La caída: desde justo antes del salto, para que se vea que lo intenta. En las rampas todavía no hay caídas */
+const ANTES_DEL_SALTO = 0.35, A_MAS_TARDAR = 0.55, EN_EL_SUELO = 2.2, LIMITE = 9000; // segundos en el suelo; ms, por si algo la corta
+let mirandola = null;
+function caer(alTerminar) {
+  if (!hayNovedad('caida') || infoDe(state.obstacle).rampa) return false;
+  noCaer();
+  pedirCaida(A_MAS_TARDAR);
+  Object.assign(state, { playing: true, progress: ANTES_DEL_SALTO });
+  updatePlayUI();
+  const limite = performance.now() + LIMITE;
+  mirandola = setInterval(() => { if (segundosCayendo() > EN_EL_SUELO || performance.now() > limite) alTerminar(); }, 80);
+  return true;
+}
+function noCaer() {
+  clearInterval(mirandola);
+  noPedirCaida();
+}
 function entrar() {
   antes = { estado: {}, camara: copiarCamara(), seguir: state.seguir };
   [...MOTION_KEYS, 'playing', 'camPreset', 'camFixed', 'poseDirty'].forEach(k => { antes.estado[k] = state[k]; });
@@ -69,7 +87,7 @@ export function conectarDueloPatin() {
     id: 'patin', palabras: ['SKATE', 'BLADE'], niveles: NIVELES_DUELO, familias: familiasDuelo(), extras: EXTRAS_DUELO,
     spots: () => spotsDelParque().map(id => [id, nombreDe(id)]),
     ponerSpot(id) { Object.assign(state, { obstacle: id, sitio: null }); syncUI(); },
-    filas: filasDuelo, armar, probar, mostrar, entrar, salir, alTamano: updatePanelVisibility,
+    filas: filasDuelo, armar, probar, mostrar, caer, noCaer, entrar, salir, alTamano: updatePanelVisibility,
     hoja(abrir) {
       if (abrir) { pararDescanso(); pararFreeRide(); cortarRecorrido(true); }
       if (abrir !== (state.sheet === 'duelo')) setSheet('duelo');

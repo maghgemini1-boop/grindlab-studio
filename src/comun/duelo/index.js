@@ -5,6 +5,8 @@
        armar(fila, extras, filas): un truco listo para mostrar, que se pueda guardar: { clave, nombre, nivel, spot, … },
        probar(fila, extras, filas): opcional, lo mismo pero revisando que con esos extras salga bien. Es un generador que cede el paso,
          porque puede demorar; devuelve el truco,
+       caer(alTerminar): opcional. El que está en pantalla intenta el truco y se cae; después avisa. false si en ese spot no se puede.
+       noCaer(): corta la caída,
        hoja(abrir): abre o cierra la hoja 'duelo', entrar(), mostrar(truco): false si ya no se puede, salir(), alTamano() } */
 import { applyCameraPreset, cam } from '../camara/camara.js';
 import { state } from '../estado/estado.js';
@@ -38,7 +40,10 @@ function poneEnPantalla(i) {
   marcarEnPantalla(i);
 }
 // Lo llama el bucle de cada deporte cuando el truco termina y vuelve a empezar
-export function vueltaDelDuelo() { if (state.duelo && juego.partida.pierde === null) poneEnPantalla(1 - muestra); }
+export function vueltaDelDuelo() {
+  if (!state.duelo) return;
+  if (cae !== null) terminarCaida(); else if (juego.partida.pierde === null) poneEnPantalla(1 - muestra);
+}
 
 // --- La hoja: preparar la partida
 let eligiendo = 0; // de cuál rider es el avatar que se elige
@@ -101,12 +106,11 @@ function ponerTruco() {
   Object.assign(juego, { truco: proximo.truco || deporte.armar(proximo.fila, [], proximo.filas), vistos: proximo.vistos });
   proximo = null;
 }
-function mostrar(nuevo) {
-  const { partida, truco } = juego;
-  if (partida.pierde !== null) poneEnPantalla(1 - partida.pierde); else if (nuevo) poneEnPantalla(quien(partida));
-  if (nuevo && !deporte.mostrar(truco)) { ponerTruco(); deporte.mostrar(juego.truco); } // lo guardado ya no existe
+function pintar(truco = juego.truco) {
+  const { partida } = juego, dice = decir(partida);
   pintarJuego({
-    partida, avatares: suyos(), truco: juego.truco, toca: partida.pierde === null ? quien(partida) : null, dice: decir(partida), puedeDeshacer: juego.atras.length > 0,
+    partida, avatares: suyos(), truco, cae, toca: partida.pierde === null && cae === null ? quien(partida) : null, puedeDeshacer: juego.atras.length > 0,
+    dice: cae === null ? dice : [dice[0], `¡Cayó ${partida.nombres[cae]}!`],
     lugar: deporte.spots().find(([id]) => id === state.obstacle)?.[1]
   });
   juego.parque = parque.id;
@@ -114,12 +118,39 @@ function mostrar(nuevo) {
   deporte.alTamano(); // el aviso puede ocupar otra línea
   calcular();
 }
+/* El que gana una letra se cae: su avatar intenta el mismo truco y termina en el suelo. Mientras tanto los botones esperan, y después sale
+   el truco que sigue. Donde no hay caídas (el skate, y las rampas del patín) pasa directo */
+let cae = null; // quién se está cayendo: 0, 1 o null
+function empezarCaida(truco) {
+  const { aviso } = juego.partida;
+  if (!deporte.caer || !['letra', 'final'].includes(aviso.que)) return false;
+  poneEnPantalla(aviso.a);
+  if (!deporte.caer(terminarCaida)) return false;
+  cae = aviso.a;
+  pintar(truco);
+  return true;
+}
+function cortarCaida() {
+  if (cae === null) return false;
+  cae = null;
+  deporte.noCaer();
+  return true;
+}
+function terminarCaida() { if (cortarCaida()) mostrar(true); }
+function mostrar(nuevo) {
+  const { partida, truco } = juego;
+  if (partida.pierde !== null) poneEnPantalla(1 - partida.pierde); else if (nuevo) poneEnPantalla(quien(partida));
+  if (nuevo && !deporte.mostrar(truco)) { ponerTruco(); deporte.mostrar(juego.truco); } // lo guardado ya no existe
+  pintar();
+}
 function paso(hacer) {
+  if (cae !== null) return; // ya viene el otro truco
+  const { truco } = juego;
   juego.atras = [...juego.atras, foto()].slice(-ATRAS);
   const [partida, otro] = hacer(juego.partida);
   juego.partida = partida;
   if (otro) ponerTruco();
-  mostrar(otro);
+  if (!empezarCaida(truco)) mostrar(otro);
 }
 
 // Que la pantalla no se apague entre un intento y otro
@@ -165,6 +196,7 @@ function continuar() {
 }
 export function salirDelDuelo(aLaHoja = false) {
   if (!state.duelo) return;
+  cortarCaida();
   state.duelo = false;
   document.body.classList.remove('en-duelo');
   $('duelo').hidden = true;
@@ -217,7 +249,7 @@ export function conectarDuelo(suyo) {
   $('duelo-deshacer').addEventListener('click', () => {
     const antes = juego.atras.at(-1);
     if (!antes) return;
-    const cambia = antes.truco !== juego.truco;
+    const cambia = cortarCaida() || antes.truco !== juego.truco;
     Object.assign(juego, antes, { atras: juego.atras.slice(0, -1) });
     mostrar(cambia);
   });
