@@ -56,7 +56,7 @@ function elegirMarco() {
 const _j = v3(), conElCuerpo = v => _j.copy(v).applyQuaternion(pelvisGroup.parent.quaternion).add(pelvisGroup.parent.position);
 const _p1 = v3(), _p2 = v3();
 const medio = (a, b) => punto(a, _p1).add(punto(b, _p2)).multiplyScalar(0.5);
-const queSeVe = () => `${state.activeTrickId}|${state.variation}|${state.obstacle}|${state.ledgeSide}|${state.switchUpActive}|${state.switchUpQueue.length}`;
+const queSeVe = () => `${parque.id}|${state.activeTrickId}|${state.variation}|${state.obstacle}|${state.ledgeSide}|${state.switchUpActive}|${state.switchUpQueue.length}`;
 
 // Dónde queda la orientación de un cuerpo rígido a partir de tres puntos: `lado` va de b hacia a, `arriba` desde el medio hasta c
 function marco(a, b, c, out) {

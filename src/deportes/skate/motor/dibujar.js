@@ -6,6 +6,7 @@ import { state } from '../../../comun/estado/estado.js';
 import { getSideSign, infoDe } from '../../../comun/parque/medidas.js';
 import { ubicarParque } from '../../../comun/parque/parques.js';
 import { ponerCuerpo } from '../cuerpo/index.js';
+import { caidaMira, caidaSigue, dibujarCaida, estaCayendo } from '../cuerpo/caida.js';
 import { ponerEfectos } from '../cuerpo/efectos.js';
 import { ponerTabla } from '../equipo/tabla.js';
 import { ponerZapato } from '../equipo/zapatillas.js';
@@ -28,6 +29,7 @@ export function dibujar(p, dt = 0) {
   como.pie = state.pie; como.lado = getSideSign(); como.spot = state.obstacle;
   ubicarParque(state.obstacle);
   calcularCuadro(p, trucoActivo(), como);
+  if (caidaSigue(cuadro, dt)) { dibujarCaida(cuadro, dt); return; }
   ponerTabla(cuadro.tabla);
   const { rodillaL, rodillaR } = ponerCuerpo(cuadro, dt), [adelante, atras] = cuadro.pies;
   const izquierdo = cuadro.pie === 1 ? adelante : atras, derecho = cuadro.pie === 1 ? atras : adelante;
@@ -35,6 +37,7 @@ export function dibujar(p, dt = 0) {
   ponerZapato('R', derecho.pos, derecho.quat, rodillaR);
   alumbrarSpot(cuadro);
   ponerEfectos(cuadro, dt);
+  caidaMira(cuadro, dt);
 }
 
 /* Muestra el pecho, salvo en el cajón con los trucos en que la tabla cuelga por el lado de acá: desde el otro el cajón la taparía. Y salvo
@@ -51,6 +54,6 @@ const tresCuartos = () => {
   return giro && Math.abs(giro) < 60 && giroApoyo(giro, getSideSign()) * ladoCamara() > 0 ? DE_FRENTE : null;
 };
 export function conectarMotor() {
-  Object.assign(deporte, { dibujar, ladoCamara, tresCuartos, momentos: () => momentosDe(trucoActivo(), state.obstacle), queSeVe: () => `${state.activeTrickId}${state.pie}` });
+  Object.assign(deporte, { estaCayendo, dibujar, ladoCamara, tresCuartos, momentos: () => momentosDe(trucoActivo(), state.obstacle), queSeVe: () => `${state.activeTrickId}${state.pie}` });
   pies.leer = () => { pies.a.copy(cuadro.pies[0].pos); pies.b.copy(cuadro.pies[1].pos); };
 }

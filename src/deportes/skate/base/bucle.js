@@ -12,6 +12,7 @@ import { updateDust } from '../../../comun/efectos/clima.js';
 import { state } from '../../../comun/estado/estado.js';
 import { camera, renderer, scene } from '../../../comun/parque/escena.js';
 import { animarParque } from '../../../comun/parque/parques.js';
+import { calmaAlCaer } from '../cuerpo/caida.js';
 import { roce } from '../cuerpo/efectos.js';
 import { elScrubber } from '../interfaz/ficha.js';
 import { sorpresaAlDarLaVuelta } from '../interfaz/sorprendeme.js';
@@ -29,7 +30,7 @@ export function segundosEntre(desde, hasta, ritmo = () => 1) {
 const RETARDO = 0.07;
 let actual = 0, ultimoP = -1;
 function avanceDelCuadro(p, dt) {
-  const meta = ritmoEn(p, trucoActivo(), state.obstacle), corrido = Math.abs(p - ultimoP); // al dar la vuelta pasa de 1 a 0 y no cuenta como salto
+  const meta = ritmoEn(p, trucoActivo(), state.obstacle) * calmaAlCaer(), corrido = Math.abs(p - ultimoP); // al dar la vuelta pasa de 1 a 0 y no cuenta como salto
   const salto = Math.min(corrido, Math.abs(corrido - 1)) > 0.0005;                          // el punto lo movió otro: la barra, o un truco nuevo
   actual = salto || !actual ? meta : actual + (meta - actual) * (1 - Math.exp(-dt / RETARDO));
   const paso = dt * VUELTAS_POR_SEGUNDO * state.speed * actual;
