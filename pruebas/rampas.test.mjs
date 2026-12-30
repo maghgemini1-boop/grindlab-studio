@@ -56,8 +56,8 @@ test('los puntos al azar caen en lo que le toca a cada botón, y entre todos cub
   }
   assert.equal(visto.size, Math.ceil(LINEAS.bowl.largo));
 });
-test('las rampas van aparte de los obstáculos y apagadas para el público', () => {
-  assert.equal(NOVEDADES.rampas, false); assert.equal(NOVEDADES.combosAlSeguir, false);
+test('las rampas van aparte de los obstáculos, lanzadas para el público; los combos al seguir patinando, todavía no', () => {
+  assert.equal(NOVEDADES.rampas, true); assert.equal(NOVEDADES.combosAlSeguir, false);
   assert.deepEqual(Object.keys(RAMPAS_META).sort(), Object.keys(PARTES).sort());
   Object.keys(RAMPAS_META).forEach(id => { assert.ok(!(id in OBSTACLE_META)); assert.ok(app.infoDe(id).rampa); });
 });
@@ -104,7 +104,7 @@ test('en el bowl un combo recorre el borde a velocidad pareja', () => {
     }
   }
 });
-test('el deslizamiento largo parte apagado para el público, y solo es del bowl', () => {
-  assert.equal(NOVEDADES.bowlLargo, false);
+test('el deslizamiento largo está lanzado, y solo es del bowl', () => {
+  assert.equal(NOVEDADES.bowlLargo, true);
   assert.deepEqual(Object.keys(RAMPAS_META).filter(id => RAMPAS_META[id].vuelta), ['bowl_curva', 'bowl_recto']);
 });

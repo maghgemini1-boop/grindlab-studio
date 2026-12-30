@@ -176,7 +176,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Underground Wiredville: vitrales, letreros y materiales | `comun/parque/subterraneo/materiales.js` |
 | Underground Wiredville: los cuatro ambientes de luz | `comun/parque/subterraneo/luces.js` |
 | Botones para elegir skatepark y nombre al llegar | `comun/interfaz/selector-parque.js` |
-| Neon nuevo (interruptor `neonNuevo`, en construcción): medidas y dónde va cada cosa | `comun/parque/neon-nuevo/trazado.js` |
+| Localhost Skatepub (interruptor `neonNuevo`): medidas y dónde va cada cosa | `comun/parque/neon-nuevo/trazado.js` |
 | Deslizar en el coping de los quarters y del bowl (interruptor `rampas`): por dónde pasa cada borde y qué parte le toca a cada botón. El truco puede ir en cualquier punto: `state.sitio` | `comun/parque/neon-nuevo/bordes.js` |
 | Lo mismo: cómo cruza el piso, sube, salta, desliza 7 metros y baja. Arriba usa las mismas poses del cajón | `deportes/patin-agresivo/motor/coping.js` (el camino) y `por-rampa.js` (el cuerpo) |
 | Que la cámara dé la vuelta con las curvas, y que no se note el corte al repetir | `giroDelBorde` en `coping.js`, `deVuelta` en `por-rampa.js` y `asomarse` en `comun/camara/camara.js` |
