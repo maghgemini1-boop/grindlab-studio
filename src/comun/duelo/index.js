@@ -119,7 +119,7 @@ function pintar(truco = juego.truco) {
   calcular();
 }
 /* El que gana una letra se cae: su avatar intenta el mismo truco y termina en el suelo. Mientras tanto los botones esperan, y después sale
-   el truco que sigue. Donde no hay caídas (el skate, y las rampas del patín) pasa directo */
+   el truco que sigue. Donde no hay caídas (el skate) pasa directo */
 let cae = null; // quién se está cayendo: 0, 1 o null
 function empezarCaida(truco) {
   const { aviso } = juego.partida;

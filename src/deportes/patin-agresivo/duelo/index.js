@@ -45,11 +45,11 @@ function mostrar(truco) {
   updatePlayUI();
   return true;
 }
-/* La caída: desde justo antes del salto, para que se vea que lo intenta. En las rampas todavía no hay caídas */
+/* La caída: desde justo antes del salto, para que se vea que lo intenta. En las rampas, solo si está encendido caidaRampas */
 const ANTES_DEL_SALTO = 0.35, A_MAS_TARDAR = 0.55, EN_EL_SUELO = 2.2, LIMITE = 9000; // segundos en el suelo; ms, por si algo la corta
 let mirandola = null;
 function caer(alTerminar) {
-  if (!hayNovedad('caida') || infoDe(state.obstacle).rampa) return false;
+  if (!hayNovedad('caida') || (infoDe(state.obstacle).rampa && !hayNovedad('caidaRampas'))) return false;
   noCaer();
   pedirCaida(A_MAS_TARDAR);
   Object.assign(state, { playing: true, progress: ANTES_DEL_SALTO });

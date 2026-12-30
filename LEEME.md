@@ -204,6 +204,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Cámara Dron: vuelos y vista amplia | `comun/camara/dron.js` |
 | Cámara Dron: por dónde puede volar en cada parque | `comun/parque/parques.js` (VUELO) |
 | La caída: cuándo pasa y las maneras de caerse | `deportes/patin-agresivo/motor/caida.js` |
+| La caída en los quarters y el bowl (interruptor `caidaRampas`): la forma de las curvas con que choca | `perfil`, en `comun/parque/neon-nuevo/trazado.js` |
 | La caída: física del muñeco | `comun/avatar/muneco.js` |
 | La caída: con qué choca en cada parque | `comun/parque/choques.js` |
 | La caída: cuántas hay, si no se eligió otra cosa en Estudio | `deportes/patin-agresivo/datos/constantes.js` (SUERTE_DE_SIEMPRE) |

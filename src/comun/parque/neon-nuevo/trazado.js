@@ -79,6 +79,29 @@ export function curvaEn(x, z) {
   const [fondo, nx, nz] = caja(px, pz, PIE + LARGO_TUBO, (atras + abajo) / 2, LARGO_TUBO, (abajo - atras) / 2, r);
   return fondo > 0 && fondo <= largoDe(alto) ? { fondo, base: 0, nx, nz } : null;
 }
+/* Con qué choca el que se cae en las curvas (ver comun/parque/choques.js). En cada punto, la pared que le toca: fondo = metros desde su pie, base = su
+   piso, alto = hasta el coping, y hacia dónde sube (nx, nz). En lo plano fondo es negativo; en la rampa recta, sx y sz dicen cuánto se inclina.
+   Devuelve false donde manda una caja: el respaldo de la media tubería, por atrás de su tarima */
+const LEJOS_DEL_BORDE = 0.5;
+export function perfil(x, z, out) {
+  const px = x - X(0), pz = z - Z(0), { x: bx, z: bz, ancho, largo, hondo } = BOWL;
+  const pone = (s, base, alto) => { out.fondo = s.fondo; out.nx = s.nx; out.nz = s.nz; out.base = base; out.alto = alto; return true; };
+  out.sx = out.sz = 0;
+  if (Math.abs(px - bx) < ancho / 2 + LEJOS_DEL_BORDE && Math.abs(pz - bz) < largo / 2 + LEJOS_DEL_BORDE) return pone(bowlEn(x, z), -hondo, hondo);
+  if (px > ARRIBA.x0 && pz < PIE) return pone({ fondo: PIE - pz, nx: 0, nz: -1 }, DECK_H, 1.5);
+  if (px > ABAJO.x0 && pz > FONDO - PIE) return pone({ fondo: pz - FONDO + PIE, nx: 0, nz: 1 }, 0, ABAJO.alto);
+  if (pz < TUBO.hondo && px < (pz < TUBO.abajo ? TUBO.termina : TUBO.terminaAbajo)) {
+    if (pz > TUBO.hondo - LEJOS_DEL_BORDE) return false;
+    return pone(tuboEn(x, z), 0, TUBO.alto);
+  }
+  const sube = alturaDeRampa(x, z);
+  if (sube !== null) { // en la esquina manda la cara más baja
+    const u = (px - RAMPA.x0) / (RAMPA.x1 - RAMPA.x0), v = (RAMPA.z2 - pz) / (RAMPA.z2 - RAMPA.z1);
+    if (u < v) out.sx = DECK_H / (RAMPA.x1 - RAMPA.x0); else out.sz = -DECK_H / (RAMPA.z2 - RAMPA.z1);
+  }
+  out.fondo = -1; out.nx = 1; out.nz = 0; out.base = sube ?? 0; out.alto = 0;
+  return true;
+}
 /* Por dónde se carvea la media tubería: entra pegado a un tramo, sube en la primera esquina, sigue por la pared, vuelve a subir en la segunda y sale
    por el otro tramo. [metros de camino, cuánto se mete en la curva]; negativo es todavía en el piso */
 const AFUERA = -0.85;
