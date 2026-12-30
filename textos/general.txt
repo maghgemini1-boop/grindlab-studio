@@ -19,3 +19,7 @@ Ver en 3D
 # Pie de todas las páginas
 [pie.aviso]
 Los cables son ficción: nunca te subas a uno real. Practica con casco y protecciones.
+[pie.nosotros]
+Quiénes somos y contacto
+[pie.privacidad]
+Privacidad

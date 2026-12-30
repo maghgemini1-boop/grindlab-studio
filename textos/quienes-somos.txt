@@ -1,0 +1,43 @@
+[buscador.titulo]
+Quiénes somos | GrindLab
+[buscador.descripcion]
+GrindLab es un proyecto independiente para mirar y entender trucos de patín agresivo y skate en 3D.
+
+[inicio.lema]
+hecho desde la calle
+[inicio.titulo]
+Quiénes somos
+[inicio.texto]
+GrindLab es un proyecto independiente para mirar trucos en 3D: girarlos, frenarlos y entender qué hace cada pie.
+
+[porque.titulo]
+Por qué existe
+[porque.texto]
+En un video, un grind dura un segundo y se ve desde un solo lado. Aquí puedes detenerlo, dar la vuelta y fijarte en qué parte del patín o de la tabla apoya.
+
+También queremos ordenar los nombres. Muchos trucos se llaman distinto según quién los cuente, así que explicamos de dónde sale cada nombre y avisamos cuando todavía se discute.
+
+[como.titulo]
+Cómo hacemos los trucos
+[como.lista]
+A mano: Cada truco se arma pose por pose: pies, rodillas, cadera, espalda y brazos.
+Con revisión: En skate, un truco se muestra solo cuando ya se miró de costado y de frente, en regular y en goofy.
+Con dibujos: Las páginas de Grinds llevan un dibujo por truco y un botón para verlo en 3D.
+Con dudas a la vista: Si un nombre está en discusión, lo decimos y citamos la fuente.
+
+[mundo.titulo]
+¿Y la historia?
+[mundo.texto]
+La ciudad de 2125, los Riders y La Mordida son ficción nuestra. Los trucos son de verdad.
+[mundo.enlace]
+Leer la historia →
+
+[contacto.titulo]
+Contacto
+[contacto.texto]
+¿Viste un error en un truco, falta un nombre o quieres ayudar con tu deporte? Escríbenos.
+# PENDIENTE: cambiar por el correo real (por ejemplo hola@ejemplo.com). Mientras no tenga una @, se ve como texto y no como enlace.
+[contacto.correo]
+Correo en camino
+[contacto.privacidad]
+Qué hacemos con tus datos →

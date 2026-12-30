@@ -35,7 +35,7 @@ const TIRA = '<div class="tira" aria-hidden="true"></div>';
 
 export async function armarPaginas({ leer, leerBinario, estilos, logo, cabeza, poner, enLaWeb, abiertos }) {
   const general = leerTextos(await leer('textos/general.txt'), 'general.txt');
-  const [portada, historia, mordida, ciudad, guia, grinds, soul, frame] = await Promise.all(['portada', 'historia', 'la-mordida', 'ciudad', 'guia', 'grinds', 'grinds-soul', 'grinds-frame']
+  const [portada, historia, mordida, ciudad, guia, grinds, soul, frame, privacidad, nosotros] = await Promise.all(['portada', 'historia', 'la-mordida', 'ciudad', 'guia', 'grinds', 'grinds-soul', 'grinds-frame', 'privacidad', 'quienes-somos']
     .map(async n => leerTextos(await leer(`textos/${n}.txt`), `${n}.txt`)));
 
   const archivos = {};
@@ -57,6 +57,8 @@ export async function armarPaginas({ leer, leerBinario, estilos, logo, cabeza, p
     grinds: enLaWeb ? '/grinds' : '../grinds/index.html',
     soul: enLaWeb ? '/grinds-soul' : '../grinds-soul/index.html',
     frame: enLaWeb ? '/grinds-frame' : '../grinds-frame/index.html',
+    privacidad: enLaWeb ? '/privacidad' : '../privacidad/index.html',
+    nosotros: enLaWeb ? '/quienes-somos' : '../quienes-somos/index.html',
     truco: que => (enLaWeb ? `/patin#ver=${que}` : `../patin/index.html?ver=${que}#patin`).replaceAll('&', '&amp;'),
     deporte: d => (enLaWeb ? `/${d}` : `../${d}/index.html#${d}`)
   };
@@ -76,7 +78,7 @@ export async function armarPaginas({ leer, leerBinario, estilos, logo, cabeza, p
   const marcaPie = await logo('logo-pie', 'aria-hidden="true"');
   const menu = `<header class="barra"><a href="${ir.portada}" class="marca">${marca}</a>
 <nav aria-label="Secciones"><a href="${ir.portada}#deportes">${general.t('menu.deportes')}</a><a href="${ir.historia}">${general.t('menu.historia')}</a><a href="${ir.mordida}">${general.t('menu.mordida')}</a><a href="${ir.ciudad}">${general.t('menu.ciudad')}</a><a href="${ir.grinds}">${general.t('menu.grinds')}</a><a href="${ir.guia}">${general.t('menu.guia')}</a></nav></header>`;
-  const pie = `<footer class="pie"><div class="caja"><div class="firma"><img src="${raiz}iconos/icono-192.png" alt="" width="52" height="52">${marcaPie}</div><p>${general.t('pie.aviso')}</p></div></footer>`;
+  const pie = `<footer class="pie"><div class="caja"><div class="firma"><img src="${raiz}iconos/icono-192.png" alt="" width="52" height="52">${marcaPie}</div><p>${general.t('pie.aviso')}</p><nav class="legal" aria-label="Sobre GrindLab"><a href="${ir.nosotros}">${general.t('pie.nosotros')}</a><a href="${ir.privacidad}">${general.t('pie.privacidad')}</a></nav></div></footer>`;
 
   const pagina = (ruta, t, cuerpo, extra = '') => {
     const ficha = { titulo: t.plano('buscador.titulo'), descripcion: t.plano('buscador.descripcion'), resumen: t.plano('buscador.descripcion'), ruta, imagen: 'inicio/compartir-skate.png', muestra: t.plano('buscador.titulo') };
@@ -231,8 +233,32 @@ ${CABLES}
 ${seccion(`${titulo(frame, 'entradas.titulo')}<p class="angosto">${frame.t('entradas.texto')}</p>${trucos(frame, ['de-frente', 'frame-zerospin', 'inspin', 'outspin'])}<p class="acciones">${ver3d(frame)}<a class="enlace" href="${ir.soul}">${frame.t('otra.enlace')}</a></p>`)}`;
   archivos['dist/grinds-frame/index.html'] = pagina('/grinds-frame', frame, deFrame);
 
+  // --- Privacidad y quiénes somos
+  const afuera = (href, texto) => `<a class="enlace" href="${href}" target="_blank" rel="noopener">${texto}</a>`;
+  const apartado = (t, k, extra = '', id = '') => seccion(`${titulo(t, `${k}.titulo`)}<div class="angosto">${t.parrafos(`${k}.texto`)}${extra}</div>`, id);
+  const reglas = `${portadilla(privacidad)}
+${CABLES}
+${apartado(privacidad, 'guarda', `<p class="fuente">${privacidad.t('fecha')}</p>`)}
+${apartado(privacidad, 'videos')}
+${apartado(privacidad, 'visita', afuera('https://vercel.com/legal/privacy-policy', privacidad.t('visita.enlace')))}
+${TIRA}
+${apartado(privacidad, 'anuncios', `<p class="acciones">${afuera('https://adssettings.google.com', privacidad.t('anuncios.enlace'))}${afuera('https://www.google.com/policies/privacy/partners/', privacidad.t('anuncios.google'))}</p>`)}
+${apartado(privacidad, 'enlaces')}
+${apartado(privacidad, 'derechos', `<a class="enlace" href="${ir.nosotros}#contacto">${privacidad.t('derechos.enlace')}</a>`)}`;
+  archivos['dist/privacidad/index.html'] = pagina('/privacidad', privacidad, reglas);
+
+  const correo = nosotros.plano('contacto.correo');
+  const somos = `${portadilla(nosotros)}
+${CABLES}
+${apartado(nosotros, 'porque')}
+${seccion(`${titulo(nosotros, 'como.titulo', 'celeste')}${fichas(nosotros, 'como.lista')}`)}
+${TIRA}
+${apartado(nosotros, 'mundo', `<a class="enlace" href="${ir.historia}">${nosotros.t('mundo.enlace')}</a>`)}
+${apartado(nosotros, 'contacto', `<p>${correo.includes('@') ? `<a class="boton" href="mailto:${correo}">${correo}</a>` : `<strong>${correo}</strong>`}</p><a class="enlace" href="${ir.privacidad}">${nosotros.t('contacto.privacidad')}</a>`, 'contacto')}`;
+  archivos['dist/quienes-somos/index.html'] = pagina('/quienes-somos', nosotros, somos);
+
   // Un texto que ya no se usa casi siempre es un nombre mal escrito: se avisa
-  [[general, 'general'], [portada, 'portada'], [historia, 'historia'], [mordida, 'la-mordida'], [ciudad, 'ciudad'], [guia, 'guia'], [grinds, 'grinds'], [soul, 'grinds-soul'], [frame, 'grinds-frame']]
+  [[general, 'general'], [portada, 'portada'], [historia, 'historia'], [mordida, 'la-mordida'], [ciudad, 'ciudad'], [guia, 'guia'], [grinds, 'grinds'], [soul, 'grinds-soul'], [frame, 'grinds-frame'], [privacidad, 'privacidad'], [nosotros, 'quienes-somos']]
     .forEach(([t, n]) => t.sobran().forEach(k => console.warn(`AVISO: textos/${n}.txt trae [${k}], que ninguna página usa`)));
 
   return { archivos, fotos: imagenes.map(n => `/paginas/${n}?v=${v}`) };

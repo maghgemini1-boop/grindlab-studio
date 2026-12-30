@@ -16,7 +16,7 @@
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     },
     {
-      "source": "/(index.html|sw.js|manifest.webmanifest|patin|skate|quads|slide|historia|la-mordida|ciudad|grinds|grinds-soul|grinds-frame|guia|historia/index.html|la-mordida/index.html|ciudad/index.html|grinds/index.html|grinds-soul/index.html|grinds-frame/index.html|guia/index.html|patin/index.html|skate/index.html|quads/index.html|slide/index.html|estudio|estudio/index.html|GrindLab_v2.html)",
+      "source": "/(index.html|sw.js|manifest.webmanifest|patin|skate|quads|slide|historia|la-mordida|ciudad|grinds|grinds-soul|grinds-frame|guia|privacidad|quienes-somos|historia/index.html|la-mordida/index.html|ciudad/index.html|grinds/index.html|grinds-soul/index.html|grinds-frame/index.html|guia/index.html|privacidad/index.html|quienes-somos/index.html|patin/index.html|skate/index.html|quads/index.html|slide/index.html|estudio|estudio/index.html|GrindLab_v2.html)",
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     },
     {

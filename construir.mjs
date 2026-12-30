@@ -33,7 +33,7 @@ const conSkate = hayNovedad('skate', laboratorio); // la página de inicio y el 
 /* La portada nueva y las páginas de contenido (ver src/paginas). Sus direcciones abren contenido, no la app. En grindlab.tech la
    portada ocupa "/"; en tu computador queda en dist/portada/, para que dist/index.html siga trayendo los deportes. */
 const conPaginas = conSkate && hayNovedad('paginas', laboratorio), enLaWeb = opcion('--vercel');
-const SUELTAS = conPaginas ? ['/historia', '/la-mordida', '/ciudad', '/grinds', '/grinds-soul', '/grinds-frame', '/guia', ...(enLaWeb ? ['/'] : [])] : [];
+const SUELTAS = conPaginas ? ['/historia', '/la-mordida', '/ciudad', '/grinds', '/grinds-soul', '/grinds-frame', '/guia', '/privacidad', '/quienes-somos', ...(enLaWeb ? ['/'] : [])] : [];
 
 /* Los deportes que recién parten: se abren desde "Cookin'", en la página de inicio. Cada uno tiene su interruptor, con su mismo nombre. */
 const NUEVOS = [
@@ -258,7 +258,7 @@ async function construir() {
   if (externo) salida = salida.replace('</head>', '<script data-grindlab src="three.min.js"></script>\n</head>');
   await mkdir(ruta('dist/estudio'), { recursive: true });
   if (!conSkate) await Promise.all(['patin', 'skate', 'inicio'].map(d => rm(ruta(`dist/${d}`), { recursive: true, force: true })));
-  await Promise.all(['portada', 'historia', 'la-mordida', 'ciudad', 'grinds', 'grinds-soul', 'grinds-frame', 'guia', 'paginas'].map(d => rm(ruta(`dist/${d}`), { recursive: true, force: true }))); // se rehacen abajo, si corresponden
+  await Promise.all(['portada', 'historia', 'la-mordida', 'ciudad', 'grinds', 'grinds-soul', 'grinds-frame', 'guia', 'privacidad', 'quienes-somos', 'paginas'].map(d => rm(ruta(`dist/${d}`), { recursive: true, force: true }))); // se rehacen abajo, si corresponden
   await Promise.all(NUEVOS.filter(d => !abiertos.includes(d)).map(d => rm(ruta(`dist/${d.id}`), { recursive: true, force: true }))); // lo que dejó una construcción anterior
   const archivos = {};
   if (externo) archivos['dist/GrindLab_v2_pruebas.html'] = salida; // sin trucos adentro: cada prueba pone los suyos

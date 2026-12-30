@@ -37,7 +37,7 @@ async function armar(enLaWeb, abiertos = [], cambia = (_, t) => t) {
 test('en la web la portada ocupa "/", y no queda ningún hueco sin llenar ni ningún texto sin usar', async () => {
   const { archivos, avisos } = await armar(true);
   assert.deepEqual(avisos, []);
-  for (const f of ['dist/index.html', ...['historia', 'la-mordida', 'ciudad', 'guia', 'grinds', 'grinds-soul', 'grinds-frame'].map(p => `dist/${p}/index.html`)]) {
+  for (const f of ['dist/index.html', ...['historia', 'la-mordida', 'ciudad', 'guia', 'grinds', 'grinds-soul', 'grinds-frame', 'privacidad', 'quienes-somos'].map(p => `dist/${p}/index.html`)]) {
     const h = archivos[f];
     assert.ok(h, f);
     assert.doesNotMatch(h, /\{\{|undefined|\[object/, f);
@@ -100,4 +100,9 @@ test('una dirección que pide algo que no existe abre el visor como siempre', as
   const app = await abrir(crearNavegador());
   for (const hash of ['', '#patin', '#ver=', '#ver=no-existe', '#entrada=fakie']) assert.equal(app.trucoPedido({ hash, search: '' }), null, hash);
   assert.equal(app.trucoPedido({ hash: '#ver=soul&entrada=constructor&giro=x' }).entrada, null);
+});
+test('todas las páginas llevan a Privacidad, y el correo de contacto es un enlace apenas se escribe', async () => {
+  const { archivos } = await armar(true, [], (f, t) => (f === 'textos/quienes-somos.txt' ? t.replace(/(\[contacto\.correo\]\n).+/, '$1hola@ejemplo.cl') : t));
+  for (const [f, h] of Object.entries(archivos)) if (f.endsWith('.html')) assert.match(h, /href="\/privacidad"/, f);
+  assert.match(archivos['dist/quienes-somos/index.html'], /href="mailto:hola@ejemplo\.cl"/);
 });
