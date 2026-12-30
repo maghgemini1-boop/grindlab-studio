@@ -36,8 +36,8 @@ Leer la historia →
 Contacto
 [contacto.texto]
 ¿Viste un error en un truco, falta un nombre o quieres ayudar con tu deporte? Escríbenos.
-# PENDIENTE: cambiar por el correo real (por ejemplo hola@ejemplo.com). Mientras no tenga una @, se ve como texto y no como enlace.
+# Se ve como un botón que abre el correo
 [contacto.correo]
-Correo en camino
+grindlab.tech@gmail.com
 [contacto.privacidad]
 Qué hacemos con tus datos →
