@@ -11,8 +11,9 @@ import { state } from '../estado/estado.js';
 import { showToast } from '../interfaz/avisos.js';
 import { elegirParque } from '../interfaz/selector-parque.js';
 import { parque } from '../parque/parques.js';
+import { avatarDe, devolver, elegibles, prestar } from './avatares.js';
 import { guardarAjustes, guardarJuego, leerAjustes, leerJuego, nombreLimpio } from './guardado.js';
-import { crearPantalla, parques, pintarFichas, pintarJuego } from './pantalla.js';
+import { crearPantalla, marcarEnPantalla, parques, pintarAvatares, pintarBoton, pintarFichas, pintarJuego } from './pantalla.js';
 import { decir, marcar, nuevaPartida, quien, saltarTruco } from './reglas.js';
 import { adornos, filtrar, sortear } from './sorteo.js';
 
@@ -28,11 +29,26 @@ const DE_LADO = window.matchMedia('(max-height: 500px) and (min-width: 560px)');
 const ALTURA = 1.36;
 export function tomaDelDuelo() { applyCameraPreset('34'); cam.phi = ALTURA; }
 
+/* Quién muestra el truco: parte el rider al que le toca, y en cada vuelta cambia. Al final queda el que ganó */
+let muestra = 0;
+const suyos = () => [0, 1].map(i => avatarDe(ajustes.avatares, i));
+function poneEnPantalla(i) {
+  muestra = i;
+  prestar(suyos()[i].avatar);
+  marcarEnPantalla(i);
+}
+// Lo llama el bucle de cada deporte cuando el truco termina y vuelve a empezar
+export function vueltaDelDuelo() { if (state.duelo && juego.partida.pierde === null) poneEnPantalla(1 - muestra); }
+
 // --- La hoja: preparar la partida
+let eligiendo = 0; // de cuál rider es el avatar que se elige
+const comoSeLlaman = () => [0, 1].map(i => nombreLimpio($(`duelo-nombre-${i}`).value, i));
+const pintarRiders = () => pintarAvatares(elegibles(), suyos(), eligiendo, comoSeLlaman());
 const filasDe = () => filtrar(deporte.filas(state.obstacle), ajustes);
 function pintarHoja() {
   const { palabras, niveles, familias, extras } = deporte, aqui = deporte.filas(state.obstacle), hay = familias.filter(([id]) => aqui.some(f => f.familia === id)), cuantos = filasDe().length;
   if (palabras.length > 1) pintarFichas('duelo-palabra', palabras.map(p => [p, p]), [ajustes.palabra]);
+  pintarRiders();
   pintarFichas('duelo-parque', parques(), [parque.id]);
   pintarFichas('duelo-spot', deporte.spots(), [state.obstacle]);
   pintarFichas('duelo-niveles', niveles, ajustes.niveles);
@@ -87,9 +103,10 @@ function ponerTruco() {
 }
 function mostrar(nuevo) {
   const { partida, truco } = juego;
+  if (partida.pierde !== null) poneEnPantalla(1 - partida.pierde); else if (nuevo) poneEnPantalla(quien(partida));
   if (nuevo && !deporte.mostrar(truco)) { ponerTruco(); deporte.mostrar(juego.truco); } // lo guardado ya no existe
   pintarJuego({
-    partida, truco: juego.truco, toca: partida.pierde === null ? quien(partida) : null, dice: decir(partida), puedeDeshacer: juego.atras.length > 0,
+    partida, avatares: suyos(), truco: juego.truco, toca: partida.pierde === null ? quien(partida) : null, dice: decir(partida), puedeDeshacer: juego.atras.length > 0,
     lugar: deporte.spots().find(([id]) => id === state.obstacle)?.[1]
   });
   juego.parque = parque.id;
@@ -155,6 +172,7 @@ export function salirDelDuelo(aLaHoja = false) {
   $('playback-dock').inert = false;
   if (juego.partida.pierde !== null) juego = null; else if (!aLaHoja) showToast(`La partida queda guardada en ${juego.partida.palabra}`);
   sinDormir(false);
+  devolver();
   deporte.salir();
   if (aLaHoja) { pintarHoja(); deporte.hoja(true); }
 }
@@ -172,12 +190,14 @@ export function conectarDuelo(suyo) {
   ajustes = leerAjustes(deporte);
   juego = leerJuego(deporte.id);
   crearPantalla(deporte.palabras);
-  $('btn-duelo').textContent = ajustes.palabra;
+  pintarBoton(ajustes.palabra);
   ajustes.nombres.forEach((n, i) => { $(`duelo-nombre-${i}`).value = n; });
   $('btn-duelo').addEventListener('click', () => { pintarHoja(); deporte.hoja(true); });
   document.addEventListener('otro-parque', () => { if (state.sheet === 'duelo') pintarHoja(); });
 
-  alTocar('duelo-palabra', val => { ajustes.palabra = val; $('btn-duelo').textContent = val; });
+  alTocar('duelo-palabra', val => { ajustes.palabra = val; pintarBoton(val); });
+  $('duelo-nombres').addEventListener('click', e => { const b = e.target.closest('.duelo-cara'); if (b) { eligiendo = Number(b.dataset.rider); pintarRiders(); } }); // Safari no le da el foco a un botón al tocarlo
+  alTocar('duelo-avatares', val => { ajustes.avatares[eligiendo] = val; });
   alTocar('duelo-parque', elegirParque);
   alTocar('duelo-spot', val => deporte.ponerSpot(val));
   alTocar('duelo-niveles', val => { ajustes.niveles = cambiar(ajustes.niveles, val); });
@@ -185,6 +205,9 @@ export function conectarDuelo(suyo) {
   alTocar('duelo-extras', val => { ajustes.extras = cambiar(ajustes.extras, val); });
   $('duelo-ultima').addEventListener('click', () => { ajustes.ultima = !ajustes.ultima; guardarAjustes(deporte.id, ajustes); pintarHoja(); });
   [0, 1].forEach(i => $(`duelo-nombre-${i}`).addEventListener('change', e => { ajustes.nombres[i] = e.target.value.trim(); guardarAjustes(deporte.id, ajustes); }));
+  // Tocar la cara o el nombre de un rider muestra sus avatares
+  $('duelo-nombres').addEventListener('focusin', e => { const i = [...$('duelo-nombres').children].findIndex(q => q.contains(e.target)); if (i >= 0) { eligiendo = i; pintarRiders(); } });
+  $('duelo-nombres').addEventListener('input', pintarRiders);
   $('duelo-empezar').addEventListener('click', () => empezar());
   $('duelo-continuar').addEventListener('click', continuar);
 

@@ -1,6 +1,7 @@
 // Bucle de animación
 import * as THREE from 'three';
 import { deporte } from '../../../comun/base/deporte.js';
+import { vueltaDelDuelo } from '../../../comun/duelo/index.js';
 import { state } from '../../../comun/estado/estado.js';
 import { camera, renderer, scene } from '../../../comun/parque/escena.js';
 import { haloLeft, haloRight } from '../../../comun/efectos/contacto.js';
@@ -55,6 +56,7 @@ export function pasoEscena(dt, seg, ritmo = 1) {
     else if (!seguir.activo || !pasoSeguir(dt)) pasoFreeRide();
     const otraVuelta = state.progress > 1;
     if (otraVuelta) state.progress -= 1;
+    if (otraVuelta) vueltaDelDuelo(); // en el modo SKATE, ahora le toca mostrarlo al otro rider
     if (!practica.activa) elScrubber.value = Math.round(state.progress * 1000);
     _antes.copy(sceneFocus);
     updateSceneForProgress(state.progress, dt * state.speed); // en cámara lenta el cuerpo también se mueve lento

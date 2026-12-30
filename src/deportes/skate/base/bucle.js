@@ -6,6 +6,7 @@ import { medirCuadro } from '../../../comun/base/calidad.js';
 import { deporte } from '../../../comun/base/deporte.js';
 import { pasoCine } from '../../../comun/camara/cine.js';
 import { activeCamKeys, sceneFocus, seguirParque, updateCamera, updateCameraFreeMove } from '../../../comun/camara/camara.js';
+import { vueltaDelDuelo } from '../../../comun/duelo/index.js';
 import { updateSparks } from '../../../comun/efectos/chispas.js';
 import { updateDust } from '../../../comun/efectos/clima.js';
 import { state } from '../../../comun/estado/estado.js';
@@ -63,6 +64,7 @@ export function pasoEscena(dt, segundos, ritmo = 1) {
     state.progress += avanceDelCuadro(state.progress, dt);
     const otraVuelta = state.progress > 1;
     if (otraVuelta) state.progress -= 1;
+    if (otraVuelta) vueltaDelDuelo(); // en el modo SKATE, ahora le toca mostrarlo al otro rider
     _antes.copy(sceneFocus);
     const cambio = otraVuelta && sorpresaAlDarLaVuelta();
     elScrubber.value = Math.round(state.progress * 1000);

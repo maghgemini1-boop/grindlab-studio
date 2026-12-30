@@ -70,8 +70,8 @@ const GUARDADO = `export * from './src/comun/duelo/guardado.js';`;
 const DEPORTE = { id: 'patin', palabras: ['SKATE', 'BLADE'], niveles: [['basico'], ['intermedio'], ['avanzado']], familias: [['soul'], ['groove']], extras: [['fakie']] };
 test('recuerda la configuración y la partida, y descarta lo que no sirve', async () => {
   const navegador = crearNavegador(), { app } = await cargar(GUARDADO, { navegador });
-  assert.deepEqual(app.leerAjustes(DEPORTE), { palabra: 'SKATE', nombres: ['', ''], niveles: ['basico', 'intermedio'], sin: [], extras: [], ultima: true });
-  const ajustes = { palabra: 'BLADE', nombres: ['Nico', 'Cata'], niveles: ['avanzado'], sin: ['soul'], extras: ['fakie'], ultima: false };
+  assert.deepEqual(app.leerAjustes(DEPORTE), { palabra: 'SKATE', nombres: ['', ''], avatares: [null, null], niveles: ['basico', 'intermedio'], sin: [], extras: [], ultima: true });
+  const ajustes = { palabra: 'BLADE', nombres: ['Nico', 'Cata'], avatares: ['tuyo', 'bolt'], niveles: ['avanzado'], sin: ['soul'], extras: ['fakie'], ultima: false };
   app.guardarAjustes('patin', ajustes);
   assert.deepEqual(app.leerAjustes(DEPORTE), ajustes);
   app.guardarAjustes('patin', { ...ajustes, palabra: 'OTRA', niveles: ['no'], sin: ['no'], extras: 'x', nombres: [1, 'un nombre larguísimo'] });

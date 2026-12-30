@@ -13,6 +13,7 @@ export function leerAjustes({ id, palabras, niveles, familias, extras }) {
   return {
     palabra: palabras.includes(d.palabra) ? d.palabra : palabras[0],
     nombres: [0, 1].map(i => (Array.isArray(d.nombres) && typeof d.nombres[i] === 'string' ? d.nombres[i].slice(0, LARGO) : '')),
+    avatares: [0, 1].map(i => (Array.isArray(d.avatares) && typeof d.avatares[i] === 'string' ? d.avatares[i] : null)), // ids; null: el que toque (avatares.js)
     niveles: sus && sus.length ? sus : ids(niveles).slice(0, 2), // parte con lo básico y lo intermedio
     sin: lista(d.sin, ids(familias)) || [],
     extras: lista(d.extras, ids(extras)) || [],

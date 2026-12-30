@@ -1,5 +1,6 @@
 // Lo que se ve del modo SKATE: la hoja para prepararlo y el marcador para jugarlo. Se crea aquí, así con el interruptor apagado no hay nada en la página
 import { PARQUES } from '../parque/parques.js';
+import { caraDe } from './avatares.js';
 
 const $ = id => document.getElementById(id);
 export function crear(tipo, props = {}, ...hijos) {
@@ -17,10 +18,10 @@ const grupo = (id, titulo, className, ayuda) => {
 };
 
 export function crearPantalla(palabras) {
-  $('fila-sorpresa').prepend(boton('btn-duelo', palabras[0]));
+  $('fila-sorpresa').prepend(boton('btn-duelo', ''));
   $('btn-duelo').title = 'Desafía a otro rider: la app elige el truco, y el que cae gana una letra';
 
-  const nombre = i => { const c = crear('input', { id: `duelo-nombre-${i}`, type: 'text', maxLength: 14, placeholder: `Rider ${i + 1}`, autocomplete: 'off', spellcheck: false, enterKeyHint: 'done' }); c.setAttribute('aria-label', `Nombre del rider ${i + 1}`); return crear('label', { className: 'buscador' }, c); };
+  const nombre = i => { const c = crear('input', { id: `duelo-nombre-${i}`, type: 'text', maxLength: 14, placeholder: `Rider ${i + 1}`, autocomplete: 'off', spellcheck: false, enterKeyHint: 'done' }); c.setAttribute('aria-label', `Nombre del rider ${i + 1}`); return crear('div', { className: 'duelo-quien' }, crear('button', { type: 'button', className: 'duelo-cara', datos: { rider: i } }), crear('label', { className: 'buscador' }, c)); };
   const ultima = boton('duelo-ultima', '', 'fila-interruptor'), punto = crear('span', { className: 'interruptor' });
   ultima.setAttribute('role', 'switch'); punto.setAttribute('aria-hidden', 'true');
   ultima.append(crear('span', { textContent: 'Última oportunidad' }), punto);
@@ -29,7 +30,8 @@ export function crearPantalla(palabras) {
     seguir,
     crear('p', { className: 'ayuda', textContent: 'Para jugar de a dos, patinando de verdad. La app elige el truco, cada uno tiene un intento, y el que cae gana una letra. Pierde el primero que completa la palabra.' }),
     ...(palabras.length > 1 ? [grupo('duelo-palabra', 'Palabra', 'segmentos')] : []),
-    crear('div', { className: 'opcion' }, crear('h3', { textContent: 'Riders' }), crear('div', { id: 'duelo-nombres' }, nombre(0), nombre(1))),
+    crear('div', { className: 'opcion' }, crear('h3', { textContent: 'Riders' }), crear('div', { id: 'duelo-nombres' }, nombre(0), nombre(1)),
+      crear('p', { id: 'duelo-de-quien' }), crear('div', { id: 'duelo-avatares', className: 'tira fichas' })),
     grupo('duelo-parque', 'Parque', 'duelo-fichas'), grupo('duelo-spot', 'Spot', 'duelo-fichas'),
     grupo('duelo-niveles', 'Dificultad', 'duelo-fichas'), grupo('duelo-familias', 'Familias', 'duelo-fichas'),
     grupo('duelo-extras', 'Más difícil', 'duelo-fichas', 'A veces el truco sale con uno de estos.'),
@@ -37,8 +39,9 @@ export function crearPantalla(palabras) {
     crear('div', { id: 'duelo-partir' }, crear('p', { id: 'duelo-cuantos' }), boton('duelo-empezar', 'Empezar', 'boton-spray'))
   ));
   $('duelo-cuantos').setAttribute('aria-live', 'polite');
+  $('duelo-avatares').setAttribute('role', 'group'); $('duelo-avatares').setAttribute('aria-labelledby', 'duelo-de-quien');
 
-  const rider = i => crear('div', { className: 'duelo-rider', id: `duelo-rider-${i}` }, crear('b'), crear('div', { className: 'duelo-letras' }));
+  const rider = i => crear('div', { className: 'duelo-rider', id: `duelo-rider-${i}` }, crear('div', { className: 'duelo-nombre' }, crear('span', { className: 'duelo-mini' }), crear('b')), crear('div', { className: 'duelo-letras' }));
   const mas = (id, texto, cual) => { const b = boton(id, '', ''); b.append(icono(cual), crear('span', { textContent: texto })); return b; };
   const juego = crear('section', { id: 'duelo', hidden: true },
     crear('div', { id: 'duelo-arriba' }, crear('div', { id: 'duelo-riders' }, rider(0), rider(1)), crear('div', { id: 'duelo-truco' }, crear('b'), crear('small'))),
@@ -63,16 +66,48 @@ export function pintarFichas(id, opciones, elegidas) {
 }
 export const parques = () => Object.entries(PARQUES).map(([id, p]) => [id, p.nombre]);
 
+// S.K.A.T.E: entre letra y letra va un punto de neón, siempre prendido
+const conPuntos = palabra => [...palabra].flatMap((l, i) => [...(i ? [crear('u')] : []), crear('i', { textContent: l })]);
+export function pintarBoton(palabra) {
+  $('btn-duelo').replaceChildren(...conPuntos(palabra));
+  $('btn-duelo').setAttribute('aria-label', palabra);
+}
+// Pone la cara solo si cambió: dibujarla de nuevo parpadea
+function pintarCara(donde, quien) {
+  const son = JSON.stringify([quien.id, quien.avatar]);
+  if (donde.dataset.son === son) return;
+  donde.dataset.son = son;
+  donde.replaceChildren(caraDe(quien));
+}
+/* Los avatares de la hoja. todos: los que se pueden elegir. suyos: el de cada rider. cual: a quién se le está eligiendo. nombres: como se escribieron */
+export function pintarAvatares(todos, suyos, cual, nombres) {
+  document.querySelectorAll('.duelo-cara').forEach((b, i) => {
+    pintarCara(b, suyos[i]);
+    b.setAttribute('aria-pressed', String(i === cual));
+    b.setAttribute('aria-label', `Elegir el avatar de ${nombres[i]}. Ahora: ${suyos[i].nombre}`);
+  });
+  $('duelo-de-quien').textContent = `Avatar de ${nombres[cual]}`;
+  const tira = $('duelo-avatares'), son = JSON.stringify(todos);
+  if (tira.dataset.son !== son) {
+    tira.dataset.son = son;
+    tira.replaceChildren(...todos.map(a => crear('button', { type: 'button', className: 'ficha', datos: { val: a.id } }, caraDe(a), crear('span', { textContent: a.nombre }))));
+  }
+  [...tira.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.val === suyos[cual].id)));
+}
+// Quién está haciendo el truco en la pantalla
+export const marcarEnPantalla = i => [0, 1].forEach(k => $(`duelo-rider-${k}`).classList.toggle('en-pantalla', k === i));
+
 function pintarLetras(caja, palabra, cuantas) {
-  if (caja.dataset.palabra !== palabra) { caja.dataset.palabra = palabra; caja.replaceChildren(...[...palabra].map(l => crear('i', { textContent: l }))); caja.setAttribute('role', 'img'); }
-  [...caja.children].forEach((l, i) => l.classList.toggle('prendida', i < cuantas));
+  if (caja.dataset.palabra !== palabra) { caja.dataset.palabra = palabra; caja.replaceChildren(...conPuntos(palabra)); caja.setAttribute('role', 'img'); }
+  caja.querySelectorAll('i').forEach((l, i) => l.classList.toggle('prendida', i < cuantas));
   caja.setAttribute('aria-label', cuantas ? `${cuantas} de ${palabra.length} letras: ${palabra.slice(0, cuantas)}` : 'Sin letras');
 }
 // toca: 0, 1 o null si ya terminó. dice: [qué pasó, a quién le toca]
-export function pintarJuego({ partida, truco, toca, dice, lugar, puedeDeshacer }) {
+export function pintarJuego({ partida, avatares, truco, toca, dice, lugar, puedeDeshacer }) {
   [0, 1].forEach(i => {
     const r = $(`duelo-rider-${i}`);
-    r.firstChild.textContent = partida.nombres[i];
+    pintarCara(r.querySelector('.duelo-mini'), avatares[i]);
+    r.querySelector('b').textContent = partida.nombres[i];
     r.classList.toggle('toca', toca === i);
     r.classList.toggle('gana', partida.pierde === 1 - i);
     pintarLetras(r.lastChild, partida.palabra, partida.letras[i]);
