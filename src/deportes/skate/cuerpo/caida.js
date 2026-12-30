@@ -17,7 +17,7 @@ import { encuadre, sceneFocus } from '../../../comun/camara/camara.js';
 import { grindTrailMesh, haloLeft, haloRight } from '../../../comun/efectos/contacto.js';
 import { state } from '../../../comun/estado/estado.js';
 import { choquesDe } from '../../../comun/parque/choques.js';
-import { contactLight, fillLight, keyLight, neonMagentaLight } from '../../../comun/parque/escena.js';
+import { camera, contactLight, fillLight, keyLight, neonMagentaLight } from '../../../comun/parque/escena.js';
 import { planoDe } from '../../../comun/parque/mapa.js';
 import { getActiveGroundY, infoDe } from '../../../comun/parque/medidas.js';
 import { lugaresDelParque, marcoDelParque, parque } from '../../../comun/parque/parques.js';
@@ -35,6 +35,7 @@ const ESPERA = 60000, MALA_SUERTE = 4;  // ms desde que se abre la página; de c
 const DURA = 2.7;                       // segundos en el suelo antes de volver a empezar, a velocidad normal
 // En qué parte de la vuelta puede caerse, según la clase de truco (motor/fases.js)
 const CUANDO = { obstaculo: [0.455, 0.770], piso: [0.550, 0.632], manual: [0.465, 0.720] };
+const AL_FRENTE = 1.35; // en un cajón cae hacia la cámara, con un poco más de fuerza para despegarse del borde de atrás
 const encendida = hayNovedad('caidaSkate');
 
 // El mismo muñeco, pero con zapatillas: pesan menos que los patines, y agarran
@@ -188,9 +189,9 @@ function soltar(c, dt) {
     l.doblado = _a.set(0, 1, 0).applyQuaternion(quaternion).angleTo(_b.subVectors(l.vRodilla, position)); // cuánto lo llevaba al soltarse
   });
 
-  // Casi siempre cae hacia el lado por donde venía; en el cajón, al otro lado queda el cajón
-  const { clase } = c.tiempos, info = infoDe(state.obstacle), viene = clase === 'obstaculo' ? -c.lado : Math.random() < 0.5 ? 1 : -1;
-  const fuera = viene * (Math.random() < (info.isRail ? 0.6 : 0.78) ? 1 : info.isRail ? -1 : -0.8);
+  // Hacia dónde cae: para cualquier lado, pero en un cajón siempre hacia la cámara, porque del otro lado el cajón lo taparía
+  const { clase } = c.tiempos, enCajon = clase === 'obstaculo' && !infoDe(state.obstacle).isRail, mira = camera.position.x - pelvisGroup.position.x;
+  const fuera = !enCajon ? (Math.random() < 0.5 ? 1 : -1) : Math.abs(mira) < 0.8 ? -c.lado : mira > 0 ? AL_FRENTE : -AL_FRENTE;
   MANERAS[elegirManera(clase)](fuera, azar(0.85, 1.2));
   for (let i = 0; i < vel.length; i++) vel[i] += azar(-0.25, 0.25); // ninguna sale igual a otra
   const donde = choquesDe(parque.id, lugaresDelParque(), marco ? null : state.obstacle);
