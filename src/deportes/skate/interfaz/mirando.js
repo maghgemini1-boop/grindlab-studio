@@ -11,7 +11,7 @@ const CON_MOUSE = window.matchMedia('(hover: hover)');
 let reloj = null, primera = true, seVe = false;
 
 const mirando = () => document.body.classList.contains('mirando');
-const puede = () => state.playing && !document.body.classList.contains('grabando') && !state.sheet && !controlesOcultos() && !document.querySelector('header :focus-visible, #playback-dock :focus-visible');
+const puede = () => state.playing && !state.duelo && !document.body.classList.contains('grabando') && !state.sheet && !controlesOcultos() && !document.querySelector('header :focus-visible, #playback-dock :focus-visible');
 
 export function despertar() {
   document.body.classList.remove('mirando', 'primera-vez');

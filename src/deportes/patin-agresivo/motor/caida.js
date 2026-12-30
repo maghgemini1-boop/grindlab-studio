@@ -158,7 +158,7 @@ function sortear() {
   const descansa = recienCayo;
   recienCayo = probando = false;
   cuando = -1;
-  if (descansa || ajustando() || !encendida || performance.now() < ESPERA) return;
+  if (descansa || state.duelo || ajustando() || !encendida || performance.now() < ESPERA) return;
   if (Math.random() * 100 < guardado.malaSuerte) marcar();
 }
 function marcar() {

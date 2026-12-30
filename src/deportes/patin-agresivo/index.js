@@ -32,6 +32,7 @@ import './interfaz/posturas.js';
 import './interfaz/sincronizar.js';
 import './interfaz/switchup-ficha.js';
 import { conectarSwitchupCola } from './interfaz/switchup-cola.js';
+import { conectarDueloPatin } from './duelo/index.js';
 import { conectarPaneles } from './interfaz/paneles.js';
 import { conectarPasarTruco } from './interfaz/pasar-truco.js';
 import { conectarSwitchupBotones } from './interfaz/switchup-botones.js';
@@ -64,6 +65,7 @@ import { init } from './base/inicio.js';
 export function iniciarPatinAgresivo() {
   agregarRampas();
   conectarSwitchupCola();
+  conectarDueloPatin();
   conectarPaneles();
   conectarPasarTruco();
   conectarSwitchupBotones();

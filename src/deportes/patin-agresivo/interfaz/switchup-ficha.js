@@ -165,7 +165,7 @@ export function syncSwitchUpHeaderAndBtn() {
   const dot = document.getElementById('switchup-btn-dot');
   const resolved = getResolvedSwitchUpItems();
   const running = state.switchUpActive && resolved.length >= 1;
-  if (dot) dot.classList.toggle('hidden', !running || state.freeRide);
+  if (dot) dot.classList.toggle('hidden', !running || state.freeRide || state.duelo);
 
   const badge = document.getElementById('switchup-count-badge');
   if (badge) badge.textContent = `${resolved.length} ${resolved.length === 1 ? 'truco' : 'trucos'}`;

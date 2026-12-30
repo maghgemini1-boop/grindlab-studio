@@ -25,7 +25,8 @@ export const state = {
   panelOpen: false,
   sheet: null,
   avatar: cargarAvatar(),
-  avatarPrestado: false
+  avatarPrestado: false,
+  duelo: false // se está jugando una partida de SKATE (ver comun/duelo)
 };
 
 export function saveAvatarConfig() {

@@ -18,7 +18,7 @@ export function ponerPrimeraToma() {
 export function saludar() {
   let vino = null;
   try { vino = window.localStorage.getItem(CLAVE); window.localStorage.setItem(CLAVE, '1'); } catch (_) {}
-  if (vino || state.sheet || state.freeRide) return;
+  if (vino || state.sheet || state.freeRide || state.duelo) return;
   const sticker = document.getElementById('bienvenida');
   const quitar = () => {
     clearTimeout(reloj);

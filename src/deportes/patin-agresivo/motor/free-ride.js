@@ -38,10 +38,10 @@ function elegirTrucos(cuantos, todos) {
   return elegidos;
 }
 // Los giros chicos salen más seguido que los grandes
-const giro = valores => conPeso(valores.slice(0, 2).map((v, i) => [v, i ? 1 : 3]));
+export const giro = valores => conPeso(valores.slice(0, 2).map((v, i) => [v, i ? 1 : 3]));
 
 // Los grados que dejan el truco mirando a su lado
-function entradasQueCalzan({ t, variacion }, startMode, entryMode) {
+export function entradasQueCalzan({ t, variacion }, startMode, entryMode) {
   const { trick, pose } = resolveSwitchUpItem({ trickId: t.id, variation: variacion });
   return getValidEntrySpinsForTrick(t).filter(entrySpin => !caeAlOtroLado(trick, pose, { startMode, entryMode, entrySpin }));
 }

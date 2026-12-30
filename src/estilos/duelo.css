@@ -1,0 +1,83 @@
+/* --- Modo SKATE (interruptor `duelo`; ver comun/duelo). El botón va en la fila de Grabar y Sorpréndeme --- */
+button#btn-duelo { flex: none; height: 44px; padding: 0 12px 2px; background-color: var(--tinta); color: var(--sol); border: 3px solid var(--sol); border-radius: 6px 12px 7px 13px; font-family: var(--letra); font-weight: 800; font-size: 20px; line-height: 1; letter-spacing: 0.06em; transform: rotate(-1.5deg); transition: transform 0.16s cubic-bezier(0.2, 1.6, 0.4, 1); }
+button#btn-duelo:active { transform: rotate(-1.5deg) scale(0.95); }
+body:is(.free-ride, .descanso) #btn-duelo { display: none; }
+
+/* La hoja para prepararlo */
+#panel-duelo-content > .ayuda:not([hidden]) { margin: 0; }
+.duelo-fichas { display: flex; flex-wrap: wrap; gap: 7px; }
+#duelo-nombres { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+#duelo-nombres .buscador { width: 100%; }
+#duelo-nombres input { width: 100%; font-family: var(--letra); font-weight: 700; font-size: 18px; }
+#duelo-ultima { margin-top: 8px; }
+#duelo-seguir { margin-bottom: 14px; padding: 10px 12px 12px; border: 2px solid var(--tinta); border-radius: var(--corte-chico); }
+#duelo-seguir p { margin-bottom: 8px; font-size: 14px; line-height: 1.35; }
+/* Lo último de la hoja queda siempre a la vista: cuántos trucos pueden salir, y partir */
+#duelo-partir { position: sticky; bottom: calc(-18px - var(--pie, 0px)); z-index: 2; margin: 10px -18px calc(-18px - var(--pie, 0px)); padding: 10px 18px calc(14px + var(--pie, 0px)); background: var(--papel); border-top: 2px solid rgba(128, 120, 160, 0.4); }
+#duelo-cuantos { margin-bottom: 8px; font-size: 14px; line-height: 1.3; color: var(--tinta-media); }
+#duelo-cuantos.falta { color: var(--tinta); font-weight: 700; }
+button#duelo-empezar { width: 100%; min-height: 50px; font-size: 22px; }
+
+/* --- Jugando: arriba el marcador y el truco, abajo los botones grandes --- */
+body.en-duelo :is(#barra-arriba, #playback-dock) { visibility: hidden; }
+body.en-duelo #playback-dock * { visibility: hidden; pointer-events: none; }
+#duelo { --prende: var(--magenta, #ff1fa8); --elige: var(--celeste, #00e5ff); position: fixed; inset: 0; z-index: 27; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; color: #fbf8ff; font-family: var(--letra); }
+#duelo button { pointer-events: auto; font-family: var(--letra); }
+#duelo-arriba { padding: calc(8px + var(--arriba)) calc(8px + var(--der)) 0 calc(8px + var(--izq)); }
+#duelo-riders { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; width: 100%; max-width: 620px; margin: 0 auto; }
+.duelo-rider { min-width: 0; padding: 6px 8px 8px; background: rgba(7, 6, 15, 0.82); border: 2px solid rgba(251, 248, 255, 0.18); border-radius: 6px; text-align: center; transition: border-color 0.2s; }
+.duelo-rider.toca { border-color: var(--elige); }
+.duelo-rider.gana { border-color: var(--prende); }
+.duelo-rider b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; font-size: 18px; line-height: 1.15; }
+.duelo-rider.toca b { color: var(--elige); }
+/* Las letras son tubos de neón: apagados se ve el vidrio; al ganarla, se prende con un parpadeo */
+.duelo-letras { display: flex; justify-content: center; gap: clamp(2px, 1.2vw, 9px); font-family: var(--titulo, var(--letra)); font-weight: 800; font-size: clamp(25px, 8.4vw, 42px); line-height: 1.05; }
+.duelo-letras i { font-style: normal; color: transparent; -webkit-text-stroke: 1.3px #8175b4; }
+.duelo-letras i.prendida { color: #fff; -webkit-text-stroke: 1px #ffd3ee; text-shadow: 0 0 5px var(--prende), 0 0 13px var(--prende), 0 0 26px var(--prende); animation: duelo-prende 0.9s linear 1; }
+@keyframes duelo-prende { 0%, 14%, 24%, 46% { opacity: 0.15; text-shadow: none; } 10%, 18%, 34%, 56%, 100% { opacity: 1; } }
+#duelo-truco { display: flex; flex-direction: column; align-items: center; margin-top: 12px; }
+#duelo-truco b { max-width: min(94vw, 620px); padding: 4px 14px 6px; background: var(--papel); color: var(--tinta); border: var(--borde); border-radius: 5px 3px 6px 3px; box-shadow: -4px 0 0 var(--elige), 4px 0 0 var(--prende); font-family: var(--titulo, var(--letra)); font-weight: 800; font-size: 26px; line-height: 1.12; text-align: center; text-transform: uppercase; text-wrap: balance; transform: rotate(-1.1deg); }
+#duelo-truco b[data-largo="1"] { font-size: 20px; }
+#duelo-truco b[data-largo="2"] { font-size: 17px; }
+#duelo-truco small { margin-top: 5px; font-weight: 700; font-size: 16px; -webkit-text-stroke: 4px #07060f; paint-order: stroke; }
+
+#duelo-abajo { width: 100%; max-width: 620px; margin: 0 auto; padding: 10px calc(10px + var(--der)) calc(8px + var(--abajo)) calc(10px + var(--izq)); background: rgba(7, 6, 15, 0.9); border-top: 3px solid; border-image: linear-gradient(90deg, var(--elige), var(--prende)) 1; }
+#duelo-aviso { text-align: center; }
+#duelo-aviso span { display: block; font-family: 'Inter', sans-serif; font-size: 14px; line-height: 1.3; color: #cfc6ea; }
+#duelo-aviso b { display: block; margin: 1px 0 8px; font-weight: 800; font-size: 24px; line-height: 1.15; }
+#duelo.ultima #duelo-aviso b { color: #ff86cf; }
+#duelo.termino #duelo-aviso b { font-size: 32px; text-shadow: 0 0 12px var(--prende); }
+#duelo-marcar, #duelo-final { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#duelo button:is(#duelo-hizo, #duelo-cayo, #duelo-revancha, #duelo-cambiar) { min-height: 62px; border-radius: 8px 4px 9px 4px; background-color: var(--elige); color: #07060f; font-weight: 800; font-size: 25px; line-height: 1.05; }
+#duelo button#duelo-cayo { background-color: #ff3db4; }
+#duelo button#duelo-cambiar { background-color: transparent; border: 2px solid rgba(251, 248, 255, 0.5); color: #fbf8ff; font-size: 20px; }
+#duelo button:is(#duelo-hizo, #duelo-cayo, #duelo-revancha, #duelo-cambiar):active { transform: scale(0.97); }
+#duelo-mas { display: flex; justify-content: space-between; gap: 6px; margin-top: 6px; }
+#duelo-mas button { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; font-weight: 700; font-size: 16px; color: #fbf8ff; }
+#duelo-mas .icono { width: 20px; height: 20px; }
+#duelo-mas button:disabled { opacity: 0.4; }
+#duelo :focus-visible { outline: 3px solid var(--elige); outline-offset: 2px; }
+
+@media (max-width: 359px) { button#btn-duelo { padding: 0 8px 2px; font-size: 18px; } #duelo-mas button { font-size: 15px; } }
+/* Teléfono de lado: el marcador y el truco a la izquierda, los botones a la derecha; al medio, el patinador */
+@media (max-height: 500px) and (min-width: 560px) {
+  #duelo { flex-direction: row; align-items: flex-start; }
+  #duelo-arriba { width: 220px; }
+  #duelo-riders { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .duelo-letras { font-size: 27px; }
+  #duelo-truco { margin-top: 10px; }
+  #duelo-truco b { max-width: 208px; font-size: 20px; }
+  #duelo-truco b[data-largo="1"] { font-size: 17px; }
+  #duelo-truco b[data-largo="2"] { font-size: 15px; }
+  #duelo-abajo { align-self: flex-end; width: 232px; margin: 0; border-left: 0; }
+  #duelo-aviso b { font-size: 21px; }
+  #duelo-mas button { flex-direction: column; gap: 1px; font-size: 14px; line-height: 1.05; }
+}
+@media (min-width: 768px) and (min-height: 501px) {
+  #duelo-arriba { padding-top: 18px; }
+  #duelo-abajo { margin-bottom: 18px; padding-left: 16px; padding-right: 16px; }
+  #duelo-truco b { font-size: 32px; }
+  #duelo-truco b[data-largo="1"] { font-size: 26px; }
+  #duelo-truco b[data-largo="2"] { font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) { .duelo-letras i.prendida { animation: none; } }

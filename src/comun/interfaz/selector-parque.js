@@ -34,8 +34,9 @@ function mirarLejos() {
   if (parque.id !== 'neon' && state.camPreset === '34') { applyCameraPreset('ciudad'); abierta = true; }
   else if (parque.id === 'neon' && abierta && state.camPreset === 'ciudad') { applyCameraPreset('34'); abierta = false; }
 }
+// Devuelve true si va para allá; false si ya está ahí, o si se estaba cambiando a otro
 export function elegirParque(id) {
-  if (ocupado || id === parque.id || !PARQUES[id]) return;
+  if (ocupado || id === parque.id || !PARQUES[id]) return false;
   const telon = document.getElementById('telon'), cartel = document.getElementById('cartel-parque');
   ocupado = true;
   clearTimeout(reloj);
@@ -62,6 +63,7 @@ export function elegirParque(id) {
       })));
     }
   }, FUNDIDO);
+  return true;
 }
 
 export function siguienteParque() {

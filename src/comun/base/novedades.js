@@ -25,6 +25,7 @@ export const NOVEDADES = {
   dronesLocalhost: false, // Localhost Skatepub: drones que cruzan entre las pasarelas
   rampas: false, // Neon nuevo: deslizar en los copings, con su grupo de spots en Parque y en Estudio
   bowlLargo: false, // en el bowl, los combos recorren el borde: con tres trucos, cerca de media vuelta
+  duelo: false, // modo SKATE (o BLADE): dos riders se desafían, la app elige el truco y el que cae gana una letra
   combosAlSeguir: false, // al seguir patinando, a veces hace un combo en vez de un truco solo
   caida: true // la caída, y "Mala suerte" en Estudio
 };
