@@ -41,7 +41,9 @@ const encendida = hayNovedad('caidaSkate');
 const PIES = [P.tobilloI, P.tobilloD, P.puntaI, P.puntaD, P.tacoI, P.tacoD], RODILLAS = [P.rodillaI, P.rodillaD], MANOS = [P.manoI, P.manoD, P.codoI, P.codoD];
 const TRONCO = [P.caderaI, P.caderaD, P.cintura], ARRIBA = [P.hombroI, P.hombroD, P.cabeza];
 const enPies = (lista, valor) => lista.map((v, i) => (i >= P.tobilloI ? valor : v));
-const muneco = crearMuneco({ ...CUERPO, liviano: enPies(CUERPO.liviano, 1.3), roce: enPies(CUERPO.roce, 0.32) }), { pos, vel } = muneco;
+// El tobillo tampoco se dobla de más: distancias de la rodilla a la punta y al taco del pie
+const TOBILLOS = [[P.rodillaI, P.puntaI, 0.36, 0.57], [P.rodillaD, P.puntaD, 0.36, 0.57], [P.rodillaI, P.tacoI, 0.40, 0.54], [P.rodillaD, P.tacoD, 0.40, 0.54]];
+const muneco = crearMuneco({ ...CUERPO, limites: [...CUERPO.limites, ...TOBILLOS], liviano: enPies(CUERPO.liviano, 1.3), roce: enPies(CUERPO.roce, 0.32) }), { pos, vel } = muneco;
 const previa = new Float64Array(pos.length), previaTabla = new Float64Array(suelta.pos.length);
 let hayPrevia = false, cuando = -1, cayendo = false, pedida = 0, recienCayo = false, tocada = false, calma = 1, rodado = 0, ultimoP = -1, ultimoJugado = -1, clave = '';
 
@@ -180,7 +182,11 @@ function soltar(c, dt) {
   como.origen.copy(chestPivot.getWorldPosition(_b)).sub(medio(P.hombroI, P.hombroD)).applyQuaternion(_q.copy(qP).invert());
   como.mira.subVectors(punto(P.cabeza, _a), headPivot.getWorldPosition(_b)).normalize().applyQuaternion(_q.copy(qH).invert());
   como.waist.copy(waistPivot.position); como.chest.copy(chestPivot.position);
-  lados.forEach((l, i) => como.pie[i].copy(marcoPie(l.tobillo, l.punta, l.taco, _q).invert()).multiply(zapatos[l.L].quaternion));
+  lados.forEach((l, i) => {
+    const { position, quaternion } = zapatos[l.L];
+    como.pie[i].copy(marcoPie(l.tobillo, l.punta, l.taco, _q).invert()).multiply(quaternion);
+    l.doblado = _a.set(0, 1, 0).applyQuaternion(quaternion).angleTo(_b.subVectors(l.vRodilla, position)); // cuánto lo llevaba al soltarse
+  });
 
   // Casi siempre cae hacia el lado por donde venía; en el cajón, al otro lado queda el cajón
   const { clase } = c.tiempos, info = infoDe(state.obstacle), viene = clase === 'obstaculo' ? -c.lado : Math.random() < 0.5 ? 1 : -1;
@@ -253,6 +259,13 @@ export function caidaMira(c, dt) {
   hayPrevia = !cayendo;
 }
 
+// Y si aun así quedó muy doblado, el pie se dibuja más derecho: la caña de la zapatilla no llega a más
+const TOBILLO = 50 * Math.PI / 180;
+function enderezar(l) {
+  _a.set(0, 1, 0).applyQuaternion(l.quat); _b.subVectors(l.vRodilla, l.vTobillo).normalize();
+  const sobra = _a.angleTo(_b) - Math.max(TOBILLO, l.doblado);
+  if (sobra > 0) l.quat.premultiply(_q.setFromAxisAngle(_c.crossVectors(_a, _b).normalize(), sobra));
+}
 const _qC = q4(), _qW = q4(), _qP = q4(), _qH = q4(), _raiz = v3(), puesta = { pos: v3(), quat: q4(), avance: 0 };
 export function dibujarCaida(c, dt) {
   if (dt > 0) { muneco.avanzar(Math.min(dt, 0.1)); seguirTubos(); rodar(Math.min(dt, 0.1)); }
@@ -282,6 +295,7 @@ export function dibujarCaida(c, dt) {
   lados.forEach((l, i) => {
     punto(l.rodilla, l.vRodilla); punto(l.tobillo, l.vTobillo); punto(l.codo, l.vCodo); punto(l.mano, l.vMano);
     l.quat.copy(marcoPie(l.tobillo, l.punta, l.taco, _q)).multiply(como.pie[i]);
+    enderezar(l);
     ponerZapato(l.L, l.vTobillo, l.quat, l.vRodilla);
     updateLeg(l.pierna, l.cadera.getWorldPosition(_raiz), l.vRodilla, l.vTobillo);
     updateArm(l.brazo, l.hombro.getWorldPosition(_raiz), l.vCodo, l.vMano, _derecha);
