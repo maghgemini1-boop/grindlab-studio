@@ -8,7 +8,8 @@ import { ubicarParque } from '../../../comun/parque/parques.js';
 import { pelvisGroup } from '../../../comun/avatar/esqueleto.js';
 import { apagarVida, empezarVida, terminarVida } from '../../../comun/avatar/vida.js';
 import { dodgeTrial, findDodge, getDodgeSegment, giroRodillasEnTruco, measureLegGap, NO_DODGE } from './esquive.js';
-import { caidaMira, caidaSigue, dibujarCaida, levantar, vueltaNueva } from './caida.js';
+import { hayNovedad } from '../../../comun/base/novedades.js';
+import { caidaMira, caidaSigue, dibujarCaida, levantar, seguirAlCaido, vueltaNueva } from './caida.js';
 import { computeFrame, fr } from './cuadro.js';
 import { dibujarDescanso } from './descanso.js';
 import { buscarMirada } from './mirada.js';
@@ -36,6 +37,7 @@ function updateSceneFocus() {
   isCurrentlyGrinding = fr.isGrinding && !state.studyPose && state.playing;
 }
 
+const seCae = () => !getObstacleInfo().rampa || hayNovedad('caidaRampas');
 // Si cambia algo de esto, el cuerpo parte de nuevo desde la pose, sin arrastrar el movimiento anterior
 const queSeVe = () => `${state.activeTrickId}|${state.variation}|${state.obstacle}|${state.ledgeSide}|${state.switchUpActive}|${fr.suItems ? fr.suItems.map(i => i.key).join() : ''}`;
 
@@ -46,7 +48,7 @@ export function updateSceneForProgress(p, dt = 0) {
   if (!dodgeTrial) soltarDeRampa();
   if (state.descanso && !dodgeTrial) { isCurrentlyGrinding = false; levantar(); dibujarDescanso(); return; }
   if (state.recorrido && !dodgeTrial && dibujarPaseo(dt)) { isCurrentlyGrinding = false; vueltaNueva(); return; }
-  if (!dodgeTrial && !getObstacleInfo().rampa && caidaSigue(p, dt)) {
+  if (!dodgeTrial && seCae() && caidaSigue(p, dt)) {
     ubicarParque(state.obstacle);
     computeFrame(p, NO_DODGE);
     dibujarCaida(dt);
@@ -55,6 +57,7 @@ export function updateSceneForProgress(p, dt = 0) {
     if (fr.suFrame) alMover.switchUp(fr.suItems, fr.suFrame);
     apagarVida();
     updateSceneFocus();
+    if (enRampa()) seguirAlCaido();
     return;
   }
   // El desvío se busca primero: la búsqueda llama a esta misma función y reutiliza los mismos datos.
@@ -101,7 +104,7 @@ export function updateSceneForProgress(p, dt = 0) {
   syncGrindEffects();
   updateSceneFocus();
   llevarARampa(p, sparkOrigin);
-  if (!enRampa()) caidaMira(p, dt); // en las rampas todavía no se cae
+  if (seCae()) caidaMira(p, dt);
 }
 
 export const sparkOrigin = new THREE.Vector3(0.35, LEDGE_TOP_Y, 0);

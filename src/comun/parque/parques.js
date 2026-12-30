@@ -86,6 +86,8 @@ export const hayRampas = () => Boolean(actual && actual.lugarDeRampa);
 // Donde se puede hacer un truco en este parque: los de siempre y, donde las hay, las rampas
 export const spotsDelParque = () => [...Object.keys(OBSTACLE_META), ...(hayNovedad('rampas') && hayRampas() ? Object.keys(RAMPAS_META) : [])];
 export const sitioAlAzar = (spot, lado, azar) => (infoDe(spot).rampa ? actual.puntoAlAzar(spot, lado === 'right' ? -1 : 1, azar) : null);
+// Cómo está puesto el parque en la escena: de sus coordenadas a las de la escena. null en el primero, que no se mueve
+export const marcoDelParque = () => (actual ? actual.grupo.matrixWorld : null);
 export const lugarActivo = () => (actual ? actual.lugares[claveDeLugar(state.obstacle)] : null);
 // Acomoda el parque para el spot (o la banca) que se va a dibujar
 export function ubicarParque(spot) {

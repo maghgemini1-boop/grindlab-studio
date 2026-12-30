@@ -2,7 +2,7 @@
    Va en las coordenadas propias del parque y se escribe a mano a partir de lo que arman los otros módulos: si allá se
    mueve algo, aquí también. No dibuja nada; lo usan el recorrido entre trucos (rutas.js) y su cámara. */
 import { alturaEnCurva } from './tallar.js';
-import { alturaDeRampa, ANCHO, ARRIBA, CURVAS, curvaEn as curvaEnNeon, ESCALERAS, FONDO, LETRERO, nivel as nivelNeon, paradasDeRampa, PIE, QUARTERS, RAMPA, TUBO, X, Z } from './neon-nuevo/trazado.js';
+import { alturaDeRampa, ANCHO, ARRIBA, BOWL, CURVAS, curvaEn as curvaEnNeon, ESCALERAS, FONDO, LETRERO, nivel as nivelNeon, paradasDeRampa, perfil, PIE, QUARTERS, RAMPA, TUBO, X, Z } from './neon-nuevo/trazado.js';
 import { DECK_H, KINK_MID_H, LEDGE_LEN, LEDGE_TOP_Y, LEDGE_WIDTH, LUGARES_LIBRES, OBSTACLE_META } from './medidas.js';
 
 // limites: por dónde se puede rodar. vista: hasta dónde puede ir la cámara.
@@ -35,6 +35,7 @@ const escalonDe = (tipo, u) => {
    pisos: las plataformas, [x0, x1, z0, z1, altura]; sin contar las escaleras
    rampa: una rampa recta por la que se sube rodando: altura(x, z), o null fuera de ella, y paradas(), por dónde se toma
    curvaEn(x, z) y curvas: las paredes que se carvean, y cómo (ver tallar.js)
+   perfil y hondo: para la caída, la forma de las curvas y cuánto baja lo más hondo
    inclinados: lo mismo para la caída, [x0, x1, z0, z1, altura en z0, altura en z1]
    quarter: el centro del pie de la curva y hacia dónde mira (0 = +Z); antes(azar): una parada previa, si para entrar hay que rodear algo · nivel(x, z): el piso, sin contar los quarters */
 const pie = alto => RADIO_QUARTER * Math.sin(Math.acos(1 - alto / RADIO_QUARTER));
@@ -94,10 +95,13 @@ const PLANOS = {
   neonNuevo: {
     limites: [X(0.6), X(ANCHO - 0.6), Z(0.6), Z(FONDO - 0.6)], vista: [X(-1), X(ANCHO + 1), Z(-1), Z(FONDO + 1)],
     nivel: nivelNeon, pisos: [[X(ARRIBA.x0), X(ANCHO), Z(0), Z(ARRIBA.z1), DECK_H]],
-    cajas: [
-      [X(LETRERO.x0), X(LETRERO.x1), Z(0), Z(PIE), 6],
+    margenes: [ // las esquinas curvas y el bowl: para chocar está su forma de verdad (perfil)
       [X(0), X(PIE + TUBO.esquina), Z(0), Z(PIE + TUBO.esquina), TUBO.alto], [X(0), X(PIE + TUBO.esquina), Z(TUBO.abajo - TUBO.esquina), Z(TUBO.hondo), TUBO.alto],
-      [X(3.6), X(14.2), Z(23.8), Z(37.4), 0.05], [X(0), X(0.7), Z(20.8), Z(23), 0.5],
+      [X(3.6), X(14.2), Z(23.8), Z(37.4), 0.05]
+    ],
+    perfil, hondo: BOWL.hondo,
+    cajas: [
+      [X(LETRERO.x0), X(LETRERO.x1), Z(0), Z(PIE), 6], [X(0), X(0.7), Z(20.8), Z(23), 0.5],
       [X(-1), X(ANCHO + 1), Z(-1), Z(0), MURO], [X(-1), X(ANCHO + 1), Z(FONDO), Z(FONDO + 1), MURO], [X(-1), X(0), Z(0), Z(FONDO), MURO], [X(ANCHO), X(ANCHO + 1), Z(0), Z(FONDO), MURO]
     ],
     redondos: [],
