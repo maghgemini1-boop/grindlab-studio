@@ -1,0 +1,211 @@
+/* Portada, Historia y La Mordida: oscuro, callejero, con falla (glitch) y cables de cobre. Ver src/paginas/armar.mjs */
+/* Solo las cuatro letras que usan estas páginas, para que pesen poco */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(../letras/inter.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Pincel';
+  font-display: swap;
+  src: url(../letras/pincel.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  font-weight: 700 900;
+  font-display: swap;
+  src: url(../letras/chakra-petch-700.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Saira Condensed';
+  font-weight: 700 900;
+  font-display: swap;
+  ascent-override: 100%;
+  descent-override: 20%;
+  line-gap-override: 0%;
+  src: url(../letras/saira-condensed-700.woff2) format('woff2');
+}
+
+:root { --celeste: #00e5ff; --magenta: #ff1fa8; --noche: #07060f; --tinta: #fbf8ff; --cobre: #c8763a; --cobre-claro: #f0a866; --lila: #c3b5ff; --borde: #2c2154; --ficha: #0a0714; --gris: #b9b0d6; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; color: var(--tinta); font: 16px/1.55 'Inter', system-ui, sans-serif; overflow-x: hidden;
+  background-color: #030207;
+  background-image: repeating-linear-gradient(0deg, rgba(0,229,255,.045) 0 1px, transparent 1px 4px), repeating-linear-gradient(115deg, transparent 0 46px, rgba(195,181,255,.05) 46px 47px, transparent 47px 90px);
+}
+img { max-width: 100%; }
+a { color: var(--celeste); }
+a:hover { color: #8ff3ff; }
+a:focus-visible { outline: 3px solid var(--celeste); outline-offset: 3px; }
+h1, h2, h3, h4 { margin: 0; }
+h1, h2, h3, .numero { font-family: 'Saira Condensed', Impact, sans-serif; font-weight: 700; text-transform: uppercase; line-height: 1; }
+h1 { font-size: clamp(46px, 9vw, 76px); }
+h2 { font-size: clamp(34px, 6vw, 44px); margin-bottom: 18px; }
+h2.grande { font-size: clamp(42px, 8vw, 60px); }
+p { margin: 0 0 15px; }
+.caja { max-width: 1080px; margin: 0 auto; }
+.franja { padding: 44px 20px; border-top: 1px solid var(--borde); }
+.angosto { max-width: 620px; }
+.celeste { --color: var(--celeste); }
+.magenta { --color: var(--magenta); }
+.cobre { --color: var(--cobre-claro); }
+.lila { --color: var(--lila); }
+
+/* Menú y pie */
+.barra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 20px; }
+.marca { display: block; }
+.logo { display: block; width: 170px; height: auto; color: var(--tinta); filter: drop-shadow(0 0 10px rgba(255,31,168,.45)); animation: falla-foto 3.8s infinite steps(1); }
+.barra nav { display: flex; flex-wrap: wrap; gap: 18px; font-family: 'Chakra Petch', sans-serif; font-weight: 700; }
+.barra nav a { padding: 12px 0; text-decoration: none; }
+.pie { padding: 32px 20px; color: var(--gris); font-size: 14px; border-top: 1px solid var(--borde); }
+.firma { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.logo-pie { width: 140px; height: auto; color: var(--tinta); }
+
+/* Falla (glitch) */
+.gl { position: relative; text-shadow: -3px 0 var(--celeste), 3px 0 var(--magenta); animation: falla 3.2s infinite steps(1); }
+@keyframes falla {
+  0%, 86%, 100% { transform: none; clip-path: none; }
+  88% { transform: translateX(-5px) skewX(-6deg); text-shadow: 8px 0 var(--celeste), -8px 0 var(--magenta); }
+  91% { transform: translateX(5px); clip-path: inset(20% 0 35% 0); }
+  93% { transform: none; clip-path: none; }
+  96% { transform: translateX(-3px); clip-path: inset(60% 0 5% 0); }
+}
+.foto { animation: falla-foto 4.5s infinite steps(1); }
+@keyframes falla-foto {
+  0%, 90%, 100% { filter: saturate(1.15) contrast(1.1); transform: none; }
+  92% { filter: drop-shadow(9px 0 var(--magenta)) drop-shadow(-9px 0 var(--celeste)) hue-rotate(20deg); transform: translateX(-6px); }
+  95% { filter: contrast(1.3); transform: translateX(4px); }
+}
+@media (prefers-reduced-motion: reduce) { .gl, .foto, .logo { animation: none; } }
+
+/* Piezas sueltas */
+.lema { font-family: 'Pincel', cursive; font-size: 26px; color: var(--magenta); margin: 0 0 20px; transform: rotate(-3deg); transform-origin: left; text-shadow: 0 0 14px currentColor; }
+.lema.celeste { color: var(--celeste); }
+.destacado { font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 22px; color: var(--celeste); margin: 18px 0 12px; }
+.enlace { display: inline-block; padding: 10px 0; font-family: 'Chakra Petch', sans-serif; font-weight: 700; }
+.boton { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; background: var(--celeste); color: var(--noche); font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 18px; text-decoration: none; border-radius: 10px 3px; }
+.boton:hover { background: #8ff3ff; color: var(--noche); }
+.acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 22px 0 0; }
+.cables { display: block; width: 100%; height: 64px; fill: none; }
+.cables path { vector-effect: non-scaling-stroke; }
+.tira { height: 10px; background: repeating-linear-gradient(105deg, var(--magenta) 0 46px, var(--noche) 46px 58px, var(--celeste) 58px 70px, var(--noche) 70px 92px); }
+.nota { display: flex; max-width: 560px; margin: 22px 0 0; padding: 14px 16px; background: #140d0a; border: 1px dashed var(--cobre); color: #e9dccf; font-size: 15px; }
+.nota::before { content: ''; flex: none; width: 8px; height: 8px; margin: 6px 12px 0 0; border: 3px solid var(--cobre); border-radius: 8px; box-sizing: content-box; }
+.nota p { margin: 0; }
+.nota strong { display: block; font-family: 'Chakra Petch', sans-serif; color: var(--cobre-claro); }
+.ico { flex: none; display: block; width: auto; height: 44px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.ico .relleno { fill: currentColor; fill-opacity: .22; }
+
+/* Rejillas y fichas */
+.rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.rejilla.cuatro { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.ficha { margin: 0; background: var(--ficha); border: 1px solid var(--borde); }
+.ficha img { display: block; width: 100%; height: auto; aspect-ratio: 25 / 16; object-fit: cover; }
+.ficha figcaption { padding: 12px 16px 16px; }
+.ficha strong, .ficha em, .ficha span { display: block; }
+.ficha strong { font-family: 'Chakra Petch', sans-serif; font-size: 19px; }
+.ficha em { font-style: normal; font-size: 14px; color: var(--cobre-claro); margin-bottom: 4px; }
+.ficha span { font-size: 15px; color: var(--gris); }
+.recuadro { padding: 14px 18px; margin-top: 12px; background: var(--ficha); border: 1px solid var(--color, var(--borde)); }
+.rejilla > .recuadro { margin: 0; }
+.recuadro > strong:first-child { display: block; font-family: 'Chakra Petch', sans-serif; font-size: 19px; color: var(--color); margin-bottom: 4px; }
+
+/* Portada */
+.heroe { max-width: 1080px; margin: 0 auto; }
+.heroe > img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 10; object-fit: cover; }
+.velo { position: relative; margin-top: -90px; padding: 40px 20px 28px; background: linear-gradient(rgba(3,2,7,0), rgba(3,2,7,.92) 90px, transparent); }
+.velo h1 { margin-bottom: 14px; }
+.bajada { max-width: 440px; }
+@media (min-width: 860px) {
+  .heroe { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; padding: 8px 20px 36px; }
+  .heroe > img { grid-column: 2; grid-row: 1; border: 1px solid var(--borde); }
+  .velo { grid-column: 1; grid-row: 1; margin: 0; padding: 0; background: none; }
+}
+.velo .acciones { margin-top: 0; }
+.deporte { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px; background: var(--ficha); border: 1px solid var(--borde); border-top: 5px solid var(--color); color: var(--tinta); text-decoration: none; }
+.deporte:hover { color: var(--tinta); border-color: var(--color); }
+.deporte img { height: 260px; max-width: 100%; object-fit: contain; }
+.nombre { display: flex; align-items: center; gap: 12px; color: var(--color); font-family: 'Saira Condensed', Impact, sans-serif; font-weight: 700; font-size: 44px; line-height: 1; text-transform: uppercase; }
+.ir { font-family: 'Chakra Petch', sans-serif; font-weight: 700; }
+.pronto { margin: 24px 0 10px; font-family: 'Chakra Petch', sans-serif; font-size: 16px; text-transform: none; color: var(--celeste); }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.chips li > * { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 104px; padding: 12px 0; background: var(--ficha); border: 1px dashed #6c6293; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 14px; text-decoration: none; }
+.chips span { color: var(--tinta); }
+.chips .ico { height: 32px; }
+
+/* Historia y La Mordida */
+.portadilla { padding: 28px 20px 36px; }
+.portadilla h1 + .angosto { margin-top: 14px; }
+.capitulo { display: flex; flex-wrap: wrap; align-items: center; gap: 36px; }
+.capitulo > div:first-child { flex: 1 1 320px; }
+.capitulo.al-reves { flex-direction: row-reverse; }
+.capitulo > .dibujo { flex: 1 1 340px; }
+.dibujo { position: relative; aspect-ratio: 4 / 3; max-height: 420px; overflow: hidden; border: 1px solid var(--cobre); background: #100b2c; }
+.dibujo svg, .dibujo img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.ancho .dibujo { aspect-ratio: auto; height: 300px; margin-bottom: 20px; }
+.jerga div { padding: 12px 16px; background: var(--ficha); border: 1px solid var(--borde); }
+.jerga dt { font-family: 'Chakra Petch', sans-serif; font-weight: 700; color: var(--cobre-claro); }
+.jerga dd { margin: 4px 0 0; }
+.apagados { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; color: var(--gris); }
+.apagados .ico { height: 30px; }
+.pasos li { padding: 16px; background: var(--ficha); border: 1px solid var(--borde); border-top: 4px solid var(--celeste); }
+.pasos strong { display: block; font-family: 'Chakra Petch', sans-serif; font-size: 20px; margin: 6px 0; }
+.pasos p { margin: 0; }
+.numero { display: block; font-size: 44px; color: var(--magenta); }
+.equipo { padding: 18px; background: var(--ficha); border: 1px solid var(--borde); border-left: 5px solid var(--color); }
+.equipo .iconos { display: flex; gap: 10px; margin-bottom: 10px; color: var(--color); }
+.equipo h3 { font-size: 32px; color: var(--color); margin-bottom: 10px; }
+.equipo h4 { font-family: 'Chakra Petch', sans-serif; font-size: 16px; color: var(--cobre-claro); }
+.equipo p { margin: 0 0 12px; }
+.apagado { font-family: 'Chakra Petch', sans-serif; font-weight: 700; color: var(--gris); }
+
+/* Los cables llevan corriente */
+.cables .pulso { stroke-linecap: round; stroke-dasharray: 46 1500; stroke-dashoffset: 46; animation: pulso 5s linear infinite; filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 0 4px #fff); }
+.cables .dos { animation-duration: 6.5s; animation-delay: -2.2s; }
+.cables .tres { animation-duration: 8s; animation-delay: -4.6s; }
+@keyframes pulso { from { stroke-dashoffset: 46; } to { stroke-dashoffset: -1500; } }
+/* En el teléfono el cable es más corto: el pulso vuelve antes */
+@media (max-width: 700px) {
+  .cables .pulso { stroke-dasharray: 30 520; stroke-dashoffset: 30; animation-name: pulso-corto; }
+  @keyframes pulso-corto { from { stroke-dashoffset: 30; } to { stroke-dashoffset: -520; } }
+}
+@media (prefers-reduced-motion: reduce) { .cables .pulso { display: none; } }
+
+/* Cronología, preguntas y lo que acompaña a los dibujos nuevos */
+.cronologia { margin: 0 0 0 6px; padding: 0; list-style: none; border-left: 3px solid var(--cobre); }
+.cronologia li { position: relative; max-width: 680px; padding: 0 0 20px 24px; }
+.cronologia li::before { content: ''; position: absolute; left: -9px; top: 5px; width: 9px; height: 9px; background: var(--noche); border: 3px solid var(--celeste); border-radius: 9px; }
+.cronologia li:last-child { padding-bottom: 0; }
+.cronologia strong { display: block; font-family: 'Chakra Petch', sans-serif; color: var(--cobre-claro); }
+.preguntas { max-width: 760px; }
+.preguntas details { margin-bottom: 10px; background: var(--ficha); border: 1px solid var(--borde); }
+.preguntas summary { min-height: 48px; padding: 12px 16px; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-weight: 700; color: var(--celeste); }
+.preguntas details p { margin: 0; padding: 0 16px 14px; }
+.jerga.separada { margin-top: 28px; }
+.ancho.alto .dibujo { height: auto; aspect-ratio: 4 / 3; max-width: 720px; max-height: none; margin: 20px auto 0; }
+/* En el teléfono el menú va en dos filas parejas */
+@media (max-width: 480px) { .barra nav { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; width: 100%; gap: 0 12px; font-size: 14px; } }
+
+/* Grinds: cada truco con su dibujo. Los dibujos son de línea negra sobre blanco: se invierten para ir sobre oscuro */
+.trucos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; margin-top: 18px; }
+.trucos.anchos { grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); }
+.truco { display: flex; flex-direction: column; background: var(--ficha); border: 1px solid var(--borde); scroll-margin-top: 12px; }
+.truco img, .laminas img { display: block; filter: invert(1) brightness(.92); mix-blend-mode: screen; }
+.truco img { width: 100%; height: 440px; object-fit: contain; padding: 12px; }
+.anchos .truco img { height: auto; max-height: 440px; }
+.truco > div { padding: 0 16px 6px; }
+.truco h3 { font-size: 30px; color: var(--celeste); margin-bottom: 8px; }
+.truco p { font-size: 15px; }
+.laminas { align-items: center; }
+.trucos + .rejilla { margin-top: 16px; }
+.play { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; margin: 4px 0 12px; padding: 0 18px 0 14px; border: 2px solid var(--celeste); border-radius: 10px 3px; color: var(--celeste); font-family: 'Chakra Petch', sans-serif; font-weight: 700; text-decoration: none; }
+.play svg { width: 20px; height: 20px; fill: currentColor; }
+.play:hover { background: var(--celeste); color: var(--noche); }
+.legal { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.legal a { padding: 14px 0; color: inherit; }
+.subtitulo { font-size: 28px; margin: 30px 0 14px; }
+.fuente { font-size: 14px; color: var(--gris); margin-top: 18px; }
+.laminas img { width: 100%; height: auto; max-height: 520px; object-fit: contain; }

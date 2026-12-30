@@ -1,0 +1,31 @@
+<svg class="arte" viewBox="0 0 1440 860" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="Leaks se lanza por el cable sobre la ciudad de noche">
+<defs><radialGradient id="luna"><stop offset="0" stop-color="#ff2f6d" stop-opacity=".6"/><stop offset="1" stop-color="#c0187a" stop-opacity="0"/></radialGradient>
+<pattern id="llu" width="90" height="130" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><path d="M12 6v44M48 60v54M76 20v32" stroke="#cfe6ff" stroke-width="1.8" stroke-opacity=".38"/></pattern><pattern id="vn" width="26" height="34" patternUnits="userSpaceOnUse"><rect x="5" y="7" width="7" height="11" fill="#ff4f86" fill-opacity=".6"/><rect x="17" y="7" width="5" height="11" fill="#2fc4f0" fill-opacity=".5"/></pattern></defs>
+<rect width="1440" height="860" fill="#17104a"/>
+<circle cx="1110" cy="380" r="470" fill="url(#luna)"/>
+<path d="M0 860V640h120v-70h80v290zM240 860V600h130v260zM420 860V680h160v180zM620 860V560h110v300zM770 860V640h130v220zM940 860V580h100v280zM1080 860V660h150v200zM1270 860V540h170v320z" fill="#0d0926"/>
+<path d="M0 860V640h120v-70h80v290zM240 860V600h130v260zM420 860V680h160v180zM620 860V560h110v300zM770 860V640h130v220zM940 860V580h100v280zM1080 860V660h150v200zM1270 860V540h170v320z" fill="url(#vn)"/>
+<path d="M640 496Q1000 529 1460 640" fill="none" stroke="#070414" stroke-width="14"/><path d="M640 492Q1000 525 1460 636" fill="none" stroke="#1fd6ff" stroke-width="4"/>
+<g transform="translate(1130 562) scale(1.02) rotate(6) translate(-1150 -664)" stroke-linecap="round" stroke-linejoin="round">
+<path d="M1040 655L900 636M1052 646L930 612M1046 662L860 652" stroke="#ff2f6d" stroke-width="3" stroke-opacity=".75"/>
+<path d="M1205 668L1130 655M1210 660L1150 634" stroke="#1fd6ff" stroke-width="3" stroke-opacity=".75"/>
+<path d="M1152 450L1088 446L1046 398" fill="none" stroke="#211a4c" stroke-width="27"/>
+<circle cx="1042" cy="393" r="11" fill="#b98560"/>
+<path d="M1138 545L1084 562L1080 614" fill="none" stroke="#171136" stroke-width="45"/>
+<path d="M1150 545L1222 556L1238 622" fill="none" stroke="#292058" stroke-width="47"/>
+<path d="M1160 527L1228 537L1258 612" fill="none" stroke="#ff2f6d" stroke-width="3" stroke-opacity=".8"/>
+<path d="M1112 556C1104 500 1116 446 1144 424L1190 428C1212 462 1202 516 1184 562z" fill="#322a72"/>
+<path d="M1190 428C1212 462 1202 516 1184 562L1168 560C1186 512 1190 466 1176 427z" fill="#d61f68"/>
+<path d="M1176 450L1246 462L1304 424" fill="none" stroke="#322a72" stroke-width="28"/>
+<path d="M1184 438L1244 448L1298 413" fill="none" stroke="#ff2f6d" stroke-width="3" stroke-opacity=".9"/>
+<circle cx="1309" cy="419" r="12" fill="#c8946c"/>
+<path d="M1137 432C1128 388 1142 350 1178 348C1212 348 1226 378 1216 412C1210 432 1190 440 1168 440z" fill="#292160"/>
+<path d="M1178 348C1212 348 1226 378 1216 412L1206 408C1212 382 1202 360 1178 356z" fill="#ff2f6d"/>
+<path d="M1172 374C1190 366 1208 372 1211 388L1208 416C1196 430 1178 426 1170 414z" fill="#b98560"/>
+<path d="M1168 394L1213 393L1207 420C1196 434 1178 430 1167 414z" fill="#07040f"/>
+<path d="M1184 386h8M1201 385h7" stroke="#fff27a" stroke-width="4"/>
+<g transform="translate(1080 640) rotate(5)"><path d="M-22 -34H16L20 -10L42 0V12H-26z" fill="#dcdcf2"/><path d="M-22 -34H16L18 -22H-23z" fill="#8d88bd"/><rect x="-32" y="10" width="80" height="8" rx="3" fill="#ff2f6d"/><path d="M-24 18H40L34 27H-18z" fill="#1a1440"/><circle cx="-18" cy="28" r="8" fill="#ff2f6d"/><circle cx="34" cy="28" r="8" fill="#ff2f6d"/><ellipse cx="8" cy="18" rx="62" ry="22" fill="#ff2f6d" opacity=".2"/></g>
+<g transform="translate(1238 652) rotate(4)"><path d="M-22 -34H16L20 -10L42 0V12H-26z" fill="#ffffff"/><path d="M-22 -34H16L18 -22H-23z" fill="#a49fd0"/><rect x="-32" y="10" width="80" height="8" rx="3" fill="#1fd6ff"/><path d="M-24 18H40L34 27H-18z" fill="#1a1440"/><circle cx="-18" cy="28" r="8" fill="#1fd6ff"/><circle cx="34" cy="28" r="8" fill="#1fd6ff"/><ellipse cx="8" cy="18" rx="62" ry="22" fill="#1fd6ff" opacity=".2"/></g>
+</g>
+<rect width="1440" height="860" fill="url(#llu)" opacity=".55"/>
+</svg>
