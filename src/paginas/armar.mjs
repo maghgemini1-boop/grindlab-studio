@@ -125,7 +125,9 @@ ${seccion(`${lema(portada, 'visor.lema', 'celeste')}${titulo(portada, 'visor.tit
 ${TIRA}
 ${seccion(`${lema(portada, 'parques.lema')}${titulo(portada, 'parques.titulo')}<div class="rejilla">${['skyhood', 'oasis', 'wiredville'].map(parque).join('')}</div>`)}`;
   // Los enlaces de antes a un deporte (grindlab.tech/#skate) siguen llegando a él
-  const antiguos = enLaWeb ? `\n  <script>if (/^#(patin|skate|quads|slide)$/.test(location.hash)) location.replace('/' + location.hash.slice(1));</script>` : '';
+  // Y quien ya usaba la app tiene guardado un sw.js de cuando todas las direcciones eran la misma página: le entrega esta portada también en
+  // /patin. Con /index.html al final no se mete, y abre el visor
+  const antiguos = enLaWeb ? `\n  <script>if (/^\\/(patin|skate)\\/?$/.test(location.pathname)) location.replace(location.pathname.replace(/\\/$/, '') + '/index.html' + location.hash); else if (/^#(patin|skate|quads|slide)$/.test(location.hash)) location.replace('/' + location.hash.slice(1));</script>` : '';
   archivos[enLaWeb ? 'dist/index.html' : 'dist/portada/index.html'] = pagina('/', portada, inicio, antiguos);
 
   // --- Historia

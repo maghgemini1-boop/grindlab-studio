@@ -19,11 +19,15 @@ async function laQueYaBajo() {
   const abiertas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
   return abiertas.map(c => sinAncla(c.url)).find(esPagina) || PAGINA;
 }
+const pedir = u => new Request(u, { cache: 'no-cache' });
+/* Vercel manda de /patin a /patin/, y el navegador no acepta que se le entregue una página que llegó redirigida: se pide de nuevo la
+   dirección final, que ya llega derecha (y sin bajarla otra vez, porque el navegador la acaba de guardar). */
+const bajar = u => fetch(pedir(u)).then(r => (r.redirected ? fetch(pedir(r.url)) : r));
 async function guardarTodo() {
-  const caja = await caches.open(CAJA), pedir = u => new Request(u, { cache: 'no-cache' }), r = await fetch(pedir(await laQueYaBajo()));
+  const caja = await caches.open(CAJA), r = await bajar(await laQueYaBajo());
   if (!r.ok || r.redirected) throw new Error('No se pudo guardar la página');
   // Las de contenido son livianas: se guardan de una vez
-  await Promise.all([caja.put(PAGINA, r), caja.addAll(FIJOS.map(pedir)), ...SUELTAS.map(u => caja.add(pedir(u)).catch(() => {}))]);
+  await Promise.all([caja.put(PAGINA, r), caja.addAll(FIJOS.map(pedir)), ...SUELTAS.map(u => bajar(u).then(x => x.ok && caja.put(u, x)).catch(() => {}))]);
 }
 self.addEventListener('install', e => {
   e.waitUntil(guardarTodo().then(() => self.skipWaiting()));
