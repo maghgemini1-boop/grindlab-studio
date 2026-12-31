@@ -253,7 +253,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Hacia qué lado gira cada cosa | `motor/signos.js`. Ningún otro archivo decide un signo |
 | Altura de la cadera | `cuerpo/caderas.js` |
 | Brazos, y el toque propio de cada truco | `cuerpo/estilo.js` |
-| Dibujos y colores de la tabla y las zapatillas | `equipo/dibujos.js` y `colores.js` |
+| Dibujos y colores de la tabla y las zapatillas (su forma está en `comun/avatar/zapatillas.js`) | `equipo/dibujos.js` y `colores.js` |
 | Cómo se elige en Sorpréndeme, y qué entiende el buscador | `estado/sorteo.js` y `buscador.js` |
 | Pantallas y botones | `interfaz/` y `estilos/skate.css` |
 | Desde qué lado se mira, y qué tan de frente (`ladoCamara` y `tresCuartos`) | `motor/dibujar.js` |
@@ -297,6 +297,13 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 - Un movimiento nuevo se agrega en `ACCIONES` (`motor/descanso-posturas.js`) y su nombre en `MODOS` (`motor/descanso.js`). Con `aPedido: true` solo sale si se elige en Estudio.
 - Lo que hacen entre los dos (chocar las manos, mostrar el celular) está en `JUNTOS`, en el mismo archivo, y sus nombres en `ENTRE_DOS` (`interfaz/banca.js`). Sus tiempos son fijos e iguales para ambos: si uno llega antes, las manos no se encuentran.
 - La toma sale sin letras ni marca, con el encuadre de la pantalla, y parte siempre desde el comienzo del movimiento.
+
+## El Modo escena
+
+- Solo en Estudio (interruptor `escena`): los riders de pie en lugares del parque, con patines o zapatillas, y la cámara que se mueve sola al grabar. Cómo usarlo, a mano o con guiones: `METRAJE.md`.
+- Es el mismo motor de la banca (`motor/descanso.js`): ahí `JUEGOS` dice qué se puede hacer sentado, de pie y apoyado. Las posturas de pie están en `motor/descanso-depie.js`; no son poses de trucos.
+- Un lugar nuevo es una línea en `motor/lugares.js`. La prueba `escena.test.mjs` revisa que quepan dos y que no pisen nada.
+- Los controles, la cámara y los guiones están en `interfaz/escena.js`; el comando, en `herramientas/metraje.mjs`.
 
 ## Los aéreos
 

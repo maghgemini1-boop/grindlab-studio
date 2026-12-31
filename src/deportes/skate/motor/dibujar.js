@@ -9,7 +9,7 @@ import { ponerCuerpo } from '../cuerpo/index.js';
 import { caidaMira, caidaSigue, dibujarCaida, estaCayendo } from '../cuerpo/caida.js';
 import { ponerEfectos } from '../cuerpo/efectos.js';
 import { ponerTabla } from '../equipo/tabla.js';
-import { ponerZapato } from '../equipo/zapatillas.js';
+import { ponerZapato } from '../../../comun/avatar/zapatillas.js';
 import { trucoPorId } from '../estado/lista.js';
 import { calcularCuadro, cuadro, momentosDe } from './cuadro.js';
 import { alumbrarSpot } from './luces.js';

@@ -1,17 +1,17 @@
 /* Zapatillas de skate: suela plana de goma, puntera, lengüeta gorda, cordones y una franja al costado. El calcetín sigue a la
    canilla y entra bien arriba en el pantalón, así no queda hueco con ninguno. Origen: el tobillo; la suela va 0,104 más abajo
-   (motor/medidas.js). Los colores salen de una paleta: cada zapatilla es una sola malla. */
+   (SUELA). Los colores salen de una paleta: cada zapatilla es una sola malla. */
 import * as THREE from 'three';
-import { contornear } from '../../../comun/avatar/cel.js';
-import { talla } from '../../../comun/avatar/esqueleto.js';
-import { sockMat } from '../../../comun/avatar/materiales.js';
-import { scene } from '../../../comun/parque/escena.js';
-import { mergeDirectMeshes } from '../../../comun/util/mallas.js';
-import { ease, lerpN, table } from '../../../comun/util/matematica.js';
-import { createSurface } from '../../../comun/util/superficies.js';
-import { SUELA } from '../motor/medidas.js';
-import { crearPaleta, mezcla } from '../../../comun/avatar/paleta.js';
+import { contornear } from './cel.js';
+import { talla } from './esqueleto.js';
+import { sockMat } from './materiales.js';
+import { scene } from '../parque/escena.js';
+import { mergeDirectMeshes } from '../util/mallas.js';
+import { ease, lerpN, table } from '../util/matematica.js';
+import { createSurface } from '../util/superficies.js';
+import { crearPaleta, mezcla } from './paleta.js';
 
+export const SUELA = 0.104; // del tobillo al piso
 const colores = crearPaleta(['tela', 'refuerzo', 'goma', 'caucho', 'cordon', 'forro'], 0.75, 0.02, { piso: 0.16, borde: 0.40, relleno: 1, side: THREE.DoubleSide });
 
 /* La horma en cortes horizontales: [altura, talón, punta, medio ancho, cuadratura]. La punta retrocede al subir: es el empeine. */

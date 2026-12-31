@@ -25,10 +25,10 @@ export const activeCamKeys = new Set();
 
 /* Personaje quieto con un muro detrás: `giro` es hacia dónde mira. Los encuadres se cuentan desde su frente
    y la cámara no pasa para atrás del muro. null = normal. */
-export const frente = { giro: null };
+export const frente = { giro: null, abierto: false, cerca: false }; // abierto: sin muro detrás; se puede dar toda la vuelta. cerca: un plano que no muestra el cuerpo entero, así que no se achica para que quepa
 const AL_COSTADO = 1.42; // cuánto se puede rodear, en radianes
 function quedarAlFrente() {
-  if (frente.giro === null) return;
+  if (frente.giro === null || frente.abierto) return;
   const d = THREE.MathUtils.euclideanModulo(cam.theta - frente.giro + Math.PI, Math.PI * 2) - Math.PI;
   cam.theta = frente.giro + THREE.MathUtils.clamp(d, -AL_COSTADO, AL_COSTADO);
 }
@@ -404,7 +404,7 @@ function distancia() {
   if (state.camFixed || state.camPreset !== 'feet') return normal;
   return Math.max(normal, cam.radius / 1.48 * anchoPies * camera.zoom / encuadre.achica / (abertura() * anchoLibre()));
 }
-const zoomQueCabe = () => encuadre.achica * (state.camFixed || state.camPreset === 'face' || state.camPreset === 'feet' ? encuadre.escala : Math.min(1, alejada(radioToma) / (encuadre.cabe || 0.01)) / (1 + apuntaMas() / HASTA_LA_CIMA));
+const zoomQueCabe = () => encuadre.achica * (frente.cerca ? 1 : state.camFixed || state.camPreset === 'face' || state.camPreset === 'feet' ? encuadre.escala : Math.min(1, alejada(radioToma) / (encuadre.cabe || 0.01)) / (1 + apuntaMas() / HASTA_LA_CIMA));
 // Las tomas que apuntan más arriba dejan los patines más abajo: la imagen sube lo que falte para que se vean
 const A_LOS_PIES = 1.07; // metros del punto que sigue la cámara a las ruedas, en lo más bajo de la vuelta
 function subida(zoom) {

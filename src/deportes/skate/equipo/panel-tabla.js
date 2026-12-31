@@ -3,7 +3,7 @@ import { deporte } from '../../../comun/base/deporte.js';
 import { guardarColores, leerColores } from '../estado/guardado.js';
 import { alAzar, completar, DE_FABRICA, opciones, PARTES } from './colores.js';
 import { pintarTabla } from './tabla.js';
-import { pintarZapatillas } from './zapatillas.js';
+import { pintarZapatillas } from '../../../comun/avatar/zapatillas.js';
 
 let colores = { ...DE_FABRICA };
 function pintar(c) { pintarTabla(c); pintarZapatillas(c); }

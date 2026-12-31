@@ -3,17 +3,18 @@
 import { BANCA } from '../../../comun/parque/banca.js';
 
 // pie: abre = punta hacia afuera, punta = punta hacia arriba, rodilla = cuánto se abre la rodilla
-const pie = (x, z, abre, punta = 0, rodilla = 0.10) => [x, z, abre, punta, rodilla];
+export const pie = (x, z, abre, punta = 0, rodilla = 0.10) => [x, z, abre, punta, rodilla];
 /* mano: donde va la muñeca. apoyo 1 = el codo descansa en el muslo y `en` es hacia dónde apunta el antebrazo.
    dedos y palma = hacia dónde miran; suelta 1 = cuelga sola. muslo 1 = va apoyada sobre el pantalón.
    afuera 1 = se separa hacia el costado si el pantalón es ancho (-1: hacia adentro).
+   guarda 1 = dentro del bolsillo: la muñeca entra al pantalón y la mano no se ve.
    sigue = con qué se mueve si cambia la talla: el cuerpo, el patín o la banca (ahí espera la botella, y no se corre). */
-const mano = (en, { apoyo = 0, codo = [0, 0, 0], dedos = [0, -0.5, 0.8], palma = [0, -1, 0], suelta = 0, muslo = 0, boca = 0, afuera = 0, sigue = 'cuerpo' } = {}) =>
-  ({ v: [apoyo, ...en, ...codo, suelta, muslo, boca, afuera], dedos, palma, sigue });
+export const mano = (en, { apoyo = 0, codo = [0, 0, 0], dedos = [0, -0.5, 0.8], palma = [0, -1, 0], suelta = 0, muslo = 0, boca = 0, afuera = 0, guarda = 0, sigue = 'cuerpo' } = {}) =>
+  ({ v: [apoyo, ...en, ...codo, suelta, muslo, boca, afuera, guarda], dedos, palma, sigue });
 
 /* gesto: lo que se mueve solo mientras dura la postura, de 0 a 1. risa = se sacude; compas = cabeza, manos y pie al ritmo;
    saluda = agita la mano levantada (1 la izquierda, -1 la derecha) */
-const gesto = ({ risa = 0, compas = 0, saluda = 0 } = {}) => [risa, compas, saluda];
+export const gesto = ({ risa = 0, compas = 0, saluda = 0 } = {}) => [risa, compas, saluda];
 
 export const ADELANTE = {
   tronco: [0, BANCA.alto + 0.125, 0.02, 12, 38, 0, 0], // cadera x y z, inclina cadera, inclina torso, gira torso, ladea torso
@@ -67,14 +68,14 @@ const BEBER = {
 };
 
 const alReves = ([x, y, z]) => [-x, y, z];
-function manoEspejo(m) {
+export function manoEspejo(m) {
   const v = [...m.v];
   v[1] *= -1; v[4] *= -1;
   return { ...m, v, dedos: alReves(m.dedos), palma: alReves(m.palma) };
 }
-function espejo(p) {
+export function espejo(p) {
   const t = [...p.tronco], c = [...p.cabeza];
-  t[0] *= -1; t[5] *= -1; t[6] *= -1; c[1] *= -1;
+  t[0] *= -1; t[5] *= -1; t[6] *= -1; t[7] = -(t[7] || 0); c[1] *= -1;
   const [risa, compas, saluda] = p.gesto;
   return { ...p, gesto: [risa, compas, -saluda], tronco: t, cabeza: c, pieI: p.pieD, pieD: p.pieI, manoI: manoEspejo(p.manoD), manoD: manoEspejo(p.manoI) };
 }
@@ -133,19 +134,23 @@ const deADos = lista => (hacia, rol) => lista.map(([dura, espera, uno, otro, { c
 });
 const turno = (habla, escucha) => habla.map((p, i) => [[0.9, 0.3], [0.6, 0.2], [0.6, 0.4], [0.7, 0.2], [0.6, 0.5]][i].concat([p, escucha[i]]));
 const alReves2 = lista => lista.map(([a, b, uno, otro, o]) => [a, b, otro, uno, o]);
-const DICE = [HABLA, HABLA_BAJO, HABLA, HABLA_BAJO, HABLA], OYE = [ESCUCHA, ASIENTE, ESCUCHA, ESCUCHA, ASIENTE];
-const REIRSE = [[0.8, 1.1, RIE_JUNTO, RIE_JUNTO_BAJO], [0.9, 1.2, RIE_JUNTO_BAJO, RIE_JUNTO], [0.9, 0.9, RIE_JUNTO, RIE_JUNTO]];
-export const JUNTOS = {
-  charla: deADos([[1.4, 0.3, ESCUCHA, ESCUCHA], ...turno(DICE, OYE), ...alReves2(turno(DICE, OYE)), ...REIRSE, [1.2, 0.8, ESCUCHA, ESCUCHA]]),
-  choque: deADos([[1.1, 0.3, MIRANDOSE, MIRANDOSE], [0.75, 0.05, CARGA, CARGA], [0.26, 0.16, CHOCA, CHOCA], [0.45, 0, CARGA, CARGA], [1.1, 1.3, riendo(MIRANDOSE), MIRANDOSE], [1.6, 1.4, ADELANTE, ADELANTE]]),
-  celular: deADos([
-    [1.6, 0.25, AL_BOLSILLO, ADELANTE], [1.6, 0.9, MUESTRA, MIRANDOSE, { celular: 0 }], [1.2, 2.2, MUESTRA, SE_ASOMA, { celular: 0 }],
-    [0.7, 1.8, riendo(MUESTRA), riendo(SE_ASOMA), { celular: 0 }], [0.8, 1.2, MUESTRA, SE_ASOMA, { celular: 0 }], [1.8, 0.3, AL_BOLSILLO, MIRANDOSE, { celular: 0 }], [1.8, 1.2, ADELANTE, ADELANTE]
-  ]),
-  risa: deADos([[1.0, 0.2, MIRANDOSE, MIRANDOSE], ...REIRSE, ...REIRSE, [1.2, 0.8, MIRANDOSE, MIRANDOSE]])
-};
+// p: las posturas, sentados o de pie. Lo que hacen es lo mismo
+export function armarJuntos(p) {
+  const dice = [p.HABLA, p.HABLA_BAJO, p.HABLA, p.HABLA_BAJO, p.HABLA], oye = [p.ESCUCHA, p.ASIENTE, p.ESCUCHA, p.ESCUCHA, p.ASIENTE];
+  const reirse = [[0.8, 1.1, p.RIE, p.RIE_BAJO], [0.9, 1.2, p.RIE_BAJO, p.RIE], [0.9, 0.9, p.RIE, p.RIE]];
+  return {
+    charla: deADos([[1.4, 0.3, p.ESCUCHA, p.ESCUCHA], ...turno(dice, oye), ...alReves2(turno(dice, oye)), ...reirse, [1.2, 0.8, p.ESCUCHA, p.ESCUCHA]]),
+    choque: deADos([[1.1, 0.3, p.MIRANDOSE, p.MIRANDOSE], [0.75, 0.05, p.CARGA, p.CARGA], [0.26, 0.16, p.CHOCA, p.CHOCA], [0.45, 0, p.CARGA, p.CARGA], [1.1, 1.3, riendo(p.MIRANDOSE), p.MIRANDOSE], [1.6, 1.4, p.BASE, p.BASE]]),
+    celular: deADos([
+      [1.6, 0.25, p.AL_BOLSILLO, p.BASE], [1.6, 0.9, p.MUESTRA, p.MIRANDOSE, { celular: 0 }], [1.2, 2.2, p.MUESTRA, p.SE_ASOMA, { celular: 0 }],
+      [0.7, 1.8, riendo(p.MUESTRA), riendo(p.SE_ASOMA), { celular: 0 }], [0.8, 1.2, p.MUESTRA, p.SE_ASOMA, { celular: 0 }], [1.8, 0.3, p.AL_BOLSILLO, p.MIRANDOSE, { celular: 0 }], [1.8, 1.2, p.BASE, p.BASE]
+    ]),
+    risa: deADos([[1.0, 0.2, p.MIRANDOSE, p.MIRANDOSE], ...reirse, ...reirse, [1.2, 0.8, p.MIRANDOSE, p.MIRANDOSE]])
+  };
+}
+export const JUNTOS = armarJuntos({ BASE: ADELANTE, ESCUCHA, ASIENTE, HABLA, HABLA_BAJO, MIRANDOSE, CARGA, CHOCA, AL_BOLSILLO, MUESTRA, SE_ASOMA, RIE: RIE_JUNTO, RIE_BAJO: RIE_JUNTO_BAJO });
 
-const repetir = (n, ...pasos) => Array.from({ length: n }, () => pasos).flat();
+export const repetir = (n, ...pasos) => Array.from({ length: n }, () => pasos).flat();
 /* Acciones: pasos en orden. dura = segundos en llegar, espera = [mínimo, máximo] que se queda.
    botella / celular = 1 mientras lo tiene en la mano (parte al comenzar el paso).
    nueva: va con el interruptor `banca`. aPedido: en automático no sale sola. */

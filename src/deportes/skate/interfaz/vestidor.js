@@ -22,7 +22,7 @@ import { camera, contactLight, fillLight, keyLight, neonMagentaLight, renderer }
 import { ubicarParque } from '../../../comun/parque/parques.js';
 import { roce } from '../cuerpo/efectos.js';
 import { alumbrarMadera, ponerTabla } from '../equipo/tabla.js';
-import { ponerZapato } from '../equipo/zapatillas.js';
+import { ponerZapato } from '../../../comun/avatar/zapatillas.js';
 import { dibujar as dibujarTruco } from '../motor/dibujar.js';
 import { ANCHO, LIJA, SOBRE_PISO, SUELA } from '../motor/medidas.js';
 import { elSidePanel } from './paneles.js';

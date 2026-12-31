@@ -135,7 +135,8 @@ export function copiarPantalla(lienzo, ancho, alto) {
 const seVe = ({ arriba, abajo, izq, der, delante }, cielo) => delante && izq > 0.02 && der < 0.98 && arriba > cielo && abajo < 0.98;
 
 /* Una toma de la banca, para usar de metraje: sin letras encima, con el encuadre que se ve en pantalla, durante los segundos pedidos. Todo
-   parte de nuevo al grabar, así cada acción sale completa. Lo del deporte llega en enVideo.banca: activa(), empezar(), segundos() y ancho() en metros */
+   parte de nuevo al grabar, así cada acción sale completa. Lo del deporte llega en enVideo.banca: activa(), empezar(), segundos(),
+   ancho() en metros, y cuadro(u, segundos), que se llama antes de cada cuadro y puede mover la cámara (u: de 0 a 1) */
 export function tomarBanca({ lienzo, ancho, alto, lenta, alAvanzar }) {
   const antes = { camara: copiarCamara(), encuadre: { ...encuadre } }, total = enVideo.banca.segundos(), ritmo = lenta ? 0.5 : 1;
   let pasado = 0, seg = performance.now() / 1000, partio = false;
@@ -154,12 +155,14 @@ export function tomarBanca({ lienzo, ancho, alto, lenta, alAvanzar }) {
     // Angosto, se aleja lo que haga falta para que quepan los dos; si no, se respeta lo que se ve
     cam.radius = Math.max(cam.radius, enVideo.banca.ancho() / 2 / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * ancho / alto) + 0.35);
     enVideo.banca.empezar();
+    enVideo.banca.cuadro(0, 0);
     enVideo.pasoEscena(0, seg);
     asentarEncuadre();
     updateCamera(1);
     const ctx = lienzo.getContext('2d', { alpha: false });
     return {
       avanzar(dt) {
+        if (partio) enVideo.banca.cuadro(Math.min(1, (pasado + dt) / total), (pasado + dt) * ritmo);
         if (partio) enVideo.pasoEscena(dt * ritmo, seg += dt * ritmo);
         partio = true;
         pasado += dt;

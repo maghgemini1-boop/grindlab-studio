@@ -1,0 +1,9 @@
+{
+  "comun": { "parque": "neon", "formato": "vertical", "segundos": 6 },
+  "escenas": [
+    { "nombre": "presentacion", "lugar": "plaza", "riders": [{ "personaje": "Leaks", "calzado": "zapatillas", "hace": "brazos" }], "camara": { "movimiento": "acerca" } },
+    { "nombre": "muro", "lugar": "muro", "riders": [{ "personaje": "Bolt", "calzado": "zapatillas", "hace": "celular" }], "camara": { "movimiento": "lado", "angulo": 25 } },
+    { "nombre": "explica", "lugar": "quarter", "segundos": 10, "riders": [{ "personaje": "Candlewax", "hace": [{ "desde": 0, "hace": "saludo" }, { "desde": 3, "hace": "hablar" }] }], "camara": { "plano": "medio" } },
+    { "nombre": "choque", "parque": "azotea", "lugar": "mirador", "juntos": "choque", "riders": [{ "personaje": "Leaks" }, { "personaje": "Bolt" }], "camara": { "movimiento": "rodea" } }
+  ]
+}

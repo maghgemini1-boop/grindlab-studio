@@ -5,10 +5,8 @@ import { state } from '../../../comun/estado/estado.js';
 import { conectarGrabar as conectar } from '../../../comun/video/grabar.js';
 import { bucle, pasoEscena, reloj } from '../base/bucle.js';
 import { empalme } from '../motor/cuadro.js';
-import { hayCompanero } from '../motor/companero.js';
-import { empezarDescanso } from '../motor/descanso.js';
 import { segundosEntre } from '../motor/ritmo.js';
-import { segundosDeToma } from './banca.js';
+import { tomasDeEscena } from './escena.js';
 import { elHudDiff, elHudSubtitle, elHudTitle } from './elementos.js';
 import { despertar } from './mirando.js';
 import { llegarParaGrabar, seguir } from './seguir.js';
@@ -31,7 +29,7 @@ function prestar() {
     seguir.activo = antes.seguir;
   };
 }
-function detener() {
+export function detener() {
   if (!state.descanso) llegarParaGrabar();
   bucle.detenido = true;
   return () => {
@@ -40,6 +38,5 @@ function detener() {
     despertar();
   };
 }
-// En Estudio, sentado en la banca, se graban tomas sueltas
-const tomas = IS_READ_ONLY || !hayNovedad('banca') ? null : { activa: () => state.descanso, empezar: empezarDescanso, segundos: segundosDeToma, ancho: () => (hayCompanero() ? 2.2 : 1.25) };
-export const conectarGrabar = () => conectar({ detener, pasoEscena, segundosEntre, leerFicha, prestar, banca: tomas });
+// En Estudio, en la banca o en una escena, se graban tomas sueltas
+export const conectarGrabar = () => conectar({ detener, pasoEscena, segundosEntre, leerFicha, prestar, banca: IS_READ_ONLY || !hayNovedad('banca') ? null : tomasDeEscena });

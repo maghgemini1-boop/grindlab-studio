@@ -23,7 +23,7 @@ import { getActiveGroundY, infoDe } from '../../../comun/parque/medidas.js';
 import { lugaresDelParque, marcoDelParque, parque } from '../../../comun/parque/parques.js';
 import { smoothstep } from '../../../comun/util/matematica.js';
 import { ponerTabla, tabla } from '../equipo/tabla.js';
-import { ponerZapato, zapatos } from '../equipo/zapatillas.js';
+import { ponerZapato, zapatos } from '../../../comun/avatar/zapatillas.js';
 import { VUELTAS_POR_SEGUNDO } from '../motor/fases.js';
 import { SUELA } from '../motor/medidas.js';
 import { manos } from './brazos.js';
