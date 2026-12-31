@@ -1,0 +1,55 @@
+[buscador.titulo]
+Cómo se nombran los grinds en patín agresivo | GrindLab
+[buscador.descripcion]
+Las partes del patín que tocan el borde, las dos familias de grinds (Soul y Frame) y los giros de entrada, con dibujos.
+
+[inicio.lema]
+patín agresivo
+[inicio.titulo]
+Grinds
+[inicio.texto]
+Un grind es deslizarse sobre un borde o una baranda. Su nombre dice cómo llegaste, cuánto giraste y qué parte del patín está tocando.
+
+[anatomia.titulo]
+Las partes que tocan
+[anatomia.costado]
+El patín de costado, con el soulplate, el groove externo, el frame y el H-block
+[anatomia.abajo]
+El patín visto desde abajo, con el soulplate, el negative, el frame, los dos grooves y el H-block
+# Una línea por parte, así: Nombre: qué es
+[anatomia.partes]
+Soulplate: La placa plana y ancha del borde de afuera de la suela. Sobre ella se desliza en paralelo al cajón o la baranda.
+Negative: La placa más angosta del borde de adentro, al lado contrario del soulplate.
+Frame: El chasis que va bajo la bota y sostiene las ruedas.
+H-block: El hueco del centro del frame, entre las ruedas del medio. Ahí encaja el borde.
+Groove externo: La ranura al centro del soulplate, alineada con el H-block.
+Groove interno: La ranura al centro del negative, también alineada con el H-block.
+
+[nombre.titulo]
+Cómo se arma un nombre
+[nombre.texto]
+Cuatro partes, en orden: cómo te acercas, cuánto giras, qué truco haces y cómo aterrizas. Lo que no hace falta decir, se omite: entrar de frente sin girar y hacer un Soul es, simplemente, un Soul.
+# Una línea por ejemplo, así: Nombre: cómo se hace
+[nombre.ejemplos]
+Alley-oop Soul: De frente, giro de 180° hacia el obstáculo y Soul.
+Truespin Mizou: De frente, giro de 180° alejándote del obstáculo, Mizou y sales de espaldas.
+Zerospin Pornstar: Llegas de espaldas y saltas al Pornstar sin girar.
+Inspin 270 Backside Backslide: De frente, giro de 270° hacia el obstáculo y Backside Backslide.
+
+[familias.titulo]
+Dos familias
+[familias.soul]
+Soul
+[familias.soul.texto]
+Un pie va paralelo al borde, apoyado en el soulplate. El otro define el nombre.
+[familias.soul.enlace]
+Ver los trucos de Soul →
+[familias.frame]
+Frame
+[familias.frame.texto]
+El cuerpo queda de lado y el borde encaja al centro de los patines, en el H-block.
+[familias.frame.enlace]
+Ver los trucos de Frame →
+
+[ver.boton]
+Verlos en 3D

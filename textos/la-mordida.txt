@@ -1,0 +1,113 @@
+[buscador.titulo]
+La Mordida: la pieza de los Riders | GrindLab
+[buscador.descripcion]
+Qué es La Mordida, cómo se monta en patín, skate, BMX y slack, y la regla de oro de los Riders en el año 2125.
+
+[inicio.lema]
+de taller en taller
+[inicio.titulo]
+La Mordida
+[inicio.destacado]
+Sin chips. Sin batería. Sin señal.
+[inicio.texto]
+Una pieza 100% mecánica que se agarra al cable y te deja cruzar la ciudad por donde la IA no puede tocarte.
+
+[pasos.titulo]
+Del seco al cable
+[pasos.1]
+Entrena en seco
+[pasos.1.texto]
+Primero se rueda por gusto, por técnica o para desahogarse.
+[pasos.1.enlace]
+Abrir el visor →
+[pasos.2]
+Descúbrela
+[pasos.2.texto]
+En el circuito callejero alguien te habla de La Mordida. No hay tienda que la venda lista.
+[pasos.3]
+Modifica tu equipo
+[pasos.3.texto]
+El día que la integras a tu patín, tabla o bici, pasas a ser Rider.
+
+[equipo.titulo]
+Una para cada equipo
+[equipo.donde]
+Dónde va
+[equipo.como]
+Cómo se rueda
+[equipo.pronto]
+Cookin'
+[patin.nombre]
+Patín
+[patin.donde]
+En el H-block central de un chasis de dos ruedas. El soulplate queda libre.
+[patin.como]
+La más precisa: dos puntos independientes para frenar, corregir la postura, bloquear con un pie o con los dos y pasar de un cable a una azotea.
+[patin.enlace]
+Patín en 3D →
+[skate.nombre]
+Skate
+[skate.donde]
+Atornillada en la panza de la tabla, entre los trucks, con un embudo al frente que guía el cable.
+[skate.como]
+Velocidad pura y ollies de un tendido a otro. Un golpe en el tail o el nose la suelta.
+[skate.enlace]
+Skate en 3D →
+[bmx.nombre]
+BMX
+[bmx.donde]
+Bajo el eje central, con doble amortiguación y pegs acanalados.
+[bmx.como]
+Aguanta caídas fuertes sobre cables gruesos. Se suelta con una piola de acero desde el manubrio.
+[slack.nombre]
+Slack y Parkour
+[slack.donde]
+Una pinza en V bajo el arco de la bota y un gancho con resorte en el guante.
+[slack.como]
+Para cables delgados, tensos y muy altos. El rebote de la línea ayuda a cruzar los vacíos.
+
+[regla.lema]
+la regla de oro
+[regla.titulo]
+No cortar el cobre
+[regla.texto]
+Una mordaza mal calibrada puede pelar una troncal, dejar sin agua a un barrio o abrirle una fuga a la IA.
+[regla.nota]
+Tregua incómoda
+[regla.nota.texto]
+Los Empalmadores, que mantienen los cables colgados entre niveles, no soportan a los novatos. A los veteranos suelen avisarles cuando un cable está por ceder.
+
+[rutas.titulo]
+Dónde se rueda
+[rutas.bajas]
+Rutas bajas
+[rutas.bajas.texto]
+Cables flojos y llenos de empalmes en los niveles de abajo. Aquí aprenden los novatos: hay que leer cada metro.
+[rutas.mega]
+Megatroncales
+[rutas.mega.texto]
+Líneas gruesas, rectas y privadas que bajan decenas de pisos. El spot más codiciado y vigilado por sensores y drones.
+
+[talleres.titulo]
+Los talleres
+[talleres.texto]
+Locales escondidos en los niveles medios, donde mecánicos veteranos fresan acero y bronce para adaptar La Mordida a cada equipo.
+
+Nadie guarda los planos en un archivo conectado: viven en papel plastificado, plantillas de metal y memoria de oficio.
+[talleres.dibujo]
+Un taller escondido, con la Mordida a medio armar sobre el banco y planos de papel en la pared
+
+[rutas.dibujo]
+Cables flojos con empalmes abajo y un megatroncal grueso y recto que baja desde las alturas
+
+[crews.titulo]
+Las crews
+[crews.texto]
+Los Riders no tienen jefe ni sede. Se juntan en grupos chicos, por disciplina, por barrio o por el taller donde arreglan sus piezas.
+
+Lo que los une es moverse libres y dominar su equipo. El resto de la ciudad no siempre lo agradece.
+
+[talleres.boton]
+Elige tu deporte
+[talleres.enlace]
+Volver a la historia →

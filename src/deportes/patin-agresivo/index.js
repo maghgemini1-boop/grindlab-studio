@@ -8,6 +8,7 @@ import './estado/giros.js';
 import './estado/pose-activa.js';
 import './estado/nombres.js';
 import './estado/tipos.js';
+import './estado/pedido.js';
 import './equipo/patines.js';
 import './motor/rodillas.js';
 import './motor/comunes.js';

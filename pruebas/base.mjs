@@ -23,6 +23,9 @@ const compilar = () => (compilado ||= build({
       export * from './src/deportes/patin-agresivo/estado/estado-patin.js';
       export * from './src/deportes/patin-agresivo/estado/lista-trucos.js';
       export * from './src/deportes/patin-agresivo/estado/tipos.js';
+      export * from './src/deportes/patin-agresivo/estado/pedido.js';
+      export { loadPoseForCurrentTrick } from './src/deportes/patin-agresivo/estado/pose-activa.js';
+      export { normalizeEntrySpinForCurrentTrick } from './src/deportes/patin-agresivo/estado/giros.js';
       export { composeTrickName } from './src/deportes/patin-agresivo/estado/nombres.js';
       export * from './src/comun/parque/mapa.js';
       export * from './src/comun/parque/choques.js';

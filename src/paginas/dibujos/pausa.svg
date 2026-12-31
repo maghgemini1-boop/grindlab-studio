@@ -1,0 +1,14 @@
+<svg class="arte" viewBox="0 0 1440 780" preserveAspectRatio="xMinYMid slice" role="img" aria-label="Tres semáforos detenidos en rojo al mismo tiempo en una calle vacía">
+<defs><linearGradient id="tarde" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b7fe0"/><stop offset=".55" stop-color="#4a37a4"/><stop offset="1" stop-color="#33277f"/></linearGradient>
+<pattern id="pv" width="34" height="40" patternUnits="userSpaceOnUse"><rect x="7" y="9" width="18" height="13" fill="#ff86ab" fill-opacity=".55"/></pattern></defs>
+<rect width="1440" height="780" fill="url(#tarde)"/>
+<path d="M0 640V150h130v490zM170 640V240h110v400zM420 640V200h120v440zM590 640V90h140v550zM800 640V260h120v380zM980 640V180h130v460zM1180 640V280h260v360z" fill="#33277f" fill-opacity=".75"/>
+<path d="M0 640V150h130v490zM420 640V200h120v440zM590 640V90h140v550z" fill="url(#pv)"/>
+<path d="M0 640H1440V780H0z" fill="#241a5c"/>
+<path d="M290 640L120 780H230L322 640zM372 640L360 780H470L404 640zM454 640L600 780H710L486 640z" fill="#d0ccf0" fill-opacity=".5"/>
+<path d="M-20 90Q360 220 760 60M-20 130Q330 300 760 150" fill="none" stroke="#120a2b" stroke-width="5"/>
+<g><path d="M110 780V330M352 660V300M560 720V350" stroke="#120a2b" stroke-width="13"/>
+<rect x="62" y="150" width="96" height="236" rx="16" fill="#120a2b"/><circle cx="110" cy="192" r="58" fill="#ff2f6d" opacity=".3"/><circle cx="110" cy="192" r="29" fill="#ff2f6d"/><circle cx="110" cy="268" r="29" fill="#2a2260"/><circle cx="110" cy="344" r="29" fill="#2a2260"/>
+<rect x="318" y="252" width="68" height="166" rx="12" fill="#120a2b"/><circle cx="352" cy="282" r="42" fill="#ff2f6d" opacity=".3"/><circle cx="352" cy="282" r="20" fill="#ff2f6d"/><circle cx="352" cy="335" r="20" fill="#2a2260"/><circle cx="352" cy="388" r="20" fill="#2a2260"/>
+<rect x="518" y="220" width="84" height="206" rx="14" fill="#120a2b"/><circle cx="560" cy="257" r="50" fill="#ff2f6d" opacity=".3"/><circle cx="560" cy="257" r="25" fill="#ff2f6d"/><circle cx="560" cy="323" r="25" fill="#2a2260"/><circle cx="560" cy="389" r="25" fill="#2a2260"/></g>
+</svg>

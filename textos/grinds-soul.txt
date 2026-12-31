@@ -1,0 +1,76 @@
+[buscador.titulo]
+Trucos de Soul en patín agresivo: los 7 básicos | GrindLab
+[buscador.descripcion]
+Makio, Soul, Acid, Torque Soul, Soyale, Mizou, Pornstar y Mistrial: dónde va cada pie, con dibujos, y las entradas hacia atrás.
+
+[inicio.lema]
+un pie manda, el otro firma
+[inicio.titulo]
+Soul
+[inicio.texto]
+En estos trucos un pie va paralelo al borde, sobre el soulplate. El otro decide cómo se llama: según si va adelante, atrás o en el aire, su ángulo y la parte que apoya.
+
+[base.titulo]
+La base
+[makio]
+Makio
+[makio.texto]
+Un solo pie, paralelo y plano sobre el obstáculo. El otro va en el aire, suelto o tomado con la mano (grab). Es la base de toda la familia: si dominas el equilibrio aquí, el resto se hace más fácil.
+
+[atras.titulo]
+Soul atrás
+[atras.texto]
+El pie del soulplate va atrás. El de adelante define el truco.
+[soul]
+Soul
+[soul.texto]
+El pie de adelante va perpendicular al obstáculo, encajado en el H-block, en postura frontside.
+[acid]
+Acid
+[acid.texto]
+El pie de adelante va en el H-block con el ángulo al revés que en el Soul: el talón apunta al obstáculo y la punta se abre hacia afuera (backside).
+[soyale]
+Torque Soul / Soyale
+[soyale.texto]
+El pie de adelante va cerca de la punta del de atrás, con el tobillo inclinado sobre el borde externo y el H-block.
+
+La posición es la misma y el nombre cambia con la dirección: **Torque Soul** si deslizas hacia adelante, **Soyale** si deslizas hacia atrás.
+
+[adelante.titulo]
+Soul adelante
+[adelante.texto]
+El pie del soulplate va adelante y es igual en los tres. El de atrás define el truco.
+[mizou]
+Mizou
+[mizou.texto]
+El pie de atrás va perpendicular, con la punta hacia afuera, sobre el negative y el H-block.
+[pornstar]
+Pornstar
+[pornstar.texto]
+El pie de atrás va casi horizontal, con la punta hacia adentro, sobre el borde externo y el H-block.
+[mistrial]
+Mistrial
+[mistrial.texto]
+El pie de atrás va con la punta hacia afuera y el tobillo arqueado como en un Royale, sobre el borde externo y el H-block.
+
+[entradas.titulo]
+Entradas hacia atrás
+[entradas.texto]
+Como en el Soul se desliza en paralelo al borde, un giro de 180° te deja mirando hacia atrás.
+[alley-oop]
+Alley-oop
+[alley-oop.texto]
+Llegas de frente y giras 180° hacia el obstáculo, sin perderlo de vista.
+[truespin]
+Truespin
+[truespin.texto]
+Llegas de frente y giras 180° hacia el lado contrario. Es un giro a ciegas: le das la espalda al borde en el aire.
+[zerospin]
+Zerospin
+[zerospin.texto]
+Llegas de espaldas (fakie) y saltas al truco sin girar.
+
+[otra.enlace]
+Ahora, los trucos de Frame →
+[ver.boton]
+Verlos en 3D
