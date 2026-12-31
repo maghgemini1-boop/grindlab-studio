@@ -82,7 +82,7 @@ export async function armarPaginas({ leer, leerBinario, estilos, logo, cabeza, p
   const pie = `<footer class="pie"><div class="caja"><div class="firma"><img src="${raiz}iconos/icono-192.png" alt="" width="52" height="52">${marcaPie}</div><p>${general.t('pie.aviso')}</p><nav class="legal" aria-label="Sobre GrindLab"><a href="${ir.nosotros}">${general.t('pie.nosotros')}</a><a href="${ir.privacidad}">${general.t('pie.privacidad')}</a></nav></div></footer>`;
 
   const pagina = (ruta, t, cuerpo, extra = '') => {
-    const ficha = { titulo: t.plano('buscador.titulo'), descripcion: t.plano('buscador.descripcion'), resumen: t.plano('buscador.descripcion'), ruta, imagen: 'inicio/compartir-skate.png', muestra: t.plano('buscador.titulo') };
+    const ficha = { titulo: t.plano('buscador.titulo'), descripcion: t.plano('buscador.descripcion'), resumen: t.plano('buscador.descripcion'), ruta: ruta.replace(/([^/])$/, '$1/'), imagen: 'inicio/compartir-skate.png', muestra: t.plano('buscador.titulo') };
     const suCabeza = poner(Object.entries(ficha).reduce((c, [k, texto]) => c.replaceAll(`{{${k}}}`, () => texto), cabeza));
     return `<!doctype html>
 <html lang="es">
