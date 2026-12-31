@@ -106,3 +106,11 @@ test('todas las páginas llevan a Privacidad, y el correo de contacto es un enla
   for (const [f, h] of Object.entries(archivos)) if (f.endsWith('.html')) assert.match(h, /href="\/privacidad"/, f);
   assert.match(archivos['dist/quienes-somos/index.html'], /href="mailto:hola@ejemplo\.cl"/);
 });
+test('si a quien ya usaba la app le llega la portada en /patin o /skate, pasa sola al visor', async () => {
+  const h = (await armar(true)).archivos['dist/index.html'], guion = /<script>(if \(\/\^.*?)<\/script>/.exec(h)[1];
+  const va = (pathname, hash = '') => { let a = null; new Function('location', guion)({ pathname, hash, replace: x => { a = x; } }); return a; };
+  assert.equal(va('/patin', '#ver=acid'), '/patin/index.html#ver=acid');
+  assert.equal(va('/skate/'), '/skate/index.html');
+  assert.equal(va('/', '#skate'), '/skate');
+  assert.equal(va('/'), null);
+});

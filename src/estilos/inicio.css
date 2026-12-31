@@ -37,6 +37,7 @@
 #inicio .i-ir svg { width: 0.95em; height: 0.95em; fill: none; stroke: currentColor; stroke-width: 4.4; stroke-linecap: round; stroke-linejoin: round; }
 
 #inicio header { position: absolute; z-index: 3; pointer-events: none; }
+#inicio .i-web { display: block; pointer-events: auto; } /* el logo lleva a la portada de la web */
 #inicio .i-logo { display: block; width: 100%; overflow: visible; filter: drop-shadow(2.5px 3px 0 var(--tinta)); }
 #inicio h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

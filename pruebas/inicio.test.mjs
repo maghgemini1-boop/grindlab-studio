@@ -7,7 +7,7 @@ import { test } from 'node:test';
 const leer = f => readFile(new URL(`../${f}`, import.meta.url), 'utf8'), pagina = await leer('src/publico/plantillas/inicio.html');
 const guion = pagina.match(/<script[^>]*>([^]*)<\/script>/)[1];
 
-function abrir(direccion, state = null) {
+function abrir(direccion, state = null, visor = '/') {
   const oidos = {}, van = [], location = new URL(direccion), raiz = { dataset: {} }, sale = [];
   Object.defineProperty(location, 'reload', { value: () => van.push('recarga') });
   const franjas = ['patin', 'skate'].map(d => ({ dataset: { deporte: d, titulo: `Trucos de ${d}` }, classList: { add() {} }, getAttribute: () => `/${d}` })), imagenes = [{ dataset: { src: 'inicio/patin.webp' }, style: {} }];
@@ -15,7 +15,7 @@ function abrir(direccion, state = null) {
   const inicio = { dataset: { titulo: 'Elige deporte' }, querySelector: q => franjas.find(f => q === `[data-deporte="${f.dataset.deporte}"]`), querySelectorAll: q => (q.startsWith('img') ? imagenes : franjas), remove: () => sale.push('inicio'), addEventListener: oye('inicio '), classList: { add() {} } };
   const document = { documentElement: raiz, getElementById: () => inicio, addEventListener: oye('') };
   const history = { state, pushState: (s, _, a) => { history.state = s; location.href = new URL(a, location); van.push(`agrega ${a}`); }, replaceState: (s, _, a) => { history.state = s; location.href = new URL(a, location); van.push(`cambia ${a}`); }, back: () => van.push('atrás') };
-  new Function('document', 'location', 'history', 'localStorage', 'addEventListener', 'matchMedia', 'setTimeout', guion)(document, location, history, { setItem() {} }, oye('ventana '), () => ({ matches: false }), () => {});
+  new Function('document', 'location', 'history', 'localStorage', 'addEventListener', 'matchMedia', 'setTimeout', guion.replaceAll('{{visor}}', visor))(document, location, history, { setItem() {} }, oye('ventana '), () => ({ matches: false }), () => {});
   const tocar = (oido, a) => oidos[oido]({ target: { closest: () => a }, preventDefault() {} });
   return {
     van, imagenes, location, titulo: () => document.title, abre: () => raiz.dataset.deporte || 'inicio', sinAfiche: () => sale.length > 0,
@@ -81,4 +81,16 @@ test('si una imagen no está al lado, se busca una carpeta más arriba; si tampo
   assert.equal(img.src, '../inicio/patin.webp');
   img.onerror();
   assert.equal(img.style.visibility, 'hidden');
+});
+test('con la portada de la web en "/", el deporte se elige en /visor y Switch vuelve ahí', () => {
+  const p = abrir('https://ejemplo.cl/skate', null, '/visor');
+  assert.equal(p.volver(), '/visor');
+  assert.deepEqual(p.van, ['cambia /visor', 'recarga']);
+  for (const ruta of ['/visor', '/visor/']) {
+    const v = abrir(`https://ejemplo.cl${ruta}`, null, '/visor');
+    assert.equal(v.abre(), 'inicio');
+    assert.equal(v.imagenes[0].src, '/inicio/patin.webp', 'los dibujos no están dentro de /visor');
+    v.elegir('patin');
+    assert.deepEqual(v.van, ['agrega /patin']);
+  }
 });
