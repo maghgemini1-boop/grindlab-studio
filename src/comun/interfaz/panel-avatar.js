@@ -22,6 +22,8 @@ import { talla } from '../avatar/esqueleto.js';
 
 // Lo reemplaza el deporte: recibe la pestaña abierta (null = cuerpo entero) y si la persona acaba de cambiarla
 export const vestidor = { enfocar() {} };
+// Funciones que se enteran al abrir (true) y al cerrar (false) la hoja
+export const alAbrirVestidor = [];
 
 const LISTAS = {
   figura: [], // no se elige de una lista
@@ -248,6 +250,7 @@ function abrirPestana(tab, foco = false) {
 // Lo llama el armazón al abrir y al cerrar la hoja
 export function mostrarVestidor(ver) {
   abierto = ver;
+  alAbrirVestidor.forEach(f => f(ver));
   if (ver) {
     historial = [];
     armadoCon = JSON.stringify(state.avatar); // al abrir se ve tal cual lo que ya estaba armado

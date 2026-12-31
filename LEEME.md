@@ -139,6 +139,10 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Free ride: líneas al azar. Los spots salen de `spotsDelParque` (`comun/parque/parques.js`): donde hay rampas para deslizar, también van | `deportes/patin-agresivo/motor/free-ride.js` y `interfaz/free-ride.js` |
 | Modo SKATE (o BLADE): las reglas, qué truco sale, la hoja y el marcador (interruptor `duelo`) | `comun/duelo/` |
 | Modo SKATE: qué trucos tiene cada deporte y cómo se muestran | `duelo/`, en cada deporte |
+| Mi rider: los nombres de la sección y de las tres listas (Me sale, En eso estoy, Algún día) | `textos/rider.txt` (fuera de `src/`) |
+| Mi rider (interruptor `rider`): lo que se guarda, y la copia | `comun/rider/marcas.js` |
+| Mi rider: el perfil, las marcas y la hoja del truco | `comun/rider/index.js` y `estilos/rider.css` |
+| Mi rider: qué trucos se marcan en cada deporte | `interfaz/rider.js`, en cada deporte |
 | "Al terminar": repetir o seguir patinando; cómo elige el truco que viene | `deportes/patin-agresivo/interfaz/seguir.js` |
 | Recorrido entre trucos: cuerpo, luces y empalmes | `deportes/patin-agresivo/motor/recorrido.js` |
 | Recorrido: zancadas, curvas, pasos en la escalera, vueltas y 360 | `deportes/patin-agresivo/motor/recorrido-guion.js` |
@@ -272,6 +276,13 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 - Todo dato que venga de afuera (un archivo importado o lo guardado en el navegador) pasa por `normalizarPose` y compañía antes de usarse. Una pose nueva con más campos los declara en `estado/pose.js`.
 - La página pública guarda el avatar, la lista de avatares y el Switch-Up de cada visita con claves propias (terminan en `_publico_v1`), sin tocar lo de Estudio.
 - Tus poses y trucos creados en la app viven en el navegador hasta que los exportas a `mis-trucos.json`. Respáldalos seguido con Exportar.
+
+## Mi rider
+
+- Es de la página pública: en Estudio no va. No hay cuentas; todo queda en el navegador de cada persona (`grindlab_rider_v1`), y "Guardar copia" lo baja en un archivo.
+- Las listas son de lo que a la persona le sale en la vida real. Un truco está en una sola lista, y FS y BS se marcan por separado.
+- Los nombres se cambian en `textos/rider.txt`. Los ids `sale`, `proceso` y `dia` no se cambian nunca: están en lo que la gente ya guardó. Tampoco los ids de los trucos.
+- Al lanzarlo, hay que decir en `textos/privacidad.txt` que el navegador guarda también el apodo y las listas.
 
 ## Los aéreos
 

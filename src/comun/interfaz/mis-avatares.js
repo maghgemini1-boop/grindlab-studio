@@ -7,6 +7,7 @@ import { showToast } from './avisos.js';
 import { crearBoton, icono } from './iconos.js';
 
 let enUso = null, porBorrar = false, cambiandoNombre = false;
+export const alGuardarAvatar = []; // se enteran cuando la persona guarda uno desde la hoja; reciben el nombre que escribió
 let alUsar = () => {}, alCambiar = () => {};
 const actual = () => listaAvatares().find(a => a.id === enUso && !a.fijo);
 
@@ -75,8 +76,10 @@ export function conectarMisAvatares(usar, cambio) {
       if (campo.value.trim()) cambiarAvatar(a.id, { nombre: campo.value });
       alCambiar();
     } else if (!guardarAvatarActual(campo.value)) return;
+    const nuevo = !cambiandoNombre;
     campo.blur();
     abrirFormulario(false);
+    if (nuevo) alGuardarAvatar.forEach(f => f(campo.value.trim()));
   });
   campo.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;

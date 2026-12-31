@@ -19,6 +19,7 @@ import { conectarHojaCamara, repetirToma } from '../../../comun/interfaz/hoja-ca
 import { conectarLista, marcarTruco } from './lista.js';
 import { conectarMirando } from './mirando.js';
 import { conectarPaneles } from './paneles.js';
+import { conectarRiderSkate } from './rider.js';
 import { conectarReproduccion, pintarReproduccion } from './reproduccion.js';
 import { rotular } from './rotulos.js';
 import { conectarSorprendeme, pararSorpresa } from './sorprendeme.js';
@@ -86,6 +87,7 @@ export function conectarInterfaz() {
   document.querySelectorAll('#spot-opciones .mod-btn').forEach(b => b.addEventListener('click', () => irA(b.dataset.val)));
   if (hayNovedad('estudios')) conectarEstudio(); // antes que los paneles: su hoja es una más
   conectarDueloSkate();
+  conectarRiderSkate();
   conectarPaneles();
   conectarFicha();
   conectarLista();

@@ -53,7 +53,7 @@ const sinCamino = new Set();                // pares de spots que quedan muy lej
 const SIN_LARGO = { largo: 0 };
 const giroAlSalir = () => (state.switchUpActive ? state.switchUpExitSpin : state.exitSpin) / 630; // igual que spinPower en cuadro.js
 const desdeDonde = () => `${infoDe(state.obstacle).rampa ? `${giroAlSalir()} ${(tramoLargo() || SIN_LARGO).largo}` : ''}|${parque.id}|${state.obstacle}|${state.sitio}|${state.ledgeSide}`;
-const paraQue = () => `${desdeDonde()}|${filtro.tipo}|${filtro.nivel}`; // con otro filtro, el que ya estaba listo no sirve
+const paraQue = () => `${desdeDonde()}|${filtro.tipo}|${filtro.nivel}|${filtro.lista}`; // con otro filtro, el que ya estaba listo no sirve
 const lugarDe = (lugares, id, lado, sitio) => ({ y: 0, ...(lugares ? lugares[claveDeLugar(id, lado, sitio)] : { x: infoDe(id).centerX, z: 0, mira: 0 }), centro: infoDe(id).centerX });
 const COMBO = 0.38, DE_TRES = 0.35; // cuántas veces hace un combo, y cuántas de esas es de tres trucos
 const ajustes = () => ({ startMode: state.startMode, entryMode: state.entryMode, entrySpin: state.entrySpin, exitSpin: state.exitSpin, exitSpinDir: state.exitSpinDir });
