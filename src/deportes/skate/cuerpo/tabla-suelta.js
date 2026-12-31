@@ -13,7 +13,7 @@ export const PUNTOS = [
 const pares = PUNTOS.flatMap((_, a) => PUNTOS.slice(a + 1).map((__, b) => [a, a + 1 + b]));
 export const FORMA = {
   radio: PUNTOS.map((_, i) => (i < 4 ? RUEDA : MADERA)), liviano: PUNTOS.map(() => 1), roce: PUNTOS.map((_, i) => (i < 4 ? 0.075 : 0.32)),
-  huesos: pares, largos: [[4, 5], [6, 7], [0, 1], [2, 3], [0, 2], [1, 3]]
+  huesos: pares, largos: [[4, 5], [6, 7], [0, 1], [2, 3]] // con qué choca contra una baranda: la madera y los dos ejes. Entre las ruedas de adelante y las de atrás no hay nada
 };
 export const suelta = crearMuneco(FORMA);
 

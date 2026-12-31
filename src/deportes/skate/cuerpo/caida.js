@@ -193,6 +193,7 @@ function soltar(c, dt) {
   const { clase } = c.tiempos, enCajon = clase === 'obstaculo' && !infoDe(state.obstacle).isRail, mira = camera.position.x - pelvisGroup.position.x;
   const fuera = !enCajon ? (Math.random() < 0.5 ? 1 : -1) : Math.abs(mira) < 0.8 ? -c.lado : mira > 0 ? AL_FRENTE : -AL_FRENTE;
   MANERAS[elegirManera(clase)](fuera, azar(0.85, 1.2));
+  if (clase === 'obstaculo' && infoDe(state.obstacle).isRail) lanzarTabla(-Math.sign(fuera) * azar(0.9, 1.5), 0.6, 0); // que no quede enganchada en la baranda
   for (let i = 0; i < vel.length; i++) vel[i] += azar(-0.25, 0.25); // ninguna sale igual a otra
   const donde = choquesDe(parque.id, lugaresDelParque(), marco ? null : state.obstacle);
   seguirTubos();
