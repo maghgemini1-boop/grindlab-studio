@@ -32,7 +32,7 @@ test('al seguir patinando hay camino entre los obstáculos, sin chocar', () => {
     }
   }
 });
-test('está lanzado para el público', () => { for (const n of ['neonNuevo', 'dronesLocalhost', 'aire']) assert.equal(NOVEDADES[n], true, n); });
+test('está lanzado para el público', () => { for (const n of ['neonNuevo', 'dronesLocalhost', 'aire', 'caidaRampas']) assert.equal(NOVEDADES[n], true, n); });
 test('para subir usa la rampa, y en el camino aprovecha todos los quarters rectos', () => {
   const punta = (id, lado, z) => ({ x: LUGARES[id].x + lado * 1.61, z: LUGARES[id].z + z, h: 0, v: 4.55 }), out = {}, ids = Object.keys(OBSTACLE_META), usados = new Set();
   let suben = 0, porRampa = 0, conAire = 0, total = 0, tubo = 0, bowl = 0;

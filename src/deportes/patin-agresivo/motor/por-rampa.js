@@ -60,6 +60,13 @@ export function soltarDeRampa() {
   soltarCuerpo();
 }
 const efectos = [haloLeft, haloRight, contactLight], luces = [keyLight, neonMagentaLight, fillLight];
+/* Mientras se cae, la cámara queda mirando igual que al soltarse, y puede bajar con él. Al terminar no viene de repetir: no hay nada que disimular */
+let gira = 0;
+export function apuntarEnCaida() {
+  llevado = true;
+  Object.assign(apunta, { minimo: AL_PIE, asoma: 0.3, gira: state.camFixed ? 0 : gira, alza: 0 });
+  deVuelta = antesP = 0;
+}
 // Después de armarla. chispas: de dónde saltan
 export function llevarARampa(p, chispas) {
   if (!enRampa()) { elLugar = null; return; }
@@ -76,7 +83,8 @@ export function llevarARampa(p, chispas) {
   }
   else if (p < 0.5 && Math.abs(p - antesP) > 0.1) deVuelta = 0; // lo movieron con la barra
   antesP = p;
-  apunta.gira = state.camFixed ? 0 : giroDelBorde(p) + deVuelta * quedaEn(p);
+  gira = giroDelBorde(p) + deVuelta * quedaEn(p);
+  apunta.gira = state.camFixed ? 0 : gira;
   const s = fr.sideSign, sobre = p >= 0.44 && p <= 0.80, { x: bx, z: bz, dobla } = bordeEn(fr.travelZ);
   if (sobre && Math.abs(dobla) < 1e-6) return; // sobre un coping recto, la pose de siempre
   _dobla.setFromAxisAngle(_arriba, dobla);
@@ -120,5 +128,5 @@ export function llevarARampa(p, chispas) {
   _corre.copy(_cuerpo).applyQuaternion(_gira).negate().add(_alla);
   llevarCuerpoA(_corre, _gira);
 }
-// Hacia dónde va sobre el borde, para que las chispas salten hacia atrás
+// Hacia dónde va sobre el borde: para que las chispas salten hacia atrás, y para la caída
 export const rumboEnRampa = () => (llevado && enRampa() ? bordeEn(fr.travelZ).dobla : 0);

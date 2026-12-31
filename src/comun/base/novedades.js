@@ -25,6 +25,7 @@ export const NOVEDADES = {
   dronesLocalhost: true, // Localhost Skatepub: drones que cruzan entre las pasarelas
   rampas: true, // Neon nuevo: deslizar en los copings, con su grupo de spots en Parque y en Estudio
   bowlLargo: true, // en el bowl, los combos recorren el borde: con tres trucos, cerca de media vuelta
+  caidaRampas: true, // la caída también en los quarters y el bowl donde se desliza
   combosAlSeguir: false, // al seguir patinando, a veces hace un combo en vez de un truco solo
   caida: true // la caída, y "Mala suerte" en Estudio
 };

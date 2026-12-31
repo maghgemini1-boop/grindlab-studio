@@ -3,8 +3,10 @@
    que se patina queda en su lugar de siempre. No dibuja nada; lo usa la caída. Hay tres formas:
    caja:  { x0, x1, y1, z0, z1 }                  maciza hacia abajo
    rampa: { x0, x1, z0, z1, y0, y1, tapa0, tapa1 } lo mismo, pero la cara de arriba va de y0 (en z0) a y1 (en z1); tapa = esa punta queda a la vista
-   barra: { a, b, r }                              un tubo de `a` a `b` */
+   barra: { a, b, r }                              un tubo de `a` a `b`
+   curva: { perfil }                               las paredes curvas y el piso entre ellas (neon-nuevo/trazado.js). Va solo en las coordenadas del parque */
 import { planoDe, spotsDelNeon } from './mapa.js';
+import { largoDe, TUBO, X, Z } from './neon-nuevo/trazado.js';
 import {
   DECK_H, KINK_MID_H, KINK_SEGMENTS, KINK_Z0, KINK_Z1, KINK_Z2, KINK_Z3, KINK_Z4, LEDGE_LEN, LEDGE_TOP_Y, LEDGE_WIDTH,
   infoDe, OBSTACLE_META, SLOPE_LEN, SLOPE_Z_END, SLOPE_Z_START
@@ -33,12 +35,17 @@ const ESCALONES = {
 // El muro bajo entre las dos escaleras del primer parque: [z0, z1, y0, y1]
 const MURO_NEON = [[KINK_Z1, KINK_Z2, DECK_H, KINK_MID_H], [KINK_Z2, KINK_Z3, KINK_MID_H, KINK_MID_H], [KINK_Z3, KINK_Z4, KINK_MID_H, 0]];
 
+// Lo macizo detrás de la media tubería, que se puede ver y chocar por su espalda
+const RESPALDOS = [[X(0), X(TUBO.terminaAbajo), Z(TUBO.abajo + largoDe(TUBO.alto) + 0.2), Z(TUBO.hondo), TUBO.alto]];
+
 const hechos = {};
-/* lugares: dónde está cada spot en el parque (sin valor = el primero). Devuelve { piso, solidos }: piso es el nivel más bajo. */
+/* lugares: dónde está cada spot en el parque (sin valor = el primero). spot: null = en las coordenadas del parque, para las rampas, que pueden
+   mirar hacia cualquier lado. Devuelve { piso, solidos }: piso es el nivel más bajo. */
+const EL_PARQUE = { x: 0, z: 0, mira: 0 };
 export function choquesDe(parque, lugares = spotsDelNeon(), spot = 'ledge') {
   const clave = `${parque}|${spot}`;
   if (hechos[clave]) return hechos[clave];
-  const { nivel, pisos, cajas, redondos, escaleras } = planoDe(parque), aqui = lugares[spot], centro = infoDe(spot).centerX, baja = aqui.y || 0;
+  const { nivel, pisos, cajas, redondos, escaleras, perfil, hondo = 0 } = planoDe(parque), aqui = spot ? lugares[spot] : EL_PARQUE, centro = spot ? infoDe(spot).centerX : 0, baja = aqui.y || 0;
   const s = Math.round(Math.sin(aqui.mira)), c = Math.round(Math.cos(aqui.mira)); // todos los spots corren a lo largo de un eje
   const punto = (x, z) => [(x - aqui.x) * c - (z - aqui.z) * s + centro, (x - aqui.x) * s + (z - aqui.z) * c];
   const solidos = [];
@@ -78,5 +85,9 @@ export function choquesDe(parque, lugares = spotsDelNeon(), spot = 'ledge') {
       }
     });
   });
+  if (perfil && !spot) {
+    solidos.push({ perfil }, ...RESPALDOS.map(([x0, x1, z0, z1, y1]) => ({ x0, x1, z0, z1, y1 })));
+    return (hechos[clave] = { piso: -hondo, solidos });
+  }
   return (hechos[clave] = { piso: -baja + Math.min(0, ...pisos.map(p => p[4])), solidos });
 }
