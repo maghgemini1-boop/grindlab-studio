@@ -8,7 +8,7 @@ import { lerpN, smoothstep } from '../../../comun/util/matematica.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), PI2 = Math.PI * 2, rad = Math.PI / 180;
 export const VELOCIDAD = 1.25, RODANDO = 1.9; // metros por segundo
-const FRENA = 1.2, GIRA = 1.1;  // segundos que tarda en detenerse, y en quedar mirando para donde corresponde
+const FRENA = 1.2; // segundos que tarda en detenerse
 const vuelta = a => a - PI2 * Math.round(a / PI2);
 
 /* puntos: el sendero, en las coordenadas del parque. alFinal: hacia dónde queda mirando. altura(x, z, escalones): el piso.
@@ -20,15 +20,32 @@ export function crearCaminata({ puntos, alFinal, altura, marco, veloz = VELOCIDA
     rumbos.push(i ? rumbos[i - 1] + vuelta(h - rumbos[i - 1]) : h);
   }
   const enS = (v, s) => { const u = clamp(s / PASO, 0, n), i = Math.min(n - 1, Math.floor(u)); return lerpN(v[i], v[i + 1], u - i); };
-  const xs = puntos.map(p => p.x), zs = puntos.map(p => p.z), largo = n * PASO, crucero = Math.max(0, largo / veloz - FRENA / 2), llega = crucero + FRENA;
-  const final = rumbos[n] + vuelta(alFinal - rumbos[n]);
-  const avance = t => (t < crucero ? t * veloz : crucero * veloz + veloz * (q => q - q * q / (2 * FRENA))(Math.min(FRENA, t - crucero)));
+  const xs = puntos.map(p => p.x), zs = puntos.map(p => p.z), largo = n * PASO;
+  // En las curvas afloja el paso
+  const cierra = i => Math.abs(rumbos[Math.min(n, i + 4)] - rumbos[Math.max(0, i - 4)]) / (8 * PASO), brusco = rumbos.map((_, i) => veloz * (1 - 0.35 * Math.min(1, cierra(i) / 1.1)));
+  const paso = brusco.map((_, i) => { let t = 0; for (let k = -6; k <= 6; k++) t += brusco[clamp(i + k, 0, n)]; return t / 13; });
+  let corte = n;
+  while (corte > 0 && (n - corte) * PASO < paso[corte] * FRENA / 2) corte--;
+  const cuando = [0];
+  for (let i = 1; i <= corte; i++) cuando.push(cuando[i - 1] + PASO / ((paso[i] + paso[i - 1]) / 2));
+  const crucero = cuando[corte], frena = 2 * (n - corte) * PASO / paso[corte], llega = crucero + frena;
+  const avance = t => {
+    if (t <= 0) return t * paso[0];
+    if (t >= crucero) { const q = Math.min(frena, t - crucero); return corte * PASO + paso[corte] * (q - q * q / (2 * frena)); }
+    let a = 0, b = corte;
+    while (b - a > 1) { const m = (a + b) >> 1; if (cuando[m] <= t) a = m; else b = m; }
+    return (a + (t - cuando[a]) / (cuando[b] - cuando[a])) * PASO;
+  };
+  /* Al llegar gira en su sitio, paso a paso: mientras más tiene que girar, más se demora. Si son dos y dan la media vuelta, cada uno gira sobre sí
+     mismo: el que iba a la derecha queda a la izquierda. costado: hacia dónde está su izquierda, para saber dónde va cada uno; signo: -1
+     mientras van cambiados de lado */
+  const gira = vuelta(alFinal - rumbos[n]), final = rumbos[n] + gira, voltea = Math.abs(gira) > PI2 / 4 + 0.05, empieza = llega - 0.55, tarda = 0.55 + Math.abs(gira) / 1.6;
   // Antes de t = 0 ya venía caminando derecho
   const cuerpo = t => {
-    const s = avance(t), h0 = enS(rumbos, s + 0.15), atras = Math.min(0, s);
-    return { x: enS(xs, s) + Math.sin(rumbos[0]) * atras, z: enS(zs, s) + Math.cos(rumbos[0]) * atras, mira: h0 + (final - h0) * smoothstep(llega - 0.7, llega - 0.7 + GIRA + Math.abs(final - rumbos[n]) * 0.25, t) };
+    const s = avance(t), h0 = enS(rumbos, s + 0.1), atras = Math.min(0, s), e = smoothstep(empieza, empieza + tarda, t), lado = h0 + (voltea ? PI2 / 2 : 0);
+    return { x: enS(xs, s) + Math.sin(rumbos[0]) * atras, z: enS(zs, s) + Math.cos(rumbos[0]) * atras, mira: h0 + (final - h0) * e, costado: lado + vuelta(final - lado) * e, signo: voltea && e < 0.5 ? -1 : 1 };
   };
-  const quieto = llega + 0.4 + Math.abs(final - rumbos[n]) * 0.25; // desde aquí no se mueve más
+  const quieto = empieza + tarda + 0.3; // desde aquí no se mueve más
   // Para la cámara: el mismo rumbo, sin los giros cortos
   const rumboSuave = t => { let s = 0; for (let k = -4; k <= 4; k++) s += cuerpo(t + k * 0.22 + 0.2).mira; return s / 9; };
   const cg = Math.cos(marco.giro), sg = Math.sin(marco.giro), aEscena = p => ({ ...p, x: marco.x + p.x * cg + p.z * sg, z: marco.z - p.x * sg + p.z * cg, y: p.y + marco.y, mira: p.mira + marco.giro });
@@ -42,7 +59,8 @@ const TRANCO = 0.54, AIRE = 0.80, ANCHO = 0.078; // segundos por paso; qué part
 const TACO = 0.095, PUNTERA = 0.15;
 export function crearPaso(camino, { corre = 0, zapatillas = true, parado, desfase = 0 }) {
   const { cuerpo, altura, andando, quieto, aEscena } = camino;
-  const al = (t, lado, delante) => { const c = cuerpo(t), s = Math.sin(c.mira), k = Math.cos(c.mira); return { x: c.x + (corre + lado) * k + delante * s, z: c.z - (corre + lado) * s + delante * k, mira: c.mira }; };
+  const al = (t, lado, delante) => { const c = cuerpo(t), s = Math.sin(c.mira), k = Math.cos(c.mira); return { x: c.x + corre * Math.cos(c.costado) + lado * k + delante * s, z: c.z - corre * Math.sin(c.costado) - lado * s + delante * k, mira: c.mira }; };
+  const ritmoDeGiro = (t, d = 0.15) => (cuerpo(t + d).mira - cuerpo(t - d).mira) / (2 * d); // radianes por segundo
   const pies = zapatillas ? pasos : rodando;
 
   // Cada apoyo: el pie k (par = izquierdo) llega en su momento y se queda hasta que le toca de nuevo
@@ -50,7 +68,7 @@ export function crearPaso(camino, { corre = 0, zapatillas = true, parado, desfas
   function apoyo(k) {
     if (guardados.has(k)) return guardados.get(k);
     const i = ((k % 2) + 2) % 2, signo = i ? -1 : 1, sale = (k + desfase) * TRANCO, posa = sale + TRANCO * AIRE, suelta = sale + TRANCO * 2, medio = (posa + suelta) / 2, para = smoothstep(quieto - 0.9, quieto - 0.2, medio);
-    const [lado, delante, abre] = parado[i], p = al(Math.min(medio, quieto), signo * lerpN(ANCHO, lado, para), delante * para);
+    const [lado, delante, abre] = parado[i], p = al(Math.min(medio, quieto), signo * lerpN(ANCHO + 0.065 * Math.min(1, Math.abs(ritmoDeGiro(medio)) / 1.1), lado, para), delante * para); // girando abre los pies: así no se cruzan
     const giro = p.mira + signo * lerpN(5, abre, para) * rad, s = Math.sin(giro), c = Math.cos(giro);
     // En una escalera el pie entero va en un peldaño: se corre lo justo
     let corrido = 0;
@@ -101,9 +119,13 @@ export function crearPaso(camino, { corre = 0, zapatillas = true, parado, desfas
   return function leer(t) {
     const c = cuerpo(t), dos = pies(t), s = Math.sin(c.mira), k = Math.cos(c.mira), w = andando(t), de = p => (p.x - c.x) * s + (p.z - c.z) * k;
     // El piso bajo la cadera: la línea pareja, no los escalones
-    const aqui = al(t, 0, 0);
+    const aqui = al(t, 0, 0), y = altura(aqui.x, aqui.z);
+    // Al doblar primero mira la cabeza, después sigue el pecho y al final la cadera; y el cuerpo se inclina hacia adentro de la curva
+    const antes = al(t - 0.15, 0, 0), luego = al(t + 0.15, 0, 0), va = Math.hypot(luego.x - antes.x, luego.z - antes.z) / 0.3, tope = zapatillas ? 0.12 : 0.26;
     return {
-      sitio: aEscena({ x: c.x, y: altura(aqui.x, aqui.z), z: c.z, mira: c.mira }), andando: w, separa: de(dos[1]) - de(dos[0]), carga: dos[1].aire - dos[0].aire, suelta: smoothstep(quieto, quieto + 0.7, t), rueda: !zapatillas,
+      sitio: aEscena({ x: aqui.x, y, z: aqui.z, mira: c.mira }), centro: aEscena({ x: c.x, y, z: c.z, mira: c.mira }), signo: c.signo,
+      pecho: clamp(cuerpo(t + 0.18).mira - c.mira, -0.5, 0.5), cabeza: clamp(cuerpo(t + 0.55).mira - c.mira, -1, 1), inclina: clamp(va * ritmoDeGiro(t, 0.25) / 9.8, -tope, tope),
+      andando: w, separa: de(dos[1]) - de(dos[0]), carga: dos[1].aire - dos[0].aire, suelta: smoothstep(quieto, quieto + 0.7, t), rueda: !zapatillas,
       pies: dos.map(p => ({ ...aEscena({ x: p.x, y: p.y, z: p.z, mira: p.giro }), punta: p.punta, rueda: p.rueda || 0 }))
     };
   };

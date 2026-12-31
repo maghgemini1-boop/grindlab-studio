@@ -25,6 +25,7 @@ const afuera = l => (l.muro ? { x: l.x + Math.sin(l.mira) * 0.9, z: l.z + Math.c
 test('entre todos los lugares de un parque hay por dónde ir, sin pisar nada, y los pies no resbalan', async () => {
   const { app } = await abrir(), base = await abrirBase(crearNavegador());
   const spots = { neon: base.spotsDelNeon(), azotea: app.SPOTS_AZOTEA, subterraneo: app.SPOTS_ABAJO, neonNuevo: app.SPOTS_NUEVO };
+  const peor = { gira: 0, abre: 1, en: '' };
   for (const [parque, lugares] of Object.entries(app.LUGARES)) {
     const mapa = base.mapaDe(parque, spots[parque]);
     for (const a of lugares) for (const b of lugares) {
@@ -39,7 +40,11 @@ test('entre todos los lugares de un parque hay por dónde ir, sin pisar nada, y 
       assert.ok(Math.abs(Math.sin((fin.mira - llega.mira) / 2)) < 0.01, `${donde}: no queda mirando para donde corresponde`);
       let antes = null;
       for (let t = 0; t < Math.min(camino.quieto + 1, 24); t += 1 / 60) {
-        const ahora = leer(t), planos = ahora.pies.map(p => Math.abs(p.punta) < 0.01 && p.y - mapa.altura(p.x, p.z, true) < 0.12);
+        const gira = Math.abs(camino.cuerpo(t + 0.05).mira - camino.cuerpo(t - 0.05).mira) / 0.1;
+        peor.gira = Math.max(peor.gira, gira);
+        const ahora = leer(t), cuerpo = camino.cuerpo(t), alLado = p => (p.x - cuerpo.x) * Math.cos(cuerpo.mira) - (p.z - cuerpo.z) * Math.sin(cuerpo.mira), abre = alLado(ahora.pies[0]) - alLado(ahora.pies[1]);
+        if (abre < peor.abre) Object.assign(peor, { abre, en: `${donde}, ${t.toFixed(2)}` });
+        const planos = ahora.pies.map(p => Math.abs(p.punta) < 0.01 && p.y - mapa.altura(p.x, p.z, true) < 0.12);
         assert.ok(Math.min(...ahora.pies.map(p => p.y - mapa.altura(p.x, p.z, true))) < 0.2, `${donde}: los dos pies en el aire en ${t.toFixed(2)}`);
         ahora.pies.forEach((p, i) => {
           assert.ok(p.y - mapa.altura(p.x, p.z, true) > 0.06, `${donde}: un pie se entierra en ${t.toFixed(2)}`);
@@ -50,6 +55,9 @@ test('entre todos los lugares de un parque hay por dónde ir, sin pisar nada, y 
       }
     }
   }
+  if (process.env.MEDIR) console.log(peor);
+  assert.ok(peor.gira < 2.4, `gira de golpe: ${peor.gira.toFixed(2)} radianes por segundo`);
+  assert.ok(peor.abre > 0.04, `los pies se cruzan (${peor.abre.toFixed(3)} m) ${peor.en}`);
 });
 test('las piernas alcanzan con cualquier talla, caminando y rodando, y al llegar sigue con lo suyo', async () => {
   const { app } = await abrir(), base = await abrirBase(crearNavegador()), { uno, companero } = app, mapa = base.mapaDe('neon', base.spotsDelNeon());

@@ -47,25 +47,29 @@ export function buscarSendero(mapa, a, b, { ancho = 0.45, escaleras = true } = {
   };
   const tirante = [gruesos[0]];
   for (let i = 0; i < gruesos.length - 1;) { let j = gruesos.length - 1; while (j > i + 1 && !derecho(gruesos[i], gruesos[j])) j--; tirante.push(gruesos[j]); i = j; }
-  return redondear(parejo(tirante), cabe);
+  return redondear(tirante, cabe);
 }
-function parejo(p) {
+function parejo(p, paso = PASO) {
   const out = [{ ...p[0] }];
   let sobra = 0;
   for (let i = 1; i < p.length; i++) {
     const d = Math.hypot(p[i].x - p[i - 1].x, p[i].z - p[i - 1].z);
-    for (let s = PASO - sobra; s <= d; s += PASO) out.push({ x: p[i - 1].x + (p[i].x - p[i - 1].x) * s / d, z: p[i - 1].z + (p[i].z - p[i - 1].z) * s / d });
-    sobra = (sobra + d) % PASO;
+    for (let s = paso - sobra; s <= d; s += paso) out.push({ x: p[i - 1].x + (p[i].x - p[i - 1].x) * s / d, z: p[i - 1].z + (p[i].z - p[i - 1].z) * s / d });
+    sobra = (sobra + d) % paso;
   }
   const fin = p[p.length - 1], u = out[out.length - 1];
-  if (Math.hypot(fin.x - u.x, fin.z - u.z) > PASO * 0.3) out.push({ ...fin });
+  if (Math.hypot(fin.x - u.x, fin.z - u.z) > paso * 0.3 || out.length < 2) out.push({ ...fin }); else Object.assign(u, fin);
   return out;
 }
-// Las esquinas se vuelven curvas de más o menos un metro, mientras no se acerquen a algo
+/* Nadie dobla en una esquina: la curva parte más o menos un metro antes y termina un metro después, mientras no se acerque a algo.
+   Primero a grandes rasgos, revisando que quepa, y al final se alisa lo fino */
 function redondear(p, cabe) {
-  for (let vez = 0; vez < 90; vez++) for (let i = 1; i < p.length - 1; i++) {
-    const x = (p[i - 1].x + p[i + 1].x) / 2 * 0.5 + p[i].x * 0.5, z = (p[i - 1].z + p[i + 1].z) / 2 * 0.5 + p[i].z * 0.5;
-    if (cabe(x, z)) { p[i].x = x; p[i].z = z; }
+  const g = parejo(p, 0.3), f = 0.5;
+  for (let vez = 0; vez < 60; vez++) for (let i = 1; i < g.length - 1; i++) {
+    const x = (g[i - 1].x + g[i + 1].x) / 2 * f + g[i].x * (1 - f), z = (g[i - 1].z + g[i + 1].z) / 2 * f + g[i].z * (1 - f);
+    if (cabe(x, z)) { g[i].x = x; g[i].z = z; }
   }
-  return parejo(p);
+  const fino = parejo(g);
+  for (let vez = 0; vez < 14; vez++) for (let i = 1; i < fino.length - 1; i++) { fino[i].x = (fino[i - 1].x + fino[i + 1].x) / 4 + fino[i].x / 2; fino[i].z = (fino[i - 1].z + fino[i + 1].z) / 4 + fino[i].z / 2; }
+  return parejo(fino);
 }
