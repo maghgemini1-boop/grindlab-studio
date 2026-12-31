@@ -5,8 +5,8 @@ import { accionDeSena, armarJuntos, espejo, gesto, mano, manoEspejo, pie, repeti
 
 export const CADERA = 1.075;
 const dos = (en, o) => ({ manoI: mano(en, o), manoD: manoEspejo(mano(en, o)) });
-const COLGANDO = dos([0.325, 1.115, 0.075], { codo: [0.52, 1.25, -0.30], suelta: 1 });
-const BOLSILLOS_ = dos([0.158, 1.005, 0.045], { codo: [0.58, 1.26, -0.24], dedos: [-0.20, -1, 0.10], palma: [-1, 0.2, 0], guarda: 1 });
+const COLGANDO = dos([0.325, 1.115, 0.075], { codo: [0.36, 1.15, -0.55], suelta: 1 });
+const BOLSILLOS_ = dos([0.158, 1.005, 0.045], { codo: [0.48, 1.20, -0.42], dedos: [-0.20, -1, 0.10], palma: [-1, 0.2, 0], guarda: 1 });
 const EN_BOLSILLO = BOLSILLOS_.manoI, OTRO_BOLSILLO = BOLSILLOS_.manoD;
 
 // tronco: cadera x y z, inclina cadera, inclina torso, gira torso, ladea torso, ladea cadera
@@ -25,31 +25,31 @@ const BRAZOS = {
 const AL_BOLSILLO_D = { ...PARADO, manoI: EN_BOLSILLO, manoD: OTRO_BOLSILLO, cabeza: [6, -10, 0.2] };
 const CELULAR = {
   ...PARADO, tronco: [0.022, CADERA, 0, 2, 6, 0, -3, 2.2], cabeza: [16, -5, 0.08], manoI: EN_BOLSILLO,
-  manoD: mano([-0.085, 1.345, 0.345], { codo: [-0.42, 1.16, 0.02], dedos: [0.15, 0.72, 0.62], palma: [0.10, 0.62, -0.72], forma: 'celular' })
+  manoD: mano([-0.085, 1.345, 0.345], { codo: [-0.32, 1.05, -0.15], dedos: [0.15, 0.72, 0.62], palma: [0.10, 0.62, -0.72], forma: 'celular' })
 };
 
 // --- Hablarle a la cámara: manos que acompañan, para contar o enseñar algo
-const ABRE = { codo: [0.48, 1.18, 0.02], dedos: [0.12, 0.25, 1], palma: [-0.35, 0.9, -0.1], forma: 'suave' };
-const CUENTA = { ...DERECHO, cabeza: [-3, 0, 0.12], tronco: [0, CADERA, 0, 3, 2, 0, 0, 0], ...dos([0.190, 1.250, 0.345], ABRE) };
-const CUENTA_ABIERTO = { ...CUENTA, cabeza: [-5, 5, 0.12], tronco: [0, CADERA, 0, 3, 0, 4, 0, 0], ...dos([0.330, 1.300, 0.300], { ...ABRE, dedos: [0.45, 0.20, 1], forma: 'ofrece' }) };
+const ABRE = { codo: [0.36, 1.05, -0.20], dedos: [0.12, 0.25, 1], palma: [-0.35, 0.9, -0.1], forma: 'suave' };
+const CUENTA = { ...DERECHO, cabeza: [-3, 0, 0.12], tronco: [0, CADERA, 0, 3, 2, 0, 0, 0], ...dos([0.215, 1.365, 0.300], ABRE) };
+const CUENTA_ABIERTO = { ...CUENTA, cabeza: [-5, 5, 0.12], tronco: [0, CADERA, 0, 3, 0, 4, 0, 0], ...dos([0.345, 1.385, 0.265], { ...ABRE, dedos: [0.45, 0.20, 1], forma: 'ofrece' }) };
 const INDICA = {
-  ...CUENTA, cabeza: [-1, -6, 0.12], tronco: [0, CADERA, 0, 3, 4, -6, 0, 0], manoI: mano([0.20, 1.215, 0.315], ABRE),
-  manoD: mano([-0.215, 1.425, 0.345], { codo: [-0.46, 1.20, 0.02], dedos: [-0.05, 1, 0.35], palma: [0.55, 0, -0.6], forma: 'indica' })
+  ...CUENTA, cabeza: [-1, -6, 0.12], tronco: [0, CADERA, 0, 3, 4, -6, 0, 0], manoI: mano([0.22, 1.340, 0.295], ABRE),
+  manoD: mano([-0.215, 1.425, 0.345], { codo: [-0.36, 1.05, -0.10], dedos: [-0.05, 1, 0.35], palma: [0.55, 0, -0.6], forma: 'indica' })
 };
 // Algo chico y exacto: el pulgar con el índice
-const PRECISA = { ...INDICA, cabeza: [1, -4, 0.12], manoD: mano([-0.190, 1.345, 0.385], { codo: [-0.46, 1.18, 0.02], dedos: [0.20, 0.55, 0.85], palma: [0.75, 0.10, -0.45], forma: 'pinza' }) };
-const JUNTA = { ...CUENTA, cabeza: [2, 0, 0.12], tronco: [0, CADERA, 0, 3, 5, 0, 0, 0], ...dos([0.095, 1.235, 0.330], { codo: [0.46, 1.16, 0.02], dedos: [-0.30, 0.15, 1], palma: [-1, 0, 0.1] }) };
+const PRECISA = { ...INDICA, cabeza: [1, -4, 0.12], manoD: mano([-0.190, 1.345, 0.385], { codo: [-0.36, 1.05, -0.12], dedos: [0.20, 0.55, 0.85], palma: [0.75, 0.10, -0.45], forma: 'pinza' }) };
+const JUNTA = { ...CUENTA, cabeza: [2, 0, 0.12], tronco: [0, CADERA, 0, 3, 5, 0, 0, 0], ...dos([0.105, 1.335, 0.300], { codo: [0.42, 1.05, -0.10], dedos: [-0.30, 0.15, 1], palma: [-1, 0, 0.1] }) };
 
 const ANDANDO = { ...DERECHO, cabeza: [-3, 0, 0.25] };
-const HABLA_ANDANDO = { ...ANDANDO, cabeza: [-4, 6, 0.15], manoI: mano([0.265, 1.255, 0.330], ABRE) };
+const HABLA_ANDANDO = { ...ANDANDO, cabeza: [-4, 6, 0.15], manoI: mano([0.265, 1.370, 0.290], ABRE) };
 const PRECISA_ANDANDO = { ...ANDANDO, cabeza: [0, -4, 0.15], manoD: PRECISA.manoD };
 const INDICA_ANDANDO = { ...ANDANDO, cabeza: [-2, -5, 0.15], manoD: INDICA.manoD };
-const EN_LA_GUATA = mano([0.150, 1.285, 0.215], { codo: [0.54, 1.24, -0.05], dedos: [-1, -0.05, 0.15], palma: [0, 0, -1], forma: 'apoyada' });
+const EN_LA_GUATA = mano([0.150, 1.285, 0.215], { codo: [0.50, 1.15, -0.18], dedos: [-1, -0.05, 0.15], palma: [0, 0, -1], forma: 'apoyada' });
 const RIE = { ...DERECHO, tronco: [0, CADERA, 0, 0, -6, 6, 0, 0], cabeza: [-10, 12, 0.1], manoI: EN_LA_GUATA, gesto: gesto({ risa: 1 }) };
 const RIE_BAJO = { ...RIE, tronco: [0, CADERA - 0.03, -0.05, 14, 20, 5, 0, 0], cabeza: [-14, 10, 0.1] };
 const SALUDA = {
   ...PARADO, manoI: EN_BOLSILLO, cabeza: [-3, -4, 0.15], gesto: gesto({ saluda: -1 }),
-  manoD: mano([-0.37, 1.665, 0.235], { codo: [-0.54, 1.27, 0.12], dedos: [-0.12, 1, 0.05], palma: [0.05, 0, 1], forma: 'abierta' })
+  manoD: mano([-0.37, 1.665, 0.235], { codo: [-0.46, 1.15, 0.05], dedos: [-0.12, 1, 0.05], palma: [0.05, 0, 1], forma: 'abierta' })
 };
 const AFUERA = { ...DERECHO, cabeza: [-4, 0, 0.2], ...dos([0.40, 1.50, 0.36], { codo: [0.62, 1.28, 0.08], dedos: [0.3, 0.5, 0.8], palma: [0, -0.6, 0.6], forma: 'suave' }) };
 const ESTIRA = { ...DERECHO, tronco: [0, CADERA, 0.02, 0, -9, 0, 0, 0], cabeza: [-12, 0, 0], ...dos([0.17, 2.12, 0.0], { codo: [0.55, 1.85, -0.02], dedos: [-0.25, 1, 0], palma: [0, 0.1, 1], forma: 'abierta' }) };
@@ -61,17 +61,17 @@ const CELEBRA_BAJO = { ...CELEBRA, tronco: [0, CADERA - 0.045, -0.01, 4, 2, 0, 0
 // --- Con otro a su izquierda
 const ESCUCHA = { ...BOLSILLOS, tronco: [0.022, CADERA, 0, 2, 2, 14, -3, 2.2], cabeza: [0, 42, 0.12] };
 const ASIENTE = { ...ESCUCHA, cabeza: [12, 42, 0.12] };
-const HABLA = { ...ESCUCHA, tronco: [0.022, CADERA, 0, 2, 1, 18, -3, 2.2], cabeza: [-2, 38, 0.12], manoI: mano([0.300, 1.275, 0.330], { codo: [0.54, 1.16, 0.0], dedos: [0.30, 0.25, 1], palma: [-0.35, 0.9, -0.1], forma: 'ofrece' }) };
-const HABLA_BAJO = { ...HABLA, cabeza: [-4, 34, 0.12], manoI: mano([0.230, 1.195, 0.370], { codo: [0.52, 1.14, 0.04], dedos: [0.10, 0.05, 1], palma: [-0.6, 0.7, -0.1], forma: 'suave' }) };
+const HABLA = { ...ESCUCHA, tronco: [0.022, CADERA, 0, 2, 1, 18, -3, 2.2], cabeza: [-2, 38, 0.12], manoI: mano([0.300, 1.390, 0.285], { codo: [0.38, 1.05, -0.18], dedos: [0.30, 0.25, 1], palma: [-0.35, 0.9, -0.1], forma: 'ofrece' }) };
+const HABLA_BAJO = { ...HABLA, cabeza: [-4, 34, 0.12], manoI: mano([0.240, 1.320, 0.310], { codo: [0.38, 1.05, -0.15], dedos: [0.10, 0.05, 1], palma: [-0.6, 0.7, -0.1], forma: 'suave' }) };
 const MIRANDOSE = { ...PARADO, tronco: [0.022, CADERA, 0, 2, 0, 14, -3, 2.2], cabeza: [-2, 42, 0.1] };
 const palmada = (x, z) => mano([x, 1.60, z], { codo: [0.44, 1.30, 0.02], dedos: [0, 1, 0.08], palma: [1, 0, 0], sigue: 'banca', forma: 'plana' });
-const punetazo = (x, z) => mano([x, 1.40, z], { codo: [0.46, 1.16, 0.0], dedos: [1, 0.04, 0.05], palma: [0, -1, 0], sigue: 'banca', forma: 'puno' });
+const punetazo = (x, z) => mano([x, 1.40, z], { codo: [0.12, 0.95, -0.20], dedos: [1, 0.04, 0.05], palma: [0, -1, 0], sigue: 'banca', forma: 'puno' });
 const CARGA = { ...MIRANDOSE, tronco: [0.02, CADERA, 0, 2, 0, 6, -2, 1], manoI: palmada(SEPARA - 0.17, 0.26) };
 const CHOCA = { ...CARGA, tronco: [0.045, CADERA, 0.01, 3, 3, 16, -4, 0], manoI: palmada(SEPARA - 0.019, 0.40) };
 const CARGA_PUNO = { ...CARGA, manoI: punetazo(SEPARA - 0.26, 0.32) }, CHOCA_PUNO = { ...CHOCA, manoI: punetazo(SEPARA - NUDILLOS, 0.40) };
 const MUESTRA = {
   ...PARADO, tronco: [0.03, CADERA, 0, 2, 6, 12, -4, 1.5], cabeza: [13, 12, 0.05], manoD: OTRO_BOLSILLO,
-  manoI: mano([0.340, 1.345, 0.390], { codo: [0.54, 1.14, 0.04], dedos: [0.05, 0.75, 0.60], palma: [0, 0.60, -0.75], forma: 'celular' })
+  manoI: mano([0.340, 1.345, 0.390], { codo: [0.42, 1.05, -0.10], dedos: [0.05, 0.75, 0.60], palma: [0, 0.60, -0.75], forma: 'celular' })
 };
 const SE_ASOMA = { ...BOLSILLOS, tronco: [0.05, CADERA - 0.01, 0, 6, 12, 14, -9, 0], cabeza: [10, 24, 0.05] };
 
@@ -121,7 +121,7 @@ export const QUIETAS_DEPIE = { parado: PARADO, bolsillos: BOLSILLOS, cintura: CI
    contra el muro (alto: a qué altura queda ese tobillo; 1 = no pisa el suelo). */
 const ADELANTE_Z = 0.155, BAJA = 0.03;
 const SUELA_AL_MURO = [0.125, 0, 4, -80, 0.10, 0.50, 1];
-const correr = m => { const v = [...m.v]; if (m.sigue !== 'banca') { v[2] -= BAJA; v[5] -= BAJA; } v[3] += ADELANTE_Z; v[6] += ADELANTE_Z; return { ...m, v }; };
+const correr = m => { const v = [...m.v]; if (m.sigue !== 'banca') { v[2] -= BAJA; v[5] -= BAJA; } v[3] += ADELANTE_Z; v[6] = Math.max(0.10, v[6] + ADELANTE_Z); return { ...m, v }; };
 const alMuro = (p, suela = false) => ({
   ...p, tronco: [0, CADERA - BAJA, ADELANTE_Z, -4, Math.min(p.tronco[4], 14) - 4, p.tronco[5] * 0.8, p.tronco[6] * 0.4, 0],
   pieI: pie(0.145, 0.36, 11, 0, 0.08), pieD: suela ? SUELA_AL_MURO : pie(0.160, 0.30, 18, 0, 0.10), manoI: correr(p.manoI), manoD: correr(p.manoD)

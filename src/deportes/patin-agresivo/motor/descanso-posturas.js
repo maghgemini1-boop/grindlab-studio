@@ -101,7 +101,7 @@ const SALUDA = {
 };
 /* Señas con la mano de afuera. en: dónde va la muñeca, desde el hombro derecho; de pie y sentado es la misma */
 export const senasDesde = (base, y) => {
-  const con = (en, o) => ({ ...base, manoD: mano([en[0], y + en[1], en[2]], { codo: [-0.50, y - 0.36, 0.06], ...o }) });
+  const con = (en, o) => ({ ...base, manoD: mano([en[0], y + en[1], en[2]], { codo: [-0.38, y - 0.50, -0.02], ...o }) });
   return {
     paz: con([-0.285, 0.005, 0.33], { dedos: [-0.08, 1, 0.12], palma: [0.10, 0, 1], forma: 'paz' }),
     shaka: con([-0.270, -0.010, 0.35], { dedos: [0.35, 1, 0.10], palma: [0.10, 0.05, -1], forma: 'shaka' }),
@@ -134,7 +134,7 @@ export const SEPARA = 0.52; // metros del centro de la banca a cada uno
 const MIRANDOSE = { ...ESCUCHA, tronco: [0.01, Y, 0.02, 6, 17, 12, 0], cabeza: [-15, 42, 0.1] };
 const palmada = (x, z) => mano([x, 1.15, z], { codo: [0.42, 0.86, 0.02], dedos: [0, 1, 0.08], palma: [1, 0, 0], sigue: 'banca', forma: 'plana' });
 export const NUDILLOS = 0.081; // de la muñeca al frente del puño
-const punetazo = (x, z) => mano([x, 1.02, z], { codo: [0.44, 0.78, 0.0], dedos: [1, 0.04, 0.05], palma: [0, -1, 0], sigue: 'banca', forma: 'puno' });
+const punetazo = (x, z) => mano([x, 1.02, z], { codo: [0.14, 0.55, 0.0], dedos: [1, 0.04, 0.05], palma: [0, -1, 0], sigue: 'banca', forma: 'puno' });
 const CARGA = { ...MIRANDOSE, tronco: [0.01, Y, 0.02, 4, 12, 6, 0], manoI: palmada(SEPARA - 0.17, 0.30) };
 const CHOCA = { ...CARGA, tronco: [0.03, Y, 0.03, 4, 13, 15, -4], manoI: palmada(SEPARA - 0.019, 0.42) };
 const CARGA_PUNO = { ...CARGA, manoI: punetazo(SEPARA - 0.26, 0.34) }, CHOCA_PUNO = { ...CHOCA, manoI: punetazo(SEPARA - NUDILLOS, 0.42) };

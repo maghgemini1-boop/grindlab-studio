@@ -12,7 +12,7 @@ const abrir = () => cargar(`export * as uno from './src/deportes/patin-agresivo/
   export * as brazosDos from './src/comun/avatar/extremidades.js?dos';
   export { celular } from './src/comun/avatar/objetos.js';
   export { rebuildAvatar } from './src/comun/avatar/armado.js';
-  export { headPivot, pelvisGroup } from './src/comun/avatar/esqueleto.js';
+  export { headPivot, pelvisGroup, shAnchorL, shAnchorR } from './src/comun/avatar/esqueleto.js';
   export { ELENCO } from './src/comun/avatar/elenco.js';
   export { moverDedos, soltarDedos } from './src/comun/avatar/dedos.js';
   export { GESTOS } from './src/deportes/patin-agresivo/motor/descanso-gestos.js';
@@ -158,4 +158,38 @@ test('la botella vuelve al sentarse después de estar de pie', async () => {
   companero.ponerEnSitio(null);
   uno.pasoDescanso(1 / 30);
   assert.equal(app.botella.visible, true);
+});
+
+test('las manos se ven unidas al brazo: la muñeca no se quiebra, el codo cae y nada salta', async () => {
+  const { app, THREE } = await abrir(), { uno, companero } = app;
+  Object.assign(app.state.avatar, app.ELENCO[3].avatar);
+  app.rebuildAvatar();
+  const abajo = new THREE.Vector3(), antebrazo = new THREE.Vector3(), hombro = new THREE.Vector3(), cruza = new THREE.Vector3();
+  for (const tipo of ['banca', 'pie', 'muro']) {
+    companero.ponerEnSitio(tipo === 'banca' ? null : { x: 0, y: 0, z: 0, mira: 0, tipo });
+    companero.sentarse(() => {});
+    await new Promise(listo => setTimeout(listo, 20));
+    for (const [modo] of uno.modosDe(tipo)) {
+      if (modo === 'auto') continue; // elige al azar entre las demás
+      uno.ponerModo(modo);
+      uno.empezarDescanso();
+      const antes = [null, null];
+      for (let k = 0; k < 60 * 12; k++) {
+        uno.pasoDescanso(1 / 60);
+        [app.brazos.armL, app.brazos.armR].forEach((brazo, i) => {
+          if (!brazo.hand.visible) { antes[i] = null; return; }
+          const codo = uno.codoDe(i ? 'R' : 'L'), mano = brazo.hand.position;
+          (i ? app.shAnchorR : app.shAnchorL).getWorldPosition(hombro);
+          const dobla = antebrazo.subVectors(mano, codo).angleTo(abajo.set(0, -1, 0).applyQuaternion(brazo.hand.quaternion)) * 180 / Math.PI;
+          assert.ok(dobla < 60, `${tipo}, ${modo}: la muñeca se dobla ${dobla.toFixed(0)}°`);
+          if (tipo === 'pie' && mano.y < hombro.y - 0.12) assert.ok(codo.y < hombro.y - 0.08, `${tipo}, ${modo}: el codo queda muy arriba`);
+          cruza.subVectors(codo, hombro);
+          if (antes[i]) assert.ok(antes[i].distanceTo(cruza) < 0.12, `${tipo}, ${modo}: el codo salta ${antes[i].distanceTo(cruza).toFixed(2)} m`);
+          antes[i] = cruza.clone();
+        });
+      }
+    }
+    companero.pararse();
+    uno.terminarDescanso();
+  }
 });

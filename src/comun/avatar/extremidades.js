@@ -225,14 +225,17 @@ function createArmRig(sideSign) {
   const radio = (v, a) => evalArmRadius(v, a, tube.haciaFuera, tube.doblez);
   const rig = {
     mesh, cuff, skinMesh, hand, sideSign, tube, raiz,
+    tapa: false, // cierra la boca de la manga alrededor de la muñeca (en la banca y el Modo escena, donde la mano se dobla)
     sube: 0, // cuánto está levantado el brazo (0 colgando, 1 en cruz o más arriba)
     meshPoint: (u, v) => {
       const m = cuerpoActivo.mangas, tv = m.mode === 'short' ? v * m.reach : v * 0.965;
+      if (rig.tapa && v > 0.999 && m.mode === 'long' && !cuff.visible) return tube.punto(u, 0.962, 0.0195 * cuerpoActivo.spec.hand);
       return conRaiz(u, tv, radio(tv, u * TAU));
     },
     cuffPoint: (u, v) => {
       const m = cuerpoActivo.mangas, lomo = Math.sqrt(Math.sin(v * Math.PI));
       if (m.mode === 'short') { const tv = m.reach - 0.030 + v * 0.032; return tube.punto(u, tv, radio(Math.min(tv, m.reach), u * TAU) + 0.0008 + lomo * 0.002); }
+      if (rig.tapa && v > 0.999) return tube.punto(u, 0.968, 0.0195 * cuerpoActivo.spec.hand);
       const base = { fitted: 0.0325, trench: 0.0470 }[m.style] || 0.0375;
       return tube.punto(u, 0.905 + v * 0.075, (base + lomo * 0.0035) * armScaleAt(0.95));
     },

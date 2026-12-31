@@ -25,7 +25,7 @@ import { crearPaso } from './caminata.js';
 import { moverDedos, soltarDedos } from '../../../comun/avatar/dedos.js';
 import { GESTOS, vida } from './descanso-gestos.js';
 import { ACCIONES_DEPIE, ACCIONES_MURO, APOYADO, JUNTOS_DEPIE, JUNTOS_MURO, PARADO, QUIETAS_DEPIE, QUIETAS_MURO } from './descanso-depie.js';
-import { ACCIONES, ADELANTE, ATRAS, espejo, JUNTOS, LUGAR_BOTELLA } from './descanso-posturas.js';
+import { ACCIONES, ADELANTE, ATRAS, espejo, JUNTOS, LUGAR_BOTELLA, NUDILLOS } from './descanso-posturas.js';
 import { solveTwoBoneIK } from './rodillas.js';
 
 /* Dónde y cómo se sienta. corre: metros desde el centro de la banca, hacia su izquierda. hacia: 1 si tiene a alguien a su izquierda, -1 si
@@ -153,7 +153,14 @@ function empezarPaso(p) {
   paso = p;
   if (p.celular) zurda = p.zurda ? 1 : 0;
   avance = 0;
-  MANOS.forEach((k, i) => { // si cruza de un lado al otro del muslo, sube más
+  MANOS.forEach((k, i) => { veniaFirme[i] = firmes[i]; });
+  MANOS.forEach((k, i) => { // si cruza de un lado al otro del muslo, sube más. De pie no hay muslo que esquivar: pasa un poco por delante
+    if (CON_DEDOS && hasta.depie) {
+      costado[i] = alza[i] = 0;
+      delantera[i] = Math.min(0.09, Math.hypot(desde[k][1] - hasta[k][1], desde[k][2] - hasta[k][2], desde[k][3] - hasta[k][3]) * 0.18);
+      return;
+    }
+    delantera[i] = 0;
     const lado = i ? -1 : 1, a = desde[k][1] * lado, b = hasta[k][1] * lado, cruza = (a - 0.17) * (b - 0.17) < 0;
     costado[i] = cruza ? 0.16 : 0;
     alza[i] = cruza ? 0.32 : Math.min(0.10, Math.hypot(a - b, desde[k][2] - hasta[k][2], desde[k][3] - hasta[k][3]) * 0.4);
@@ -246,6 +253,8 @@ function avanzarPose(dt) {
     const medio = Math.sin(Math.PI * u) ** 2;
     arco[m] = alza[m] * medio;
     rodeo[m] = costado[m] * medio;
+    adelante[m] = delantera[m] * medio;
+    firmes[m] = lerpN(veniaFirme[m], hasta[k + 'Firme'], u);
     ahora.q[m].slerpQuaternions(desde.q[m], hasta.q[m], u);
   });
   const hacia = (v, meta) => THREE.MathUtils.clamp(v + Math.sign(meta - v) * dt / 0.22, Math.min(v, meta), Math.max(v, meta));
@@ -345,7 +354,7 @@ export function terminarDescanso() {
   mBotella = mCelular = 0;
   celular.visible = false;
   calzar(false);
-  [armL, armR].forEach(b => { b.hand.visible = true; soltarDedos(b.hand); });
+  [armL, armR].forEach(b => { b.hand.visible = true; b.tapa = false; soltarDedos(b.hand); });
   dejarBotella();
   botella.visible = true;
   if (banca.otro) banca.otro.terminar();
@@ -395,6 +404,58 @@ function apoyarCodo(l) {
   l.codo.copy(_a).addScaledVector(_dir, t).setLength(brazo).add(l.hombro);
 }
 
+const delantera = [0, 0], adelante = [0, 0];
+const firmes = [0, 0], veniaFirme = [0, 0]; // cuánto está tocando o sosteniendo algo cada mano
+/* El codo cae por su peso: solo sube si la mano va alta. Se gira alrededor de la línea del hombro a la mano, lo justo para que quede abajo */
+const _eje = _v(), _centro = _v(), _baja = _v(), _fuera = _v();
+function bajarCodo(l, brazo, cuanto) {
+  const largo = UARM_LEN * brazo, alta = (l.muneca.y - l.hombro.y) / largo, cae = largo * lerpN(0.72, -1, THREE.MathUtils.smoothstep(alta, -0.45, 0.55));
+  _eje.subVectors(l.muneca, l.hombro).normalize();
+  _fuera.subVectors(l.codo, l.hombro);
+  _centro.copy(l.hombro).addScaledVector(_eje, _fuera.dot(_eje));
+  _va.subVectors(l.codo, _centro); // el codo da vueltas en este círculo
+  const radio = _va.length();
+  _baja.set(0, -1, 0).addScaledVector(_eje, _eje.y);
+  const inclina = _baja.length(); // con el brazo a plomo no hay un «abajo» para el codo
+  if (radio < 1e-3 || inclina < 1e-3) return;
+  _baja.divideScalar(inclina);
+  _fuera.crossVectors(_eje, _baja);
+  const lejos = _fuera.dot(girar(_punta.set(l.lado, 0, -0.7)));
+  if (lejos < 0) _fuera.negate(); // hacia afuera o hacia atrás, nunca cruzado por delante del pecho
+  let gira = Math.atan2(_va.dot(_fuera), _va.dot(_baja)); // 0: abajo del todo; hacia afuera, positivo
+  if (gira < -2.1) gira += Math.PI * 2;
+  const tope = Math.acos(THREE.MathUtils.clamp((cae - (l.hombro.y - _centro.y)) / (radio * inclina), -1, 1));
+  const queda = THREE.MathUtils.clamp(gira, -tope, tope);
+  if (queda === gira) return;
+  gira = lerpN(gira, queda, cuanto * THREE.MathUtils.smoothstep(inclina, 0.32, 0.75) * THREE.MathUtils.smoothstep(Math.abs(lejos), 0.05, 0.45));
+  l.codo.copy(_centro).addScaledVector(_baja, Math.cos(gira) * radio).addScaledVector(_fuera, Math.sin(gira) * radio);
+}
+// La muñeca se dobla hasta cierto punto; de ahí en adelante la mano sigue al antebrazo
+const LIBRE = 0.42, TOPE = 0.80; // radianes: hasta dónde va suelta, y el máximo
+function cuidarMuneca(l, h, firme) {
+  const tope = lerpN(TOPE, 1.0, firme);
+  _punta.set(0, -1, 0).applyQuaternion(h);
+  _va.subVectors(l.muneca, l.codo).normalize();
+  const a = _va.angleTo(_punta);
+  if (a <= LIBRE) return;
+  const queda = LIBRE + (tope - LIBRE) * Math.tanh((a - LIBRE) / (tope - LIBRE));
+  _dormida.setFromUnitVectors(_punta, _va);
+  h.premultiply(_giro0.identity().slerp(_dormida, (a - queda) / a));
+}
+const _punto = _v(), _giro0 = new THREE.Quaternion(), _qToca = new THREE.Quaternion(), _toque = _v(), _contacto = _v();
+// Si la mano toca algo (la boca con la botella, otro puño), al enderezar la muñeca se corre el brazo: el punto que toca no se mueve. punto: en la mano
+function sostenerContacto(l, brazo, punto, cuanto) {
+  _contacto.copy(punto).applyQuaternion(_q).add(l.muneca);
+  for (let k = 0; k < 4; k++) {
+    cuidarMuneca(l, _qToca.copy(_q), 1);
+    _a.copy(_contacto).sub(_toque.copy(punto).applyQuaternion(_qToca));
+    l.muneca.lerp(_a, cuanto);
+    _a.subVectors(l.muneca, l.hombro).clampLength(0, (UARM_LEN + FARM_LEN) * brazo * 0.985);
+    l.muneca.copy(l.hombro).add(_a);
+    solveTwoBoneIK(l.hombro, l.muneca, _polo, UARM_LEN * brazo, FARM_LEN * brazo, l.codo);
+    bajarCodo(l, brazo, 1);
+  }
+}
 /* La muñeca no es de palo: al mover el brazo la mano se queda un poco atrás. firme: 1 si está tocando o sosteniendo algo.
    Y los dedos nunca están del todo quietos */
 const _va = _v(), _punta = _v(), _dormida = new THREE.Quaternion(), dedos = new Array(9);
@@ -411,6 +472,7 @@ function darVidaALaMano(l, i, firme) {
   _punta.set(0, -1, 0).applyQuaternion(h);
   _va.copy(_punta).addScaledVector(_apoyado.copy(l.vaMano).multiplyScalar(-0.20 * (1 - Math.max(firme, sostiene))).clampLength(0, 0.42), 1).normalize();
   h.premultiply(_dormida.setFromUnitVectors(_punta, _va));
+  cuidarMuneca(l, h, Math.max(firme, sostiene));
   const g = ahora[i ? 'dedosD' : 'dedosI'], t = reloj + i * 1.7;
   for (let k = 0; k < 9; k++) dedos[k] = g[k];
   for (let k = 0; k < 4; k++) dedos[k] += g[9] * (0.6 * Math.sin(t * 1.25 - k * 0.55) + 0.4 * Math.sin(t * 2.3 + k * 0.9));
@@ -518,13 +580,14 @@ export function dibujarDescanso() {
 
     const [apoyo, mx, my, mz, ox, oy, oz, suelta, muslo, boca, afuera, guarda] = ahora[l.mano];
     l.brazo.hand.visible = guarda < 0.9;
+    l.brazo.tapa = CON_DEDOS; // que no se vea hueco entre la manga y la mano
     const vaBrazo = guarda > 0.5 ? 0 : lerpN(0.32, 1, suelta); // haciendo un gesto también se nota el paso, pero menos
     l.anclaHombro.getWorldPosition(l.hombro);
     l.hombro.y += aliento * 0.004 + risa * 0.006;
     // Dos maneras de llegar, que se mezclan: codo apoyado en el muslo, o la muñeca a un punto
     apoyarCodo(l);
     const ancho = radioPierna(0.6) - 0.08; // cuánto más grueso que lo normal es el pantalón
-    enParque(l.muneca.set(mx + vaiven * 0.004 * apoyo + lado * (afuera * ancho + rodeo[i] - (e ? suelta * w * 0.055 : 0)), my + arco[i] + Math.sin(reloj * 0.6 + i * 2) * 0.006 * apoyo + muslo * ancho + tiron * 0.035 + (sigue - golpe) * 0.022 + vaBrazo * (e ? w * 0.015 + e.dobla * Math.max(0, lado * braceo / e.brazo) : Math.abs(abierto) * 0.10), mz + vaBrazo * (lado * braceo - (e ? w * 0.025 : 0))));
+    enParque(l.muneca.set(mx + vaiven * 0.004 * apoyo + lado * (afuera * ancho + rodeo[i] - (e ? suelta * w * 0.055 : 0)), my + arco[i] + Math.sin(reloj * 0.6 + i * 2) * 0.006 * apoyo + muslo * ancho + tiron * 0.035 + (sigue - golpe) * 0.022 + vaBrazo * (e ? w * 0.015 + e.dobla * Math.max(0, lado * braceo / e.brazo) : Math.abs(abierto) * 0.10), mz + adelante[i] + vaBrazo * (lado * braceo - (e ? w * 0.025 : 0))));
     const onda = Math.max(0, agita * lado) * Math.sin(reloj * 9.5); // al saludar
     if (onda) l.muneca.add(girar(_a.set(onda * 0.045, 0, 0)));
     _apoyado.copy(l.muneca).sub(l.codo).setLength(FARM_LEN * brazo).add(l.codo);
@@ -538,10 +601,13 @@ export function dibujarDescanso() {
     _a.subVectors(l.muneca, l.hombro).clampLength(0, (UARM_LEN + FARM_LEN) * brazo * 0.985);
     l.muneca.copy(l.hombro).add(_a);
     solveTwoBoneIK(l.hombro, l.muneca, _polo, UARM_LEN * brazo, FARM_LEN * brazo, l.codo);
+    if (CON_DEDOS && apoyo < 1) bajarCodo(l, brazo, 1 - apoyo);
+    const toca = CON_DEDOS ? firmes[i] * (1 - suelta) * (1 - apoyo) : 0;
+    if (CON_DEDOS && Math.max(boca, toca) > 0) sostenerContacto(l, brazo, _punto.set(0, -NUDILLOS, 0).lerp(tomaDe(l, BOTELLA.boca), boca), Math.max(boca, toca));
     updateArm(l.brazo, l.hombro, l.codo, l.muneca, _pecho);
     l.brazo.hand.quaternion.copy(_q);
     if (suelta > 0) l.brazo.hand.quaternion.slerp(manoSuelta(l, _q), suelta);
-    if (CON_DEDOS) darVidaALaMano(l, i, Math.max(apoyo, muslo, boca, guarda, hasta[l.mano + 'Firme'] || 0));
+    if (CON_DEDOS) darVidaALaMano(l, i, Math.max(apoyo, muslo, boca, guarda, firmes[i]));
   });
 
   // La botella pasa de la banca a la mano izquierda, y el celular sale del bolsillo en la derecha
@@ -578,3 +644,4 @@ export function dibujarDescanso() {
   sceneFocus.x += alMedio.x; sceneFocus.y += y; sceneFocus.z += alMedio.z;
   if (paso_ && banca.alAndar) banca.alAndar();
 }
+export const codoDe = k => cuerpo[k === 'L' ? 0 : 1].codo; // para las pruebas
