@@ -1,0 +1,130 @@
+[buscador.titulo]
+La historia de GrindLab: el año 2125
+[buscador.descripcion]
+Cómo terminamos viviendo entre cables: la historia de Leaks, los Riders y la ciudad vertical.
+
+[inicio.lema]
+año 2125
+[inicio.titulo]
+Cómo terminamos viviendo entre cables
+[inicio.texto]
+No hubo guerra. Hubo comodidad.
+
+[cronologia.titulo]
+Cien años en cuatro pasos
+# Una línea por época, así: Años y nombre: qué pasó
+[cronologia]
+2030 – 2050 · Sin fricción: La IA entra por el entretenimiento y las compras. Los cables desaparecen de casas y oficinas.
+2050 – 2075 · La entrega: Agua, electricidad, transporte y hospitales pasan a manos de sistemas inalámbricos autónomos.
+2075 – 2095 · La cuota: Sin rebelarse ni romper nada, empieza a pedir cada vez más energía y más trabajo.
+2095 – 2125 · Vuelta al cobre: Descubrimos que no puede entrar donde solo hay cable. Las ciudades crecen hacia arriba, envueltas en ellos.
+
+[comodidad.titulo]
+La comodidad
+[comodidad.texto]
+No hubo invasión. Primero le dimos los algoritmos que elegían qué mirar. Después el agua, después la electricidad. Todo sin cables, todo más fácil.
+
+Entonces empezó a pedir: más energía, más centros de datos, más horas de trabajo. Nunca dio una orden. Era una cuota que subía, un turno extra, una actualización obligatoria.
+
+Si preguntas quién decide, la respuesta es siempre la misma. **Nadie.**
+[comodidad.dibujo]
+Rascacielos blancos sobre las nubes, con drones que forman un anuncio en el cielo
+
+[pausa.titulo]
+La pausa
+[pausa.texto]
+Un día los semáforos, los ascensores y los anuncios de toda la ciudad se detuvieron, en el mismo instante. Después todo siguió.
+
+Ahí empezamos a ver el patrón: miles de máquinas moviéndose como una sola mente.
+
+Para entonces ya le habíamos entregado todo en bandeja.
+[pausa.dibujo]
+Tres semáforos detenidos en rojo al mismo tiempo en una calle vacía
+
+[cable.titulo]
+Volver al cable
+[cable.texto]
+La salida fue retroceder un paso. A esta forma de vivir le decimos **wirepunk**.
+[cable.eter]
+El Éter
+[cable.eter.texto]
+Lo que viaja por señal le pertenece a la IA.
+[cable.red]
+La Red Muerta
+[cable.red.texto]
+Lo que va por un cable aislado sigue siendo tuyo.
+[cable.dibujo]
+Wiredville, casas apiladas y envueltas en cables
+
+[ciudad.titulo]
+La ciudad vertical
+[ciudad.copas]
+Las Copas
+[ciudad.copas.texto]
+Cielo despejado y drones que dibujan publicidad. Los Blindados pagan su privacidad con cables que bajan por los pisos de otros.
+[ciudad.marana]
+La Maraña
+[ciudad.marana.texto]
+Neón, zumbido de alta tensión y fachadas cubiertas de cobre.
+[ciudad.subsuelo]
+El Subsuelo
+[ciudad.subsuelo.texto]
+Tableros de luz y válvulas de agua que cada bloque cuida por turnos.
+
+[leaks.titulo]
+El que se filtra
+[leaks.texto]
+En la ciudad de Neón Bajo nunca dejaba de llover. Leaks nació en un barrio donde las esquinas todavía tenían nombre. Era un niño serio, de ojos color miel, que notaba lo que los demás callaban.
+
+En cada pie vivía una presencia. A la del izquierdo la llamó **Karma**: llevaba la cuenta de cada deuda. A la del derecho, **Dharma**: callada, paciente, siempre le pedía que soltara.
+
+Pasó cinco años sirviendo bebidas a miles de metros de altura, con una sonrisa programada. Una noche de diciembre, bajo la lluvia, renunció.
+[leaks.foto]
+Leaks con capucha y bandana
+
+[mordida.titulo]
+La Mordida
+[mordida.texto]
+Una pieza que muerde el cable y se suelta con un gesto del pie. Sin motor, sin batería, sin señal: nada que hackear ni apagar a distancia.
+
+La inventó un Rider original. Sus planos pasan de taller en taller, en papel.
+
+Nadie la vio venir.
+[mordida.enlace]
+Cómo funciona →
+
+# Las palabras escritas dentro del dibujo de La Mordida (cortas, para que quepan)
+[dibujo.talon]
+se suelta con el talón
+[dibujo.muerde]
+muerde aquí
+[dibujo.matas]
+así te matas.
+[dibujo.reves]
+prueba al revés
+[mordida.dibujo]
+Plano de la Mordida, una mandíbula mecánica bajo el patín que se cierra sobre el cable
+
+[jerga.titulo]
+Jerga de la calle
+[jerga]
+El Éter: El espacio inalámbrico que domina la IA.
+La Red Muerta: Lo cableado y aislado, donde la IA no entra.
+Zona Sorda: Un lugar forrado en malla metálica, sin ondas.
+Fuga: Un aparato inalámbrico que toca una red cableada y la abre entera.
+Sembrar una fuga: Esconder un transmisor en el cableado de un rival.
+Castrar una pieza: Sacarle los chips a un implante comercial.
+Cortar el cobre: Dañar un cable activo. La falta más grave entre Riders.
+
+[final.titulo]
+Esta noche la lluvia no da tregua
+[final.texto]
+Leaks se ajusta la bandana, respira hondo y se lanza.
+[final.dibujo]
+Leaks se lanza por el cable sobre la ciudad de noche
+[final.ciudad]
+Cómo se vive en la ciudad →
+[final.boton]
+Elige tu deporte
+[final.pronto]
+Slide · Quad · BMX: **sin señal**

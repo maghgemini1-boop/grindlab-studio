@@ -4,6 +4,7 @@
    Con el interruptor "skate" encendido, la pública parte en una página de inicio para elegir deporte, y se repite en
      dist/patin/index.html y dist/skate/index.html, que en la web abren directo el suyo. Con doble clic todas muestran el inicio;
      para abrir directo: index.html#skate
+   Con el interruptor "paginas", además salen la portada, la Historia, La Mordida, La ciudad, Grinds y la Guía, con las palabras de textos/.
    Junto a la página pública van sus iconos, el manifest y sw.js (ver src/publico), para poder instalarla en el teléfono.
      npm run construir            versión para usar y compartir
      npm run trabajar             igual, pero se rehace sola cada vez que guardas un cambio
@@ -16,6 +17,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { watch } from 'node:fs';
 import { hayNovedad } from './src/comun/base/novedades.js';
+import { armarPaginas } from './src/paginas/armar.mjs';
 import { CAMPOS_PUBLICOS, normalizarPaquete } from './src/deportes/patin-agresivo/estado/paquete.js';
 
 const opcion = nombre => process.argv.includes(nombre);
@@ -27,6 +29,11 @@ const externo = opcion('--three-externo');
    apagado: así nada se publica por error. */
 const laboratorio = !opcion('--publico') && (!opcion('--vercel') || process.env.VERCEL_ENV === 'preview');
 const conSkate = hayNovedad('skate', laboratorio); // la página de inicio y el skate; apagado, nada de eso entra a la página
+
+/* La portada nueva y las páginas de contenido (ver src/paginas). Sus direcciones abren contenido, no la app. En grindlab.tech la
+   portada ocupa "/"; en tu computador queda en dist/portada/, para que dist/index.html siga trayendo los deportes. */
+const conPaginas = conSkate && hayNovedad('paginas', laboratorio), enLaWeb = opcion('--vercel');
+const SUELTAS = conPaginas ? ['/historia', '/la-mordida', '/ciudad', '/grinds', '/grinds-soul', '/grinds-frame', '/guia', '/privacidad', '/quienes-somos', ...(enLaWeb ? ['/'] : [])] : [];
 
 /* Los deportes que recién parten: se abren desde "Cookin'", en la página de inicio. Cada uno tiene su interruptor, con su mismo nombre. */
 const NUEVOS = [
@@ -227,9 +234,17 @@ async function publicar(html, css) {
     .replace('initial-scale=1.0"', `initial-scale=1.0${esquivan ? ', viewport-fit=cover' : ''}"`);
   const para = ruta => base.replace(/<title>[^<]*<\/title>/, () => poner(Object.entries({ ...FICHAS[ruta], ruta }).reduce((t, [k, texto]) => t.replaceAll(`{{${k}}}`, texto), cabeza)));
   const [pagina, ...otras] = Object.keys(FICHAS).map(para), rutas = Object.keys(FICHAS).slice(1), enLista = lista => lista.map(x => `, '${x}'`).join('');
+  const paginas = conPaginas ? await armarPaginas({
+    leer, leerBinario: r => readFile(ruta(r)), estilos: await sueltos('paginas'), logo, cabeza, poner, enLaWeb, abiertos: abiertos.map(d => d.id)
+  }) : { archivos: {}, fotos: [] };
+  // Con la portada en "/", la app guardada para usar sin internet pasa a ser la de "/patin"
+  const app = conPaginas && enLaWeb ? '/patin' : '/', suyas = rutas.filter(r => r !== app);
   const manifest = poner(await leer(carpeta + 'manifest.webmanifest')).replace('{{descripcion}}', APP);
-  const sw = poner(await leer(carpeta + 'sw.js')).replace('{{fijos}}', () => enLista(imagenes.filter(n => n.endsWith('.webp')).map(n => `/${n}?v=${v}`))).replace('{{rutas}}', () => enLista(rutas));
-  const salida = { ...Object.fromEntries(rutas.map((r, i) => [`dist${r}/index.html`, otras[i]])), 'dist/index.html': pagina, 'dist/manifest.webmanifest': manifest, 'dist/sw.js': sw.replace('{{version}}', huella(pagina, manifest, sw)) };
+  const sw = poner(await leer(carpeta + 'sw.js')).replace('{{fijos}}', () => enLista(imagenes.filter(n => n.endsWith('.webp')).map(n => `/${n}?v=${v}`))).replace("'{{app}}'", () => `'${app}'`)
+    .replace("'/index.html'", () => (app === '/' ? "'/index.html'" : `'${app}/index.html'`))
+    .replace('{{rutas}}', () => enLista(suyas)).replace('/*{{sueltas}}*/', () => SUELTAS.map(x => `'${x}'`).join(', ')).replace('/*{{fotos}}*/', () => enLista(paginas.fotos));
+  const version = huella(pagina, manifest, sw, ...Object.values(paginas.archivos));
+  const salida = { ...Object.fromEntries(rutas.map((r, i) => [`dist${r}/index.html`, otras[i]])), 'dist/index.html': pagina, 'dist/manifest.webmanifest': manifest, 'dist/sw.js': sw.replace('{{version}}', version), ...paginas.archivos };
   imagenes.forEach((n, i) => { salida[`dist/${n}`] = datos[i]; });
   return salida;
 }
@@ -243,6 +258,7 @@ async function construir() {
   if (externo) salida = salida.replace('</head>', '<script data-grindlab src="three.min.js"></script>\n</head>');
   await mkdir(ruta('dist/estudio'), { recursive: true });
   if (!conSkate) await Promise.all(['patin', 'skate', 'inicio'].map(d => rm(ruta(`dist/${d}`), { recursive: true, force: true })));
+  await Promise.all(['portada', 'historia', 'la-mordida', 'ciudad', 'grinds', 'grinds-soul', 'grinds-frame', 'guia', 'privacidad', 'quienes-somos', 'paginas'].map(d => rm(ruta(`dist/${d}`), { recursive: true, force: true }))); // se rehacen abajo, si corresponden
   await Promise.all(NUEVOS.filter(d => !abiertos.includes(d)).map(d => rm(ruta(`dist/${d.id}`), { recursive: true, force: true }))); // lo que dejó una construcción anterior
   const archivos = {};
   if (externo) archivos['dist/GrindLab_v2_pruebas.html'] = salida; // sin trucos adentro: cada prueba pone los suyos
@@ -263,9 +279,10 @@ async function construir() {
 await construir();
 if (opcion('--vigilar')) {
   let espera;
-  watch(ruta('src'), { recursive: true }, () => {
+  const rehacer = () => {
     clearTimeout(espera);
     espera = setTimeout(() => construir().catch(e => console.error('Error:', e.message)), 120);
-  });
-  console.log('Vigilando src/. Ctrl + C para salir.');
+  };
+  for (const carpeta of ['src', 'textos']) watch(ruta(carpeta), { recursive: true }, rehacer);
+  console.log('Vigilando src/ y textos/. Ctrl + C para salir.');
 }

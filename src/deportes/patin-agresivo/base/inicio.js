@@ -1,8 +1,11 @@
 // Primer dibujo de la app
 import { getAllTricksList, getTrickById, getTrickIds } from '../estado/lista-trucos.js';
 import { IS_READ_ONLY } from '../../../comun/base/arranque.js';
+import { hayNovedad } from '../../../comun/base/novedades.js';
 import { state } from '../../../comun/estado/estado.js';
 import { loadPoseForCurrentTrick, trickSupportsVariation } from '../estado/pose-activa.js';
+import { normalizeEntrySpinForCurrentTrick } from '../estado/giros.js';
+import { trucoPedido } from '../estado/pedido.js';
 import { rebuildAvatar } from '../../../comun/avatar/armado.js';
 import { applyCameraPreset, updateCamera } from '../../../comun/camara/camara.js';
 import { parque } from '../../../comun/parque/parques.js';
@@ -37,6 +40,9 @@ async function abrir() {
   // La página pública abre con el Soul, el truco más básico; si no está, con el de siempre
   const soul = IS_READ_ONLY && getAllTricksList().find(t => t.name.trim().toLowerCase() === 'soul');
   if (soul) state.activeTrickId = soul.id;
+  // Salvo que la dirección pida uno: es lo que hace el ▶ de las páginas de contenido
+  const pedido = IS_READ_ONLY && hayNovedad('paginas') ? trucoPedido(window.location) : null;
+  if (pedido) Object.assign(state, pedido.truco);
   if (IS_READ_ONLY) state.progress = PARTIDA;
   const initialIds = getTrickIds();
   if (!initialIds.includes(state.activeTrickId)) {
@@ -50,6 +56,10 @@ async function abrir() {
   rebuildAvatar();
   syncAvatarUI();
   loadPoseForCurrentTrick();
+  if (pedido && pedido.entrada) { // después de la pose, que trae su propia entrada
+    Object.assign(state, pedido.entrada);
+    normalizeEntrySpinForCurrentTrick();
+  }
   await ceder();
   recordPoseStep();
   populateCopyPoseSelect();

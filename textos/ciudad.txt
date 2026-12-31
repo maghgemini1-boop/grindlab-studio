@@ -1,0 +1,72 @@
+[buscador.titulo]
+La ciudad de 2125: oficios, implantes y señales | GrindLab
+[buscador.descripcion]
+Cómo se vive en la ciudad vertical de GrindLab: los niveles, los oficios del cable, los implantes y la guerra de señales.
+
+[inicio.lema]
+mira hacia arriba
+[inicio.titulo]
+Vivir arriba, vivir abajo
+[inicio.destacado]
+Aquí la privacidad pesa y ocupa espacio.
+[inicio.texto]
+No había más lugar a los lados, así que crecimos hacia arriba y hacia abajo. La altura dice cuánto tienes y cuánto cielo ves.
+
+[vida.titulo]
+Un día según tu piso
+[vida.marana]
+La Maraña no se calla
+[vida.marana.texto]
+El cielo es un recuerdo. La luz sale de tubos de neón, focos y letreros. Siempre suena algo: el zumbido de las troncales, el goteo de los ductos que bajan desde arriba y, de repente, el chirrido de un Rider.
+[vida.barrio]
+El barrio se cuida solo
+[vida.barrio.texto]
+Cada bloque tiene sus tableros de luz y sus llaves de agua, vigiladas por turnos. Lo que no debe quedar registrado se paga en efectivo, con repuestos o con tarjetas que solo se leen por cable.
+[vida.copas]
+El silencio de las Copas
+[vida.copas.texto]
+Aire filtrado y cielo limpio. A los **Entregados** cada puerta se les abre sola. Los **Blindados** pagan por ese mismo silencio sin que nadie los escuche, y debajo un bosque de cobre los sostiene.
+
+[oficios.titulo]
+Los oficios del cable
+[oficios.texto]
+Vivir entre cables creó trabajos que antes no existían. Alguien tiene que tenderlos, cuidarlos y revisar que nada se filtre.
+
+Son gente con peso propio: saben cosas que no están escritas en ninguna red, y por eso a más de uno le han querido comprar el silencio.
+[oficios.dibujo]
+Un empalmador colgado entre dos edificios, reparando un haz de cables
+# Una línea por oficio, así: Nombre: qué hace
+[oficios]
+Desconectadores: Abren piezas de cuerpo compradas en tienda y les sacan los chips. Quedan mudas y mecánicas.
+Perros de señal: Recorren barrios y clínicas con detectores, cazando antenas escondidas.
+Empalmadores de troncales: Trabajan colgados entre niveles, manteniendo las arterias de la ciudad. Conocen todos los puntos ciegos.
+Cirujanos de sótano: Instalan implantes en piezas forradas con malla metálica, para que nada se filtre.
+Corredores de datos: Llevan los secretos en discos, de mano en mano. Mandarlos por señal sería regalarlos.
+
+[cuerpo.titulo]
+El cuerpo también se cambia
+[cuerpo.texto]
+Ponerse piezas es cosa de todos los días. Lo que cambia es quién puede ver a través de ellas.
+[cuerpo.tienda]
+De tienda
+[cuerpo.tienda.texto]
+Manos, brazos y piernas que se cambian como una carcasa. Las baratas suelen venir con antena.
+[cuerpo.legal]
+Alta gama
+[cuerpo.legal.texto]
+Ojos, órganos e implantes carísimos. Las versiones blindadas son un lujo de pocos.
+[cuerpo.bajo]
+Del bajo mundo
+[cuerpo.bajo.texto]
+Sin registro, sin garantía y con los conectores a la vista. Invisibles para la IA.
+
+[senales.titulo]
+Guerra de señales
+[senales.texto]
+Basta **un solo aparato inalámbrico** enchufado a una red aislada para que la IA entre en toda ella. A eso le decimos fuga.
+
+Las corporaciones siembran transmisores en el cableado de sus rivales. En los niveles bajos hay quien chantajea con lanzar tus datos al aire. Por eso cada comunidad patrulla sus bloques y los mantiene limpios de ondas.
+[senales.dibujo]
+Una habitación forrada en malla metálica donde las señales rebotan sin poder entrar
+[senales.boton]
+Conoce a los Riders →

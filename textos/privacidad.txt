@@ -1,0 +1,64 @@
+# Si algo de esto cambia en la página (anuncios, estadísticas, cuentas), hay que cambiarlo aquí ANTES de encenderlo.
+[buscador.titulo]
+Privacidad | GrindLab
+[buscador.descripcion]
+Qué guarda GrindLab en tu navegador, qué no pide y qué pasará si algún día hay anuncios.
+
+[inicio.lema]
+sin letra chica
+[inicio.titulo]
+Privacidad
+[inicio.texto]
+GrindLab no te pide cuenta, nombre ni correo. Tu personaje y tus ajustes quedan en tu navegador, no con nosotros.
+[fecha]
+Última actualización: 30 de diciembre de 2026
+
+[guarda.titulo]
+Lo que queda en tu aparato
+[guarda.texto]
+Tu navegador guarda tu personaje, el parque, la calidad de imagen y otros ajustes, para que los encuentres al volver. También guarda una copia de la página, para que abra sin internet.
+
+Si usas Estudio, lo que hagas ahí queda en el mismo lugar, incluido tu nombre si lo escribes. Nada de eso se nos envía.
+
+Para borrarlo, elimina los datos de grindlab.tech en los ajustes de tu navegador. Ojo: no podemos recuperarlo, porque no tenemos copia.
+
+[videos.titulo]
+Tus videos
+[videos.texto]
+El video se arma en tu propio teléfono o computador. No lo recibimos ni lo vemos: tú decides si lo guardas o a quién se lo mandas.
+
+[visita.titulo]
+Lo que pasa al entrar
+[visita.texto]
+La página está alojada en Vercel. Como en cualquier sitio web, su servidor recibe datos técnicos de cada visita, como la dirección IP, el tipo de navegador y la página pedida. Sirven para entregarte la página y protegerla.
+
+Hoy GrindLab no usa cookies propias ni herramientas para contar o seguir visitas.
+[visita.enlace]
+Privacidad de Vercel →
+
+[anuncios.titulo]
+Anuncios
+[anuncios.texto]
+Hoy GrindLab no tiene anuncios. Más adelante podría mostrar anuncios de Google para mantenerse gratis, y en ese caso esto es lo que tienes que saber:
+
+**Cookies.** Google y otras empresas pueden poner y leer cookies en tu navegador, y usar datos como tu dirección IP, para mostrar anuncios según tus visitas anteriores a esta página o a otras.
+
+**Tú eliges.** Puedes apagar los anuncios personalizados en la configuración de anuncios de Google.
+
+Antes de encenderlos actualizaremos esta página y, donde la ley lo exija, te pediremos permiso.
+[anuncios.enlace]
+Configuración de anuncios de Google →
+[anuncios.google]
+Cómo usa Google los datos →
+
+[enlaces.titulo]
+Enlaces a otros sitios
+[enlaces.texto]
+Algunas páginas tienen enlaces a otros sitios, como YouTube. Al abrirlos, valen las reglas de privacidad de ese sitio.
+
+[derechos.titulo]
+Tus datos son tuyos
+[derechos.texto]
+Si nos escribes, usaremos tu correo solo para responderte. Puedes pedirnos que te digamos qué tenemos tuyo, que lo corrijamos o que lo borremos.
+[derechos.enlace]
+Cómo contactarnos →
