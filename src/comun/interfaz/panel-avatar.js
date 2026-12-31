@@ -21,7 +21,8 @@ import { applyAvatarThemeMaterials, rebuildAvatar } from '../avatar/armado.js';
 import { talla } from '../avatar/esqueleto.js';
 
 // Lo reemplaza el deporte: recibe la pestaña abierta (null = cuerpo entero) y si la persona acaba de cambiarla
-export const vestidor = { enfocar() {} };
+// sentar(si): lo sienta en la banca o lo para; paraFoto(): lo deja en una postura tranquila. sentado: cómo está ahora
+export const vestidor = { enfocar() {}, sentar() {}, paraFoto() {}, sentado: false };
 // Funciones que se enteran al abrir (true) y al cerrar (false) la hoja
 export const alAbrirVestidor = [];
 

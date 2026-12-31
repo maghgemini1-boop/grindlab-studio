@@ -1,5 +1,5 @@
-/* Compartir: una imagen del rider con sus trucos, y un enlace para verlo en 3D. La foto se toma de la escena, con el personaje de pie, así
-   que solo se abre desde el perfil. */
+/* Compartir: una imagen del rider con sus trucos, y un enlace para verlo en 3D. La foto se toma de la escena, con el personaje de pie o en la
+   banca, así que solo se abre desde el perfil. */
 import * as THREE from 'three';
 import { devolverLienzo, prestarLienzo } from '../base/calidad.js';
 import { triggerDownload } from '../base/descargar.js';
@@ -7,6 +7,7 @@ import { deporte as enganches } from '../base/deporte.js';
 import { asentarEncuadre, sceneFocus, updateCamera } from '../camara/camara.js';
 import { state } from '../estado/estado.js';
 import { showToast } from '../interfaz/avisos.js';
+import { vestidor } from '../interfaz/panel-avatar.js';
 import { camera, canvas, renderer, scene } from '../parque/escena.js';
 import { crear } from '../util/crear.js';
 import { colaDeEnlace } from './enlace.js';
@@ -15,7 +16,7 @@ import { nombreDeLista } from './nombres.js';
 
 const $ = id => document.getElementById(id);
 const ANCHO = 1080, ALTO = 1350, PISO = 948, FONDO = 990; // hasta dónde llegan los pies, y dónde parte la franja de los nombres
-const METROS = 3.5, MIRA = 0.72, OJO = 1.05;              // cuánto cabe de alto, y a qué altura mira y está la cámara
+const DE_PIE = [3.5, 0.72, 1.05], EN_LA_BANCA = [2.55, 0.42, 0.95]; // cuánto cabe de alto, y a qué altura mira y está la cámara
 const NOCHE = '#07060f', PAPEL = '#fbf8ff', CELESTE = '#00e5ff', MAGENTA = '#ff1fa8', SUAVE = '#c9c1e2', DISCO = { sale: '#00e5ff', proceso: '#ff6ec4' };
 const TITULO = tam => `700 ${tam}px "Chakra Petch", "Arial Black", sans-serif`, LETRA = tam => `700 ${tam}px "Saira Condensed", "Arial Narrow", sans-serif`;
 const enLaWeb = () => /^https?:$/.test(window.location.protocol);
@@ -23,14 +24,18 @@ let imagen = null; // { archivo, url }
 
 // La escena como está, mirada de frente y con la forma de la imagen
 function foto(ctx) {
+  vestidor.paraFoto();
+  asentarEncuadre();
+  updateCamera(0); // recién sentado o parado, la cámara todavía no llega a su lugar
   const c = camera.clone(), hacia = new THREE.Vector3().subVectors(camera.position, sceneFocus).setY(0).normalize();
+  const [metros, mira, ojo] = vestidor.sentado ? EN_LA_BANCA : DE_PIE;
   try {
     prestarLienzo(ANCHO, ALTO);
     c.clearViewOffset();
     c.fov = 32;
     c.aspect = ANCHO / ALTO;
-    c.position.set(sceneFocus.x, OJO, sceneFocus.z).addScaledVector(hacia, METROS / 2 / Math.tan(THREE.MathUtils.degToRad(c.fov / 2)));
-    c.lookAt(sceneFocus.x, MIRA, sceneFocus.z);
+    c.position.set(sceneFocus.x, ojo, sceneFocus.z).addScaledVector(hacia, metros / 2 / Math.tan(THREE.MathUtils.degToRad(c.fov / 2)));
+    c.lookAt(sceneFocus.x, mira, sceneFocus.z);
     c.updateProjectionMatrix();
     c.updateMatrixWorld();
     renderer.render(scene, c);
@@ -120,7 +125,7 @@ async function copiar(texto) {
   campo.remove();
   return ok;
 }
-function crearDialogo() {
+function crearDialogo(elegirPose) {
   if ($('tarjeta')) return;
   const boton = (id, texto, className) => crear('button', { type: 'button', id, className, textContent: texto }), cerrar = boton('tarjeta-cerrar', '', '');
   cerrar.setAttribute('aria-label', 'Cerrar');
@@ -128,28 +133,37 @@ function crearDialogo() {
   const aviso = crear('p', { id: 'tarjeta-dice', aria: { live: 'polite' } });
   const d = crear('dialog', { id: 'tarjeta', aria: { labelledby: 'tarjeta-titulo' } }, crear('header', {}, crear('h2', { id: 'tarjeta-titulo', textContent: 'Compartir', tabIndex: -1 }), cerrar),
     crear('img', { id: 'tarjeta-imagen', alt: 'Tu rider con tus trucos' }),
-    crear('div', { id: 'tarjeta-botones' }, boton('tarjeta-mandar', 'Enviar imagen', 'boton-spray'), boton('tarjeta-guardar', 'Guardar imagen', 'boton-papel'), boton('tarjeta-enlace', 'Copiar enlace', 'boton-papel')), aviso);
+    elegirPose(() => rehacer()), crear('div', { id: 'tarjeta-botones' }, boton('tarjeta-mandar', 'Enviar imagen', 'boton-spray'), boton('tarjeta-guardar', 'Guardar imagen', 'boton-papel'), boton('tarjeta-enlace', 'Copiar enlace', 'boton-papel')), aviso);
   document.body.append(d);
   d.addEventListener('keydown', e => e.stopPropagation()); // los atajos de la escena no van aquí. Escape cierra solo
-  d.addEventListener('close', () => { URL.revokeObjectURL(imagen.url); imagen = null; $('tarjeta-imagen').removeAttribute('src'); });
+  d.addEventListener('close', () => { if (imagen) URL.revokeObjectURL(imagen.url); imagen = null; $('tarjeta-imagen').removeAttribute('src'); });
   cerrar.addEventListener('click', () => d.close());
   // iPhone solo abre la hoja de compartir si se pide en el mismo toque: aquí no se espera nada antes
   $('tarjeta-mandar').addEventListener('click', () => navigator.share({ files: [imagen.archivo] }).catch(e => { if (!['AbortError', 'InvalidStateError'].includes(e.name)) aviso.textContent = 'No se pudo enviar. Guárdala y mándala desde tus fotos.'; }));
   $('tarjeta-guardar').addEventListener('click', () => { triggerDownload(imagen.archivo.name, imagen.archivo, imagen.archivo.type); aviso.textContent = 'La imagen quedó en tus descargas.'; });
   $('tarjeta-enlace').addEventListener('click', async () => { aviso.textContent = (await copiar(d.dataset.enlace)) ? 'Enlace copiado. Pégalo en un chat.' : 'No se pudo copiar el enlace.'; });
 }
+let rehacer = () => {};
+async function hacerImagen(listas, dibujos) {
+  if (renderer.getContext().isContextLost()) throw new Error('sin gráfica');
+  const blob = await pintar(listas, dibujos);
+  if (imagen) URL.revokeObjectURL(imagen.url);
+  imagen = { archivo: new File([blob], 'mi-rider-grindlab.jpg', { type: 'image/jpeg' }), url: URL.createObjectURL(blob) };
+  $('tarjeta-imagen').src = imagen.url;
+}
 let haciendo = false;
-// dep: de qué deporte son los trucos. listas: { sale: [nombres], proceso: [nombres] }. dibujos: el trazo de cada lista
-export async function abrirTarjeta(dep, listas, dibujos) {
+// dep: de qué deporte son los trucos. listas: { sale: [nombres], proceso: [nombres] }. dibujos: el trazo de cada lista. elegirPose: hace los botones De pie y En la banca
+export async function abrirTarjeta(dep, listas, dibujos, elegirPose, pintarPose) {
   if (haciendo) return;
   haciendo = true;
   try {
-    crearDialogo();
-    if (renderer.getContext().isContextLost()) throw new Error('sin gráfica');
-    const blob = await pintar(listas, dibujos), archivo = new File([blob], 'mi-rider-grindlab.jpg', { type: 'image/jpeg' }), puede = sePuedeMandar(archivo), d = $('tarjeta');
-    imagen = { archivo, url: URL.createObjectURL(blob) };
+    crearDialogo(elegirPose);
+    pintarPose();
+    await hacerImagen(listas, dibujos);
+    let turno = Promise.resolve();
+    rehacer = () => { turno = turno.then(() => hacerImagen(listas, dibujos)).catch(() => { $('tarjeta-dice').textContent = 'No se pudo hacer la imagen. Prueba de nuevo.'; }); };
+    const puede = sePuedeMandar(imagen.archivo), d = $('tarjeta');
     d.dataset.enlace = `${window.location.origin}/${dep}/${colaDeEnlace(elRider(), state.avatar)}`;
-    $('tarjeta-imagen').src = imagen.url;
     $('tarjeta-mandar').hidden = !puede;
     $('tarjeta-guardar').className = puede ? 'boton-papel' : 'boton-spray'; // sin la hoja de compartir del equipo, guardar pasa a ser lo principal
     $('tarjeta-enlace').hidden = !enLaWeb(); // el archivo suelto no tiene dirección

@@ -24,7 +24,7 @@ export function limpiarRider(raw) {
     totales[dep] = Number.isInteger(n) && n > 0 && n < 10000 ? n : 0;
   }
   const deportes = Array.isArray(d.deportes) ? DEPORTES_RIDER.map(([id]) => id).filter(id => d.deportes.includes(id)) : [];
-  return { apodo: corto(d.apodo, MAX_APODO), deportes, marcas, totales };
+  return { apodo: corto(d.apodo, MAX_APODO), deportes, marcas, totales, pose: d.pose === 'banca' ? 'banca' : 'pie' }; // pose: cómo se ve en su perfil y en la imagen
 }
 let rider = limpiarRider(hayRider() ? readStorageRecord(CLAVE, 'tu rider') : {});
 const guardar = () => escribir(CLAVE, rider, 'tu rider');
@@ -35,6 +35,10 @@ export function guardarPerfil({ apodo, deportes }) {
   const nuevo = limpiarRider({ ...rider, apodo, deportes });
   if (!nuevo.deportes.length) return false;
   rider = nuevo;
+  return guardar();
+}
+export function guardarPose(pose) {
+  rider = limpiarRider({ ...rider, pose });
   return guardar();
 }
 export const marcaDe = (dep, clave) => rider.marcas[dep]?.[clave]?.lista || '';

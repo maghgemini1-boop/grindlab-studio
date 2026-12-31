@@ -284,6 +284,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 - Las listas son de lo que a la persona le sale en la vida real. Un truco está en una sola lista, y FS y BS se marcan por separado.
 - Los nombres se cambian en `textos/rider.txt`. Los ids `sale`, `proceso` y `dia` no se cambian nunca: están en lo que la gente ya guardó. Tampoco los ids de los trucos.
 - El enlace lleva todo adentro (apodo, personaje, Me sale y En eso estoy), después del `#`: no pasa por ningún servidor, y no se actualiza solo. Los enlaces ya mandados tienen que seguir abriendo: si cambia su forma, se sube `VERSION` en `enlace.js` y se siguen leyendo los anteriores.
+- De pie o en la banca se elige en el perfil o en Compartir (`vestidor.sentar`, en `interfaz/vestidor.js` de cada deporte). En el patín es el mismo descanso de siempre; en el skate, una postura propia. Ninguna toca las poses de los trucos.
 - Quien abre un enlace ve al personaje de su amigo, prestado: el suyo no se toca.
 - Al lanzarlo, hay que decir en `textos/privacidad.txt` que el navegador guarda también el apodo y las listas, y qué muestra el enlace al compartirlo.
 

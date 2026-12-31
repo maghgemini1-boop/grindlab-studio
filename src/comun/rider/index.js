@@ -10,10 +10,10 @@ import { state } from '../estado/estado.js';
 import { showToast } from '../interfaz/avisos.js';
 import { mostrarEnTira } from '../interfaz/iconos.js';
 import { alGuardarAvatar } from '../interfaz/mis-avatares.js';
-import { alAbrirVestidor, usarAvatar } from '../interfaz/panel-avatar.js';
+import { alAbrirVestidor, usarAvatar, vestidor } from '../interfaz/panel-avatar.js';
 import { crear } from '../util/crear.js';
 import {
-  deLista, DEPORTES_RIDER, elRider, guardarPerfil, hacerCopia, hayPerfil, hayRider, marcaDe, marcar, MAX_APODO, ponerAlDia, recuperarCopia, siguiente
+  deLista, DEPORTES_RIDER, elRider, guardarPerfil, guardarPose, hacerCopia, hayPerfil, hayRider, marcaDe, marcar, MAX_APODO, ponerAlDia, recuperarCopia, siguiente
 } from './marcas.js';
 import { LISTAS, nombreDeLista, SECCION } from './nombres.js';
 import { abrirTarjeta } from './tarjeta.js';
@@ -111,6 +111,22 @@ function crearHojaTruco() {
 }
 
 // --- El perfil: va en la hoja del personaje, que pasa a llamarse como diga textos/rider.txt
+/* De pie o en la banca: se elige en el perfil o en Compartir, y se ve en los dos */
+const POSES = [['pie', 'De pie'], ['banca', 'En la banca']];
+function pintarPose() { document.querySelectorAll('.rider-pose button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pose === elRider().pose))); }
+function elegirPose(alCambiar = () => {}) {
+  const tira = crear('div', { className: 'segmentos rider-pose', aria: { role: 'group', label: 'Cómo se ve tu rider' } }, ...POSES.map(([id, nombre]) => crear('button', { type: 'button', textContent: nombre, datos: { pose: id } })));
+  tira.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || b.dataset.pose === elRider().pose) return;
+    guardarPose(b.dataset.pose);
+    vestidor.sentar(b.dataset.pose === 'banca');
+    enganches.alCambiarTamano();
+    pintarPose();
+    alCambiar();
+  });
+  return tira;
+}
 let viendo = '', editando = false, enPerfil = false; // viendo: de qué deporte son los trucos
 const boton = (id, texto, className) => crear('button', { type: 'button', id, className, textContent: texto });
 function crearPerfil() {
@@ -133,15 +149,17 @@ function crearPerfil() {
     if (b && (otros || b.getAttribute('aria-pressed') !== 'true')) b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); // siempre queda uno
   });
 
+  const pose = elegirPose();
+  pose.id = 'rider-pose';
   const archivo = crear('input', { type: 'file', id: 'rider-archivo', accept: '.json,application/json', hidden: true });
   const editar = boton('rider-editar', 'Cambiar', 'enlace'), compartir = boton('rider-compartir', 'Compartir', 'boton-spray'), guardar = boton('rider-copia', 'Guardar copia', 'boton-papel'), traer = boton('rider-traer', 'Recuperar copia', 'boton-papel');
   editar.addEventListener('click', () => { editando = true; pintarPerfil(); });
-  compartir.addEventListener('click', () => abrirTarjeta(viendo, suyosDe(viendo), Object.fromEntries(LISTAS.map(([id]) => [id, TRAZO[id].match(/ d="([^"]+)"/)[1]]))));
+  compartir.addEventListener('click', () => abrirTarjeta(viendo, suyosDe(viendo), Object.fromEntries(LISTAS.map(([id]) => [id, TRAZO[id].match(/ d="([^"]+)"/)[1]])), elegirPose, pintarPose));
   guardar.addEventListener('click', () => triggerDownload('mi-rider-grindlab.json', hacerCopia(state.avatar), 'application/json'));
   traer.addEventListener('click', () => archivo.click());
   archivo.addEventListener('change', async () => { const f = archivo.files[0]; archivo.value = ''; if (f) recuperar(await f.text().catch(() => '')); });
   $('panel-avatar-content').prepend(vistas, crear('section', { id: 'vista-rider', aria: { label: 'Perfil' } }, form, crear('div', { id: 'rider-ficha' },
-    crear('div', { id: 'rider-nombre' }, crear('h3'), editar), crear('div', { id: 'rider-cual', className: 'segmentos', aria: { role: 'group', label: 'Deporte' } }),
+    crear('div', { id: 'rider-nombre' }, crear('h3'), editar), pose, crear('div', { id: 'rider-cual', className: 'segmentos', aria: { role: 'group', label: 'Deporte' } }),
     crear('p', { id: 'rider-cuenta' }), crear('div', { id: 'rider-barra', aria: { hidden: true } }, ...LISTAS.map(([id]) => crear('i', { datos: { lista: id } }))),
     crear('div', { id: 'rider-listas' }), compartir, crear('p', { id: 'rider-otro', className: 'ayuda' }), crear('div', { id: 'rider-copias' }, guardar)), crear('div', { id: 'rider-otra' }, traer, archivo)));
 }
@@ -175,6 +193,8 @@ function pintarPerfil(sugerido = '') {
     const suyos = deportes.length ? deportes : [deporte.id];
     [...$('rider-deportes').children].forEach(b => b.setAttribute('aria-pressed', String(suyos.includes(b.dataset.deporte))));
   } else pintarFicha(deportes, totales, apodo);
+  vestidor.sentar(!form && elRider().pose === 'banca');
+  pintarPose();
   enganches.alCambiarTamano();
 }
 const suyosDe = dep => { const filas = dep === deporte.id ? deporte.filas() : null; return Object.fromEntries(LISTAS.map(([id]) => [id, deLista(dep, id, filas)])); };
@@ -209,7 +229,7 @@ function verPerfil(ver, sugerido) {
   document.querySelectorAll('#rider-vistas button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.rider === 'perfil') === ver)));
   $('side-panel-scroll').scrollTop = 0;
   editando = false;
-  if (ver) pintarPerfil(sugerido); else enganches.alCambiarTamano();
+  if (ver) pintarPerfil(sugerido); else { vestidor.sentar(false); enganches.alCambiarTamano(); } // para cambiarle algo, de pie
 }
 
 // Se llama antes que los paneles del deporte: crea la hoja y el botón que ellos van a conectar

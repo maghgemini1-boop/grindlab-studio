@@ -45,6 +45,7 @@ button#marca-ver { width: 100%; }
 #rider-deportes button[aria-pressed="true"]::before { content: "\2713\00a0"; }
 #rider-nombre { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 #side-panel #rider-nombre h3 { min-width: 0; overflow-wrap: anywhere; font-family: var(--titulo, var(--letra)); font-size: 28px; text-transform: uppercase; }
+.rider-pose { margin: 4px 0 8px; }
 #rider-cual { margin: 4px 0 8px; }
 #rider-cuenta { font-size: 15px; }
 #rider-cuenta b { font-family: var(--letra); font-weight: 800; font-size: 34px; line-height: 1.1; color: var(--spray-hondo); }
@@ -77,6 +78,7 @@ button#rider-compartir[hidden], #tarjeta [hidden] { display: none; }
 #tarjeta-titulo { font-family: var(--titulo, var(--letra)); font-weight: 700; font-size: 26px; text-transform: uppercase; outline: none; }
 #tarjeta-cerrar { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; color: var(--tinta); }
 #tarjeta-cerrar .icono { width: 26px; height: 26px; }
+#tarjeta .rider-pose { flex: none; margin: 0 auto; }
 #tarjeta-imagen { flex: 1 1 auto; min-height: 180px; height: 0; object-fit: contain; }
 #tarjeta-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 #tarjeta-botones button { min-height: 50px; }
@@ -85,10 +87,10 @@ button#rider-compartir[hidden], #tarjeta [hidden] { display: none; }
 #tarjeta-dice { min-height: 40px; font-size: 14px; line-height: 20px; color: var(--tinta-media); }
 #tarjeta textarea { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; }
 @media (max-height: 500px) and (min-width: 560px) {
-  #tarjeta[open] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 10px 24px; }
+  #tarjeta[open] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; gap: 10px 24px; }
   #tarjeta > * { max-width: none; }
   #tarjeta-imagen { grid-area: 1 / 1 / -1 / 2; height: 100%; min-height: 0; max-height: calc(100dvh - 26px - var(--arriba) - var(--abajo)); }
-  #tarjeta :is(header, #tarjeta-botones, #tarjeta-dice) { grid-column: 2; }
+  #tarjeta :is(header, .rider-pose, #tarjeta-botones, #tarjeta-dice) { grid-column: 2; }
 }
 
 /* --- El rider de un amigo: su botón ocupa el lugar del de marcar --- */

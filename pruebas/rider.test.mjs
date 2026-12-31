@@ -86,6 +86,14 @@ test('un enlace roto o inventado no abre nada raro', async () => {
   assert.deepEqual([raro.apodo.length, raro.listas.patin, raro.avatar.gender], [24, { sale: ['5', 'a'], proceso: [] }, 'female']);
   assert.notEqual(raro.avatar.hair, '<img>');
 });
+test('de pie o en la banca: se recuerda, y lo raro queda de pie', async () => {
+  const navegador = crearNavegador(), app = await abrir(navegador);
+  assert.equal(app.elRider().pose, 'pie');
+  app.guardarPose('banca');
+  app.marcar('patin', SOUL, 'sale');
+  assert.equal((await abrir(navegador)).elRider().pose, 'banca');
+  assert.equal(app.limpiarRider({ pose: 'volando' }).pose, 'pie');
+});
 test('en Estudio no va', async () => {
   const { app } = await cargar(MODULOS, { navegador: crearNavegador() });
   assert.equal(app.hayRider(), false);
