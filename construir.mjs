@@ -166,7 +166,7 @@ async function conInicio(html, poner) {
   const marcaInicio = await logo('i-logo', 'role="img" aria-label="GrindLab"');
   const pieza = n => extra.match(new RegExp(`<template data-va="${n}">([^]*?)</template>`))[1].trim();
   return [
-    ['<div id="portada"', `<style data-grindlab>${suyos}</style>\n${poner(sinComentarios(inicio).trim()).replace('{{logo}}', () => marcaInicio).replace(/\{\{titulo:([^}]+)\}\}/g, (_, r) => FICHAS[r].titulo)}\n${DIBUJA}\n<div id="portada"`],
+    ['<div id="portada"', `<style data-grindlab>${suyos}</style>\n${poner(sinComentarios(inicio).trim()).replaceAll('{{visor}}', VISOR).replace('{{logo}}', () => (VISOR === '/' ? marcaInicio : `<a class="i-web" href="/" title="Ir a la portada">${marcaInicio}</a>`)).replace(/\{\{titulo:([^}]+)\}\}/g, (_, r) => FICHAS[r].titulo)}\n${DIBUJA}\n<div id="portada"`],
     ...(html.includes('p-senal') ? [] : [['<div class="p-patin">', `<div class="p-patin">${pieza('baranda')}`]]), // con el rayo no hace falta la tabla
     ['<button type="button" class="p-recargar"', `${pieza('enlace')}\n    <button type="button" class="p-recargar"`]
   ].reduce((pagina, [marca, texto]) => {
@@ -196,6 +196,7 @@ const DE_HOY = {
   resumen: 'Mira cada grind desde cualquier ángulo, arma tus Switch-Ups y crea tu patinador.',
   imagen: 'compartir.png', muestra: 'Leaks, un patinador de negro con capucha y cubrebocas, sobre una baranda, con el logo GrindLab'
 };
+const VISOR = conPaginas && enLaWeb ? '/visor' : '/'; // dónde se elige el deporte
 const AFICHE = { imagen: 'inicio/compartir-skate.png', muestra: 'Afiche con un patinador agresivo de negro y un skater de camisa roja a cuadros, con el logo GrindLab' };
 const FICHAS = conSkate ? {
   '/': {
@@ -203,6 +204,11 @@ const FICHAS = conSkate ? {
     descripcion: 'Elige tu deporte y mira cada truco de patín agresivo o skate en 3D, desde cualquier ángulo y con tu propio personaje. Gratis, en tu teléfono.',
     resumen: 'Mira cada truco de patín y skate desde cualquier ángulo, con tu propio personaje.', ...AFICHE
   },
+  ...(VISOR === '/' ? {} : { [VISOR]: {
+    titulo: 'Visor 3D de GrindLab: elige tu deporte',
+    descripcion: 'Elige patín agresivo o skate y mira cada truco en 3D, desde cualquier ángulo y con tu propio personaje.',
+    resumen: 'Elige patín o skate y mira cada truco desde cualquier ángulo.', ...AFICHE
+  } }),
   '/patin': DE_HOY,
   '/skate': {
     titulo: 'GrindLab: trucos de skate en 3D',
@@ -258,7 +264,7 @@ async function construir() {
   if (externo) salida = salida.replace('</head>', '<script data-grindlab src="three.min.js"></script>\n</head>');
   await mkdir(ruta('dist/estudio'), { recursive: true });
   if (!conSkate) await Promise.all(['patin', 'skate', 'inicio'].map(d => rm(ruta(`dist/${d}`), { recursive: true, force: true })));
-  await Promise.all(['portada', 'historia', 'la-mordida', 'ciudad', 'grinds', 'grinds-soul', 'grinds-frame', 'guia', 'privacidad', 'quienes-somos', 'paginas'].map(d => rm(ruta(`dist/${d}`), { recursive: true, force: true }))); // se rehacen abajo, si corresponden
+  await Promise.all(['portada', 'visor', 'historia', 'la-mordida', 'ciudad', 'grinds', 'grinds-soul', 'grinds-frame', 'guia', 'privacidad', 'quienes-somos', 'paginas'].map(d => rm(ruta(`dist/${d}`), { recursive: true, force: true }))); // se rehacen abajo, si corresponden
   await Promise.all(NUEVOS.filter(d => !abiertos.includes(d)).map(d => rm(ruta(`dist/${d.id}`), { recursive: true, force: true }))); // lo que dejó una construcción anterior
   const archivos = {};
   if (externo) archivos['dist/GrindLab_v2_pruebas.html'] = salida; // sin trucos adentro: cada prueba pone los suyos
