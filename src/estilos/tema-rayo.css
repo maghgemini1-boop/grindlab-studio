@@ -7,7 +7,7 @@ html[data-tema="rayo"] {
   --tinta: var(--noche); --papel: var(--hueso); --papel-hondo: #e4def6;
   --spray: #ff3db4; --spray-hondo: #b80d78; --sol: var(--celeste); --lila: #c3b5ff;
 }
-html[data-tema="rayo"] :is(#side-panel, #grabadora-hoja) {
+html[data-tema="rayo"] :is(#side-panel, #grabadora-hoja, #tarjeta) {
   color-scheme: dark;
   --tinta: var(--hueso); --tinta-media: #b9b0d6; --papel: #110c20; --papel-hondo: #231a42;
   --spray: #cf1285; --spray-hondo: #5ceeff; --sol: #07596b; --lila: #2c2154;

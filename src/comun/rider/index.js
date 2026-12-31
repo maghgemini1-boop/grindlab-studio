@@ -1,7 +1,8 @@
 /* Mi rider (interruptor `rider`): el perfil de quien usa la página, y sus listas de trucos. Aquí va lo que se ve; lo que se guarda está
    en marcas.js, y los nombres, en textos/rider.txt. Lo propio de cada deporte llega en `deporte`:
      { id, filas(): [{ clave, nombre }] todos los trucos que se pueden marcar, actual(): el que está en pantalla o null,
-       sumarHoja(id, titulo, panel), verLista(lista): abre Trucos con esa lista puesta, alMarcar(): cambió una marca } */
+       sumarHoja(id, titulo, panel), verLista(lista): abre Trucos con esa lista puesta, alMarcar(): cambió una marca,
+       verTruco(clave): lo pone en pantalla, desde el comienzo } */
 import { deporte as enganches } from '../base/deporte.js';
 import { triggerDownload } from '../base/descargar.js';
 import { normalizeAvatarConfig } from '../avatar/opciones.js';
@@ -15,6 +16,8 @@ import {
   deLista, DEPORTES_RIDER, elRider, guardarPerfil, hacerCopia, hayPerfil, hayRider, marcaDe, marcar, MAX_APODO, ponerAlDia, recuperarCopia, siguiente
 } from './marcas.js';
 import { LISTAS, nombreDeLista, SECCION } from './nombres.js';
+import { abrirTarjeta } from './tarjeta.js';
+import { conectarVisita, pintarVisita } from './visita.js';
 
 const $ = id => document.getElementById(id);
 let deporte = null;
@@ -81,6 +84,7 @@ export const explicarLista = lista => `Todavía no hay trucos aquí en ${nombreD
 // --- El truco en pantalla: el botón junto al ojo, y su hoja
 export function pintarTruco() {
   if (!deporte) return;
+  pintarVisita();
   const truco = deporte.actual(), b = $('btn-marca-truco'), lista = truco ? marcaDe(deporte.id, truco.clave) : '';
   b.classList.toggle('hidden', !truco);
   if (b.dataset.lista !== lista) { b.dataset.lista = lista; b.replaceChildren(dibujoDe(lista)); }
@@ -130,15 +134,16 @@ function crearPerfil() {
   });
 
   const archivo = crear('input', { type: 'file', id: 'rider-archivo', accept: '.json,application/json', hidden: true });
-  const editar = boton('rider-editar', 'Cambiar', 'enlace'), guardar = boton('rider-copia', 'Guardar copia', 'boton-papel'), traer = boton('rider-traer', 'Recuperar copia', 'boton-papel');
+  const editar = boton('rider-editar', 'Cambiar', 'enlace'), compartir = boton('rider-compartir', 'Compartir', 'boton-spray'), guardar = boton('rider-copia', 'Guardar copia', 'boton-papel'), traer = boton('rider-traer', 'Recuperar copia', 'boton-papel');
   editar.addEventListener('click', () => { editando = true; pintarPerfil(); });
+  compartir.addEventListener('click', () => abrirTarjeta(viendo, suyosDe(viendo), Object.fromEntries(LISTAS.map(([id]) => [id, TRAZO[id].match(/ d="([^"]+)"/)[1]]))));
   guardar.addEventListener('click', () => triggerDownload('mi-rider-grindlab.json', hacerCopia(state.avatar), 'application/json'));
   traer.addEventListener('click', () => archivo.click());
   archivo.addEventListener('change', async () => { const f = archivo.files[0]; archivo.value = ''; if (f) recuperar(await f.text().catch(() => '')); });
   $('panel-avatar-content').prepend(vistas, crear('section', { id: 'vista-rider', aria: { label: 'Perfil' } }, form, crear('div', { id: 'rider-ficha' },
     crear('div', { id: 'rider-nombre' }, crear('h3'), editar), crear('div', { id: 'rider-cual', className: 'segmentos', aria: { role: 'group', label: 'Deporte' } }),
     crear('p', { id: 'rider-cuenta' }), crear('div', { id: 'rider-barra', aria: { hidden: true } }, ...LISTAS.map(([id]) => crear('i', { datos: { lista: id } }))),
-    crear('div', { id: 'rider-listas' }), crear('div', { id: 'rider-copias' }, guardar)), crear('div', { id: 'rider-otra' }, traer, archivo)));
+    crear('div', { id: 'rider-listas' }), compartir, crear('p', { id: 'rider-otro', className: 'ayuda' }), crear('div', { id: 'rider-copias' }, guardar)), crear('div', { id: 'rider-otra' }, traer, archivo)));
 }
 function guardarForm() {
   const deportes = [...$('rider-deportes').children].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.deporte);
@@ -172,20 +177,24 @@ function pintarPerfil(sugerido = '') {
   } else pintarFicha(deportes, totales, apodo);
   enganches.alCambiarTamano();
 }
+const suyosDe = dep => { const filas = dep === deporte.id ? deporte.filas() : null; return Object.fromEntries(LISTAS.map(([id]) => [id, deLista(dep, id, filas)])); };
 function pintarFicha(deportes, totales, apodo) {
   if (!deportes.includes(viendo)) viendo = deportes.includes(deporte.id) ? deporte.id : deportes[0];
   $('rider-nombre').firstChild.textContent = apodo || 'Sin apodo';
-  const cual = $('rider-cual'), aqui = viendo === deporte.id, filas = aqui ? deporte.filas() : null, total = aqui ? filas.length : totales[viendo];
+  const cual = $('rider-cual'), aqui = viendo === deporte.id, total = aqui ? deporte.filas().length : totales[viendo];
   cual.hidden = deportes.length < 2;
   cual.replaceChildren(...DEPORTES_RIDER.filter(([id]) => deportes.includes(id)).map(([id, nombre]) => {
     const b = crear('button', { type: 'button', textContent: nombre, aria: { pressed: id === viendo } });
     b.addEventListener('click', () => { viendo = id; pintarPerfil(); [...$('rider-cual').children].find(x => x.textContent === nombre).focus({ preventScroll: true }); });
     return b;
   }));
-  const suyos = Object.fromEntries(LISTAS.map(([id]) => [id, deLista(viendo, id, filas)])), n = suyos.sale.length;
+  const suyos = suyosDe(viendo), n = suyos.sale.length;
   $('rider-cuenta').replaceChildren(crear('b', { textContent: n }), ` ${total ? `de ${total} trucos` : n === 1 ? 'truco' : 'trucos'} en ${nombreDeLista('sale')}`);
   $('rider-barra').hidden = !total;
   [...$('rider-barra').children].forEach(i => { i.style.width = `${total ? suyos[i.dataset.lista].length / total * 100 : 0}%`; });
+  // En la imagen sale el personaje con el equipo de este deporte: la del otro se hace allá
+  $('rider-compartir').hidden = !aqui;
+  $('rider-otro').textContent = aqui ? '' : `Para compartir tus trucos de ${DEPORTES_RIDER.find(([id]) => id === viendo)[1]}, cambia de deporte con Switch.`;
   // Tocar una lista lleva a esos trucos; las del otro deporte solo se leen
   $('rider-listas').replaceChildren(...LISTAS.map(([id, nombre]) => {
     const son = suyos[id], fila = crear(aqui ? 'button' : 'div', { className: 'rider-lista', ...(aqui ? { type: 'button' } : {}) }, dibujoDe(id),
@@ -213,6 +222,7 @@ export function conectarRider(suyo) {
   deporte.sumarHoja('avatar', SECCION, 'panel-avatar-content');
   $('trucos-buscar').before(crear('div', { id: 'listas-rider', className: 'tira', aria: { role: 'group', label: 'Mis listas' } }));
   ponerAlDia(deporte.id, deporte.filas());
+  conectarVisita(deporte, dibujoDe); // antes que lo de abajo: al abrir Mi rider, primero vuelve el personaje propio
   // Con perfil, la hoja abre en él; sin perfil, en el personaje, como siempre. Al guardar un personaje se ofrece hacer el perfil
   alAbrirVestidor.push(ver => { if (ver) { viendo = ''; verPerfil(hayPerfil()); } else $('side-panel').classList.remove('en-perfil'); });
   alGuardarAvatar.push(nombre => { if (!hayPerfil()) verPerfil(true, nombre); });

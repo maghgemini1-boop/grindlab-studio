@@ -27,14 +27,18 @@ let nivelBuscado = 'todos'; // el nivel mientras se busca; al borrar lo escrito 
 const limpio = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const cuantos = (n, nivel = 'todos') => `${n} ${n === 1 ? 'truco' : 'trucos'}${NIVEL[nivel][n === 1 ? 1 : 2]}`;
 
-function elegir({ t, variacion }) {
+// Lo pone en pantalla, sin tocar la hoja
+export function ponerTruco({ t, variacion }) {
   state.switchUpActive = false;
   fichaSU.clave = '';
   Object.assign(state, { activeTrickId: t.id, variation: variacion, studyPose: false, playing: true, progress: ENTRADA });
   loadPoseForCurrentTrick();
   updatePlayUI();
-  setSheet('trucos');
   syncUI();
+}
+function elegir(f) {
+  setSheet('trucos');
+  ponerTruco(f);
 }
 const etiquetas = ({ t, variacion }) => (variacion !== 'normal' ? [variacion] : t.isCustom ? [t.family, 'custom'] : [t.family]).map(getCategoryLabel).join(' ');
 // Lo que alguien puede escribir y no se lee en la fila: "negativo", "groove", "difícil", "backside"

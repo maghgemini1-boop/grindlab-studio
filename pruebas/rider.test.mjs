@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { crearNavegador } from './base.mjs';
 import { cargar } from './base-skate.mjs';
 
-const MODULOS = `export * from './src/comun/rider/marcas.js'; export * from './src/comun/rider/nombres.js'; export { NOVEDADES } from './src/comun/base/novedades.js';`;
+const MODULOS = `export * from './src/comun/rider/marcas.js'; export * from './src/comun/rider/nombres.js'; export * from './src/comun/rider/enlace.js'; export { ELENCO } from './src/comun/avatar/elenco.js'; export { DEFAULT_AVATAR, normalizeAvatarConfig } from './src/comun/avatar/opciones.js'; export { NOVEDADES } from './src/comun/base/novedades.js';`;
 // La página pública, con lo nuevo encendido
 const abrir = async navegador => (await cargar(MODULOS, { navegador, publica: true })).app;
 const SOUL = { clave: 'soul:normal', nombre: 'Soul' }, ROYALE = { clave: 'royale:normal', nombre: 'FS Royale' };
@@ -65,6 +65,26 @@ test('los nombres salen de textos/rider.txt; si falta uno, va el de siempre', as
   assert.ok(LISTAS.every(([, n]) => n));
   const n = leerNombres('# nota\n[lista.sale]\nDominados\n\n[lista.dia]\n\n[mal escrito]\nx');
   assert.deepEqual([n['lista.sale'], n['lista.proceso'], n['lista.dia'], n.seccion], ['Dominados', 'En eso estoy', 'Algún día', 'Mi rider']);
+});
+test('el enlace lleva apodo, personaje y dos listas; Algún día no va', async () => {
+  const app = await abrir(crearNavegador());
+  app.guardarPerfil({ apodo: 'Ñandú 🛼', deportes: ['patin', 'skate'] });
+  app.marcar('patin', SOUL, 'sale');
+  app.marcar('patin', ROYALE, 'proceso');
+  app.marcar('patin', { clave: 'acid:normal', nombre: 'Acid' }, 'dia');
+  for (const { avatar } of [{ avatar: app.DEFAULT_AVATAR }, ...app.ELENCO]) {
+    const cola = app.colaDeEnlace(app.elRider(), avatar), suyo = app.leerCola(cola);
+    assert.match(cola, /^#r=[\w-]+$/);
+    assert.deepEqual(suyo.avatar, app.normalizeAvatarConfig(avatar));
+    assert.deepEqual([suyo.apodo, suyo.listas], ['Ñandú 🛼', { patin: { sale: [SOUL.clave], proceso: [ROYALE.clave] }, skate: { sale: [], proceso: [] } }]);
+  }
+});
+test('un enlace roto o inventado no abre nada raro', async () => {
+  const { leerCola } = await abrir(crearNavegador()), con = d => `#r=${Buffer.from(JSON.stringify(d)).toString('base64url')}`;
+  for (const malo of ['', '#', '#skate', '#r=', '#r=%%%', '#r=aaaa', con(null), con([2, 'x', { patin: [[], []] }, {}]), con([1, 'x', {}, {}]), con([1, 'x', { bmx: [[], []] }, {}]), `#r=${'a'.repeat(13000)}`]) assert.equal(leerCola(malo), null, malo.slice(0, 40));
+  const raro = leerCola(con([1, 'x'.repeat(90), { patin: [['__proto__', 'a', 5, 'k'.repeat(200)], 'no'] }, { hair: '<img>', gender: 'female' }]));
+  assert.deepEqual([raro.apodo.length, raro.listas.patin, raro.avatar.gender], [24, { sale: ['5', 'a'], proceso: [] }, 'female']);
+  assert.notEqual(raro.avatar.hair, '<img>');
 });
 test('en Estudio no va', async () => {
   const { app } = await cargar(MODULOS, { navegador: crearNavegador() });

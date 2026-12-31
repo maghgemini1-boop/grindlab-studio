@@ -142,6 +142,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Mi rider: los nombres de la sección y de las tres listas (Me sale, En eso estoy, Algún día) | `textos/rider.txt` (fuera de `src/`) |
 | Mi rider (interruptor `rider`): lo que se guarda, y la copia | `comun/rider/marcas.js` |
 | Mi rider: el perfil, las marcas y la hoja del truco | `comun/rider/index.js` y `estilos/rider.css` |
+| Mi rider, compartir: la imagen; lo que lleva el enlace; lo que ve quien lo abre | `tarjeta.js`, `enlace.js` y `visita.js`, en `comun/rider/` |
 | Mi rider: qué trucos se marcan en cada deporte | `interfaz/rider.js`, en cada deporte |
 | "Al terminar": repetir o seguir patinando; cómo elige el truco que viene | `deportes/patin-agresivo/interfaz/seguir.js` |
 | Recorrido entre trucos: cuerpo, luces y empalmes | `deportes/patin-agresivo/motor/recorrido.js` |
@@ -282,7 +283,9 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 - Es de la página pública: en Estudio no va. No hay cuentas; todo queda en el navegador de cada persona (`grindlab_rider_v1`), y "Guardar copia" lo baja en un archivo.
 - Las listas son de lo que a la persona le sale en la vida real. Un truco está en una sola lista, y FS y BS se marcan por separado.
 - Los nombres se cambian en `textos/rider.txt`. Los ids `sale`, `proceso` y `dia` no se cambian nunca: están en lo que la gente ya guardó. Tampoco los ids de los trucos.
-- Al lanzarlo, hay que decir en `textos/privacidad.txt` que el navegador guarda también el apodo y las listas.
+- El enlace lleva todo adentro (apodo, personaje, Me sale y En eso estoy), después del `#`: no pasa por ningún servidor, y no se actualiza solo. Los enlaces ya mandados tienen que seguir abriendo: si cambia su forma, se sube `VERSION` en `enlace.js` y se siguen leyendo los anteriores.
+- Quien abre un enlace ve al personaje de su amigo, prestado: el suyo no se toca.
+- Al lanzarlo, hay que decir en `textos/privacidad.txt` que el navegador guarda también el apodo y las listas, y qué muestra el enlace al compartirlo.
 
 ## Los aéreos
 
