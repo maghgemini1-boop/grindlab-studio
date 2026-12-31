@@ -8,6 +8,9 @@ const abrir = () => cargar(`export * as uno from './src/deportes/patin-agresivo/
   export * as companero from './src/deportes/patin-agresivo/motor/companero.js';
   export * as dos from './src/deportes/patin-agresivo/motor/descanso-dos.js?dos';
   export * as huesosDos from './src/comun/avatar/esqueleto.js?dos';
+  export * as brazos from './src/comun/avatar/extremidades.js';
+  export * as brazosDos from './src/comun/avatar/extremidades.js?dos';
+  export { celular } from './src/comun/avatar/objetos.js';
   export { rebuildAvatar } from './src/comun/avatar/armado.js';
   export { headPivot, pelvisGroup } from './src/comun/avatar/esqueleto.js';
   export { ELENCO } from './src/comun/avatar/elenco.js';
@@ -20,7 +23,7 @@ test('se sientan dos, cada uno con lo suyo, sin tocarse ni salirse de la banca',
   app.rebuildAvatar();
   const mio = JSON.stringify(state.avatar);
   for (const lado of [1, -1]) {
-    companero.ponerCompanero({ avatar: otro, modo: 'auto', lado });
+    companero.ponerCompanero({ avatar: otro, modo: 'auto', juntos: '', lado });
     companero.sentarse(() => {});
     await new Promise(listo => setTimeout(listo, 50));
     assert.equal(uno.banca.otro !== null, true);
@@ -65,4 +68,42 @@ test('al conversar se miran entre ellos, de los dos lados', async () => {
     companero.pararse();
     uno.terminarDescanso();
   }
+});
+test('al chocar las manos se encuentran las palmas, con cualquier talla y de los dos lados', async () => {
+  const { app } = await abrir(), { uno, companero } = app;
+  for (const lado of [1, -1]) for (const [i, { avatar, nombre }] of app.ELENCO.entries()) {
+    Object.assign(app.state.avatar, app.ELENCO[(i + 3) % app.ELENCO.length].avatar);
+    app.rebuildAvatar();
+    companero.ponerCompanero({ avatar, juntos: 'choque', lado });
+    companero.sentarse(() => {});
+    await new Promise(listo => setTimeout(listo, 20));
+    uno.empezarDescanso();
+    const mia = lado > 0 ? app.brazos.armR.hand : app.brazos.armL.hand, suya = lado > 0 ? app.brazosDos.armL.hand : app.brazosDos.armR.hand;
+    let cerca = Infinity;
+    for (let k = 0; k < 60 * 4; k++) { uno.pasoDescanso(1 / 60); cerca = Math.min(cerca, mia.position.distanceTo(suya.position)); }
+    assert.ok(cerca > 0.025 && cerca < 0.075, `${nombre}, lado ${lado}: las muñecas llegan a ${cerca.toFixed(3)} m`);
+    companero.pararse();
+    uno.terminarDescanso();
+  }
+});
+test('lo de los dos sigue parejo aunque se elija a medio movimiento, y el celular lo saca quien corresponde', async () => {
+  const { app } = await abrir(), { uno, dos, companero } = app;
+  app.rebuildAvatar();
+  companero.ponerCompanero({ avatar: app.ELENCO[1].avatar, modo: 'agua', lado: -1 });
+  uno.ponerModo('estirarse');
+  companero.sentarse(() => {});
+  await new Promise(listo => setTimeout(listo, 50));
+  for (let i = 0; i < 77; i++) uno.pasoDescanso(1 / 30);
+  for (const cual of Object.keys(uno.EN_PAREJA)) {
+    companero.ponerCompanero({ juntos: cual });
+    let mio = false;
+    for (let i = 0; i < 900; i++) {
+      uno.pasoDescanso(1 / 30);
+      if (i > 30) mio ||= app.celular.visible; // antes puede estar guardando el de recién
+      assert.ok([app.pelvisGroup, app.huesosDos.pelvisGroup].every(p => Number.isFinite(p.position.x)));
+    }
+    assert.equal(mio, cual === 'muestra', cual);
+  }
+  companero.ponerCompanero({ juntos: '' });
+  assert.equal(uno.banca.juntos + dos.banca.juntos, '');
 });
