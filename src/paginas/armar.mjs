@@ -22,6 +22,9 @@ const EN_VISOR = {
   'de-frente': 'fs-grind&entrada=de-frente', 'frame-zerospin': 'fs-grind&entrada=fakie', inspin: 'bs-grind&entrada=alley-oop&giro=270', outspin: 'fs-grind&entrada=truespin&giro=270'
 };
 
+// Prueba ante Google Search Console de que la página es nuestra. No es una clave, pero si se borra, Google deja de reconocerla
+const GOOGLE = '<meta name="google-site-verification" content="EkGbzMa6XxZ0j0pvyjR05EkBXA9lhXz-lDpMG0dJON8" />';
+
 const CABLES = `<svg class="cables" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true">
 <path d="M0 8C260 86 520 70 700 24S1040 74 1200 16" stroke="#c8763a" stroke-width="4"/>
 <path d="M0 30C240 84 690 86 900 40S1120 26 1200 50" stroke="#2c2154" stroke-width="9"/>
@@ -128,7 +131,7 @@ ${seccion(`${lema(portada, 'parques.lema')}${titulo(portada, 'parques.titulo')}<
   // Los enlaces de antes a un deporte (grindlab.tech/#skate) siguen llegando a él
   // Y quien ya usaba la app tiene guardado un sw.js de cuando todas las direcciones eran la misma página: le entrega esta portada también en
   // /patin. Con /index.html al final no se mete, y abre el visor
-  const antiguos = enLaWeb ? `\n  <script>if (/^\\/(patin|skate)\\/?$/.test(location.pathname)) location.replace(location.pathname.replace(/\\/$/, '') + '/index.html' + location.hash); else if (/^#(patin|skate|quads|slide)$/.test(location.hash)) location.replace('/' + location.hash.slice(1));</script>` : '';
+  const antiguos = enLaWeb ? `\n  ${GOOGLE}\n  <script>if (/^\\/(patin|skate)\\/?$/.test(location.pathname)) location.replace(location.pathname.replace(/\\/$/, '') + '/index.html' + location.hash); else if (/^#(patin|skate|quads|slide)$/.test(location.hash)) location.replace('/' + location.hash.slice(1));</script>` : '';
   archivos[enLaWeb ? 'dist/index.html' : 'dist/portada/index.html'] = pagina('/', portada, inicio, antiguos);
 
   // --- Historia
