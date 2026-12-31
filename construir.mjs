@@ -218,6 +218,8 @@ const FICHAS = conSkate ? {
   ...Object.fromEntries(abiertos.map(({ id, ...textos }) => [`/${id}`, { ...textos, ...AFICHE }]))
 } : { '/': DE_HOY };
 
+const final = r => r.replace(/([^/])$/, '$1/'); // Vercel manda de /patin a /patin/: a los buscadores se les da la definitiva
+
 // Cómo se describe la app al instalarla
 const APP = conSkate ? 'Trucos de patín agresivo y skate en 3D, con tu propio personaje.' : 'Trucos de patín agresivo en 3D, con tu propio patinador.';
 
@@ -227,7 +229,7 @@ async function publicar(html, css) {
   const carpeta = 'src/publico/', nombres = (await readdir(ruta(carpeta), { recursive: true, withFileTypes: true }))
     .filter(f => f.isFile()).map(f => `${f.path ?? f.parentPath}/${f.name}`.replaceAll('\\', '/').split(carpeta).pop().replace(/^\//, '')).filter(n => !n.startsWith('plantillas/'));
   const imagenes = nombres.filter(n => (n.startsWith('inicio/') ? conSkate : n.endsWith('.png'))).sort(), datos = await Promise.all(imagenes.map(n => readFile(ruta(carpeta + n))));
-  const v = huella(...datos), poner = t => t.replaceAll('{{v}}', v).replaceAll('{{origen}}', origen);
+  const v = huella(...datos), poner = t => (origen ? t : t.replace(/ *<link rel="canonical"[^>]*>\n/, '')).replaceAll('{{v}}', v).replaceAll('{{origen}}', origen);
   const cabeza = (await leer(carpeta + 'plantillas/cabeza.html')).trim();
   // Ocupar toda la pantalla solo sirve si los paneles esquivan la muesca: van juntos o no van
   const esquivan = css.includes('safe-area-inset');
@@ -238,7 +240,7 @@ async function publicar(html, css) {
   const base = (conSkate ? await conInicio(conNoche, poner) : conLetra)
     .replace('<html ', '<html data-publico ')
     .replace('initial-scale=1.0"', `initial-scale=1.0${esquivan ? ', viewport-fit=cover' : ''}"`);
-  const para = ruta => base.replace(/<title>[^<]*<\/title>/, () => poner(Object.entries({ ...FICHAS[ruta], ruta }).reduce((t, [k, texto]) => t.replaceAll(`{{${k}}}`, texto), cabeza)));
+  const para = ruta => base.replace(/<title>[^<]*<\/title>/, () => poner(Object.entries({ ...FICHAS[ruta], ruta: final(ruta) }).reduce((t, [k, texto]) => t.replaceAll(`{{${k}}}`, texto), cabeza)));
   const [pagina, ...otras] = Object.keys(FICHAS).map(para), rutas = Object.keys(FICHAS).slice(1), enLista = lista => lista.map(x => `, '${x}'`).join('');
   const paginas = conPaginas ? await armarPaginas({
     leer, leerBinario: r => readFile(ruta(r)), estilos: await sueltos('paginas'), logo, cabeza, poner, enLaWeb, abiertos: abiertos.map(d => d.id)
@@ -251,11 +253,17 @@ async function publicar(html, css) {
     .replace('{{rutas}}', () => enLista(suyas)).replace('/*{{sueltas}}*/', () => SUELTAS.map(x => `'${x}'`).join(', ')).replace('/*{{fotos}}*/', () => enLista(paginas.fotos));
   const version = huella(pagina, manifest, sw, ...Object.values(paginas.archivos));
   const salida = { ...Object.fromEntries(rutas.map((r, i) => [`dist${r}/index.html`, otras[i]])), 'dist/index.html': pagina, 'dist/manifest.webmanifest': manifest, 'dist/sw.js': sw.replace('{{version}}', version), ...paginas.archivos };
+  if (conPaginas && enLaWeb && origen) { // para los buscadores: qué páginas hay. Una nueva se suma sola
+    const todas = [...new Set(['/', ...rutas, ...SUELTAS])].map(r => `  <url><loc>${origen}${final(r)}</loc></url>`).join('\n');
+    salida['dist/sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${todas}\n</urlset>\n`;
+    salida['dist/robots.txt'] = `User-agent: *\nAllow: /\n\nSitemap: ${origen}/sitemap.xml\n`;
+  }
   imagenes.forEach((n, i) => { salida[`dist/${n}`] = datos[i]; });
   return salida;
 }
 async function construir() {
   const t = performance.now();
+  await Promise.all(['sitemap.xml', 'robots.txt'].map(f => rm(ruta(`dist/${f}`), { force: true })));
   await revisarOrden();
   await revisarNitidez();
   const html = await leer('src/index.html').then(conPortada);

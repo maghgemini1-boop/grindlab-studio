@@ -17,6 +17,7 @@ En la web hay estas direcciones:
 | `/historia`, `/la-mordida`, `/ciudad`, `/grinds` (con `/grinds-soul` y `/grinds-frame`), `/guia`, `/privacidad` y `/quienes-somos` | Páginas de contenido. Existen solo con el interruptor `paginas`, que además pone la portada nueva en `/`. |
 | `/visor` | El visor, eligiendo deporte. Ahí llevan "Abrir visor 3D" y el botón Switch. Existe solo con el interruptor `paginas`; sin él, eso está en `/`. |
 | `/patin#ver=fs-royale` | El visor, abierto en ese truco. Es lo que usa el ▶ de las páginas de Grinds (`estado/pedido.js` del patín). Si le cambias el nombre a un truco, cámbialo también en `EN_VISOR`, en `src/paginas/armar.mjs`: las pruebas avisan. |
+| `/sitemap.xml` y `/robots.txt` | La lista de páginas para los buscadores. Se arman solas al construir en Vercel; una página nueva entra sin hacer nada. |
 | `/estudio` | Estudio completo, para configurar. No es secreta, pero lo que alguien edite ahí queda solo en su navegador. |
 
 El código está repartido en `src/`. Un comando junta todo y genera esos archivos.
