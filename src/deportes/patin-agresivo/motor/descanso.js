@@ -22,6 +22,8 @@ import { highlightSkateSurface, skateL, skateR, updateSkateCuff } from '../equip
 import { ponerZapato, SUELA, zapatos } from '../../../comun/avatar/zapatillas.js';
 import { lerpN } from '../../../comun/util/matematica.js';
 import { crearPaso } from './caminata.js';
+import { moverDedos, soltarDedos } from '../../../comun/avatar/dedos.js';
+import { GESTOS, vida } from './descanso-gestos.js';
 import { ACCIONES_DEPIE, ACCIONES_MURO, APOYADO, JUNTOS_DEPIE, JUNTOS_MURO, PARADO, QUIETAS_DEPIE, QUIETAS_MURO } from './descanso-depie.js';
 import { ACCIONES, ADELANTE, ATRAS, espejo, JUNTOS, LUGAR_BOTELLA } from './descanso-posturas.js';
 import { solveTwoBoneIK } from './rodillas.js';
@@ -36,10 +38,11 @@ import { solveTwoBoneIK } from './rodillas.js';
 export const banca = { corre: 0, hacia: 0, modo: 'auto', manda: true, otro: null, juntos: '', rol: 0, pulso: 0, calzado: 'patines', sitio: null, enfoca: 0, camino: null, anda: 0, alAndar: null };
 const EN_LA_BANCA = { x: BANCA.x, y: 0, z: BANCA.z, mira: BANCA.mira, tipo: 'banca' };
 banca.sitio = EN_LA_BANCA;
+const SENAS = [['paz', 'Seña de paz'], ['shaka', 'Shaka'], ['pulgar', 'Pulgar arriba']];
 export const MODOS = [['auto', 'Automático'], ['adelante', 'Quieto, inclinado'], ['atras', 'Quieto, recostado'], ['conversar', 'Conversar'], ['celular', 'Mirar el celular'], ['agua', 'Tomar agua'], ['patines', 'Ajustarse los patines'],
-  ['risa', 'Reírse'], ['saludo', 'Saludar'], ['estirarse', 'Estirarse'], ['ritmo', 'Seguir el ritmo'], ['rodar', 'Rodar los patines'], ['celebrar', 'Celebrar']];
+  ['risa', 'Reírse'], ['saludo', 'Saludar'], ['estirarse', 'Estirarse'], ['ritmo', 'Seguir el ritmo'], ['rodar', 'Rodar los patines'], ['celebrar', 'Celebrar'], ...SENAS];
 const DEPIE = [['parado', 'Quieto, brazos sueltos'], ['bolsillos', 'Manos en los bolsillos'], ['brazos', 'Brazos cruzados']];
-const CON_MOVIMIENTO = [['celular', 'Mirar el celular'], ['hablar', 'Hablar a la cámara'], ['conversar', 'Conversar'], ['risa', 'Reírse'], ['saludo', 'Saludar'], ['ritmo', 'Seguir el ritmo']];
+const CON_MOVIMIENTO = [['celular', 'Mirar el celular'], ['hablar', 'Hablar a la cámara'], ['conversar', 'Conversar'], ['risa', 'Reírse'], ['saludo', 'Saludar'], ...SENAS, ['ritmo', 'Seguir el ritmo']];
 // Qué se puede hacer según dónde está: quietas = se queda ahí; acciones = se repiten
 const JUEGOS = {
   banca: { base: ADELANTE, quietas: { adelante: ADELANTE, atras: ATRAS }, acciones: ACCIONES, juntos: JUNTOS, modos: MODOS },
@@ -49,7 +52,7 @@ const JUEGOS = {
 const juego = () => JUEGOS[banca.sitio.tipo], sentado = () => banca.sitio.tipo === 'banca', conZapatillas = () => banca.calzado === 'zapatillas';
 export const modosDe = tipo => JUEGOS[tipo].modos;
 // Al elegir uno de estos parten a la vez. El segundo dato es quién hace el primer papel: 0 el personaje propio, 1 el otro
-export const EN_PAREJA = { charla: ['charla', 0], choque: ['choque', 0], muestra: ['celular', 0], muestran: ['celular', 1], risa: ['risa', 0] };
+export const EN_PAREJA = { charla: ['charla', 0], choque: ['choque', 0], punos: ['punos', 0], muestra: ['celular', 0], muestran: ['celular', 1], risa: ['risa', 0] };
 const rad = THREE.MathUtils.degToRad;
 const entre = (a, b) => a + (b - a) * Math.random();
 
@@ -84,8 +87,9 @@ function elegirMirada() {
 // --- Posturas: `ahora` es la que se ve; cada paso la lleva desde donde esté hasta la siguiente
 const suave = t => t * t * t * (t * (t * 6 - 15) + 10);
 // Cada parte se mueve en su momento: primero los pies, después el tronco y las manos
-const TRAMO = { pieI: [0, 0.72], pieD: [0.10, 0.84], tronco: [0.06, 0.94], cabeza: [0, 0.95], manoI: [0.10, 1], manoD: [0.04, 0.96], tira: [0.8, 1], gesto: [0.35, 0.95] };
-const PARTES = Object.keys(TRAMO), MANOS = ['manoI', 'manoD'];
+const TRAMO = { pieI: [0, 0.72], pieD: [0.10, 0.84], tronco: [0.06, 0.94], cabeza: [0, 0.95], manoI: [0.10, 1], manoD: [0.04, 0.96], tira: [0.8, 1], gesto: [0.35, 0.95], dedosI: [0.12, 0.80], dedosD: [0.10, 0.78] };
+const PARTES = Object.keys(TRAMO), MANOS = ['manoI', 'manoD'], DEDOS = { dedosI: 'manoI', dedosD: 'manoD' };
+const CON_DEDOS = hayNovedad('banca'); // lo público sigue con la mano de siempre hasta lanzarlo
 
 // Orientación de la mano según hacia dónde van los dedos y la palma
 const _dedos = new THREE.Vector3(), _palma = new THREE.Vector3(), _ejeX = new THREE.Vector3(), _ejeY = new THREE.Vector3(), _ejeZ = new THREE.Vector3(), _base = new THREE.Matrix4();
@@ -121,10 +125,11 @@ function aMiTalla(out, pose) {
 const _d1 = new THREE.Vector3(), _d2 = new THREE.Vector3();
 function preparar(pose) {
   const out = {};
-  PARTES.forEach(k => { out[k] = MANOS.includes(k) ? [...pose[k].v] : [].concat(pose[k]); });
+  PARTES.forEach(k => { out[k] = DEDOS[k] ? [...GESTOS[pose[DEDOS[k]].forma], vida(pose[DEDOS[k]].forma)] : MANOS.includes(k) ? [...pose[k].v] : [].concat(pose[k]); });
   const llenar = (v, n) => { while (v.length < n) v.push(0); };
   llenar(out.tronco, 8); llenar(out.pieI, 7); llenar(out.pieD, 7); // lo que solo usa quien está de pie
   aMiTalla(out, pose);
+  MANOS.forEach(k => { out[`${k}Firme`] = pose[k].sigue === 'cuerpo' ? 0 : 1; });
   out.q = MANOS.map((k, i) => orientar(i ? -1 : 1, _d1.fromArray(pose[k].dedos), _d2.fromArray(pose[k].palma), new THREE.Quaternion()));
   out.depie = Boolean(pose.depie);
   out.pose = pose;
@@ -234,7 +239,8 @@ function avanzarPose(dt) {
   }
   PARTES.forEach(k => {
     const [a, b] = TRAMO[k], u = suave(THREE.MathUtils.clamp((avance - a) / (b - a), 0, 1));
-    ahora[k].forEach((_, i) => { ahora[k][i] = desde[k][i] + (hasta[k][i] - desde[k][i]) * u; });
+    // Los dedos se cierran uno tras otro, partiendo por el meñique
+    ahora[k].forEach((_, i) => { ahora[k][i] = desde[k][i] + (hasta[k][i] - desde[k][i]) * (DEDOS[k] && i < 4 ? suave(THREE.MathUtils.clamp((avance - a - (3 - i) * 0.05) / (b - a), 0, 1)) : u); });
     const m = MANOS.indexOf(k);
     if (m < 0) return;
     const medio = Math.sin(Math.PI * u) ** 2;
@@ -276,6 +282,7 @@ export function ponerSitio(s) {
   _giroBanca.setFromAxisAngle(_arriba, banca.sitio.mira);
   girar(_derecha.set(1, 0, 0));
   if (!juego().modos.some(([id]) => id === banca.modo)) banca.modo = 'auto';
+  botella.visible = sentado(); // de pie no la hay
   dejarBotella();
 }
 // Por dónde camina (crearCaminata), o null para quedarse en su lugar. De pie parte ya caminando
@@ -338,7 +345,7 @@ export function terminarDescanso() {
   mBotella = mCelular = 0;
   celular.visible = false;
   calzar(false);
-  armL.hand.visible = armR.hand.visible = true;
+  [armL, armR].forEach(b => { b.hand.visible = true; soltarDedos(b.hand); });
   dejarBotella();
   botella.visible = true;
   if (banca.otro) banca.otro.terminar();
@@ -346,6 +353,7 @@ export function terminarDescanso() {
 // Avanza el tiempo; lo llama el bucle en cada cuadro
 export function pasoDescanso(dt) {
   reloj += dt;
+  delta = dt;
   if (banca.manda) banca.pulso += dt;
   if (banca.manda && banca.camino) banca.anda += dt;
   if (banca.otro) Object.assign(banca.otro.banca, { pulso: banca.pulso, anda: banca.anda });
@@ -387,6 +395,28 @@ function apoyarCodo(l) {
   l.codo.copy(_a).addScaledVector(_dir, t).setLength(brazo).add(l.hombro);
 }
 
+/* La muñeca no es de palo: al mover el brazo la mano se queda un poco atrás. firme: 1 si está tocando o sosteniendo algo.
+   Y los dedos nunca están del todo quietos */
+const _va = _v(), _punta = _v(), _dormida = new THREE.Quaternion(), dedos = new Array(9);
+let delta = 0; // segundos del último paso
+function darVidaALaMano(l, i, firme) {
+  _va.subVectors(l.muneca, l.hombro);
+  if (!l.antesMano) { l.antesMano = _va.clone(); l.vaMano = new THREE.Vector3(); }
+  if (delta > 0) {
+    const v = _punta.subVectors(_va, l.antesMano).divideScalar(delta).clampLength(0, 3);
+    l.vaMano.lerp(v, 1 - Math.exp(-delta * 13));
+  }
+  l.antesMano.copy(_va);
+  const h = l.brazo.hand.quaternion, sostiene = (mBotella > 0 && i === 0) || (mCelular > 0 && i === (zurda ? 0 : 1)) ? 1 : 0;
+  _punta.set(0, -1, 0).applyQuaternion(h);
+  _va.copy(_punta).addScaledVector(_apoyado.copy(l.vaMano).multiplyScalar(-0.20 * (1 - Math.max(firme, sostiene))).clampLength(0, 0.42), 1).normalize();
+  h.premultiply(_dormida.setFromUnitVectors(_punta, _va));
+  const g = ahora[i ? 'dedosD' : 'dedosI'], t = reloj + i * 1.7;
+  for (let k = 0; k < 9; k++) dedos[k] = g[k];
+  for (let k = 0; k < 4; k++) dedos[k] += g[9] * (0.6 * Math.sin(t * 1.25 - k * 0.55) + 0.4 * Math.sin(t * 2.3 + k * 0.9));
+  if (sostiene && mCelular > 0) dedos[7] -= 0.28 * Math.max(0, Math.sin(t * 2.1)) * Math.max(0, Math.sin(t * 0.7)); // el pulgar pasa la pantalla
+  moverDedos(l.brazo.hand, l.lado, dedos);
+}
 // Mano suelta: cae un poco más que el antebrazo, con la palma hacia adentro y el pulgar arriba
 function manoSuelta(l, out) {
   _suelto.subVectors(l.muneca, l.codo).normalize();
@@ -511,6 +541,7 @@ export function dibujarDescanso() {
     updateArm(l.brazo, l.hombro, l.codo, l.muneca, _pecho);
     l.brazo.hand.quaternion.copy(_q);
     if (suelta > 0) l.brazo.hand.quaternion.slerp(manoSuelta(l, _q), suelta);
+    if (CON_DEDOS) darVidaALaMano(l, i, Math.max(apoyo, muslo, boca, guarda, hasta[l.mano + 'Firme'] || 0));
   });
 
   // La botella pasa de la banca a la mano izquierda, y el celular sale del bolsillo en la derecha

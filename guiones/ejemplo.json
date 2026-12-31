@@ -7,6 +7,8 @@
     { "nombre": "choque", "parque": "azotea", "lugar": "mirador", "juntos": "choque", "riders": [{ "personaje": "Leaks" }, { "personaje": "Bolt" }], "camara": { "movimiento": "rodea" } },
     { "nombre": "camina", "lugar": "quarter", "camina": "plaza", "andar": "flow", "riders": [{ "personaje": "Leaks", "calzado": "zapatillas", "hace": "parado" }], "camara": { "movimiento": "lado" } },
     { "nombre": "camina-dos", "parque": "subterraneo", "lugar": "calle", "camina": "plaza", "juntos": "charla", "segundos": 10, "riders": [{ "personaje": "Leaks", "calzado": "zapatillas" }, { "personaje": "Bolt", "calzado": "zapatillas" }], "camara": { "movimiento": "frente" } },
-    { "nombre": "rueda", "parque": "azotea", "lugar": "quarter", "camina": "banca", "segundos": 8, "riders": [{ "personaje": "Bolt" }], "camara": { "movimiento": "pasar" } }
+    { "nombre": "rueda", "parque": "azotea", "lugar": "quarter", "camina": "banca", "segundos": 8, "riders": [{ "personaje": "Bolt" }], "camara": { "movimiento": "pasar" } },
+    { "nombre": "senas", "lugar": "plaza", "segundos": 11, "riders": [{ "personaje": "Candlewax", "calzado": "zapatillas", "hace": [{ "desde": 0, "hace": "paz" }, { "desde": 3.5, "hace": "shaka" }, { "desde": 7, "hace": "pulgar" }] }], "camara": { "plano": "medio" } },
+    { "nombre": "punos", "lugar": "plaza", "juntos": "punos", "riders": [{ "personaje": "Leaks", "calzado": "zapatillas" }, { "personaje": "Bolt", "calzado": "zapatillas" }], "camara": { "plano": "medio", "movimiento": "acerca" } }
   ]
 }

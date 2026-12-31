@@ -295,6 +295,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 - El público elige con quién sentarse, y cada uno hace lo suyo. Qué hace cada uno, cambiar de lado y grabar la toma son solo de Estudio (`IS_READ_ONLY`, en `interfaz/banca.js`).
 - El personaje está escrito para ser uno solo. El segundo es otra copia de esos mismos módulos, que hace `doble.mjs` al construir cuando un import termina en `?dos`. No hay código repetido: lo que se cambie en `comun/avatar`, `equipo` o el descanso vale para los dos. Se arma recién cuando alguien se sienta al lado.
 - Un movimiento nuevo se agrega en `ACCIONES` (`motor/descanso-posturas.js`) y su nombre en `MODOS` (`motor/descanso.js`). Con `aPedido: true` solo sale si se elige en Estudio.
+- Las manos: qué hace cada dedo en cada forma (puño, abierta, apuntar...) está en `motor/descanso-gestos.js`, y cada postura dice cuál usa con `forma`. Los mueve `comun/avatar/dedos.js`. En los trucos la mano sigue siendo la de siempre.
 - Lo que hacen entre los dos (chocar las manos, mostrar el celular) está en `JUNTOS`, en el mismo archivo, y sus nombres en `ENTRE_DOS` (`interfaz/banca.js`). Sus tiempos son fijos e iguales para ambos: si uno llega antes, las manos no se encuentran.
 - La toma sale sin letras ni marca, con el encuadre de la pantalla, y parte siempre desde el comienzo del movimiento.
 

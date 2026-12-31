@@ -61,7 +61,7 @@ Lo de `comun` vale para todas las escenas. Lo que no se dice queda como de fábr
 | `riders[].personaje` | El nombre de alguien del elenco (`Leaks`, `Bolt`...). Sin él, el primero es el personaje de Estudio |
 | `riders[].calzado` | `patines` o `zapatillas` |
 | `riders[].hace` | Qué hace. Depende del lugar: `banca`, `pie` o `muro` (ver `--lista`) |
-| `juntos` | Con dos: `charla`, `choque`, `muestra`, `muestran` o `risa`. Manda sobre `hace` |
+| `juntos` | Con dos: `charla`, `choque` (las palmas), `punos`, `muestra`, `muestran` o `risa`. Manda sobre `hace` |
 | `camara.plano` | `entero`, `medio` (de la cintura arriba) o `cerca` (la cara del primero) |
 | `camara.movimiento` | Quietos: `fija`, `acerca`, `aleja`, `lado`, `rodea` o `sube`. Caminando: `frente` (retrocede frente a él), `lado`, `atras` o `pasar` (quieta, lo mira pasar) |
 | `camara.angulo`, `altura`, `zoom` | Grados desde el frente, grados hacia arriba, y cuánto se acerca (1 = normal) |

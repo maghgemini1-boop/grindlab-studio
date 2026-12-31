@@ -33,7 +33,7 @@ import { detener } from './grabar.js';
 
 const $ = id => document.getElementById(id), conEscena = hayNovedad('escena');
 const SEGUNDOS = [6, 10, 20, 30], FORMAS = Object.entries(FORMATOS).map(([id, f]) => [id, f.nombre]);
-const ENTRE_DOS = [['', 'Cada uno lo suyo'], ['charla', 'Conversar por turnos'], ['choque', 'Chocar las manos'], ['muestra', 'Le muestras el celular'], ['muestran', 'Te muestra el celular'], ['risa', 'Reírse juntos']];
+const ENTRE_DOS = [['', 'Cada uno lo suyo'], ['charla', 'Conversar por turnos'], ['choque', 'Chocar las manos'], ['punos', 'Chocar los puños'], ['muestra', 'Le muestras el celular'], ['muestran', 'Te muestra el celular'], ['risa', 'Reírse juntos']];
 const CALZADO = [['patines', 'Patines'], ['zapatillas', 'Zapatillas']];
 // A qué altura del cuerpo apunta, de pie y sentado, cuántos metros caben de alto y cuántos de ancho: uno solo, y los dos
 const PLANOS = {

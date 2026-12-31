@@ -14,6 +14,9 @@ const abrir = () => cargar(`export * as uno from './src/deportes/patin-agresivo/
   export { rebuildAvatar } from './src/comun/avatar/armado.js';
   export { headPivot, pelvisGroup } from './src/comun/avatar/esqueleto.js';
   export { ELENCO } from './src/comun/avatar/elenco.js';
+  export { moverDedos, soltarDedos } from './src/comun/avatar/dedos.js';
+  export { GESTOS } from './src/deportes/patin-agresivo/motor/descanso-gestos.js';
+  export { botella } from './src/comun/avatar/objetos.js';
   export { BANCA, largoDeBanca } from './src/comun/parque/banca.js';
   export { sceneFocus } from './src/comun/camara/camara.js';
   export { state } from './src/comun/estado/estado.js';`, { plugins: [segundoRider] });
@@ -106,4 +109,53 @@ test('lo de los dos sigue parejo aunque se elija a medio movimiento, y el celula
   }
   companero.ponerCompanero({ juntos: '' });
   assert.equal(uno.banca.juntos + dos.banca.juntos, '');
+});
+
+test('al chocar los puños se tocan los nudillos, sentados y de pie', async () => {
+  const { app, THREE } = await abrir(), { uno, companero } = app;
+  const frente = (mano, hacia) => { // hasta dónde llega el puño, a lo largo de x
+    const piel = mano.userData.piel, a = piel.geometry.attributes.position, v = new THREE.Vector3();
+    mano.updateWorldMatrix(true, true);
+    let lejos = -Infinity;
+    for (let i = 0; i < a.count; i += 3) lejos = Math.max(lejos, v.fromBufferAttribute(a, i).applyMatrix4(piel.matrixWorld).x * hacia);
+    return lejos;
+  };
+  for (const tipo of ['banca', 'pie']) for (const { avatar, nombre } of app.ELENCO) {
+    Object.assign(app.state.avatar, app.ELENCO[2].avatar);
+    app.rebuildAvatar();
+    companero.ponerCompanero({ avatar, juntos: 'punos', lado: -1 });
+    companero.ponerEnSitio({ x: 0, y: 0, z: 0, mira: 0, tipo });
+    companero.sentarse(() => {});
+    await new Promise(listo => setTimeout(listo, 20));
+    uno.empezarDescanso();
+    let hueco = Infinity;
+    for (let k = 0; k < 60 * 3.6; k++) { uno.pasoDescanso(1 / 60); if (k > 130 && k % 2) hueco = Math.min(hueco, -frente(app.brazosDos.armR.hand, -1) - frente(app.brazos.armL.hand, 1)); }
+    if (process.env.MEDIR) console.log(tipo, nombre, (hueco * 1000).toFixed(0), 'mm');
+    assert.ok(hueco > -0.03 && hueco < 0.015, `${nombre}, ${tipo}: entre los puños quedan ${(hueco * 1000).toFixed(0)} mm`);
+    companero.pararse();
+    uno.terminarDescanso();
+  }
+});
+test('los dedos: cada forma es distinta, no se rompe, y al salir vuelve la mano de siempre', async () => {
+  const { app } = await abrir(), { hand } = app.brazos.armL, a = hand.userData.piel.geometry.attributes.position.array, base = [...a], vistas = new Set();
+  for (const [nombre, forma] of Object.entries(app.GESTOS)) {
+    app.moverDedos(hand, 1, forma);
+    assert.ok(a.every(Number.isFinite), nombre);
+    if (nombre === 'relajada') assert.ok(a.every((v, i) => Math.abs(v - base[i]) < 0.002), 'la relajada es la mano de siempre');
+    vistas.add(a.slice(0, 9000).reduce((s, v, i) => s + v * ((i % 7) + 1), 0).toFixed(3));
+  }
+  assert.equal(vistas.size, Object.keys(app.GESTOS).length);
+  app.soltarDedos(hand);
+  assert.ok(a.every((v, i) => v === base[i]));
+});
+test('la botella vuelve al sentarse después de estar de pie', async () => {
+  const { app } = await abrir(), { uno, companero } = app;
+  app.rebuildAvatar();
+  companero.ponerEnSitio({ x: 0, y: 0, z: 0, mira: 0, tipo: 'pie' });
+  companero.sentarse(() => {});
+  uno.pasoDescanso(1 / 30);
+  assert.equal(app.botella.visible, false);
+  companero.ponerEnSitio(null);
+  uno.pasoDescanso(1 / 30);
+  assert.equal(app.botella.visible, true);
 });

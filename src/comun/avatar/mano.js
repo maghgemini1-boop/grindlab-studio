@@ -29,9 +29,19 @@ const YEMA = 0.84;
 const redondo = (v, r, punta) => r * (1 - v * punta) * Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, (v - YEMA) / (1 - YEMA)), 2)));
 const paso = v => (v < 0.6 ? v / 0.6 * YEMA : YEMA + (1 - YEMA) * Math.sin((v - 0.6) / 0.4 * Math.PI / 2));
 
-export function crearMano(lado) {
+// El pulgar relajado, y otras maneras de ponerlo (x: hacia la palma)
+const PULGAR = {
+  relajado: [[0, -0.012, 0.014], [0.006, -0.036, 0.037], [0.013, -0.062, 0.049], [0.021, -0.083, 0.050]],
+  afuera: [[0, -0.012, 0.014], [0.004, -0.031, 0.041], [0.007, -0.050, 0.063], [0.008, -0.066, 0.083]],
+  cruzado: [[0, -0.012, 0.014], [0.014, -0.037, 0.036], [0.036, -0.060, 0.031], [0.047, -0.073, 0.008]],
+  pinza: [[0, -0.012, 0.014], [0.012, -0.036, 0.038], [0.029, -0.063, 0.042], [0.041, -0.088, 0.030]],
+  arriba: [[0, -0.012, 0.014], [0.003, -0.031, 0.040], [0.002, -0.041, 0.067], [-0.003, -0.047, 0.094]]
+};
+/* La mano sin contorno. forma: solo para dedos.js: { curvas: grados por dedo, abre, pulgar }; sin ella, la relajada de siempre.
+   userData: piel y guante, las mallas que tienen dedos, y tramos, qué vértices son de cada dedo en cada una */
+export function construirMano(lado, forma = null) {
   const mano = new THREE.Group(), guante = new THREE.Group(), palma = -lado, eje = new THREE.Vector3(1, 0, 0);
-  const forma = (u, d, crece = 0) => {
+  const contorno = (u, d, crece = 0) => {
     const a = -u * Math.PI * 2, v = ease(-0.02, 0.08, d), g = smoothAt(GROSOR, d) + crece, w = smoothAt(ANCHO, d) + crece, x = Math.sin(a), z = Math.cos(a);
     const cierra = d > 0.079 ? 0.25 : 1, k = ease(-0.012, 0.03, d);
     // El lado de la palma es más lleno en la base del pulgar; en el dorso se marcan los nudillos
@@ -41,22 +51,29 @@ export function crearMano(lado) {
     if (x * palma < 0) DEDOS.forEach(([dz, dy]) => { const en = bell(zz, dz, 0.0062); nudillo += en * (0.0042 * bell(d, -dy - 0.004, 0.0085) + 0.0010 * bell(d, 0.045, 0.018)); });
     return new THREE.Vector3((Math.sign(x) * Math.pow(Math.abs(x), lerpN(1, 0.85, k)) * g + palma * lleno - palma * nudillo) * cierra, -d - (1 - z * z) * 0.004 * v, zz);
   };
-  mano.add(createSurface(26, 15, palmMat, (u, v) => forma(u, lerpN(-0.030, 0.080, v)), true));
+  if (!forma) mano.add(createSurface(26, 15, palmMat, (u, v) => contorno(u, lerpN(-0.030, 0.080, v)), true));
   // Piezas del guante: puño con borde propio y la primera parte de cada dedo
-  guante.add(createSurface(20, 7, palmMat, (u, v) => forma(u, lerpN(-0.030, 0.012, v), 0.0052 * Math.sqrt(Math.sin(Math.min(1, v * 1.05) * Math.PI)) + 0.0006), true));
+  guante.add(createSurface(20, 7, palmMat, (u, v) => contorno(u, lerpN(-0.030, 0.012, v), 0.0052 * Math.sqrt(Math.sin(Math.min(1, v * 1.05) * Math.PI)) + 0.0006), true));
   const dedo = (curva, radio, nu) => {
     const tubo = tubeFn(curva, radio, eje);
     mano.add(createSurface(nu, 11, fingerMat, (u, v) => tubo(u, paso(v)), true));
     const funda = v => radio(v * 0.44) + 0.0016 * Math.sqrt(Math.sin(Math.min(1, 0.16 + v * 0.84) * Math.PI));
     guante.add(createSurface(nu, 5, palmMat, tubeFn((t, o) => curva(t * 0.44, o), funda, eje), true));
   };
-  DEDOS.forEach(([z, y, largo, r, curva, abre]) => dedo(curvaDedo(new THREE.Vector3(0, y + 0.012, z), largo + 0.012, THREE.MathUtils.degToRad(curva) * 1.5, abre, palma), v => redondo(v, r, 0.22), 8));
-  const pulgar = new THREE.CatmullRomCurve3([[0, -0.012, 0.014], [palma * 0.006, -0.036, 0.037], [palma * 0.013, -0.062, 0.049], [palma * 0.021, -0.083, 0.050]].map(q => new THREE.Vector3(...q)));
+  DEDOS.forEach(([z, y, largo, r, curva, abre], i) => dedo(curvaDedo(new THREE.Vector3(0, y + 0.012, z), largo + 0.012, THREE.MathUtils.degToRad(forma ? forma.curvas[i] : curva * 1.5), abre * (forma ? forma.abre : 1), palma), v => redondo(v, r, 0.22), 8));
+  const pulgar = new THREE.CatmullRomCurve3(PULGAR[(forma && forma.pulgar) || 'relajado'].map(([x, y, z]) => new THREE.Vector3(palma * x, y, z)));
   dedo((t, o) => pulgar.getPoint(THREE.MathUtils.clamp(t, 0, 1), o || new THREE.Vector3()), v => redondo(v, 0.0125 - 0.0022 * Math.sin(v * Math.PI), 0.22), 9);
+  // Al unir, los vértices quedan en fila y sin índice: tres por triángulo, en este mismo orden
+  const enFila = (mallas, salta) => { let n = 0; return mallas.map((m, i) => { const de = n; n += m.geometry.index.count; return i < salta ? null : [de, n]; }).filter(Boolean); };
+  const tramos = [enFila(mano.children.filter(m => m.material === fingerMat), 0), enFila(guante.children, 1)];
   mergeDirectMeshes(mano); mergeDirectMeshes(guante);
+  Object.assign(mano.userData, { guante, tramos, piel: mano.children.find(m => m.material === fingerMat) });
+  return mano;
+}
+export function crearMano(lado) {
+  const mano = construirMano(lado), { guante } = mano.userData;
   mano.children.forEach(m => contornear(m, m.material === palmMat)); // la palma nace dentro del antebrazo: ahí no lleva línea
   guante.children.forEach(m => contornear(m));
   mano.add(guante);
-  mano.userData.guante = guante;
   return mano;
 }
