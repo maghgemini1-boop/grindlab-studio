@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rodaje · GrindLab</title>
+  <style>{{estilos}}</style>
+</head>
+<body>
+  <header id="arriba">
+    <h1>{{logo}}<span>Rodaje</span></h1>
+    <div id="el-reel"></div>
+    <div id="formatos" class="segmentos" role="group" aria-label="Forma del video"></div>
+    <div id="acciones-reel"></div>
+  </header>
+  <nav id="tomas" aria-label="Tomas del reel"><ol id="lista-tomas"></ol><button type="button" id="nueva-toma" class="boton">Nueva toma</button></nav>
+  <main id="escenario">
+    <div id="cuadro"></div>
+    <button type="button" id="listo-personaje" class="boton grabar">Listo, volver a la toma</button>
+    <p id="ayuda-camara">Arrastra la imagen para girar la cámara. Con la rueda te acercas o te alejas.</p>
+    <div id="grabando" hidden><p id="grabando-texto" role="status"></p><div id="grabando-barra"><i></i></div><button type="button" id="cancelar" class="boton">Cancelar</button></div>
+  </main>
+  <aside id="panel" aria-label="Opciones de la toma">
+    <div id="pestanas" class="segmentos" role="group" aria-label="Qué se cambia"></div>
+    <div id="hoja"></div>
+  </aside>
+  <footer id="tiempo" aria-label="La toma en el tiempo"></footer>
+  <div id="aviso" role="status" aria-live="polite"></div>
+  <input type="file" id="archivo" accept=".json,application/json" hidden />
+  <script>{{codigo}}</script>
+</body>
+</html>

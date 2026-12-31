@@ -20,6 +20,7 @@ export function asentarGiro() { const gira = apunta.gira + rodeo.v; cam.theta +=
 export const cam = { theta: -0.95, phi: 1.18, radius: 3.15, target: new THREE.Vector3(0, 0.95, 0), yOffset: 0 };
 const camFollow = new THREE.Vector3(0, 0.95, 0);
 const camPan = new THREE.Vector3();
+export { camPan as desplazamiento }; // lo que se corrió de donde mira, en metros
 const EJE_Y = new THREE.Vector3(0, 1, 0);
 export const activeCamKeys = new Set();
 
@@ -211,7 +212,7 @@ export const alEncuadrar = []; // funciones que se enteran cuando cambia la toma
    En un video no hace falta: se acomoda solo en cada cuadro (video/toma-video.js). */
 const HASTA_LA_CIMA = 1.34; // metros de adonde apunta la cámara a la coronilla de siempre, en lo más alto del salto
 const deCuerpoEntero = () => frente.giro === null && !['face', 'feet', 'vestidor'].includes(state.camPreset);
-const apuntaMas = () => (deCuerpoEntero() && !encuadre.video ? loQueSobresale() / 2 : 0);
+const apuntaMas = () => (deCuerpoEntero() && (!encuadre.video || encuadre.limpia) ? loQueSobresale() / 2 : 0);
 let alTiro = false; // hubo un corte: la imagen no se desliza hasta su tamaño, parte en él
 // Corte directo a una toma. Con cámara fija, queda como un trípode apuntando al centro del spot.
 export function encuadrar({ theta, phi, radius, yOffset }, centro = null) {
@@ -392,7 +393,7 @@ export function syncCameraModeUI() {
    achica = lo mismo para cualquier toma, cuando en un video el patinador no cabe (1 = nada).
    Para que quepa, la imagen se achica como si la pantalla fuera más chica; la cámara no retrocede, porque detrás puede
    haber un pilar o un muro. */
-export const encuadre = { lejos: 1, sube: 0, corre: 0, piso: 0, cabe: 0, escala: 1, achica: 1, video: null }; // video: [ancho, alto] mientras se graba uno
+export const encuadre = { lejos: 1, sube: 0, corre: 0, piso: 0, cabe: 0, escala: 1, achica: 1, video: null, limpia: false, cae: false }; // video: [ancho, alto] mientras se graba uno; limpia: una toma de Rodaje, sin letras, tal como se ve en pantalla; cae: en esa toma se puede caer
 const medidaPantalla = () => encuadre.video || [window.innerWidth, window.innerHeight];
 let subeActual = null, correActual = 0, zoomActual = 1;
 export const asentarEncuadre = () => { subeActual = null; }; // el próximo cuadro parte ya acomodado, sin deslizarse

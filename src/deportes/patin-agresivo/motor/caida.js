@@ -3,7 +3,8 @@
    La vuelta sigue contando igual por debajo: cuando termina, empieza la siguiente como si nada.
    - Al empezar cada vuelta hay un sorteo. No pasa en el primer minuto, ni dos vueltas seguidas, ni ajustando poses.
    - Si alguien mueve la barra, la caída desaparece y el truco sale completo.
-   - Con Seguir patinando, después de una caída repite el mismo truco (ver seguir.js). Mientras se graba un video no se cae.
+   - Con Seguir patinando, después de una caída repite el mismo truco (ver seguir.js). Mientras se graba un video no se cae, salvo que
+     la toma lo pida (encuadre.cae). En la página Rodaje solo se cae si se pide.
    Sirve en los seis spots y en todos los parques. En las rampas (interruptor caidaRampas) la física va en las coordenadas del parque, porque ahí el
    truco puede mirar hacia cualquier lado; en los demás, en las del truco. La física está en comun/avatar/muneco.js, y con qué choca, en comun/parque/choques.js. */
 import * as THREE from 'three';
@@ -22,6 +23,7 @@ import { choquesDe } from '../../../comun/parque/choques.js';
 import { getActiveGroundY } from '../../../comun/parque/medidas.js';
 import { planoDe } from '../../../comun/parque/mapa.js';
 import { lugaresDelParque, marcoDelParque, parque } from '../../../comun/parque/parques.js';
+import { EN_RODAJE } from '../../../comun/rodaje/modo.js';
 import { smoothstep } from '../../../comun/util/matematica.js';
 import { highlightSkateSurface, skateL, skateR, updateSkateCuff } from '../equipo/patines.js';
 import { guardado } from '../estado/guardado.js';
@@ -191,7 +193,7 @@ function sortear() {
   const descansa = recienCayo;
   recienCayo = probando = false;
   cuando = -1;
-  if (descansa || state.duelo || ajustando() || !encendida || performance.now() < ESPERA) return;
+  if (descansa || state.duelo || EN_RODAJE || ajustando() || !encendida || performance.now() < ESPERA) return;
   if (Math.random() * 100 < guardado.malaSuerte) marcar();
 }
 function marcar(hasta = HASTA) {
@@ -207,7 +209,7 @@ export const segundosCayendo = () => (cayendo ? muneco.tiempo : 0);
 /* Antes de dibujar el momento p. Devuelve true si este cuadro lo dibuja la caída.
    Con dt = 0 se está redibujando: el mismo momento se queda como está; otro momento es la barra, y ahí no hay caída. */
 export function caidaSigue(p, dt) {
-  if (encuadre.video) { levantar(); return false; }
+  if (encuadre.video && !encuadre.cae) { levantar(); return false; }
   const mismo = dt > 0 ? p >= ultimoP && p - ultimoP < 0.06 : p === ultimoP;
   if (cayendo && !(mismo && clave === queSeVe() && !state.studyPose)) levantar();
   if (dt > 0) {

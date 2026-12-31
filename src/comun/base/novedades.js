@@ -30,6 +30,7 @@ export const NOVEDADES = {
   rider: false, // Mi rider: tu perfil, qué patinas y tus listas de trucos (los nombres, en textos/rider.txt)
   banca: false, // la banca más larga, y sentar a otro rider al lado. En Estudio, además, elegir qué hace cada uno y grabar la toma
   escena: false, // Modo escena, solo en Estudio: riders de pie en lugares del parque, con patines o zapatillas, y guiones para grabar tomas
+  rodaje: false, // la página /rodaje, para armar reels con todos los deportes. Usa el Modo escena (escena) y el skate
   caidaRampas: false, // la caída también en los quarters y el bowl donde se desliza
   caidaSkate: false, // el skater también se cae, y la tabla sale por su lado
   combosAlSeguir: false, // al seguir patinando, a veces hace un combo en vez de un truco solo

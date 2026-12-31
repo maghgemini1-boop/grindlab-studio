@@ -83,7 +83,7 @@ function plantar() {
   if (!IS_READ_ONLY && (!state.playing || state.studyPose)) { setCameraFixed(true); return; }
   quieta = queSeVe();
   // El tramo que debe verse, a lo largo del obstáculo: en pantallas anchas cabe la vuelta casi entera; en un video, mejor verlo más grande
-  const [LLEGA, SALE] = camera.aspect < 0.9 || encuadre.video ? [-6.4, 4.6] : [-9, 7.4];
+  const [LLEGA, SALE] = camera.aspect < 0.9 || (encuadre.video && !encuadre.limpia) ? [-6.4, 4.6] : [-9, 7.4];
   const { x } = centro(), lado = getSideSign(), piso = z => getObstacleCopingY(state.obstacle, z) - getObstacleCopingY(state.obstacle, 0);
   const puntos = [[LLEGA, AL_LADO], [-2.5, 0], [2.7, 0], [SALE, AL_LADO]].flatMap(([z, abre]) => [0, ALTO].map(y => new THREE.Vector3(x - lado * abre, y + piso(z), z)));
   // En una rampa sube y baja: el deporte dice por dónde pasa
@@ -95,7 +95,7 @@ function plantar() {
     return;
   }
   // A un cuerpo que sobresale se le apunta eso más arriba: la coronilla queda donde queda la del de siempre
-  ponerTripode(new THREE.Vector3(x - lado * AL_LADO / 2, 0.95 + (encuadre.video ? 0 : loQueSobresale()), (LLEGA + SALE) / 2), puntos, puntos.filter((_, i) => i % 2));
+  ponerTripode(new THREE.Vector3(x - lado * AL_LADO / 2, 0.95 + (encuadre.video && !encuadre.limpia ? 0 : loQueSobresale()), (LLEGA + SALE) / 2), puntos, puntos.filter((_, i) => i % 2));
 }
 // Lo llama la interfaz cuando cambia algo: con otro truco u obstáculo, la cámara vuelve a mirar donde pasa
 export function revisarToma() {

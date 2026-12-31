@@ -5,6 +5,7 @@ import { IS_READ_ONLY } from '../../../comun/base/arranque.js';
 import { state } from '../../../comun/estado/estado.js';
 import { distanciaQueCabe } from '../../../comun/camara/cabe.js';
 import { encuadre } from '../../../comun/camara/camara.js';
+import { encuadreDeRodaje } from '../../../comun/rodaje/modo.js';
 import { tapaDuelo, techoDuelo } from '../../../comun/duelo/index.js';
 import { updatePickerOpenState } from './selector.js';
 import { syncSwitchUpHeaderAndBtn } from './switchup-ficha.js';
@@ -47,6 +48,7 @@ export function updatePanelVisibility() {
    Con una hoja abajo queda poca escena: ahí tiene que entrar completo, de la cabeza a las ruedas, sin tocar el borde rasgado. */
 const AIRE_ABAJO = 16, AIRE_ARRIBA = 26; // píxeles libres
 function ajustarEncuadre() {
+  if (encuadreDeRodaje(0.42, state.descanso)) return;
   const w = window.innerWidth, h = window.innerHeight, chica = window.matchMedia(PANTALLA_CHICA).matches;
   const depie = Math.min(1, Math.max(0, (0.9 - w / h) / 0.4)); // 0 = cuadrada, 1 = celular de pie
   const limpio = document.body.classList.contains('hud-oculto'), abajo = HOJA_ABAJO.matches;

@@ -28,6 +28,7 @@ import { usarModelo } from '../modelo.js';
 import { arrancarBucle, detenerBucle, pasoEscena, segundosEntre } from './bucle.js';
 import { conectarMotor } from './dibujar.js';
 import { crearEquipo } from './equipo.js';
+import { conectarRodaje } from './rodaje.js';
 import { recuperarLugar, sePuedeEn, suyo, trucos } from './estado.js';
 import { enganche, irA, ponerAlDia } from './mostrar.js';
 import { acomodar, alAbrir, conectarPaneles, controlesOcultos, leerFicha, mostrarControles, setSheet } from './paneles.js';
@@ -79,10 +80,12 @@ function conectarTeclado() {
   window.addEventListener('keyup', e => activeCamKeys.delete(e.key.toLowerCase()));
   window.addEventListener('blur', () => { activeCamKeys.clear(); activePointers.clear(); gesto.pinchDist = 0; });
 }
+let creados = () => [];
 function conectarInterfaz() {
   conectarObstaculos();
   document.querySelectorAll('#spot-opciones .mod-btn').forEach(b => b.addEventListener('click', () => irA(b.dataset.val)));
   const estudio = conectarEstudio();
+  creados = estudio.trucos;
   enganche.alCambiar = id => estudio.seVe(id);
   Object.assign(alAbrir, { avatar: [abrirVestidor, cerrarVestidor, encuadrarVestidor], estudio: [estudio.abrir, estudio.cerrar] });
   conectarPaneles();
@@ -113,6 +116,7 @@ export async function iniciarPatines() {
   encenderReflejos();
   await ceder();
   arrancarBucle();
+  conectarRodaje(creados);
   await new Promise(listo => { let faltan = 4; requestAnimationFrame(function contar() { state.progress = partida; if (--faltan > 0) requestAnimationFrame(contar); else listo(); }); });
   quitarPortada();
 }

@@ -98,9 +98,26 @@ function soltar() {
   setTimeout(() => { if (!practica.activa && !state.descanso) syncUI(); }, 0); // la ficha vuelve a decir el truco
 }
 const terminar = () => { if (practica.activa) terminarPaseo(true); };
+/* Para Rodaje y los guiones (ver ../rodaje.js): muestra uno de los creados, sin abrir Estudio */
+export const aereosCreados = () => aereos.todos();
+export const verAereo = {
+  alPasar: null, vistas: [['lado', 'De lado'], ['otro', 'Del otro lado'], ['piso', 'De atrás'], ['cerca', 'De cerca']],
+  poner(cual, desde) {
+    truco = cual;
+    aereo = paraElMotor(cual);
+    if (!practica.activa) iniciar(); else { armar(); nombrar(); dibujar(); }
+    if (!practica.activa) throw new Error('En este parque no hay dónde hacer aéreos');
+    mirarDesde(desde);
+    this.desdeElComienzo();
+  },
+  desdeElComienzo() { paseo.t = 0; dibujar(); },
+  segundos: () => (practica.activa ? Math.round(paseo.ruta.dura * 10) / 10 : 0),
+  dejar() { this.alPasar = null; if (practica.activa) { terminar(); soltar(); } }
+};
 export function pasoPractica(dt) {
   if (!state.recorrido) { soltar(); return; }
   paseo.t = (paseo.t + dt * state.speed) % paseo.ruta.dura;
+  if (verAereo.alPasar) verAereo.alPasar(paseo.t / paseo.ruta.dura);
   marcar();
 }
 function avisar() {

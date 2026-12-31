@@ -22,6 +22,7 @@ import { planoDe } from '../../../comun/parque/mapa.js';
 import { getActiveGroundY, infoDe } from '../../../comun/parque/medidas.js';
 import { lugaresDelParque, marcoDelParque, parque } from '../../../comun/parque/parques.js';
 import { smoothstep } from '../../../comun/util/matematica.js';
+import { EN_RODAJE } from '../../../comun/rodaje/modo.js';
 import { ponerTabla, tabla } from '../equipo/tabla.js';
 import { ponerZapato, zapatos } from '../../../comun/avatar/zapatillas.js';
 import { VUELTAS_POR_SEGUNDO } from '../motor/fases.js';
@@ -223,7 +224,7 @@ function sortear(clase) {
   const descansa = recienCayo;
   recienCayo = false;
   cuando = -1;
-  if (descansa || state.duelo || state.sheet === 'estudio' || performance.now() < ESPERA) return;
+  if (descansa || state.duelo || EN_RODAJE || state.sheet === 'estudio' || performance.now() < ESPERA) return;
   if (Math.random() * 100 < MALA_SUERTE) marcar(clase);
 }
 function marcar(clase, apuro = 1) {
@@ -238,7 +239,7 @@ export const noPedirCaida = () => { pedida = 0; levantar(); };
 /* Antes de dibujar. Devuelve true si este cuadro lo dibuja la caída. Con dt = 0 se está redibujando: el mismo momento se queda como está; otro
    momento es la barra, y ahí no hay caída. */
 export function caidaSigue({ p, tiempos: { clase } }, dt) {
-  if (!encendida || encuadre.video || state.sheet === 'estudio') { levantar(); return false; }
+  if (!encendida || (encuadre.video && !encuadre.cae) || state.sheet === 'estudio') { levantar(); return false; }
   const mismo = dt > 0 ? p >= ultimoP && p - ultimoP < 0.06 : p === ultimoP;
   if (cayendo && !(mismo && clave === queSeVe())) levantar();
   if (dt > 0) {

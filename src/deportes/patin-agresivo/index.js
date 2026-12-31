@@ -63,6 +63,7 @@ import './interfaz/solo-lectura.js';
 import { conectarBucle } from './base/bucle.js';
 import { conectarGrabar } from './interfaz/grabar.js';
 import { init } from './base/inicio.js';
+import { conectarRodajePatin } from './rodaje.js';
 
 export function iniciarPatinAgresivo() {
   agregarRampas();
@@ -94,6 +95,7 @@ export function iniciarPatinAgresivo() {
   conectarMalaSuerte();
   conectarBucle();
   conectarGrabar();
+  conectarRodajePatin();
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

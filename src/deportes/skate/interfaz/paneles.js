@@ -2,6 +2,7 @@
    Son los mismos elementos de la página que usa el patín; aquí solo se conecta lo que el skate tiene. */
 import { distanciaQueCabe } from '../../../comun/camara/cabe.js';
 import { encuadre } from '../../../comun/camara/camara.js';
+import { encuadreDeRodaje } from '../../../comun/rodaje/modo.js';
 import { tapaDuelo, techoDuelo } from '../../../comun/duelo/index.js';
 import { hayNovedad } from '../../../comun/base/novedades.js';
 import { deporte } from '../../../comun/base/deporte.js';
@@ -41,6 +42,7 @@ export function acomodar() {
 // De pie se aleja más que en el patín: aquí va de lado, con los brazos abiertos, y no cabrían
 const AIRE_ABAJO = 16, AIRE_ARRIBA = 26, EN_ESTUDIO = [0.76, 0.10]; // en Estudio, más lejos y más abajo: en lo más alto del salto se ve de la cabeza a la tabla
 function ajustarEncuadre() {
+  if (encuadreDeRodaje(0.60)) return;
   const w = window.innerWidth, h = window.innerHeight, chica = window.matchMedia(PANTALLA_CHICA).matches;
   const depie = Math.min(1, Math.max(0, (0.9 - w / h) / 0.4)), limpio = controlesOcultos(), abajo = HOJA_ABAJO.matches;
   const dock = limpio ? 0 : tapaDuelo() || h - $('dock-barra').getBoundingClientRect().top + 20, hoja = state.panelOpen && abajo ? elSidePanel.offsetHeight : 0;

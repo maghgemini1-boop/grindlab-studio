@@ -57,6 +57,8 @@ const taller = {
 };
 let estudio = null;
 export const abrirEstudio = () => estudio.abrir(), cerrarEstudio = () => estudio.cerrar(), avisarEstudio = id => { if (estudio) estudio.seVe(id); };
+// Los creados, listos para mostrarse como cualquiera (para Rodaje)
+export const trucosDeEstudio = () => (estudio ? estudio.trucos() : []).map(t => { poner(t); return propios.get(t.id); });
 export function conectarEstudio() {
   const caja = document.createElement('div');
   caja.id = 'panel-estudio-comun';

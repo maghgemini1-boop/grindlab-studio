@@ -1,23 +1,20 @@
 /* Modo escena, en Estudio > Parque: dónde están los riders, qué hace cada uno, con qué en los pies, desde dónde se los mira y la toma.
-   Una escena completa se puede escribir como un guion (un objeto simple): ver METRAJE.md. window.grindlab lo recibe, para que otro
-   programa pueda pedir tomas. Nada de esto está en la página pública. */
+   Una escena completa se puede escribir como un guion (un objeto simple): ver METRAJE.md. Lo recibe window.grindlab (ver ../rodaje.js), para
+   la página Rodaje y para que otro programa pida tomas. Nada de esto está en la página pública. */
 import * as THREE from 'three';
 import { talla } from '../../../comun/avatar/esqueleto.js';
-import { rebuildAvatar } from '../../../comun/avatar/armado.js';
-import { DEFAULT_AVATAR, normalizeAvatarConfig } from '../../../comun/avatar/opciones.js';
 import { pintarZapatillas } from '../../../comun/avatar/zapatillas.js';
 import { hayNovedad } from '../../../comun/base/novedades.js';
-import { cam, encuadrar, frente, sceneFocus } from '../../../comun/camara/camara.js';
+import { cam, desplazamiento, encuadrar, frente, sceneFocus } from '../../../comun/camara/camara.js';
 import { isPlainRecord } from '../../../comun/estado/almacen.js';
 import { state } from '../../../comun/estado/estado.js';
 import { showToast } from '../../../comun/interfaz/avisos.js';
-import { elegirParque } from '../../../comun/interfaz/selector-parque.js';
 import { camera } from '../../../comun/parque/escena.js';
 import { parque, PARQUES } from '../../../comun/parque/parques.js';
-import { triggerDownload } from '../../../comun/base/descargar.js';
+import { elegir, leerCamara, luces, numero, personaje } from '../../../comun/rodaje/guion.js';
+import { hasta, irAlParque, vestir } from '../../../comun/rodaje/motor.js';
 import { crear } from '../../../comun/util/crear.js';
 import { smoothstep } from '../../../comun/util/matematica.js';
-import { grabarLienzo } from '../../../comun/video/grabador.js';
 import { abrirGrabadora } from '../../../comun/video/grabar.js';
 import { FORMATOS } from '../../../comun/video/rotulo.js';
 import { tomarBanca } from '../../../comun/video/toma-video.js';
@@ -27,9 +24,8 @@ import { banca, EN_PAREJA, empezarDescanso, modosDe, ponerCalzado, ponerModo } f
 import { ESTILOS } from '../motor/caminata.js';
 import { caminoEntre, lugarDe, lugaresDe, sitioDeSalida, sitioEn } from '../motor/lugares.js';
 import { updateSceneForProgress } from '../motor/mover.js';
-import { aplicar, elegibles, elOtro, guardar, pintar } from './banca.js';
+import { aplicar, elOtro, guardar, pintar } from './banca.js';
 import { iniciarDescanso, nombrarLugar, pararDescanso } from './descanso.js';
-import { detener } from './grabar.js';
 
 const $ = id => document.getElementById(id), conEscena = hayNovedad('escena');
 const SEGUNDOS = [6, 10, 20, 30], FORMAS = Object.entries(FORMATOS).map(([id, f]) => [id, f.nombre]);
@@ -72,6 +68,8 @@ const queHace = (modo, avatar) => (!esDe(modosDe(tipo()), modo) ? 'auto' : puede
 export const deEscena = otro => ({ modo: queHace(escena.modos.otro, otro && otro.avatar), calzado: conEscena ? escena.calzado.otro : 'patines', juntos: escena.juntos, lado: escena.lado });
 
 /* --- La cámara. El plano pone la distancia y el alto; desde ahí se mueve con el dedo. Al grabar, además, puede moverse sola */
+const forma = () => { const [w, h] = FORMATOS[escena.formato].medida; return w / h; };
+let sinZoom = 1; // a qué distancia va la toma antes de acercarla o alejarla
 export function tomaDeEscena() {
   const p = PLANOS[escena.plano], sentados = tipo() === 'banca', cerca = escena.plano === 'cerca', dos = hayCompanero(), tan = Math.tan(rad(camera.fov / 2));
   banca.enfoca = cerca ? 1 : 0;
@@ -79,9 +77,10 @@ export function tomaDeEscena() {
   frente.cerca = escena.plano !== 'entero' || Boolean(escena.guion && escena.guion.camara.zoom > 1);
   const camino = camina() && banca.camino, desdeDonde = camino ? AL_CAMINAR.find(([id]) => id === escena.sigue)[2] : dos ? 16 : 24;
   if (camino) { rumbo = camino.rumbo(banca.anda); mirador = escena.sigue === 'pasar' ? camino.miradorPara(escena.segundos) : null; }
-  const ancho = Math.max(0.5, window.innerWidth / window.innerHeight), g = (escena.guion && escena.guion.camara) || {};
+  const ancho = escena.guion ? forma() : Math.max(0.5, window.innerWidth / window.innerHeight), g = (escena.guion && escena.guion.camara) || {};
   const radius = Math.max((sentados ? p.bajo : p.alto) / 2 / tan, (dos ? p.dos : p.uno) / 2 / (tan * ancho)) + 0.15;
   const phi = rad(90 - (g.altura ?? 4)), lejos = radius / (g.zoom || 1);
+  sinZoom = radius;
   if (camino) { corre = despeje(camino, rad(g.angulo ?? desdeDonde), lejos, phi); corrido = corre(banca.anda); }
   return {
     theta: (camino ? rumbo + corrido : banca.sitio.mira) + rad(g.angulo ?? desdeDonde), phi, radius: lejos,
@@ -106,7 +105,7 @@ function acompanar() {
   }
   rumbo = r;
 }
-const ancho = () => PLANOS[escena.plano][hayCompanero() ? 'dos' : 'uno'];
+const ancho = () => (escena.guion ? 0 : PLANOS[escena.plano][hayCompanero() ? 'dos' : 'uno']); // en un guion la distancia ya salió de la forma del video
 let desde = null;
 // u: de 0 a 1 en la toma. Parte y termina suave
 function moverCamara(u, s) {
@@ -144,14 +143,6 @@ function partir() {
 export const tomasDeEscena = { activa: () => state.descanso, empezar: partir, segundos: () => escena.segundos, ancho, cuadro: moverCamara };
 
 // --- Llevar lo elegido a la escena
-let mio = null; // el personaje de Estudio, mientras un guion usa otro
-function vestirme(avatar) {
-  if (avatar && !mio) mio = state.avatar;
-  if (!avatar && !mio) return;
-  state.avatar = avatar || mio;
-  if (!avatar) mio = null;
-  rebuildAvatar();
-}
 function calzarme() {
   pintarZapatillas(coloresDe(state.avatar));
   ponerCalzado(conEscena ? escena.calzado.yo : 'patines');
@@ -182,7 +173,7 @@ export function prepararEscena() {
 }
 export function dejarEscena() {
   if (escena.guion) Object.assign(escena, antesDelGuion, { guion: null, otro: null });
-  vestirme(null);
+  vestir(null);
   frente.abierto = frente.cerca = false;
   banca.alAndar = null;
   banca.enfoca = 0;
@@ -190,7 +181,13 @@ export function dejarEscena() {
   pintar();
 }
 export const nombreDelLugar = () => { const l = lugarActual(); return l ? l.nombre || 'En el parque' : 'En la banca'; };
-const reencuadrarEscena = () => { if (state.descanso) { encuadrar(tomaDeEscena()); updateSceneForProgress(state.progress); } };
+const reencuadrarEscena = () => {
+  if (!state.descanso) return;
+  encuadrar(tomaDeEscena());
+  const { corre: van } = (escena.guion && escena.guion.camara) || {};
+  if (van) desplazamiento.fromArray(van);
+  updateSceneForProgress(state.progress);
+};
 const enEscena = () => { if (!state.descanso) iniciarDescanso(); };
 
 // --- Los controles
@@ -282,28 +279,10 @@ export function conectarEscena(caja) {
     if (state.descanso) { prepararEscena(); nombrarLugar(); reencuadrarEscena(); }
     pintar();
   });
-  if (conEscena) window.grindlab = { lista, poner, grabar, descargar, salir: pararDescanso };
 }
 
 /* --- Guiones. Todo lo que no se dice queda como de fábrica; lo que está mal escrito se avisa con lo que sí se puede poner */
 let antesDelGuion = null;
-const elegir = (que, v, ids, normal) => {
-  if (v === undefined || v === null) return normal;
-  if (!ids.includes(v)) throw new Error(`Guion: "${v}" no sirve en ${que}. Puede ser: ${ids.join(', ')}`);
-  return v;
-};
-const numero = (que, v, min, max, normal) => {
-  if (v === undefined || v === null) return normal;
-  if (typeof v !== 'number' || !(v >= min && v <= max)) throw new Error(`Guion: ${que} va de ${min} a ${max}`);
-  return v;
-};
-const LUCES = () => [...document.querySelectorAll('#opciones-luces button')].map(b => b.dataset.luces);
-function personaje(p) {
-  if (isPlainRecord(p)) return { id: 'guion', nombre: 'Guion', avatar: normalizeAvatarConfig({ ...DEFAULT_AVATAR, ...p }) };
-  const hay = elegibles(), a = hay.find(x => x.id === p || x.nombre.toLowerCase() === String(p).toLowerCase());
-  if (!a) throw new Error(`Guion: no hay un personaje "${p}". Están: ${hay.map(x => x.nombre).join(', ')}`);
-  return a;
-}
 export function leerGuion(g) {
   if (!isPlainRecord(g)) throw new Error('El guion tiene que ser un objeto');
   const enParque = elegir('parque', g.parque, Object.keys(PARQUES), parque.id), lugares = lugaresDe(enParque);
@@ -317,41 +296,33 @@ export function leerGuion(g) {
   const c = isPlainRecord(g.camara) ? g.camara : {};
   return {
     parque: enParque, lugar: lugar === 'banca' ? '' : lugar, punto, camina: va, meta, andar: elegir('andar', g.andar, Object.keys(ESTILOS), 'relajado'), girar: numero('girar', g.girar, -180, 180, 0),
-    luces: elegir('luces', g.luces, LUCES(), null), lluvia: typeof g.lluvia === 'boolean' ? g.lluvia : null,
+    luces: elegir('luces', g.luces, luces(), null), lluvia: typeof g.lluvia === 'boolean' ? g.lluvia : null,
     riders: riders.map((r, i) => ({
       personaje: r.personaje === undefined ? (i ? personaje('Leaks') : null) : personaje(r.personaje), calzado: elegir('calzado', r.calzado, CALZADO.map(([id]) => id), 'patines'),
       hace: Array.isArray(r.hace) ? r.hace.map(p => ({ desde: numero('desde', p.desde, 0, 600, 0), hace: elegir('hace', p.hace, modos, 'auto') })).sort((a, b) => a.desde - b.desde) : elegir('hace', r.hace, modos, 'auto')
     })),
     juntos: riders.length > 1 ? elegir('juntos', g.juntos, ENTRE_DOS.map(([id]) => id), '') : '',
     camara: {
-      plano: elegir('camara.plano', c.plano, Object.keys(PLANOS), 'entero'), movimiento: elegir('camara.movimiento', c.movimiento, (seMueve ? AL_CAMINAR : MOVIMIENTOS).map(([id]) => id), seMueve ? 'frente' : 'fija'),
-      angulo: numero('camara.angulo', c.angulo, -180, 180, undefined), altura: numero('camara.altura', c.altura, -10, 60, undefined), zoom: numero('camara.zoom', c.zoom, 0.4, 3, undefined)
+      ...leerCamara(c), plano: elegir('camara.plano', c.plano, Object.keys(PLANOS), 'entero'),
+      movimiento: elegir('camara.movimiento', c.movimiento, (seMueve ? AL_CAMINAR : MOVIMIENTOS).map(([id]) => id), seMueve ? 'frente' : 'fija')
     },
     segundos: numero('segundos', g.segundos, 1, 120, 8), formato: elegir('formato', g.formato, FORMAS.map(([id]) => id), 'vertical')
   };
 }
-const espera = ms => new Promise(listo => setTimeout(listo, ms));
-async function hasta(sirve, que) {
-  for (let i = 0; i < 600; i++) { if (sirve()) return; await espera(100); }
-  throw new Error(`Se demoró demasiado: ${que}`);
-}
 async function poner(guion) {
-  const g = leerGuion(guion);
-  const telon = () => $('telon').classList.contains('visible');
-  await hasta(() => !telon(), 'el parque');
-  if (g.parque !== parque.id) { pararDescanso(); elegirParque(g.parque); await hasta(() => parque.id === g.parque && !telon(), 'el parque'); }
-  if (g.luces) document.querySelector(`#opciones-luces [data-luces="${g.luces}"]`).click();
-  if (g.lluvia !== null && ($('btn-lluvia').getAttribute('aria-checked') === 'true') !== g.lluvia) $('btn-lluvia').click();
+  const g = leerGuion(guion), sigue = escena.guion && state.descanso;
+  if (g.parque !== parque.id) pararDescanso();
+  await irAlParque(g);
   if (!escena.guion) antesDelGuion = JSON.parse(JSON.stringify({ ...escena, otro: null }));
   const [yo, otro] = g.riders, primero = r => pasosDe(r.hace)[0].hace;
   Object.assign(escena, {
     guion: g, otro: otro ? otro.personaje : null, lugar: g.lugar, giro: g.girar, camina: g.camina, andar: g.andar, juntos: g.juntos, lado: -1, plano: g.camara.plano, ...(g.camina === QUIETO ? { movimiento: g.camara.movimiento } : { sigue: g.camara.movimiento }), segundos: g.segundos, formato: g.formato,
     modos: { yo: primero(yo), otro: otro ? primero(otro) : 'auto' }, calzado: { yo: yo.calzado, otro: otro ? otro.calzado : 'patines' }
   });
-  vestirme(yo.personaje && yo.personaje.avatar);
+  vestir(yo.personaje);
   try {
     enEscena();
-    prepararEscena();
+    if (sigue) moverse(); else prepararEscena();
   } catch (error) { pararDescanso(); throw error; }
   await aplicar();
   await hasta(() => !elOtro() || hayCompanero(), 'el otro rider');
@@ -361,28 +332,45 @@ async function poner(guion) {
   reencuadrarEscena();
   return g;
 }
-// Devuelve el video (un Blob mp4). alAvanzar recibe de 0 a 1
-async function grabar(guion, { alAvanzar = () => {}, liviano = false } = {}) {
-  const g = await poner(guion), { medida } = FORMATOS[g.formato], menor = medida.map(n => Math.round(n * 2 / 3)), lienzo = document.createElement('canvas');
-  const soltar = detener();
-  try {
-    return await grabarLienzo({
-      lienzo, senal: new AbortController().signal, tamanos: liviano ? [menor] : [medida, menor],
-      preparar: (w, h) => tomarBanca({ lienzo, ancho: w, alto: h, lenta: false, alAvanzar })
-    });
-  } finally { soltar(); }
+/* Ver la toma tal como va a salir: lo que hacen cada uno en su momento y la cámara moviéndose, una y otra vez */
+let viendo = 0;
+function verToma(si, alAvanzar = () => {}) {
+  cancelAnimationFrame(viendo);
+  viendo = 0;
+  if (!state.descanso || !escena.guion) return;
+  reencuadrarEscena();
+  partir();
+  if (!si) return;
+  let s = 0, antes = performance.now();
+  viendo = requestAnimationFrame(function paso(ahora) {
+    viendo = requestAnimationFrame(paso);
+    s += Math.min(0.1, Math.max(0, (ahora - antes) / 1000));
+    antes = ahora;
+    if (s >= escena.segundos) { s = 0; reencuadrarEscena(); partir(); }
+    moverCamara(s / escena.segundos, s);
+    alAvanzar(s / escena.segundos);
+  });
 }
-async function descargar(guion, nombre = 'escena') {
-  const video = await grabar(guion), archivo = `${String(nombre).replace(/[^\w-]+/g, '-')}.${video.type.includes('webm') ? 'webm' : 'mp4'}`;
-  triggerDownload(archivo, video, video.type);
-  return archivo;
+// Cómo quedó la cámara después de moverla con el mouse, contada desde la toma: queda en el guion que se está viendo
+function camaraPuesta() {
+  const desdeDonde = camina() && banca.camino ? rumbo + corrido : banca.sitio.mira, gira = THREE.MathUtils.euclideanModulo(cam.theta - desdeDonde + Math.PI, Math.PI * 2) - Math.PI;
+  const redondo = (v, n = 1) => Math.round(v * 10 ** n) / 10 ** n, corre = desplazamiento.toArray().map(v => redondo(v, 2));
+  const c = { plano: escena.plano, movimiento: escena.guion.camara.movimiento, angulo: redondo(THREE.MathUtils.radToDeg(gira)), altura: redondo(90 - THREE.MathUtils.radToDeg(cam.phi)), zoom: redondo(sinZoom / cam.radius, 2), ...(corre.some(Boolean) ? { corre } : {}) };
+  Object.assign(escena.guion.camara, { corre: undefined }, c);
+  return c;
 }
-// Todo lo que se puede poner en un guion, tal como está hoy
-function lista() {
+// Las escenas, como una de las cosas que maneja window.grindlab (ver comun/rodaje/motor.js)
+export const escenas = {
+  es: g => !['truco', 'combo', 'aereo'].some(k => g[k] !== undefined),
+  poner, dejar() { verToma(false); pararDescanso(); }, segundos: () => escena.segundos, ver: verToma, camara: camaraPuesta, antesDeMover: () => verToma(false),
+  antesDeGrabar: () => verToma(false), tomar: opciones => tomarBanca(opciones)
+};
+// Todo lo que se puede poner en una escena, tal como está hoy
+export function listaDeEscenas() {
   const ids = l => l.map(([id, nombre]) => ({ id, nombre }));
   return {
-    parques: Object.entries(PARQUES).map(([id, p]) => ({ id, nombre: p.nombre, lugares: [{ id: 'banca', nombre: 'En la banca', tipo: 'banca' }, ...lugaresDe(id).map(l => ({ id: l.id, nombre: l.nombre, tipo: l.muro ? 'muro' : 'pie' }))] })),
-    personajes: elegibles().map(a => a.nombre), calzado: ids(CALZADO), hace: Object.fromEntries(['banca', 'pie', 'muro'].map(t => [t, ids(modosDe(t))])), juntos: ids(ENTRE_DOS),
-    luces: LUCES(), planos: ids(Object.entries(PLANOS).map(([id, p]) => [id, p.nombre])), movimientos: ids(MOVIMIENTOS), movimientosAlCaminar: ids(AL_CAMINAR), andares: ids(ANDARES), formatos: ids(FORMAS)
+    lugares: Object.fromEntries(Object.keys(PARQUES).map(id => [id, [{ id: 'banca', nombre: 'En la banca', tipo: 'banca' }, ...lugaresDe(id).map(l => ({ id: l.id, nombre: l.nombre, tipo: l.muro ? 'muro' : 'pie' }))]])),
+    calzado: ids(CALZADO), hace: Object.fromEntries(['banca', 'pie', 'muro'].map(t => [t, ids(modosDe(t))])), juntos: ids(ENTRE_DOS),
+    planos: ids(Object.entries(PLANOS).map(([id, p]) => [id, p.nombre])), movimientos: ids(MOVIMIENTOS), movimientosAlCaminar: ids(AL_CAMINAR), andares: ids(ANDARES)
   };
 }

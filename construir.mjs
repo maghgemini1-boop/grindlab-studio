@@ -1,6 +1,8 @@
 /* Genera, cada una en un solo archivo con el motor 3D y las letras adentro:
      dist/index.html              la página pública: solo lectura, con los trucos de mis-trucos.json
      dist/estudio/index.html      Estudio, para configurar (el mismo archivo que dist/GrindLab_v2.html)
+     dist/rodaje/index.html       Rodaje, para armar reels (interruptor "rodaje"). Lleva adentro dist/rodaje/motor/: la app con todos los deportes,
+                                  sin botones, manejada con guiones (ver comun/rodaje/motor.js)
    Con el interruptor "skate" encendido, la pública parte en una página de inicio para elegir deporte, y se repite en
      dist/patin/index.html y dist/skate/index.html, que en la web abren directo el suyo. Con doble clic todas muestran el inicio;
      para abrir directo: index.html#skate
@@ -41,6 +43,8 @@ const NUEVOS = [
   { id: 'quads', titulo: 'GrindLab: trucos de quads en 3D', descripcion: 'Crea y mira trucos de quads en 3D, en cámara lenta y desde cualquier ángulo. Gratis, en tu teléfono.', resumen: 'Crea y mira trucos de quads desde cualquier ángulo.' },
   { id: 'slide', titulo: 'GrindLab: derrapes en patines en 3D', descripcion: 'Crea y mira derrapes en patines en 3D, en cámara lenta y desde cualquier ángulo. Gratis, en tu teléfono.', resumen: 'Crea y mira derrapes desde cualquier ángulo.' }
 ], abiertos = conSkate ? NUEVOS.filter(d => hayNovedad(d.id, laboratorio)) : [];
+
+const conRodaje = conSkate && hayNovedad('escena', laboratorio) && hayNovedad('rodaje', laboratorio);
 
 // Cambia import * as THREE por la variable global (solo para pruebas)
 const threeGlobal = { name: 'three-global', setup(b) {
@@ -262,6 +266,20 @@ async function publicar(html, css) {
   imagenes.forEach((n, i) => { salida[`dist/${n}`] = datos[i]; });
   return salida;
 }
+/* Rodaje: el motor es la app con todos los deportes y los trucos de Estudio. En qué deporte abre lo dice la dirección (#skate). Ahí solo se pueden
+   guardar personajes y colores: pase lo que pase, desde Rodaje no se toca un truco ni una pose. */
+const SOLO_PERSONAJES = `(function () {
+  var d = location.hash.slice(1), raiz = document.documentElement, guarda = Storage.prototype.setItem;
+  if (/^(patin|skate|quads|slide)$/.test(d)) raiz.dataset.deporte = d;
+  Storage.prototype.setItem = function (k, v) { if (/avatar|colores|tabla/.test(k)) guarda.call(this, k, v); };
+})();`;
+async function rodaje(app, datos) {
+  const css = await leer('src/estilos/rodaje-motor.css'), sinIndice = '<meta name="robots" content="noindex" />\n  <link rel="icon" href="data:," />\n  <title>';
+  const motor = conDatos(app, datos).replace('<html ', '<html data-rodaje="" data-tema="rayo" data-letras="wired" ').replace('<title>', () => `<script data-grindlab>${SOLO_PERSONAJES}</script>\n  ${sinIndice}`).replace('</head>', () => `<style data-grindlab>${css}</style>\n</head>`);
+  const { outputFiles } = await build({ entryPoints: [ruta('src/rodaje/index.js')], bundle: true, define: { __DEPORTES__: JSON.stringify(['patin', 'skate', ...abiertos.map(d => d.id)]) }, format: 'iife', target: 'es2020', charset: 'utf8', minify: !legible, write: false, logLevel: 'error' });
+  const pagina = sinComentarios(await leer('src/rodaje/pagina.html')).replace('<title>', () => sinIndice).replace('{{logo}}', await logo('r-logo', 'role="img" aria-label="GrindLab"')).replace('{{estilos}}', await sueltos('rodaje')).replace('{{codigo}}', () => outputFiles[0].text);
+  return { 'dist/rodaje/motor/index.html': motor, 'dist/rodaje/index.html': pagina };
+}
 async function construir() {
   const t = performance.now();
   await Promise.all(['sitemap.xml', 'robots.txt'].map(f => rm(ruta(`dist/${f}`), { force: true })));
@@ -275,6 +293,7 @@ async function construir() {
   if (!conSkate) await Promise.all(['patin', 'skate', 'inicio'].map(d => rm(ruta(`dist/${d}`), { recursive: true, force: true })));
   await Promise.all(['portada', 'visor', 'historia', 'la-mordida', 'ciudad', 'grinds', 'grinds-soul', 'grinds-frame', 'guia', 'privacidad', 'quienes-somos', 'paginas'].map(d => rm(ruta(`dist/${d}`), { recursive: true, force: true }))); // se rehacen abajo, si corresponden
   await Promise.all(NUEVOS.filter(d => !abiertos.includes(d)).map(d => rm(ruta(`dist/${d.id}`), { recursive: true, force: true }))); // lo que dejó una construcción anterior
+  if (!conRodaje) await rm(ruta('dist/rodaje'), { recursive: true, force: true });
   const archivos = {};
   if (externo) archivos['dist/GrindLab_v2_pruebas.html'] = salida; // sin trucos adentro: cada prueba pone los suyos
   else {
@@ -282,6 +301,7 @@ async function construir() {
     const estudio = conDatos(conSkate ? (await armar(false))[0] : salida, datos).replace('<title>', () => '<meta name="robots" content="noindex" />\n  <link rel="icon" href="data:," />\n  <title>');
     Object.assign(archivos, await publicar(conDatos(salida, { readOnly: true, ...datos }), css));
     archivos['dist/estudio/index.html'] = archivos['dist/GrindLab_v2.html'] = estudio;
+    if (conRodaje) Object.assign(archivos, await rodaje(salida, datos));
   }
   for (const [nombre, texto] of Object.entries(archivos)) {
     await mkdir(ruta(nombre.slice(0, nombre.lastIndexOf('/'))), { recursive: true });

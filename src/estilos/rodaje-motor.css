@@ -1,0 +1,5 @@
+/* La app dentro de la página Rodaje: solo se ve la escena. Al editar un personaje, además, la hoja del Patinador */
+html[data-rodaje] body > :not(#canvas-container, #telon, #portada, #side-panel, #toast-msg) { display: none !important; }
+html[data-rodaje=""] :is(#side-panel, #toast-msg) { display: none !important; }
+html[data-rodaje] #btn-close-sheet { display: none; }
+html[data-rodaje] #telon { transition-duration: 0.12s; }
