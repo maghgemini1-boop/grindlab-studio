@@ -89,6 +89,38 @@ test('las piernas alcanzan con cualquier talla, caminando y rodando, y al llegar
     companero.ponerEnSitio(null);
   }
 });
+test('camina como persona: rodillas casi estiradas al apoyar, la cadera sube y baja parejo, y los brazos van con la pierna contraria', async () => {
+  const { app } = await abrir(), { uno } = app;
+  for (const id of Object.keys(app.ESTILOS)) for (const { avatar, nombre } of app.ELENCO) {
+    Object.assign(app.state.avatar, avatar);
+    app.rebuildAvatar();
+    uno.ponerCalzado('zapatillas');
+    const estilo = app.ESTILOS[id], camino = app.crearCaminata({ puntos: Array.from({ length: 150 }, (_, i) => ({ x: 0, z: i / 10 })), alFinal: 0, altura: () => 0, marco: MARCO, estilo, veloz: estilo.veloz * Math.sqrt(app.talla.pierna) });
+    camino.luz = 0;
+    uno.ponerSitio({ x: 0, y: 0, z: 0, mira: 0, tipo: 'pie' });
+    uno.ponerCamino(camino);
+    uno.ponerModo('parado');
+    uno.empezarDescanso();
+    for (let i = 0; i < 120; i++) uno.pasoDescanso(1 / 60);
+    let apoyada = 0, antes = null, tiron = 0, junto = 0;
+    const alto = [];
+    for (let i = 0; i < 150; i++) {
+      uno.pasoDescanso(1 / 60);
+      const cadera = app.hipAnchorL.getWorldPosition(app.hipAnchorL.position.clone()), pie = app.patines.skateL.root.position, z = pie.z - cadera.z;
+      const flexion = 180 - 2 * Math.asin(Math.min(1, cadera.distanceTo(pie) / (0.88 * app.talla.pierna))) * 180 / Math.PI;
+      if (pie.y < 0.106 && Math.abs(z) < 0.12) apoyada = Math.max(apoyada, flexion);
+      junto += z * (app.armL.hand.position.z - cadera.z - 0.05);
+      alto.push(cadera.y);
+      const sube = antes === null ? 0 : cadera.y - antes;
+      if (alto.length > 2) tiron = Math.max(tiron, Math.abs(sube - (alto.at(-2) - alto.at(-3))));
+      antes = cadera.y;
+    }
+    assert.ok(apoyada < 30, `${nombre}, ${id}: rodilla doblada ${apoyada.toFixed(0)} grados con el peso encima`);
+    assert.ok(tiron < 0.0035, `${nombre}, ${id}: la cadera da un tirón de ${(tiron * 1000).toFixed(1)} mm`);
+    assert.ok(junto < 0, `${nombre}, ${id}: el brazo va con la pierna de su lado`);
+    uno.ponerCamino(null);
+  }
+});
 test('la cámara que acompaña no se mete en los muros', async () => {
   const { app } = await abrir(), base = await abrirBase(crearNavegador()), mapa = base.mapaDe('azotea', app.SPOTS_AZOTEA), de = id => app.LUGARES.azotea.find(l => l.id === id);
   const llega = afuera(de('muro')), camino = app.crearCaminata({ puntos: app.buscarSendero(mapa, de('mirador'), llega), alFinal: llega.mira, altura: mapa.altura, marco: MARCO });

@@ -55,6 +55,7 @@ Lo de `comun` vale para todas las escenas. Lo que no se dice queda como de fábr
 | `parque` | `neon`, `azotea`, `subterraneo` o `neonNuevo` |
 | `lugar` | `banca`, `muro`, o uno de los del parque (ver `--lista`). También un punto propio: `{ "x": 2, "z": -5, "mira": 90 }` |
 | `camina` | Hasta dónde camina: otro lugar del parque, o un punto propio. Sale de `lugar` ya caminando, y al llegar se queda ahí de pie |
+| `andar` | Cómo camina: `relajado`, `flow` o `apurado` |
 | `girar` | Grados, de -180 a 180: hacia dónde quedan mirando |
 | `riders` | Uno o dos. El segundo queda al lado |
 | `riders[].personaje` | El nombre de alguien del elenco (`Leaks`, `Bolt`...). Sin él, el primero es el personaje de Estudio |
@@ -82,7 +83,7 @@ Para que haga varias cosas en la misma toma, `hace` puede ser una lista con el s
 ```
 
 - `hace` manda de la cintura arriba: puede caminar con las manos en los bolsillos, mirando el celular, hablando a la cámara o conversando con el otro.
-- Con zapatillas camina a 1,25 metros por segundo, y puede usar las escaleras. Con patines rueda, más rápido, y no usa escaleras.
+- Con zapatillas camina a poco más de un metro por segundo (apurado, a 1,65), y puede usar las escaleras. Con patines rueda, más rápido, y no usa escaleras.
 - El camino lo busca solo, sin atravesar nada, y la cámara se corre si un muro le estorba.
 - Si la toma es más corta que el camino, termina caminando.
 

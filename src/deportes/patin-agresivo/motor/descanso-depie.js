@@ -38,6 +38,9 @@ const INDICA = {
 };
 const JUNTA = { ...CUENTA, cabeza: [2, 0, 0.12], tronco: [0, CADERA, 0, 3, 5, 0, 0, 0], ...dos([0.095, 1.235, 0.330], { codo: [0.46, 1.16, 0.02], dedos: [-0.30, 0.15, 1], palma: [-1, 0, 0.1] }) };
 
+const ANDANDO = { ...DERECHO, cabeza: [-3, 0, 0.25] };
+const HABLA_ANDANDO = { ...ANDANDO, cabeza: [-4, 6, 0.15], manoI: mano([0.265, 1.255, 0.330], ABRE) };
+const INDICA_ANDANDO = { ...ANDANDO, cabeza: [-2, -5, 0.15], manoD: INDICA.manoD };
 const EN_LA_GUATA = mano([0.150, 1.285, 0.215], { codo: [0.54, 1.24, -0.05], dedos: [-1, -0.05, 0.15], palma: [0, 0, -1] });
 const RIE = { ...DERECHO, tronco: [0, CADERA, 0, 0, -6, 6, 0, 0], cabeza: [-10, 12, 0.1], manoI: EN_LA_GUATA, gesto: gesto({ risa: 1 }) };
 const RIE_BAJO = { ...RIE, tronco: [0, CADERA - 0.03, -0.05, 14, 20, 5, 0, 0], cabeza: [-14, 10, 0.1] };
@@ -77,7 +80,12 @@ export const ACCIONES_DEPIE = {
   // arranca: al empezar una toma parte en ese paso, con el celular ya en la mano. sigue: se repite sin pausa entre medio
   hablar: {
     aPedido: true, sigue: true,
-    pasos: () => {
+    // Caminando, una mano acompaña y la otra va con el paso; y entre una cosa y otra las suelta
+    pasos: (_, caminando) => {
+      if (caminando) {
+        const una = [HABLA_ANDANDO, INDICA_ANDANDO, espejo(HABLA_ANDANDO), espejo(INDICA_ANDANDO)].sort(() => Math.random() - 0.5).slice(0, 2);
+        return [...una.map(g => ({ pose: g, dura: 0.8, espera: [0.5, 1.3] })), { pose: ANDANDO, dura: 0.9, espera: [0.8, 1.8] }];
+      }
       const gestos = [CUENTA_ABIERTO, INDICA, JUNTA, espejo(INDICA), espejo(CUENTA_ABIERTO)].sort(() => Math.random() - 0.5).slice(0, 3);
       return gestos.flatMap(g => [{ pose: g, dura: 0.65, espera: [0.25, 0.9] }, { pose: CUENTA, dura: 0.6, espera: [0.05, 0.5] }]);
     }

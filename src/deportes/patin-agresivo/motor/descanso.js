@@ -20,6 +20,7 @@ import { cuerpoActivo } from '../../../comun/avatar/cuerpos.js';
 import { apartarDelTorso, updateOutfit } from '../../../comun/avatar/torso.js';
 import { highlightSkateSurface, skateL, skateR, updateSkateCuff } from '../equipo/patines.js';
 import { ponerZapato, SUELA, zapatos } from '../../../comun/avatar/zapatillas.js';
+import { lerpN } from '../../../comun/util/matematica.js';
 import { crearPaso } from './caminata.js';
 import { ACCIONES_DEPIE, ACCIONES_MURO, APOYADO, JUNTOS_DEPIE, JUNTOS_MURO, PARADO, QUIETAS_DEPIE, QUIETAS_MURO } from './descanso-depie.js';
 import { ACCIONES, ADELANTE, ATRAS, espejo, JUNTOS, LUGAR_BOTELLA } from './descanso-posturas.js';
@@ -188,7 +189,7 @@ function planear() {
   const hacia = aSuLado(), modo = modoQueSirve();
   if (quietas[modo]) { cola.push({ pose: quietas[modo], dura: sentado() ? 2.2 : 1.5, espera: [SIGUE, SIGUE] }); return; }
   if (modo !== 'auto') { // la acción pedida, una y otra vez, con una pausa corta
-    if (elegido.v) cola.push({ pose: base, dura: sentado() ? 2.2 : 1.6, espera: [1.2, 2.2] }); else cola.push(...acciones[modo].pasos(hacia || 1));
+    if (elegido.v) cola.push({ pose: base, dura: sentado() ? 2.2 : 1.6, espera: [1.2, 2.2] }); else cola.push(...acciones[modo].pasos(hacia || 1, Boolean(banca.camino) && banca.anda < banca.camino.llega));
     elegido.v = elegido.v || acciones[modo].sigue ? 0 : 1;
     return;
   }
@@ -283,13 +284,14 @@ export function ponerCamino(camino) {
   banca.camino = camino;
   banca.anda = 0;
   const pies = [PARADO.pieI, PARADO.pieD].map(p => p.slice(0, 3));
-  leerPaso = camino && crearPaso(camino, { corre: banca.corre, zapatillas: conZapatillas(), parado: pies, desfase: banca.manda ? 0 : 0.63 });
+  leerPaso = camino && crearPaso(camino, { corre: banca.corre, zapatillas: conZapatillas(), parado: pies, desfase: banca.manda ? 0 : 0.63, pierna: talla.pierna });
   signo = leerPaso ? leerPaso(0).signo : 1;
 }
 // Cambió la talla o el calzado: la postura se acomoda a lo nuevo, sin esperar al próximo movimiento
 export function rehacer() {
   hasta = preparar(hasta.pose);
   if (avance >= 1) copiarPose(hasta, ahora);
+  if (banca.camino) { const { anda } = banca; ponerCamino(banca.camino); banca.anda = anda; } // otra pierna, otro paso
 }
 function calzar(zapatillas) {
   skateL.root.visible = skateR.root.visible = !zapatillas;
@@ -299,7 +301,6 @@ calzar(false);
 export function ponerCalzado(cual) {
   banca.calzado = cual === 'zapatillas' ? cual : 'patines';
   rehacer();
-  if (banca.camino) { const { anda } = banca; ponerCamino(banca.camino); banca.anda = anda; } // pasa de dar pasos a rodar, o al revés
 }
 function arrancarEnPaso() {
   const { arranca, pasos } = juego().acciones[modoQueSirve()] || {};
@@ -411,7 +412,7 @@ dejarBotella();
 // Si una pierna no alcanza a su apoyo (al bajar un peldaño), la cadera baja lo que falte
 function alcanzarElPiso({ pies, suelta }) {
   if (suelta >= 1) return;
-  const largo = (THIGH_LEN + SHIN_LEN) * talla.pierna * 0.992;
+  const largo = (THIGH_LEN + SHIN_LEN) * talla.pierna * 0.9985;
   let falta = 0;
   cuerpo.forEach((l, i) => {
     l.anclaCadera.getWorldPosition(l.cadera);
@@ -441,19 +442,24 @@ export function dibujarDescanso() {
   const risa = rie * Math.sin(tr * 19) * (0.35 + 0.65 * Math.max(0, Math.sin(tr * 2.6)));
   const golpe = Math.abs(Math.cos(banca.pulso * Math.PI * COMPAS / 60)) ** 3 * sigue, balanceo = Math.sin(banca.pulso * Math.PI * COMPAS / 60) * sigue;
   const { pierna, brazo } = talla;
-  // Caminando: la cadera va con la pierna de adelante, el pecho y los brazos al revés, y con las piernas juntas va más derecho que parado
-  const abierto = paso_ ? paso_.separa * w : 0, carga = paso_ ? paso_.carga : 0, quieta = 1 - w * 0.85;
+  /* Caminando: la cadera sube y baja, va hacia el pie que apoya, cae del otro lado y gira con la pierna de adelante; el pecho y los brazos van al
+     revés. Cuánto, lo dice el estilo (ver caminata.js). Rodando sale de cómo van los pies */
+  const e = paso_ && paso_.onda ? paso_.estilo : null, o = e ? paso_.onda : null, quieta = 1 - w * 0.85;
+  const abierto = paso_ && !e ? paso_.separa * w : 0, carga = paso_ && !e ? paso_.carga : 0;
   const dobla = paso_ ? paso_.inclina : 0, pecho = paso_ ? paso_.pecho : 0, busca = paso_ ? paso_.cabeza - pecho : 0;
-  const baja = paso_ ? w * (paso_.rueda ? 0.065 : -0.022) + abierto * abierto * (paso_.rueda ? 0.10 : 0.17) : 0, contonea = paso_ ? abierto * (paso_.rueda ? 0.25 : 0.20) : 0;
+  const baja = e ? w * (e.baja - o.alto * e.alto / 2) * pierna : paso_ ? w * 0.065 + abierto * abierto * 0.10 : 0;
+  const contonea = e ? w * e.gira * o.gira : abierto * 0.25, alLado = e ? w * e.lado * o.lado : carga * 0.055;
+  const cae = e ? -w * e.cae * o.lado : -rad(carga * 2.2), hombro = e ? w * e.hombro * o.lado + w * e.cae * o.lado * 1.1 : rad(carga * 1.6), echa = e ? w * e.echa : paso_ ? w * 9 : 0;
+  const braceo = e ? w * paso_.brazos * e.brazo : abierto * 0.45, contra = e ? e.pecho : 1.7;
   pelvisGroup.scale.setScalar(talla.tronco);
-  enParque(pelvisGroup.position.set(cx * quieta + vaiven * (depie ? 0.007 : 0.003) * quieta + carga * (paso_ && paso_.rueda ? 0.055 : 0.018) + dobla * 0.55, cy - baja, cz * quieta));
-  pelvisGroup.rotation.set(rad(inclinaCadera), frente + contonea, rad(vaiven * 0.35 + ladeaCadera * quieta - carga * 2.2) - dobla * 0.75);
-  const torso = rad(inclinaTorso - aliento * 1.5 + vaiven * 0.4 - tiron * 1.4 + risa * 1.5 + golpe * 2 + (paso_ ? w * (paso_.rueda ? 9 : 2.5) : 0)), gt = rad(giraTorso), lt = rad(ladeaTorso * quieta + balanceo * 2 + carga * 1.6) - dobla * 0.45;
+  enParque(pelvisGroup.position.set(cx * quieta + vaiven * (depie ? 0.007 : 0.003) * quieta + alLado + dobla * 0.55, cy - baja, cz * quieta));
+  pelvisGroup.rotation.set(rad(inclinaCadera), frente + contonea, rad(vaiven * 0.35 + ladeaCadera * quieta) + cae - dobla * 0.75);
+  const torso = rad(inclinaTorso - aliento * 1.5 + vaiven * 0.4 - tiron * 1.4 + risa * 1.5 + golpe * 2 + echa), gt = rad(giraTorso), lt = rad(ladeaTorso * quieta + balanceo * 2) + hombro - dobla * 0.45;
   waistPivot.position.set(0, 0.09, 0);
   waistPivot.rotation.set(torso * 0.45, giro * 0.05 + gt * 0.4 + pecho * 0.4, lt * 0.45);
   chestPivot.position.set(0, 0.22, 0);
-  chestPivot.rotation.set(torso * 0.55, giro * 0.10 + gt * 0.6 - contonea * 1.7 + pecho * 0.6, rad(-vaiven * 0.3) + lt * 0.55);
-  headPivot.rotation.set(rad(cabeza + sube.valor * mira + aliento * 0.9 + risa * 1.6 + golpe * 9 - (paso_ ? w * (paso_.rueda ? 8 : 2) : 0)), giro * 0.85 + rad(giraCabeza) + contonea * 0.7 + busca, rad(vaiven * 0.7) - giro * 0.06 - lt * 0.5 + dobla * 0.7);
+  chestPivot.rotation.set(torso * 0.55, giro * 0.10 + gt * 0.6 - contonea * contra + pecho * 0.6, rad(-vaiven * 0.3) + lt * 0.55);
+  headPivot.rotation.set(rad(cabeza + sube.valor * mira + aliento * 0.9 + risa * 1.6 + golpe * 9 - echa * 0.9), giro * 0.85 + rad(giraCabeza) + contonea * (contra - 1) + busca, rad(vaiven * 0.7) - giro * 0.06 - lt * 0.5 + dobla * 0.7);
   pelvisGroup.updateMatrixWorld(true);
   if (paso_) alcanzarElPiso(paso_);
   headPivot.localToWorld(_boca.set(0, BOCA_Y, BOCA_Z));
@@ -482,12 +488,13 @@ export function dibujarDescanso() {
 
     const [apoyo, mx, my, mz, ox, oy, oz, suelta, muslo, boca, afuera, guarda] = ahora[l.mano];
     l.brazo.hand.visible = guarda < 0.9;
+    const vaBrazo = guarda > 0.5 ? 0 : lerpN(0.32, 1, suelta); // haciendo un gesto también se nota el paso, pero menos
     l.anclaHombro.getWorldPosition(l.hombro);
     l.hombro.y += aliento * 0.004 + risa * 0.006;
     // Dos maneras de llegar, que se mezclan: codo apoyado en el muslo, o la muñeca a un punto
     apoyarCodo(l);
     const ancho = radioPierna(0.6) - 0.08; // cuánto más grueso que lo normal es el pantalón
-    enParque(l.muneca.set(mx + vaiven * 0.004 * apoyo + lado * (afuera * ancho + rodeo[i]), my + arco[i] + Math.sin(reloj * 0.6 + i * 2) * 0.006 * apoyo + muslo * ancho + tiron * 0.035 + (sigue - golpe) * 0.022 + suelta * Math.abs(abierto) * 0.10, mz + suelta * w * 0.03 + suelta * lado * abierto * (paso_ && paso_.rueda ? 0.45 : 0.36)));
+    enParque(l.muneca.set(mx + vaiven * 0.004 * apoyo + lado * (afuera * ancho + rodeo[i] - (e ? suelta * w * 0.055 : 0)), my + arco[i] + Math.sin(reloj * 0.6 + i * 2) * 0.006 * apoyo + muslo * ancho + tiron * 0.035 + (sigue - golpe) * 0.022 + vaBrazo * (e ? w * 0.015 + e.dobla * Math.max(0, lado * braceo / e.brazo) : Math.abs(abierto) * 0.10), mz + vaBrazo * (lado * braceo - (e ? w * 0.025 : 0))));
     const onda = Math.max(0, agita * lado) * Math.sin(reloj * 9.5); // al saludar
     if (onda) l.muneca.add(girar(_a.set(onda * 0.045, 0, 0)));
     _apoyado.copy(l.muneca).sub(l.codo).setLength(FARM_LEN * brazo).add(l.codo);

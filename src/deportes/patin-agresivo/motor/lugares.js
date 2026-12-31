@@ -9,7 +9,7 @@ import { X, Z } from '../../../comun/parque/neon-nuevo/trazado.js';
 import { mapaDe } from '../../../comun/parque/mapa.js';
 import { lugaresDelParque, marcoDelParque, parque, ubicarParque } from '../../../comun/parque/parques.js';
 import { buscarSendero } from '../../../comun/parque/senderos.js';
-import { crearCaminata, despejarCamara, RODANDO, VELOCIDAD } from './caminata.js';
+import { crearCaminata, despejarCamara, ESTILOS } from './caminata.js';
 
 const PI = Math.PI;
 export const LUGARES = {
@@ -68,7 +68,7 @@ export const sitioDeSalida = l => ({ ...sitioEn(afuera(l || puntoDeBanca())), ti
 const afuera = l => (l.muro ? { x: l.x + Math.sin(l.mira) * 0.9, z: l.z + Math.cos(l.mira) * 0.9, mira: l.mira } : l);
 /* De un lugar a otro del parque; sin lugar, es la banca. dos: si van dos juntos. Devuelve la caminata, o null si no hay por dónde.
    Dos: hombro con hombro, así que el sendero busca más espacio, y si no lo hay pasan igual por donde quepa uno */
-export function caminoEntre(a, b, { dos = false, escaleras = true, rodando = false } = {}) {
+export function caminoEntre(a, b, { dos = false, escaleras = true, rodando = false, estilo = 'relajado', pierna = 1 } = {}) {
   ubicarParque('descanso');
   const mapa = mapaDe(parque.id, lugaresDelParque()), sale = afuera(a || puntoDeBanca()), llega = afuera(b || puntoDeBanca());
   if (Math.hypot(sale.x - llega.x, sale.z - llega.z) < 1.5) return null;
@@ -76,7 +76,7 @@ export function caminoEntre(a, b, { dos = false, escaleras = true, rodando = fal
   if (!puntos) return null;
   const m = marcoDelParque(), marco = { x: 0, y: 0, z: 0, giro: 0 };
   if (m) { _p.set(0, 0, 1).transformDirection(m); Object.assign(marco, { giro: Math.atan2(_p.x, _p.z), x: m.elements[12], y: m.elements[13], z: m.elements[14] }); }
-  const camino = crearCaminata({ puntos, alFinal: llega.mira, altura: mapa.altura, marco, veloz: rodando ? RODANDO : VELOCIDAD });
+  const camino = crearCaminata({ puntos, alFinal: llega.mira, altura: mapa.altura, marco, estilo: ESTILOS[estilo], veloz: rodando ? ESTILOS[estilo].rueda : ESTILOS[estilo].veloz * Math.sqrt(pierna) }); // con piernas más largas, pasos más largos
   camino.luz = llega.mira + marco.giro;
   const [x0, x1, z0, z1] = mapa.vista;
   camino.despejar = toma => despejarCamara(camino, { ...toma, tapa: (x, z, y) => x < x0 || x > x1 || z < z0 || z > z1 || mapa.tope(x, z, 0.15) > y });
