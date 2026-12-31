@@ -59,6 +59,7 @@ export async function armarPaginas({ leer, leerBinario, estilos, logo, cabeza, p
     frame: enLaWeb ? '/grinds-frame' : '../grinds-frame/index.html',
     privacidad: enLaWeb ? '/privacidad' : '../privacidad/index.html',
     nosotros: enLaWeb ? '/quienes-somos' : '../quienes-somos/index.html',
+    visor: enLaWeb ? '/visor' : '../index.html',
     truco: que => (enLaWeb ? `/patin#ver=${que}` : `../patin/index.html?ver=${que}#patin`).replaceAll('&', '&amp;'),
     deporte: d => (enLaWeb ? `/${d}` : `../${d}/index.html#${d}`)
   };
@@ -116,7 +117,7 @@ ${pie}
   const parque = k => `<figure class="ficha"><img src="${foto(k)}" alt="${portada.plano(`parques.${k}`)}" loading="lazy"><figcaption><strong>${portada.t(`parques.${k}`)}</strong><span>${portada.t(`parques.${k}.texto`)}</span></figcaption></figure>`;
   const inicio = `<section class="heroe"><img class="foto" src="${foto('soul')}" alt="${portada.plano('inicio.foto')}">
 <div class="velo">${lema(portada, 'inicio.lema', 'celeste')}<h1 class="gl">${portada.t('inicio.titulo')}</h1><p class="bajada">${portada.t('inicio.texto')}</p>
-<p class="acciones"><img src="${raiz}iconos/icono-192.png" alt="" width="64" height="64"><a class="boton" href="${ir.deporte('patin')}">${portada.t('inicio.boton')}</a></p></div></section>
+<p class="acciones"><img src="${raiz}iconos/icono-192.png" alt="" width="64" height="64"><a class="boton" href="${ir.visor}">${portada.t('inicio.boton')}</a></p></div></section>
 ${seccion(`${lema(portada, 'cuento.lema')}${titulo(portada, 'cuento.titulo')}<p class="destacado">${portada.t('cuento.destacado')}</p><p class="angosto">${portada.t('cuento.texto')}</p><p><a class="enlace" href="${ir.historia}">${portada.t('cuento.enlace')}</a></p>`)}
 ${CABLES}
 ${seccion(`${titulo(portada, 'deportes.titulo')}<div class="rejilla">${deporte('patin', 'magenta')}${deporte('skate', 'celeste')}</div>
@@ -189,7 +190,7 @@ ${CABLES}
 ${seccion(`${titulo(guia, 'preguntas.titulo')}<div class="preguntas">${guia.lista('preguntas').map(([a, b]) => `<details><summary>${a}</summary><p>${b}</p></details>`).join('')}</div>`)}
 ${seccion(`${titulo(guia, 'patin.titulo')}${fichas(guia, 'patin')}`)}
 ${TIRA}
-${seccion(`${titulo(guia, 'skate.titulo')}${fichas(guia, 'skate')}<p class="acciones"><a class="boton" href="${ir.deporte('patin')}">${guia.t('final.boton')}</a></p>`)}`;
+${seccion(`${titulo(guia, 'skate.titulo')}${fichas(guia, 'skate')}<p class="acciones"><a class="boton" href="${ir.visor}">${guia.t('final.boton')}</a></p>`)}`;
   archivos['dist/guia/index.html'] = pagina('/guia', guia, ayuda);
 
   // --- Grinds: cómo se nombran, y los trucos de cada familia con su dibujo

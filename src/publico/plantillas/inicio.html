@@ -1,7 +1,7 @@
 <!-- Página de inicio: un afiche donde se elige el deporte. construir.mjs la pone antes que la portada, con sus propios estilos
      (estilos/inicio.css), solo en la página pública y con el interruptor "skate" encendido. El guion va aquí mismo para que se
      pueda elegir mientras el resto de la página todavía baja. Otro deporte es otra franja con su data-deporte. -->
-<main id="inicio" data-titulo="{{titulo:/}}">
+<main id="inicio" data-titulo="{{titulo:{{visor}}}}">
   <header>
     {{logo}}
     <h1>Elige tu deporte</h1> <!-- no se ve: lo dicen los lectores de pantalla -->
@@ -59,7 +59,8 @@
   addEventListener('popstate', function () { if (pedido() !== (raiz.dataset.deporte || '')) location.reload(); });
 
   // Volver aquí desde la portada o desde la app: el único lugar que sabe hacerlo. La misma regla está en comun/interfaz/boton-deporte.js
-  function direccionInicio() { return !enLaWeb || (vale(location.hash.slice(1)) && !enLaDireccion()) ? location.href.split('#')[0] : '/'; }
+  function direccionInicio() { return !enLaWeb || (vale(location.hash.slice(1)) && !enLaDireccion()) ? location.href.split('#')[0] : '{{visor}}'; }
+  raiz.dataset.inicio = '{{visor}}'; // dónde se elige el deporte: "/", o "/visor" si en "/" está la portada de la web
   var volviendo = false;
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[data-ir-inicio]');
@@ -82,14 +83,14 @@
   [].forEach.call(inicio.querySelectorAll('img[data-src]'), function (i) {
     // Con doble clic en skate/index.html están una carpeta más arriba. Si tampoco (el archivo solo), el afiche va sin ellas
     i.onerror = function () { if (i.dataset.otra) i.style.visibility = 'hidden'; else { i.dataset.otra = 1; i.src = '../' + i.dataset.src; } };
-    i.src = i.dataset.src;
+    i.src = (/^\/visor\b/.test(location.pathname) ? '/' : '') + i.dataset.src;
   });
   inicio.addEventListener('click', function (e) {
     var a = e.target.closest('a[data-deporte]');
     if (!a || conTecla(e)) return;
     e.preventDefault();
     if (raiz.dataset.deporte) return; // ya eligió
-    var conRuta = enLaWeb && /^\/(index\.html)?$/.test(location.pathname);
+    var conRuta = enLaWeb && /^\/(visor\/?)?(index\.html)?$/.test(location.pathname);
     anotar(a.dataset.deporte);
     history.pushState({ desdeInicio: true }, '', conRuta ? a.getAttribute('href') : '#' + a.dataset.deporte);
     inicio.classList.add('elegido');
