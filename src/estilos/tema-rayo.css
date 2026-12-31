@@ -20,7 +20,7 @@ html[data-tema="rayo"] :is(#side-panel, #grabadora-hoja)::after { background: li
 @media (min-width: 768px), (min-width: 560px) and (orientation: landscape) { html[data-tema="rayo"] :is(#side-panel, #grabadora-hoja)::before { background: linear-gradient(var(--celeste), var(--magenta)); } }
 
 /* Lo que tenía el blanco o la tinta escritos a mano */
-html[data-tema="rayo"] body :is(.buscador, .mini-quitar, .su-fila, #form-avatar input, .interruptor, button.toma, #spot-opciones button, #parque-opciones button, #opciones-luces button, .pies) { background-color: #1c1435; }
+html[data-tema="rayo"] body :is(.buscador, .mini-quitar, .su-fila, #form-avatar input, .interruptor, button.toma, :is(#spot-opciones, .rampa-opciones) button, #parque-opciones button, #opciones-luces button, .pies) { background-color: #1c1435; }
 html[data-tema="rayo"] #side-panel #nivel-truco option { background-color: #1c1435; color: var(--hueso); }
 html[data-tema="rayo"] #side-panel .buscador input:not([type="range"]):not([type="color"]):not([type="checkbox"]) { background: transparent; }
 html[data-tema="rayo"] #grabadora-hoja { color: var(--tinta); }
@@ -42,8 +42,8 @@ html[data-tema="rayo"] :is(.segmentos button[aria-pressed="true"], .segmentos bu
 html[data-tema="rayo"] #side-panel .puesto #nivel-truco { background-color: var(--celeste); color: var(--noche); }
 html[data-tema="rayo"] #campo-nivel.puesto .icono { color: var(--noche); }
 html[data-tema="rayo"] button.truco[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--celeste), inset 6px 0 0 0 var(--celeste); padding-left: 12px; }
-html[data-tema="rayo"] body :is(#side-panel button.toma, #spot-opciones button, #parque-opciones button, #opciones-luces button)[aria-pressed="true"] { background-color: var(--celeste); color: var(--noche); box-shadow: 0 0 0 2px var(--celeste); }
-html[data-tema="rayo"] :is(.toma, #spot-opciones button)[aria-pressed="true"] svg { background: var(--sol); }
+html[data-tema="rayo"] body :is(#side-panel button.toma, :is(#spot-opciones, .rampa-opciones) button, #parque-opciones button, #opciones-luces button)[aria-pressed="true"] { background-color: var(--celeste); color: var(--noche); box-shadow: 0 0 0 2px var(--celeste); }
+html[data-tema="rayo"] :is(.toma, :is(#spot-opciones, .rampa-opciones) button)[aria-pressed="true"] svg { background: var(--sol); }
 /* Las caritas y prendas están dibujadas con línea negra: necesitan fondo claro */
 html[data-tema="rayo"] .mini { background-color: #a897ec; }
 html[data-tema="rayo"] .ficha[aria-pressed="true"] .mini { background-color: var(--celeste); box-shadow: 0 0 0 3px var(--magenta); }

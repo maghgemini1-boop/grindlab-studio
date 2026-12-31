@@ -101,7 +101,7 @@ export function composeTrickName() {
   const title = `${prefixStart}${prefixEntry}${baseName}${suffixOut}`.trim();
 
   const parts = [];
-  if (state.entryMode === 'alleyoop') parts.push(`Entrada ${entryCtx.spinDeg}° hacia ${getObstacleInfo().isRail ? 'la baranda' : 'el cajón'}`);
+  if (state.entryMode === 'alleyoop') parts.push(`Entrada ${entryCtx.spinDeg}° hacia ${getObstacleInfo().rampa ? 'el coping' : getObstacleInfo().isRail ? 'la baranda' : 'el cajón'}`);
   if (state.entryMode === 'truespin') parts.push(`Entrada ${entryCtx.spinDeg}° ciega`);
   if (state.startMode === 'fakie') parts.push(parts.length ? 'De espaldas' : 'Aproximación de espaldas'); // corto, para que quepa en un teléfono
 

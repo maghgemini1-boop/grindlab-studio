@@ -165,8 +165,9 @@ function alambre(x0, x1, y, color, alto) { // alambre de púas
   tubo(color, alto * 0.10, () => { for (let i = 0; i < n; i++) { const a = x0 + (x1 - x0) * (i + 0.5) / n, b = y + (i % 2 ? -1 : 1) * alto * 0.17; x.moveTo(a - alto * 0.35, b - alto * 0.4); x.lineTo(a + alto * 0.35, b + alto * 0.4); x.moveTo(a + alto * 0.35, b - alto * 0.4); x.lineTo(a - alto * 0.35, b + alto * 0.4); } }, { borde: false });
 }
 // Marcas chicas, para llenar huecos: firmas viejas sin brillo y rayones
-function basura(w, h, cuantas, tam) {
-  const textos = ['KRO', '2077', 'LOS ROTOS', 'VENENO', 'mudo', 'RATA', 'NN', 'x_x', 'zeta', 'ruido', 'hey!', '13', 'SKR', 'TOXICO', 'ja ja'], colores = ['rgba(180,190,215,0.40)', 'rgba(150,90,200,0.50)', 'rgba(60,150,190,0.50)', 'rgba(210,70,110,0.45)'];
+const MARCAS = ['KRO', '2077', 'LOS ROTOS', 'VENENO', 'mudo', 'RATA', 'NN', 'x_x', 'zeta', 'ruido', 'hey!', '13', 'SKR', 'TOXICO', 'ja ja'];
+function basura(w, h, cuantas, tam, textos = MARCAS) {
+  const colores = ['rgba(180,190,215,0.40)', 'rgba(150,90,200,0.50)', 'rgba(60,150,190,0.50)', 'rgba(210,70,110,0.45)'];
   for (let i = 0; i < cuantas; i++) con(azar() * w, azar() * h, entre(-0.35, 0.3), () => { x.font = `${tam * entre(0.6, 1.2)}px ${LETRA}`; x.textAlign = 'center'; x.fillStyle = colores[i % 4]; x.fillText(textos[Math.floor(azar() * textos.length)], 0, 0); });
 }
 
@@ -254,14 +255,16 @@ const MURALES = {
   pisoFlecha: [512, 256, (w, h) => { nube(w / 2, h / 2, 170, CIAN, 0.35); con(w / 2, h * 0.36, 0, () => flecha(VERDE), 130, 78); firma('salta o llora', w / 2, h * 0.80, 74, ROSA, { ancho: 460, raya: false }); }]
 };
 
-const hechos = {};
-export function texturaGrafiti(nombre) {
-  if (hechos[nombre]) return hechos[nombre];
-  const [w, h, pintar] = MURALES[nombre], c = document.createElement('canvas'), tex = new THREE.CanvasTexture(c);
-  c.width = w; c.height = h;
+// Lo que hace falta para pintar murales de otro parque (ver neon-nuevo/murales.js)
+export const SPRAY = { con, nube, basura, pieza, firma, calavera, boca, ojo, patin, perro, rayo, corona, equis, flecha };
+/* Pinta un mural en su propio lienzo. chico: en equipos lentos el lienzo se achica, y el dibujo es el mismo */
+export function pintarConSpray(w, h, pintar, inicio, chico = 1) {
+  const c = document.createElement('canvas'), tex = new THREE.CanvasTexture(c);
+  c.width = Math.round(w * chico); c.height = Math.round(h * chico);
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const dibujar = () => {
-    x = c.getContext('2d'); semilla = 7919 + nombre.length * 131 + nombre.charCodeAt(nombre.length - 1) * 17;
+    x = c.getContext('2d'); semilla = inicio;
+    x.setTransform(chico, 0, 0, chico, 0, 0);
     x.clearRect(0, 0, w, h);
     x.save(); pintar(w, h); x.restore();
     // La pintura se gasta: puntitos y rayas por donde pasaron las ruedas
@@ -274,8 +277,10 @@ export function texturaGrafiti(nombre) {
   };
   dibujar();
   registerFontTextureRedraw(dibujar);
-  return (hechos[nombre] = tex);
+  return tex;
 }
+const hechos = {};
+export const texturaGrafiti = nombre => (hechos[nombre] ||= pintarConSpray(...MURALES[nombre], 7919 + nombre.length * 131 + nombre.charCodeAt(nombre.length - 1) * 17));
 
 /* Material del mural: casi toda la luz es propia, para que el color no se lave con los focos; el resto recibe luz y sombra. */
 const BRILLO = 1.05, materiales = {}; // uno por mural, aunque se use en varias paredes
@@ -283,11 +288,12 @@ export function matGrafiti(nombre, { opacity = 1, brillo = BRILLO } = {}) {
   const clave = `${nombre}|${opacity}|${brillo}`;
   if (materiales[clave]) return materiales[clave];
   const map = texturaGrafiti(nombre);
-  return (materiales[clave] = new THREE.MeshStandardMaterial({
-    map, color: 0x4a4a55, emissiveMap: map, emissive: 0xffffff, emissiveIntensity: brillo, transparent: true, opacity, roughness: 0.55, depthWrite: false,
-    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
-  }));
+  return (materiales[clave] = matDeSpray(map, brillo, opacity));
 }
+export const matDeSpray = (map, brillo = BRILLO, opacity = 1) => new THREE.MeshStandardMaterial({
+  map, color: 0x4a4a55, emissiveMap: map, emissive: 0xffffff, emissiveIntensity: brillo, transparent: true, opacity, roughness: 0.55, depthWrite: false,
+  polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
+});
 // Los tramos del cajón con quiebre son cortos: cada uno lleva solo un pedazo del mural del cajón, elegido para no cortar palabras
 const LARGO_CAJON = 7.05, PEDAZOS = [[0, 2.12], [3.42, 6.36], [2.18, 3.42], [0.55, 3.42]];
 export function pedazoDeCajon(geo, tramo) {

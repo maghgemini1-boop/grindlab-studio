@@ -6,7 +6,7 @@ import { COPING_X_ABS } from '../../../comun/parque/medidas.js';
 import { smoothstep, topeSuave } from '../../../comun/util/matematica.js';
 import { _animPelvisPos } from './comunes.js';
 import { fr } from './cuadro.js';
-import { avancePorParque } from './peso.js';
+import { avancePorParque, rutaDe } from './peso.js';
 import { CARRIL_INICIO } from './rodar.js';
 
 const CUELLO = 1.12, CUELLO_ATRAS = 1.42, NUCA = 0.72, MENTON = 1.15; // cuánto alcanza a girar, levantar y bajar la cabeza (radianes)
@@ -33,7 +33,7 @@ export function buscarMirada() {
     mirada.peso = smoothstep(0.805, THREE.MathUtils.lerp(0.80, fr.pLand, 0.7), fr.p);
     // Al final busca el próximo spot, tal como parte la vuelta siguiente
     const busca = smoothstep(fr.pLand + 0.02, 1, fr.p);
-    const rumbo = rumboAlSpot(fr.sideSign * (COPING_X_ABS + CARRIL_INICIO), avancePorParque(0, fr.obsInfo.isKink)) * busca;
+    const rumbo = rumboAlSpot(fr.sideSign * (COPING_X_ABS + CARRIL_INICIO), avancePorParque(0, rutaDe(fr.obsInfo))) * busca;
     mirada.gira = rumbo + fr.endYaw - fr.pelvisYaw + fr.hombro * Math.PI;
     mirada.baja = THREE.MathUtils.lerp(0.50, mirada.baja, smoothstep(fr.pLand, Math.min(0.998, fr.pLand + 0.075), fr.p));
   } else return;

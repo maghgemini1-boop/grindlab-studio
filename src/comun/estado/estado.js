@@ -16,6 +16,7 @@ function cargarAvatar() {
 export const state = {
   obstacle: 'ledge', // 'ledge' | 'rail'
   ledgeSide: 'left',
+  sitio: null, // en una rampa, en qué punto del borde va el truco (metros); null = el de siempre
   playing: true,
   progress: 0.60,
   speed: 1,

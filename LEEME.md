@@ -135,12 +135,17 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Combos listos | `deportes/patin-agresivo/interfaz/combos.js` |
 | Combos: el giro de 90° al entrar o salir de Frame (interruptor `giro90`) | `cuartoDe`, `sentidoDelCambio` y `dirOutDe90`, en `deportes/patin-agresivo/motor/switchup.js` |
 | Desvío para que las piernas no choquen | `deportes/patin-agresivo/motor/esquive.js` |
-| Free ride: líneas al azar | `deportes/patin-agresivo/motor/free-ride.js` |
+| Free ride: líneas al azar. Los spots salen de `spotsDelParque` (`comun/parque/parques.js`): donde hay rampas para deslizar, también van | `deportes/patin-agresivo/motor/free-ride.js` y `interfaz/free-ride.js` |
 | "Al terminar": repetir o seguir patinando; cómo elige el truco que viene | `deportes/patin-agresivo/interfaz/seguir.js` |
 | Recorrido entre trucos: cuerpo, luces y empalmes | `deportes/patin-agresivo/motor/recorrido.js` |
 | Recorrido: zancadas, curvas, pasos en la escalera, vueltas y 360 | `deportes/patin-agresivo/motor/recorrido-guion.js` |
 | Quarters: por dónde pasan los patines, cuánto vuela y dónde cae | `comun/parque/aire.js` |
 | Quarters: qué hace el cuerpo (agacharse, recoger las piernas, el 180, la caída). Aquí se suman los trucos aéreos | `deportes/patin-agresivo/motor/recorrido-quarter.js` |
+| Aéreos (interruptor `aereos`): cómo se ven en Estudio, la cámara y la práctica en el quarter | `deportes/patin-agresivo/interfaz/aereos.js` |
+| Aéreos: qué se puede mover, con sus topes y nombres, y los momentos | `deportes/patin-agresivo/aereos/campos.js` |
+| Aéreos: qué hace el cuerpo en el aire, y los agarres | `deportes/patin-agresivo/motor/recorrido-aereo.js` |
+| Aéreos: a qué ritmo gira, el mortal, cuánto recoge las piernas y cuánta altura pide | `deportes/patin-agresivo/motor/acrobacia.js` |
+| Aéreos: en qué quarter se practica y por dónde pasa | `lugarDePractica` y `rutaDePractica`, en `comun/parque/aire.js` |
 | Recorrido: cámara | `deportes/patin-agresivo/motor/recorrido-camara.js` |
 | Recorrido: por dónde va, cuánto dura, a qué velocidad | `comun/parque/rutas.js` |
 | Recorrido: qué estorba en cada parque | `comun/parque/mapa.js` |
@@ -165,6 +170,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Publicidad de neón (textos y dibujos) | `comun/parque/letreros.js` |
 | Neon: murales y rayados (textos, monos, colores) | `comun/parque/grafitis.js` |
 | Neon: drones que cruzan el parque | `comun/parque/drones.js` |
+| Localhost Skatepub: drones (cuántos, cada cuánto) y por dónde vuelan | `comun/parque/neon-nuevo/drones.js` y `vuelos.js` |
 | Skyhood: shows de drones (figuras y tiempos) | `comun/parque/azotea/show.js` |
 | Wiredville: ratones con neón | `comun/parque/subterraneo/ratones.js` |
 | Wiredville: letreros pintados a mano (textos y dibujos) | `comun/parque/subterraneo/letreros.js` |
@@ -182,6 +188,22 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Underground Wiredville: vitrales, letreros y materiales | `comun/parque/subterraneo/materiales.js` |
 | Underground Wiredville: los cuatro ambientes de luz | `comun/parque/subterraneo/luces.js` |
 | Botones para elegir skatepark y nombre al llegar | `comun/interfaz/selector-parque.js` |
+| Localhost Skatepub (interruptor `neonNuevo`): medidas y dónde va cada cosa | `comun/parque/neon-nuevo/trazado.js` |
+| Deslizar en el coping de los quarters y del bowl (interruptor `rampas`): por dónde pasa cada borde y qué parte le toca a cada botón. El truco puede ir en cualquier punto: `state.sitio` | `comun/parque/neon-nuevo/bordes.js` |
+| Lo mismo: cómo cruza el piso, sube, salta, desliza 7 metros y baja. Arriba usa las mismas poses del cajón | `deportes/patin-agresivo/motor/coping.js` (el camino) y `por-rampa.js` (el cuerpo) |
+| Que la cámara dé la vuelta con las curvas, y que no se note el corte al repetir | `giroDelBorde` en `coping.js`, `deVuelta` en `por-rampa.js` y `asomarse` en `comun/camara/camara.js` |
+| Entrar y salir del bowl saltando el borde, al seguir patinando | `comun/parque/neon-nuevo/trazado.js` (`puntaDelBowl`) |
+| Cuántas veces hace un combo al seguir patinando (interruptor `combosAlSeguir`) | `deportes/patin-agresivo/interfaz/seguir.js` |
+| Combo que recorre el bowl (interruptor `bowlLargo`): cuántos metros y a qué velocidad | `deportes/patin-agresivo/motor/tramo-largo.js` (los números) y `deslizamiento.js` |
+| Botones de los grupos Quarters y Bowl, en Parque y en Estudio | `deportes/patin-agresivo/interfaz/obstaculos.js` |
+| Doblar por la pared: esquinas curvas y bowl (altura, velocidad, saltos para entrar y salir) | `comun/parque/tallar.js` |
+| Localhost Skatepub (antes "Neon nuevo"; por dentro sigue como `neonNuevo`): formas y pintura del piso | `comun/parque/neon-nuevo/formas.js` |
+| Localhost Skatepub: materiales, y el color de cada zona (`ZONA`) | `comun/parque/neon-nuevo/materiales.js` |
+| Localhost Skatepub: edificios, pasarelas y lo que quedó de la azotea | `comun/parque/neon-nuevo/torres.js` |
+| Localhost Skatepub: el bar, el DJ, el Root Lounge, la escoba trofeo y las guirnaldas | `comun/parque/neon-nuevo/pub.js` |
+| Localhost Skatepub: letreros de neón (textos en inglés) | `comun/parque/neon-nuevo/letreros.js`, y se colocan en `pub.js` |
+| Localhost Skatepub: grafitis (textos en inglés). Los dibujos son los de Neon | `comun/parque/neon-nuevo/murales.js` y `comun/parque/grafitis.js` |
+| Localhost Skatepub: los cuatro ambientes de luz | `comun/parque/neon-nuevo/luces.js` |
 | Quarter pipes del fondo | `comun/parque/quarters.js` |
 | Edificios y dónde va cada letrero | `comun/parque/ciudad.js` |
 | Ambientes de luz (Neón, Noir, Ocaso, Luna clara) | `comun/parque/ambientes.js` |
@@ -192,6 +214,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Cámara Dron: vuelos y vista amplia | `comun/camara/dron.js` |
 | Cámara Dron: por dónde puede volar en cada parque | `comun/parque/parques.js` (VUELO) |
 | La caída: cuándo pasa y las maneras de caerse | `deportes/patin-agresivo/motor/caida.js` |
+| La caída en los quarters y el bowl (interruptor `caidaRampas`): la forma de las curvas con que choca | `perfil`, en `comun/parque/neon-nuevo/trazado.js` |
 | La caída: física del muñeco | `comun/avatar/muneco.js` |
 | La caída: con qué choca en cada parque | `comun/parque/choques.js` |
 | La caída: cuántas hay, si no se eligió otra cosa en Estudio | `deportes/patin-agresivo/datos/constantes.js` (SUERTE_DE_SIEMPRE) |
@@ -245,6 +268,13 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 - La página pública guarda el avatar, la lista de avatares y el Switch-Up de cada visita con claves propias (terminan en `_publico_v1`), sin tocar lo de Estudio.
 - Tus poses y trucos creados en la app viven en el navegador hasta que los exportas a `mis-trucos.json`. Respáldalos seguido con Exportar.
 
+## Los aéreos
+
+- Los crea su autor en Estudio > Aéreos. Se guardan en su propia lista del navegador, sin tocar las poses ni los trucos de siempre.
+- Viajan en el mismo archivo de **Exportar** (`mis-trucos.json`), en el campo `aereos`. Al importar o al recuperar un respaldo se suman: nunca borran los que ya hay.
+- Las claves de `campos.js` no se cambian: están en los archivos ya guardados.
+- Todavía no salen en la lista de trucos ni en Seguir patinando.
+
 ## Los tipos de truco
 
 - El nombre y el orden de cada tipo son los de Estudio (se guardan en `categories`). Al público le llegan por `mis-trucos.json`; ahí `groove` se llama "Frame".
@@ -270,6 +300,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 - Por eso los cajones, barandas y escaleras de todos los parques tienen las mismas medidas (`medidas.js`), y la banca siempre lleva un muro atrás.
 - Neon Concrete Oasis se arma al abrir la página; los demás, la primera vez que alguien los visita.
 - `mapa.js` es el plano para andar entre trucos (cajas, postes, escaleras y quarters de cada parque) y está escrito a mano. **Si mueves o agregas algo que estorbe, anótalo ahí**, o el patinador lo atravesará al seguir patinando. Un parque nuevo necesita su plano.
+- Un parque puede tener una rampa recta para subir de nivel (`rampa`, en `mapa.js`): al seguir patinando se prefiere a la escalera. Hoy la tiene solo Neon nuevo.
 - Al seguir patinando, el parque se acomoda para el spot que viene apenas parte el recorrido, y el patinador se dibuja lejos de ahí hasta que llega. Para bajar de nivel no usa las escaleras: baja haciendo un truco.
 
 ## Para que ande bien en teléfonos

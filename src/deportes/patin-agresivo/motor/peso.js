@@ -19,7 +19,13 @@ const RUTA_KINK = [
   [0, -14.80, 25], [0.32, -7.40, 23], [0.44, -4.95, 20.5], [0.60, THREE.MathUtils.lerp(-4.95, 2.95, EN_POSE), 21.9],
   [0.80, 2.95, 23], [1, 8.20, 25]
 ];
-export const avancePorParque = (p, isKink) => porPendientes(isKink ? RUTA_KINK : RUTA, p);
+// En una rampa desliza 7 metros. El medio (0.60) queda en el mismo punto que en el cajón
+const RUTA_RAMPA = [
+  [0, -14.40, 25], [0.32, -5.90, 23], [0.44, -3.15, 20], [0.60, THREE.MathUtils.lerp(-3.15, 3.85, EN_POSE), 19.3],
+  [0.80, 3.85, 22.5], [1, 9.40, 26]
+];
+export const rutaDe = info => (info.rampa ? 'rampa' : info.isKink); // cuál recorre en ese spot
+export const avancePorParque = (p, ruta) => porPendientes(ruta === 'rampa' ? RUTA_RAMPA : ruta ? RUTA_KINK : RUTA, p);
 
 // Agachada antes del salto: carga las piernas y el torso se abre al estirarlas
 export const cargaEntrada = p => smoothstep(CARGA, IMPULSO, p);

@@ -20,7 +20,14 @@ export const NOVEDADES = {
   quads: false, // Quads: otro deporte, por ahora solo con su Estudio
   slide: false, // Slide (derrapes): otro deporte, por ahora solo con su Estudio
   escalera: false, // al volver a subir, corre por los peldaños en vez de dar pasitos
-  aire: false, // en los quarters sube hasta el canto, sale con un poco de aire y cae en fakie o con un 180
+  aire: true, // en los quarters sube hasta el canto, sale con un poco de aire y cae en fakie o con un 180
+  aereos: false, // Estudio del patín > Aéreos: crear saltos en el quarter, con giros, mortales y agarres
+  neonNuevo: true, // Localhost Skatepub, el cuarto parque: azotea con media tubería, bowl y rampa en esquina
+  dronesLocalhost: true, // Localhost Skatepub: drones que cruzan entre las pasarelas
+  rampas: true, // Neon nuevo: deslizar en los copings, con su grupo de spots en Parque y en Estudio
+  bowlLargo: true, // en el bowl, los combos recorren el borde: con tres trucos, cerca de media vuelta
+  caidaRampas: true, // la caída también en los quarters y el bowl donde se desliza
+  combosAlSeguir: false, // al seguir patinando, a veces hace un combo en vez de un truco solo
   caida: true // la caída, y "Mala suerte" en Estudio
 };
 

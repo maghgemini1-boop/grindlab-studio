@@ -4,7 +4,10 @@ import { state } from '../../../comun/estado/estado.js';
 import { getObstacleInfo } from '../../../comun/parque/medidas.js';
 import { smoothstep } from '../../../comun/util/matematica.js';
 import { ultimoGiro } from './comunes.js';
-import { esGiroPropio, getResolvedSwitchUpItems, normalizeTransitionSpin, ultimoGiroSU } from './switchup-giros.js';
+import { calmaEnRampa } from './por-rampa.js';
+import { girosQueSuman } from './switchup.js';
+import { getResolvedSwitchUpItems, ultimoGiroSU } from './switchup-giros.js';
+import { EN_RAMPA, lentoPorGiro, pausaDe } from './tramo-largo.js';
 
 const { clamp, lerp } = THREE.MathUtils;
 
@@ -19,21 +22,14 @@ function ritmoEn(p) {
   const salto = lerp(state.approachSpeed, state.grindSpeed, smoothstep(0.32, 0.44, p)) * lerp(1, lento, smoothstep(0.29, 0.335, p));
 
   // Grind: una secuencia larga o con giros toma más tiempo
-  let giros = 0;
-  for (let i = 0; i < cuantos - 1; i++) {
-    const giro = normalizeTransitionSpin(trucos[i].trick, trucos[i + 1].trick, trucos[i].spinOut || 0);
-    if (!esGiroPropio(trucos[i], trucos[i + 1], giro)) giros += giro; // el giro propio del cambio no pide más tiempo
-  }
-  const pausa = cuantos >= 2 ? 1 / (1 + (cuantos - 1) * 0.45 + (giros / 360) * 0.25) : 1;
-  const cambio = cuantos >= 2 && ultimoGiroSU.transicion > 2.6
-    ? lerp(1, 0.52, clamp((ultimoGiroSU.transicion - 2.6) / 6.8, 0, 1)) : 1;
-  const grind = state.grindSpeed * (getObstacleInfo().isKink ? 0.78 : 1) * pausa * cambio;
+  const pausa = pausaDe(cuantos, girosQueSuman(trucos)), cambio = cuantos >= 2 ? lentoPorGiro(ultimoGiroSU.transicion) : 1;
+  const grind = state.grindSpeed * (getObstacleInfo().isKink ? 0.78 : getObstacleInfo().rampa ? EN_RAMPA : 1) * pausa * cambio;
 
   // Salida: con giro grande mantiene un ritmo legible para apreciar la rotación completa
   const giroSalida = cuantos > 0 ? state.switchUpExitSpin : state.exitSpin;
   const salida = giroSalida >= 270 ? clamp(state.grindSpeed * 0.85, 0.75, 1.05) : state.grindSpeed;
 
-  return lerp(lerp(salto, grind, smoothstep(0.415, 0.465, p)), salida, smoothstep(0.765, 0.815, p));
+  return lerp(lerp(salto, grind, smoothstep(0.415, 0.465, p)), salida, smoothstep(0.765, 0.815, p)) * calmaEnRampa(p);
 }
 
 // Segundos que toma ir de un momento a otro de la vuelta. ritmo(p): cuánto más lento se quiere en cada parte (1 = normal)

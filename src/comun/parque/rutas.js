@@ -16,7 +16,10 @@ const INCLINA = 0.62;         // hasta dónde se echa hacia adentro, en radianes
 export const DURA = { min: 4, max: 9, porEscalera: hayNovedad('escalera') ? [0, 12.8, 16] : [0, 12, 14.5], ideal: 6.2 };
 
 const CON_AIRE = hayNovedad('aire'); // los quarters se suben hasta el canto y se sale volando; si no, se dobla sobre ellos
-const POR_EL_AIRE = 2.4, INSISTE = 160;  // segundos de más que se aceptan si pasa por un quarter, y cuántas veces se prueba antes de ir por otro lado
+const CARVEA = 0.45, CARVEANDO = 7;  // cuántas veces va a una esquina curva o al bowl en vez de un quarter recto, y los segundos de más que se le dan
+const EN_GRANDE = 4;                 // lo mismo, en un parque con rampa: los quarters quedan más lejos entre sí
+const POR_EL_AIRE = 2.4, INSISTE = 160, INSISTE_EN_UNO = 54;  // segundos de más que se aceptan si pasa por un quarter, y cuántas veces se prueba antes de ir por otro lado
+const POR_RAMPA = 0.92, EN_RAMPA = 6.6;  // cuántas veces prefiere la rampa a la escalera, y a cuántos m/s la sube
 const azar = (a, b) => a + (b - a) * Math.random();
 const uno = lista => lista[Math.floor(Math.random() * lista.length)];
 
@@ -124,7 +127,7 @@ function medir(mapa, x, z, h, tramos, vSale, vLlega) {
   let entra = 0;
   for (let i = 0; i < n; i++) {
     const e = mapa.escaleraEn(X[i], Z[i], 0.5);
-    V[i] = Math.min(CRUCERO, Math.sqrt((rampa[i] ? 10.5 : LATERAL) / Math.max(0.05, Math.abs(K[i]))), e ? SUBIENDO[e.tipo] : 9);
+    V[i] = Math.min(mapa.rampa && mapa.rampa.altura(X[i], Z[i]) ? EN_RAMPA : CRUCERO, Math.sqrt((rampa[i] ? 10.5 : LATERAL) / Math.max(0.05, Math.abs(K[i]))), e ? SUBIENDO[e.tipo] : 9);
     if (!rampa[i]) entra = 0;
     else { if (!entra) entra = Math.max(4.9, Math.min(V[Math.max(0, i - 1)], 5.5)); V[i] = Math.min(V[i], Math.sqrt(Math.max(3.4, entra * entra - 2 * G * (alto[i] - mapa.quarterEn(X[i], Z[i]).q.base)))); }
   }
@@ -160,39 +163,48 @@ function cuerpoLibre(mapa, r) {
 
 /* Busca el recorrido de `sale` a `llega` ({ x, z, h, v }): dirección en radianes, velocidad en m/s. Es un generador: cede
    el paso seguido para repartir el trabajo en muchos cuadros. Devuelve el recorrido, o null si no encontró. */
-export function* buscarRuta(mapa, sale, llega, { intentos = 300, quieren = 6, tope = Infinity } = {}) {
+export function* buscarRuta(mapa, sale, llega, { intentos = 300, quieren = 6, tope = Infinity, soloPiso = false } = {}) {
   const avanza = (p, d) => ({ x: p.x + Math.sin(p.h) * d, z: p.z + Math.cos(p.h) * d, h: p.h });
   const parte = avanza(sale, RECTA), acaba = avanza(llega, -RECTA - 0.15);
   const y0 = mapa.altura(sale.x, sale.z), y1 = mapa.altura(llega.x, llega.z), sube = Math.round((y1 - y0) / 1.48), hasta = Math.min(tope, sube ? DURA.porEscalera[sube] : DURA.max);
   if (sube < 0) return null; // para abajo solo se va haciendo un truco
   const escaleras = Array.from({ length: sube }, (_, i) => mapa.escaleras.filter(e => Math.abs(e.base - y0 - i * 1.48) < 0.1));
   if (escaleras.some(l => !l.length)) return null;
+  // Si hay rampa casi siempre sube rodando por ella; si no, corre por la escalera
+  const paraSubir = (tramo, desde = parte) => (mapa.rampa && Math.random() < POR_RAMPA ? mapa.rampa.paradas(desde, acaba, azar) : porEscalera(uno(tramo), desde, acaba));
   const cerca = nivel => { const m = 9, l = mapa.limites, a = nivel === y0 ? parte : acaba, b = sube ? a : acaba; return [Math.max(l[0], Math.min(a.x, b.x) - m), Math.min(l[1], Math.max(a.x, b.x) + m), Math.max(l[2], Math.min(a.z, b.z) - m), Math.min(l[3], Math.max(a.z, b.z) + m)]; };
   const zona0 = cerca(y0), zona1 = cerca(y1), quarters = nivel => mapa.quarters.filter(q => Math.abs(q.base - nivel) < 0.1);
   const buenas = [];
-  const porElAire = () => { // sube la escalera, si hace falta, y de ahí al quarter. Va derecho un poco antes, para tomar velocidad, y un poco después, para perderla
-    const p = pasadaAlAzar(uno(quarters(y1)), sube ? acaba : parte, acaba), antes = azar(0.8, 4), despues = azar(1.2, 5.5), paradas = [{ ...parte, r: azar(1.45, 3) }];
-    for (const tramo of escaleras) paradas.push(...porEscalera(uno(tramo), parte, acaba));
+  /* A qué quarter va. En el parque con rampa se elige uno antes de buscar y se insiste con él: si cambiara en cada intento, saldría siempre el más
+     fácil. antesDeSubir: el aéreo va primero, y con ese vuelo sube */
+  const elige = () => { const antesDeSubir = Boolean(sube && mapa.rampa) && Math.random() < 0.6; return { antesDeSubir, q: uno(quarters(antesDeSubir ? y0 : y1)), curva: mapa.curvas.length && (antesDeSubir || !sube) && Math.random() < CARVEA ? uno(mapa.curvas.flatMap(c => Array(c.veces).fill(c))) : null }; };
+  const porElAire = ({ q, antesDeSubir, curva }) => { // sube la escalera, si hace falta, y de ahí al quarter. Va derecho un poco antes, para tomar velocidad, y un poco después, para perderla
+    const donde = curva || q, p = curva ? curva.armar(azar) : pasadaAlAzar(q, sube && !antesDeSubir ? acaba : parte, acaba), antes = azar(0.8, 4), despues = azar(1.2, 5.5), paradas = [{ ...parte, r: azar(1.45, 3) }];
+    const suben = escaleras.flatMap(tramo => paraSubir(tramo, antesDeSubir ? p.sale : parte));
+    if (!antesDeSubir) paradas.push(...suben);
+    if (donde.antes) paradas.push(donde.antes(azar)); // para entrar ahí hay que rodear algo
     paradas.push({ ...avanza(p.entra, -antes), r: azar(1.9, 3.2) });
-    const ida = unir(mapa, paradas), vuelta = ida && unir(mapa, [{ ...avanza(p.sale, despues), r: azar(1.9, 3.2) }, { ...acaba, r: azar(1.45, 3) }]);
+    const ida = unir(mapa, paradas), vuelta = ida && unir(mapa, [{ ...avanza(p.sale, despues), r: azar(1.9, 3.2) }, ...(antesDeSubir ? suben : []), { ...acaba, r: azar(1.45, 3) }]);
     if (!vuelta) return null;
     const a = medir(mapa, sale.x, sale.z, sale.h, [[0, RECTA, 1], ...ida, [0, antes, 1]], sale.v, p.entra.v);
     const b = a && medir(mapa, p.sale.x, p.sale.z, p.sale.h, [[0, despues, 1], ...vuelta, [0, RECTA + 0.15, 1]], p.sale.v, llega.v);
-    if (!b || a.dura + p.dura + b.dura > hasta + POR_EL_AIRE || a.rampa.some(Boolean) || b.rampa.some(Boolean) || !cuerpoLibre(mapa, a) || !cuerpoLibre(mapa, b)) return null;
+    if (!b || a.dura + p.dura + b.dura > hasta + (curva ? CARVEANDO : mapa.rampa ? EN_GRANDE : POR_EL_AIRE) || a.rampa.some(Boolean) || b.rampa.some(Boolean) || !cuerpoLibre(mapa, a) || !cuerpoLibre(mapa, b)) return null;
     return unirPasada(a, p, b);
   };
-  if (CON_AIRE && quarters(y1).length && Math.random() < 0.85) for (let i = 0; i < INSISTE && buenas.length < 2; i++) {
+  let va = null;
+  if (CON_AIRE && !soloPiso && quarters(y1).length && Math.random() < 0.85) for (let i = 0; i < INSISTE && buenas.length < (mapa.rampa ? 1 : 2); i++) { // en el parque grande, la primera que sirva: la más corta sería siempre la misma
     if (i % 2) yield; // cada intento mide dos caminos: se reparte más
-    const r = porElAire();
+    if (!mapa.rampa || i % INSISTE_EN_UNO === 0) va = elige();
+    const r = porElAire(va);
     if (r) buenas.push(Object.assign(r, { quarter: true, nota: r.dura + Math.random() }));
   }
-  for (let i = 0; i < intentos && buenas.length < quieren && !(buenas[0] && buenas[0].aire); i++) {
+  for (let i = 0; i < intentos && buenas.length < quieren && !(buenas[0] && (buenas[0].aire || buenas[0].curvo)); i++) {
     if (i % 6 === 5) yield;
     const parada = (nivel, zona, cerca) => { const qs = quarters(nivel); return !CON_AIRE && qs.length && Math.random() < 0.6 ? paradaEnQuarter(uno(qs), cerca) : paradaEnPiso(mapa, nivel, zona); };
     const paradas = [{ ...parte, r: azar(1.45, 3) }], medias = sube ? 0 : i < 40 ? uno([0, 1, 1]) : uno([1, 1, 2]);
     if (sube) {
       if (Math.random() < 0.15) paradas.push(parada(y0, zona0, parte));
-      for (const tramo of escaleras) paradas.push(...porEscalera(uno(tramo), parte, acaba));
+      for (const tramo of escaleras) paradas.push(...paraSubir(tramo));
       if (Math.random() < 0.45) paradas.push(parada(y1, zona1, acaba)); // arriba, la vuelta se puede dar sobre un quarter
     }
     for (let k = 0; k < medias; k++) paradas.push(parada(y0, zona0, Math.random() < 0.5 ? parte : acaba));

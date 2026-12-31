@@ -5,7 +5,7 @@
    sin que se note el cambio. */
 import * as THREE from 'three';
 import { armL, armR, legL, legR } from '../../../comun/avatar/extremidades.js';
-import { chestPivot, headPivot, pelvisGroup } from '../../../comun/avatar/esqueleto.js';
+import { chestPivot, headPivot, pelvisGroup, shAnchorL, shAnchorR } from '../../../comun/avatar/esqueleto.js';
 import { empezarVida, terminarVida } from '../../../comun/avatar/vida.js';
 import { apunta, sceneFocus } from '../../../comun/camara/camara.js';
 import { state } from '../../../comun/estado/estado.js';
@@ -23,12 +23,15 @@ import { quieto } from './equilibrio.js';
 import { NO_DODGE } from './esquive.js';
 import { mirada, repartirMirada } from './mirada.js';
 import { updateSceneForProgress } from './mover.js';
+import { soltarDeRampa } from './por-rampa.js';
 import {
   blendSkatingArms, computeGrindArms, finishArms, placePelvis, placeSkates, placeSpotGuides, poseApproach, poseTorso,
   solveLegs, syncGrindEffects, updateLowerBody
 } from './pasos.js';
+import { ejeDe, recogeEn, vueltaEn } from './acrobacia.js';
+import { acercarPies, manosAereas, posturaAerea } from './recorrido-aereo.js';
 import { compasEnEscalera, CORRE, girosEn, pieEnEscalera } from './recorrido-guion.js';
-import { cuerpoEnQuarter, miradaEnQuarter } from './recorrido-quarter.js';
+import { cuerpoEnCurva, cuerpoEnQuarter, miradaEnQuarter } from './recorrido-quarter.js';
 import { CARRIL_INICIO, computeRollPoseInto, girarRodada } from './rodar.js';
 
 const { lerp } = THREE.MathUtils, TOBILLO = 0.22, ARRIBA = new THREE.Vector3(0, 1, 0);
@@ -36,8 +39,8 @@ const AL_SPOT = COPING_X_ABS + CARRIL_INICIO; // del carril en que rueda hasta e
 
 /* Lo que se está recorriendo. t: segundos de ruta; ritmo: a qué velocidad avanza ese tiempo (al salir manda el truco
    de antes, al llegar el que viene). */
-export const paseo = { ruta: null, guion: null, mapa: null, t: 0, ritmoSale: 1, sale: null, llega: null, lugar: null, donde: '', gira: 0, pasando: false, alCortar: null };
-const queViene = () => `${parque.id}|${state.obstacle}|${state.ledgeSide}|${state.switchUpActive}|${state.freeRide}|${state.studyPose}|${state.startMode}|${state.progress}`;
+export const paseo = { ruta: null, guion: null, mapa: null, t: 0, ritmoSale: 1, sale: null, llega: null, lugar: null, donde: '', gira: 0, pasando: false, alCortar: null, acrobacia: null }; // acrobacia: solo en un aéreo (acrobacia.js)
+const queViene = () => `${parque.id}|${state.obstacle}|${state.sitio}|${state.ledgeSide}|${state.switchUpActive}|${state.freeRide}|${state.studyPose}|${state.startMode}|${state.progress}`;
 
 // Cómo está el cuerpo en la punta de un truco que se acaba de dibujar: hacia dónde va, hacia dónde mira y de qué lado
 export function leerPunta() {
@@ -61,6 +64,8 @@ export function medirLlegada() {
   state.recorrido = false;
   updateSceneForProgress(0);
   state.recorrido = true;
+  soltarDeRampa(); // si va a una rampa, eso la dejó puesta
+  apunta.minimo = -Infinity;
   sceneFocus.copy(_foco);
   paseo.llega = leerPunta();
 }
@@ -68,7 +73,7 @@ export function medirLlegada() {
 /* lugar: dónde queda, en el parque, el spot del truco que viene ({ x, y, z, mira, centro }). gira: cuánto se acaba de
    girar el parque para dejarlo bajo el patinador; las luces lo deshacen de a poco. */
 export function empezarPaseo(datos) {
-  Object.assign(paseo, datos);
+  Object.assign(paseo, { giroToma: 0 }, datos);
   state.recorrido = true;
   apunta.minimo = -Infinity; // si el spot que viene está más arriba, parte por debajo de él
   _luz.contra.copy(rimLight.position);
@@ -78,8 +83,10 @@ export function terminarPaseo(cortado = false) {
   if (!state.recorrido) return;
   state.recorrido = false;
   apunta.minimo = 0.32;
+  apunta.asoma = 0;
   rimLight.position.copy(_luz.contra);
   arrowGroup.rotation.y = 0;
+  paseo.acrobacia = null;
   soltarCuerpo();
   if (cortado) paseo.alCortar();
 }
@@ -97,9 +104,10 @@ export function soltarCuerpo() {
   for (const o of quietas) { o.position.set(0, 0, 0); o.quaternion.identity(); }
   pelvisGroup.parent.updateMatrixWorld(true);
 }
-function llevarCuerpo() {
-  for (const o of quietas) { o.position.copy(_corre); o.quaternion.copy(_gira); }
-  for (const o of sueltas) { o.position.applyQuaternion(_gira).add(_corre); o.quaternion.premultiply(_gira); }
+const llevarCuerpo = () => llevarCuerpoA(_corre, _gira);
+export function llevarCuerpoA(corre, gira) {
+  for (const o of quietas) { o.position.copy(corre); o.quaternion.copy(gira); }
+  for (const o of sueltas) { o.position.applyQuaternion(gira).add(corre); o.quaternion.premultiply(gira); }
   pelvisGroup.parent.updateMatrixWorld(true);
 }
 
@@ -116,7 +124,9 @@ export function alMundo({ x, y, z }, out) {
 }
 // Cuánto le falta a ese punto para tocar la curva del quarter, medido hacia ella. Fuera de la curva, null
 function hastaLaCurva(p) {
-  const { lugar, mapa } = paseo, s = Math.sin(lugar.mira), c = Math.cos(lugar.mira), dx = p.x - lugar.centro, e = mapa.quarterEn(dx * c + p.z * s + lugar.x, -dx * s + p.z * c + lugar.z, 0.3);
+  const { lugar, mapa } = paseo, s = Math.sin(lugar.mira), c = Math.cos(lugar.mira), dx = p.x - lugar.centro;
+  if (paseo.ruta.curvo) { const w = mapa.curvaEn(dx * c + p.z * s + lugar.x, -dx * s + p.z * c + lugar.z); return w && w.fondo > 0 ? RADIO_QUARTER - Math.hypot(w.fondo, RADIO_QUARTER - (p.y + lugar.y - w.base)) : null; }
+  const e = mapa.quarterEn(dx * c + p.z * s + lugar.x, -dx * s + p.z * c + lugar.z, 0.3);
   return e && e.fondo > 0 ? RADIO_QUARTER - Math.hypot(e.fondo, RADIO_QUARTER - (p.y + lugar.y - e.q.base)) : null;
 }
 function pisoEn(p) {
@@ -130,6 +140,7 @@ export function dibujarPaseo(dt) {
   if (!paseo.pasando && queViene() !== paseo.donde) { terminarPaseo(true); return false; }
   const { ruta, guion, t } = paseo, T = ruta.dura;
   soltarCuerpo();
+  apunta.asoma = ruta.curvo ? 0.3 : 0; // en el bowl y en las esquinas el borde puede taparlo
   computeFrame(0, NO_DODGE);
   fr.rodillas = null;
   fr.dodgeU = fr.turnedYaw = 0;
@@ -143,7 +154,9 @@ export function dibujarPaseo(dt) {
   fr.roll = computeRollPoseInto(fr.travelZ, fr.sideSign, fr.copingX, piso, lee(guion.fase), _g.frente, lee(guion.zancada), lee(guion.agacha), CARRIL_INICIO, _rollPose);
   if (_g.u) girarRodada(fr.roll, _g.u, _g.giro);
   else if (_g.vuela) girarRodada(fr.roll, 0, _g.giro);
-  cuerpoEnQuarter(ruta.aire, t, _g.aire === 1, _rampa);
+  if (ruta.curvo) cuerpoEnCurva(ruta.curvo, t, _rampa); else cuerpoEnQuarter(ruta.aire, t, _g.aire === 1, _rampa);
+  const { acrobacia } = paseo, vuelo = acrobacia && !_rampa.pisa ? (t - ruta.aire.canto) / (ruta.aire.cae - ruta.aire.canto) : 0;
+  if (vuelo) { const r = recogeEn(vuelo, acrobacia); _rampa.encoge += r; _rampa.echa += r * 1.6; }
   fr.roll.pelvisPos.y -= _rampa.encoge;
   fr.roll.torsoLeanDeg += _rampa.echa * 57.3;
   poseApproach();
@@ -167,6 +180,7 @@ export function dibujarPaseo(dt) {
   equilibrio.ladea = Math.asin(THREE.MathUtils.clamp(_x.y, -1, 1)) * -0.30 * Math.cos(_g.total + (_g.entera ? _g.giro : 0));
   equilibrio.inclina = enPaso * (CORRE ? 0.15 : 0.14);
   fr.eq = equilibrio;
+  if (vuelo) posturaAerea(vuelo, acrobacia, fr, mirada);
 
   placePelvis();
   poseTorso();
@@ -176,19 +190,36 @@ export function dibujarPaseo(dt) {
   chestPivot.getWorldQuaternion(_pecho);
   headPivot.quaternion.premultiply(_pecho).premultiply(_menos).premultiply(_pecho.invert());
   headPivot.updateMatrixWorld(true);
+  if (vuelo) acercarPies(vuelo, acrobacia, shAnchorL, shAnchorR);
   placeSkates();
   [skateL, skateR].forEach(patin => patin.wheels.forEach(w => { w.rotation.x = _r.s * 10.5 * _g.frente; }));
   solveLegs();
   updateLowerBody();
   computeGrindArms();
   blendSkatingArms();
+  fr.manos = vuelo ? manosAereas(vuelo, acrobacia, chestPivot.getWorldQuaternion(_pecho)) : null;
   finishArms();
+  fr.manos = null;
   terminarVida();
   syncGrindEffects();
   enfocar(t, T, rumbo);
   alumbrar(t, T);
+  if (vuelo) darVuelta(vuelo, acrobacia);
   llevarCuerpo();
   return true;
+}
+
+/* El mortal: el cuerpo entero da la vuelta alrededor de su centro, que sigue la misma curva de siempre. El eje va acostado y no gira
+   con el cuerpo, así que un giro y un mortal a la vez se mezclan como en un salto de verdad. */
+const CENTRO = 0.12; // metros sobre la cadera
+function darVuelta(u, acrobacia) {
+  const angulo = vueltaEn(u, acrobacia);
+  if (!angulo) return;
+  const { adelante, derecha } = ejeDe(acrobacia);
+  _p.copy(pelvisGroup.position).applyQuaternion(_gira).add(_corre).addScaledVector(_y, CENTRO);
+  _menos.setFromAxisAngle(_foco.copy(_x).multiplyScalar(adelante).addScaledVector(_z, derecha), angulo);
+  _gira.premultiply(_menos);
+  _corre.sub(_p).applyQuaternion(_menos).add(_p);
 }
 
 // Los patines tocan el piso de verdad: con el cuerpo inclinado uno queda más alto que el otro, y en la escalera pisan peldaños
@@ -207,6 +238,7 @@ function pies() {
         tobillo.y -= falta === null ? (_p.y - pisoEn(_p)) / _y.y : falta;
       }
     }
+    if (peso < 1 && _rampa.pisa && paseo.mapa.rampa) apoyarEnRampa(tobillo, quat);
     largo[pie] = 0;
     if (!peso) continue;
     enPaso = Math.max(enPaso, peso);
@@ -229,6 +261,21 @@ function pies() {
   else if (enPaso) fr.roll.armSwing = lerp(fr.roll.armSwing, THREE.MathUtils.clamp((largo[1] - largo[-1]) * 1.25, -1, 1), enPaso);
   return enPaso;
 }
+
+// En una rampa recta el patín se inclina con ella, a lo largo y a lo ancho
+const _adelante = new THREE.Vector3(), _apoyo = new THREE.Vector3(), LARGO_RAMPA = 0.13;
+function apoyarEnRampa(tobillo, quat) {
+  const cae = eje => {
+    _adelante.copy(eje).applyQuaternion(quat).applyQuaternion(_gira).setY(0).normalize();
+    _apoyo.copy(tobillo).applyQuaternion(_gira).add(_corre).addScaledVector(_adelante, LARGO_RAMPA);
+    const a = pisoEn(_apoyo);
+    return Math.atan2(a - pisoEn(_apoyo.addScaledVector(_adelante, -2 * LARGO_RAMPA)), 2 * LARGO_RAMPA);
+  };
+  const sube = cae(DE_FRENTE), ladea = cae(DE_LADO);
+  if (Math.abs(sube) > 0.5 || Math.abs(ladea) > 0.5) return; // un borde, no una rampa
+  quat.multiply(_menos.setFromAxisAngle(DE_FRENTE, ladea)).multiply(_menos.setFromAxisAngle(DE_LADO, -sube));
+}
+const DE_FRENTE = new THREE.Vector3(0, 0, 1), DE_LADO = new THREE.Vector3(1, 0, 0);
 
 /* Al correr la cadera baja al recibir el peso y sube con cada empujón, se carga sobre el pie que pisa y gira con la pierna que va
    adelante; el pecho gira al revés, con los brazos. */
@@ -269,7 +316,7 @@ function mirarElCamino(t, T, rumbo) {
 
 // El punto que sigue la cámara: al salir y al llegar queda corrido hacia el spot, como en los trucos
 export const cadera = new THREE.Vector3(); // dónde quedó, sin correrlo
-const SE_QUEDA = 0.22;
+const SE_QUEDA = 0.22, EN_UN_AEREO = 0.24;
 function enfocar(t, T, rumbo) {
   const aca = pelvisGroup.position.x, hacia = (punta, cuanto) => 0.45 * (_raiz.x + punta.lado * AL_SPOT - aca) * cuanto;
   // En la rampa el cuerpo va casi acostado: se sigue al cuerpo, no a los patines
@@ -282,7 +329,8 @@ function enfocar(t, T, rumbo) {
   poner(cadera, aca, _rampa.peso ? alto : 0).y = _sitio.y;
   const x = aca + hacia(paseo.sale, 1 - smoothstep(0, 1.8, t)) + hacia(paseo.llega, smoothstep(T - 1.8, T, t));
   poner(_foco, x, alto);
-  if (_rampa.peso) _foco.y -= _rampa.peso * SE_QUEDA * (_r.y - paseo.ruta.y[paseo.ruta.aire.de]); // la cámara no sube todo lo que sube él: así se nota la altura
+  if (paseo.acrobacia) _foco.y += EN_UN_AEREO; // va más arriba en la pantalla: que la cabeza no se corte
+  else if (_rampa.peso && paseo.ruta.aire) _foco.y -= _rampa.peso * SE_QUEDA * (_r.y - paseo.ruta.y[paseo.ruta.aire.de]); // la cámara no sube todo lo que sube él: así se nota la altura
   sceneFocus.copy(_foco);
 }
 

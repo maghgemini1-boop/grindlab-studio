@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { crearMuneco, P } from '../src/comun/avatar/muneco.js';
 import { abrir, crearNavegador } from './base.mjs';
 
-const { choquesDe, getKinkGroundY, LEDGE_TOP_Y, OBSTACLE_META } = await abrir(crearNavegador());
+const app = await abrir(crearNavegador()), { choquesDe, getKinkGroundY, LEDGE_TOP_Y, OBSTACLE_META } = app;
 
 const DE_PIE = [[0.115, 1, 0], [-0.115, 1, 0], [0, 1.14, 0], [0.21, 1.61, 0], [-0.21, 1.61, 0], [0, 1.84, 0], [0.47, 1.52, 0], [-0.47, 1.52, 0], [0.72, 1.6, 0], [-0.72, 1.6, 0],
   [0.13, 0.62, 0.16], [-0.13, 0.62, 0.16], [0.14, 0.23, 0], [-0.14, 0.23, 0], [0.14, 0.04, 0.17], [-0.14, 0.04, 0.17], [0.14, 0.04, -0.11], [-0.14, 0.04, -0.11]];
@@ -33,4 +33,32 @@ test('en los seis spots cae, se queda quieto y no atraviesa nada', () => {
       });
     }
   });
+});
+
+// En Localhost las rampas chocan con su forma de verdad: se cae desde cada borde, hacia los dos lados
+test('en los quarters y el bowl cae, resbala por la curva y no la atraviesa', () => {
+  const { NEON: { piso }, BORDES: { LINEAS, PARTES } } = app, donde = choquesDe('neonNuevo', undefined, null);
+  const dentro = (v, muro) => Math.max(0.12 - muro, Math.min(muro - 0.12, v)); // pegado al muro, piso() ya cuenta el muro
+  let abajo = 0, arriba = 0;
+  Object.entries(PARTES).forEach(([id, { linea, van }]) => {
+    const l = LINEAS[linea], tope = l.base + l.alto;
+    for (let s = 1; s <= 12; s++) {
+      let r = s * 7919;
+      const azar = () => ((r = (r * 16807) % 2147483647) / 2147483647 - 0.5) * 2, m = crearMuneco(), [a, b] = van[s % van.length], q = l.en(a + (b - a) * (0.5 + azar() * 0.5));
+      const cos = Math.cos(q.h), sen = Math.sin(q.h), lado = s % 3 ? -1.6 : 1.2; // la tarima queda en (cos, -sen)
+      DE_PIE.forEach(([x, y, z], i) => { m.pos.set([q.x + x * cos + z * sen, tope + 0.06 + y, q.z - x * sen + z * cos], i * 3); m.vel.set([sen * 4 + cos * lado + azar(), azar(), cos * 4 - sen * lado + azar()], i * 3); });
+      m.soltar(donde);
+      for (let t = 0; t < 4; t += 1 / 60) {
+        m.avanzar(1 / 60);
+        if (t < 0.4) continue;
+        [P.cintura, P.cabeza, P.caderaI, P.rodillaI, P.tobilloD].forEach(i => {
+          const [x, y, z] = m.pos.slice(i * 3, i * 3 + 3), suelo = piso(dentro(x, 28), dentro(z, 19.75));
+          assert.ok(Number.isFinite(y) && Math.abs(x) < 28 && Math.abs(z) < 19.75, `${id} ${s}: se fue a ${x}, ${y}, ${z}`);
+          assert.ok(y > suelo - 0.03, `${id} ${s}: el punto ${i} quedó ${(suelo - y).toFixed(3)} bajo la rampa`);
+        });
+      }
+      if (m.pos[P.cintura * 3 + 1] < tope - 0.5) abajo++; else arriba++;
+    }
+  });
+  assert.ok(abajo > 35 && arriba > 5, `abajo ${abajo}, arriba ${arriba}`);
 });

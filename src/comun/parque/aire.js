@@ -7,6 +7,7 @@ import { loma } from '../util/matematica.js';
 const G = 9.8;
 export const PLANO = 1;             // metros de piso, derecho, antes de la curva y después de ella
 const PASO = 0.05;                  // metros entre un momento y otro
+const ACOSTADO = 1.53;              // hasta dónde se puede echar el cuerpo en un salto alto (radianes): más, quedaría cabeza abajo
 const APARTE = 0.055;               // cae un poco más adentro que el canto, para no rozarlo (parte del radio)
 const CUESTA = 0.80;                // de lo que le quita la subida, lo que no recupera empujando con las piernas
 const SE_ENDEREZA = 0.62;           // en lo más alto el cuerpo queda algo más vertical (radianes)
@@ -15,6 +16,9 @@ const SE_ANTICIPA = 0.6;            // metros antes de la curva en que el cuerpo
 const echado = s => (s <= -SE_ANTICIPA ? 0 : s >= SE_ANTICIPA ? s : (s + SE_ANTICIPA) ** 2 / (4 * SE_ANTICIPA)) / R;
 const angulo = alto => Math.acos(1 - alto / R);
 
+// En un salto alto el cuerpo se echaría de más: se endereza lo que falte, sin cambiar cómo sale ni cómo cae. Los de siempre quedan igual
+const ES_ALTO = 0.86, PARADO = 1.4; // metros sobre el canto; y desde qué ángulo del canto (radianes) ya queda casi vertical
+const sinPasarse = (a, fin) => { const tope = ACOSTADO - fin; return a <= fin ? a : fin + tope * Math.tanh((a - fin) / tope); };
 /* q: el quarter · costado: por dónde entra, a lo largo del canto · deriva: m/s hacia el costado · vuela: metros sobre el canto.
    Devuelve { entra, sale: { x, z, h, v }, ... } con las listas y los segundos clave, contados desde que entra:
    curva (toca la rampa), canto (despega), cae, plano (termina la rampa). Al caer el rumbo se da vuelta: va hacia abajo. */
@@ -52,11 +56,12 @@ export function pasada(q, { costado, deriva, vuela }) {
 
   // En el aire: sube y baja como cualquier cosa que se lanza, y pasa apenas por encima de la tarima
   const cae = Math.asin(Math.sin(fin) - APARTE), y1 = R * (1 - Math.cos(cae)), vuelo = (vy + Math.sqrt(vy * vy + 2 * G * (q.alto - y1))) / G, vCae = (G * vuelo - vy) / Math.sin(cae);
+  const alto = vuela > ES_ALTO || fin > PARADO;
   const f0 = R * Math.sin(fin), f1 = R * Math.sin(cae), empuja = vCanto * Math.cos(fin) * vuelo, k = Math.round(vuelo / 0.02);
-  const gira0 = vCanto / R * vuelo, gira1 = vCae / R * vuelo, h0 = SUBE - gama(vCanto, fin), h1 = SUBE + gama(vCae, cae);
+  const gira0 = vCanto / R * vuelo, gira1 = vCae / R * vuelo, endereza = alto ? Math.max(SE_ENDEREZA, (gira0 + gira1) / 8 + 0.2) : SE_ENDEREZA, tope = a => (alto ? sinPasarse(a, fin) : a), h0 = SUBE - gama(vCanto, fin), h1 = SUBE + gama(vCae, cae);
   for (let i = 1; i <= k; i++) {
     const u = i / k, w = u * u * (3 - 2 * u), a = u * vuelo;
-    pone(f0 + (f1 - f0) * w + empuja * u * (1 - u) ** 2, q.alto + vy * a - G * a * a / 2, total(Math.max(1.6, Math.abs(vy - G * a))), fin + (cae - fin) * w + gira0 * u * (1 - u) ** 2 + gira1 * u * u * (1 - u) - SE_ENDEREZA * loma(u), h0 + (h1 - h0) * w, 1, 1, vuelo / k);
+    pone(f0 + (f1 - f0) * w + empuja * u * (1 - u) ** 2, q.alto + vy * a - G * a * a / 2, total(Math.max(1.6, Math.abs(vy - G * a))), tope(fin + (cae - fin) * w + gira0 * u * (1 - u) ** 2 + gira1 * u * u * (1 - u) - endereza * loma(u)), h0 + (h1 - h0) * w, 1, 1, vuelo / k);
   }
   const caeEn = t;
   // Desde aquí el rumbo es hacia abajo. Dos momentos casi juntos, para que el cambio sea de una vez
@@ -87,9 +92,52 @@ export function unirPasada(a, p, b) {
     largo: s1 + b.largo, dura: t1 + b.dura
   };
   r.n = r.x.length;
+  if (p.curvo) { r.curvo = { de: t0, a: t1, vuelos: p.curvo.vuelos.map(v => v.map(x => x + t0)) }; return r; } // fue por una pared, sin despegar del canto (tallar.js)
   // Los segundos clave, y entre qué momentos va la pasada
   r.aire = { entra: t0, curva: t0 + p.curva, canto: t0 + p.canto, cae: t0 + p.cae, plano: t0 + p.plano, sale: t1, de: a.n - 1, a: a.n + m - 2 };
   return r;
+}
+/* Al que empieza o termina dentro del bowl se le agrega ese pedazo (tallar.js): antes, después o ninguno. r tiene que ir solo por el piso */
+export function agregarPuntas(antes, r, despues) {
+  const partes = [antes, r, despues].filter(Boolean), out = {};
+  let vuelta = 0, s = 0, t = 0, fin = null;
+  for (const p of partes) {
+    const n = p.x.length;
+    if (fin !== null) vuelta = Math.round((fin - p.h[0]) / (Math.PI * 2)) * Math.PI * 2;
+    for (const k of ['x', 'y', 'z', 'v', 'ux', 'uz', 'rampa', 'escala', 'k', 'h', 's', 't']) {
+      const mas = k === 'h' ? vuelta : k === 's' ? s : k === 't' ? t : 0, lista = out[k] ||= [];
+      for (let i = fin === null ? 0 : 1; i < n; i++) lista.push(p[k] ? p[k][i] + mas : 0);
+    }
+    if (p.curvo) out.curvo = { de: t, a: t + p.dura, vuelos: p.curvo.vuelos.map(v => v.map(x => x + t)) };
+    fin = p.h[n - 1] + vuelta; s += p.s[n - 1]; t += p.dura;
+  }
+  for (const k in out) if (k !== 'curvo') out[k] = (k === 'rampa' || k === 'escala' ? Uint8Array : Float64Array).from(out[k]);
+  return Object.assign(out, { n: out.x.length, largo: s, dura: t, quarter: r.quarter });
+}
+// El quarter y el punto del canto con más piso libre por delante, para tomar vuelo derecho
+const TOMA_VUELO = [6, 5, 4, 3, 2]; // metros de piso, según lo que quepa
+export function lugarDePractica(mapa) {
+  for (const toma of TOMA_VUELO) for (const q of [...mapa.quarters].sort((a, b) => b.alto - a.alto)) {
+    const s = Math.sin(q.mira), c = Math.cos(q.mira), medio = q.ancho / 2 - 1.5;
+    for (let i = 0; i <= 16; i++) {
+      const costado = Math.ceil(i / 2) * (i % 2 ? 1 : -1) * medio / 8;
+      let cabe = true;
+      for (let d = 0.2; d <= toma + 1.2 && cabe; d += 0.2) { const x = q.x + s * d + c * costado, z = q.z + c * d - s * costado; cabe = mapa.libre(x, z, 0.5) && Math.abs(mapa.altura(x, z) - q.base) < 0.02; }
+      if (cabe) return { q, costado, toma };
+    }
+  }
+  return null;
+}
+/* Para practicar: toma vuelo derecho, hace la pasada y vuelve al mismo punto, listo para otra. toma: metros de piso antes de la pasada.
+   Vuelve por donde vino, así que no hay deriva hacia el costado. */
+export function rutaDePractica(q, { vuela, costado = 0, toma = 5 }) {
+  const p = pasada(q, { costado, deriva: 0, vuela }), n = Math.round(toma / 0.1) + 1;
+  const recta = ({ x, z, h, v }, llega) => {
+    const l = { n, dura: toma / v, largo: toma }, lista = f => Float64Array.from({ length: n }, (_, i) => f(i / (n - 1)));
+    const lejos = u => (llega ? u - 1 : u) * toma, nada = lista(() => 0);
+    return Object.assign(l, { x: lista(u => x + Math.sin(h) * lejos(u)), z: lista(u => z + Math.cos(h) * lejos(u)), y: lista(() => q.base), v: lista(() => v), h: lista(() => h), s: lista(u => u * toma), t: lista(u => u * toma / v), k: nada, ux: nada, uz: nada, rampa: nada, escala: nada });
+  };
+  return unirPasada(recta(p.entra, true), p, recta(p.sale, false));
 }
 // El rumbo sin la media vuelta que da al caer: el de la cámara, que no gira de golpe
 export const rumboSeguido = (r, t, h) => (r.aire && t > r.aire.cae ? h + Math.PI : h);

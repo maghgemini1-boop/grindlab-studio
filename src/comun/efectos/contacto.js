@@ -58,7 +58,9 @@ grindTrailMesh.frustumCulled = false;
 grindTrailMesh.visible = false;
 scene.add(grindTrailMesh);
 
-export function updateGrindTrailRibbon(copingX, frontZ) {
+// dobla(z, out): si el borde es curvo, dónde está a esa distancia y hacia dónde se ensancha: [x, z, nx, nz]
+const _fila = [0, 0, 1, 0];
+export function updateGrindTrailRibbon(copingX, frontZ, dobla = null) {
   const attr = grindTrailGeo.attributes.position;
   const arr = attr.array;
   const halfW = 0.0425;
@@ -69,12 +71,13 @@ export function updateGrindTrailRibbon(copingX, frontZ) {
     const wy = getObstacleCopingY(state.obstacle, wz) + 0.016;
     const i0 = (row * 2) * 3;
     const i1 = (row * 2 + 1) * 3;
-    arr[i0]     = copingX - halfW;
+    if (dobla) dobla(wz, _fila); else { _fila[0] = copingX; _fila[1] = wz; _fila[2] = 1; _fila[3] = 0; }
+    arr[i0]     = _fila[0] - _fila[2] * halfW;
     arr[i0 + 1] = wy;
-    arr[i0 + 2] = wz;
-    arr[i1]     = copingX + halfW;
+    arr[i0 + 2] = _fila[1] - _fila[3] * halfW;
+    arr[i1]     = _fila[0] + _fila[2] * halfW;
     arr[i1 + 1] = wy;
-    arr[i1 + 2] = wz;
+    arr[i1 + 2] = _fila[1] + _fila[3] * halfW;
   }
   attr.needsUpdate = true;
 }

@@ -75,10 +75,11 @@ function syncStudioTabs() {
   $('studio-tabs').classList.toggle('hidden', !inStudio);
   $('sheet-title').classList.toggle('sr-only', inStudio);
   $('pose-actions').classList.toggle('hidden', !inStudio || state.studioTab !== 'pose');
-  $('panel-trick-selector').classList.toggle('hidden', state.studioTab === 'mas');
-  ['truco', 'pose', 'mas'].forEach(t => $(`studio-tab-${t}`).classList.toggle('hidden', state.studioTab !== t));
+  $('panel-trick-selector').classList.toggle('hidden', state.studioTab === 'mas' || state.studioTab === 'aereos');
+  ['truco', 'pose', 'aereos', 'mas'].forEach(t => $(`studio-tab-${t}`).classList.toggle('hidden', state.studioTab !== t));
   document.querySelectorAll('.studio-tab-btn').forEach(b => b.setAttribute('aria-selected', String(b.dataset.studioTab === state.studioTab)));
 }
+export const alCambiarHoja = []; // funciones que se enteran al abrir o cerrar una hoja, y al cambiar de pestaña en Estudio
 function cerrarSelector() {
   if (!state.pickerOpen) return;
   state.pickerOpen = false;
@@ -90,6 +91,7 @@ export function setStudioTab(tab) {
   cerrarSelector();
   syncStudioTabs();
   $('side-panel-scroll').scrollTop = 0;
+  alCambiarHoja.forEach(f => f());
 }
 
 // Dentro de Trucos: la lista o "Variar". Las variaciones son las mismas de Estudio, que se mudan a esta hoja.
@@ -134,6 +136,7 @@ export function setSheet(name) {
   syncSwitchUpHeaderAndBtn();
   if (state.sheet === 'avatar') abrirVestidor();
   updatePanelVisibility();
+  alCambiarHoja.forEach(f => f());
   if (!cerrar && name === 'trucos' && vista === 'lista') verMarcado();
   despertar();
   if (volverFoco) document.querySelector(`.sheet-btn[data-sheet="${seccion(antes)}"]`).focus({ preventScroll: true });
