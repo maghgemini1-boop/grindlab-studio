@@ -10,7 +10,7 @@ import { banca, dibujarDescanso, empezarDescanso, pasoDescanso, rehacer, termina
 
 banca.manda = false;
 suyo.visible = false;
-export { banca, hacer, libre, ponerCalzado, ponerJuntos, ponerModo, ponerSitio } from './descanso.js';
+export { banca, hacer, libre, ponerCalzado, ponerCamino, ponerJuntos, ponerModo, ponerSitio } from './descanso.js';
 export function vestir(avatar) {
   state.avatar = { ...avatar };
   rebuildAvatar();

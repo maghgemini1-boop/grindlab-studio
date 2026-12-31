@@ -54,6 +54,7 @@ Lo de `comun` vale para todas las escenas. Lo que no se dice queda como de fábr
 | `nombre` | El nombre del archivo de video |
 | `parque` | `neon`, `azotea`, `subterraneo` o `neonNuevo` |
 | `lugar` | `banca`, `muro`, o uno de los del parque (ver `--lista`). También un punto propio: `{ "x": 2, "z": -5, "mira": 90 }` |
+| `camina` | Hasta dónde camina: otro lugar del parque, o un punto propio. Sale de `lugar` ya caminando, y al llegar se queda ahí de pie |
 | `girar` | Grados, de -180 a 180: hacia dónde quedan mirando |
 | `riders` | Uno o dos. El segundo queda al lado |
 | `riders[].personaje` | El nombre de alguien del elenco (`Leaks`, `Bolt`...). Sin él, el primero es el personaje de Estudio |
@@ -61,7 +62,7 @@ Lo de `comun` vale para todas las escenas. Lo que no se dice queda como de fábr
 | `riders[].hace` | Qué hace. Depende del lugar: `banca`, `pie` o `muro` (ver `--lista`) |
 | `juntos` | Con dos: `charla`, `choque`, `muestra`, `muestran` o `risa`. Manda sobre `hace` |
 | `camara.plano` | `entero`, `medio` (de la cintura arriba) o `cerca` (la cara del primero) |
-| `camara.movimiento` | `fija`, `acerca`, `aleja`, `lado`, `rodea` o `sube` |
+| `camara.movimiento` | Quietos: `fija`, `acerca`, `aleja`, `lado`, `rodea` o `sube`. Caminando: `frente` (retrocede frente a él), `lado`, `atras` o `pasar` (quieta, lo mira pasar) |
 | `camara.angulo`, `altura`, `zoom` | Grados desde el frente, grados hacia arriba, y cuánto se acerca (1 = normal) |
 | `luces`, `lluvia` | `neon`, `noir`...; `true` o `false` |
 | `segundos` | De 1 a 120 |
@@ -72,6 +73,18 @@ Para que haga varias cosas en la misma toma, `hace` puede ser una lista con el s
 ```json
 "hace": [{ "desde": 0, "hace": "saludo" }, { "desde": 3, "hace": "hablar" }]
 ```
+
+## Caminar
+
+```json
+{ "nombre": "camina", "parque": "azotea", "lugar": "mirador", "camina": "muro", "segundos": 10,
+  "riders": [{ "personaje": "Leaks", "calzado": "zapatillas", "hace": "hablar" }], "camara": { "movimiento": "frente", "plano": "medio" } }
+```
+
+- `hace` manda de la cintura arriba: puede caminar con las manos en los bolsillos, mirando el celular, hablando a la cámara o conversando con el otro.
+- Con zapatillas camina a 1,25 metros por segundo, y puede usar las escaleras. Con patines rueda, más rápido, y no usa escaleras.
+- El camino lo busca solo, sin atravesar nada, y la cámara se corre si un muro le estorba.
+- Si la toma es más corta que el camino, termina caminando.
 
 Dos tomas del mismo guion no salen idénticas: las miradas y algunos gestos cambian, como en una persona.
 

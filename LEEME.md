@@ -303,6 +303,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 - Solo en Estudio (interruptor `escena`): los riders de pie en lugares del parque, con patines o zapatillas, y la cámara que se mueve sola al grabar. Cómo usarlo, a mano o con guiones: `METRAJE.md`.
 - Es el mismo motor de la banca (`motor/descanso.js`): ahí `JUEGOS` dice qué se puede hacer sentado, de pie y apoyado. Las posturas de pie están en `motor/descanso-depie.js`; no son poses de trucos.
 - Un lugar nuevo es una línea en `motor/lugares.js`. La prueba `escena.test.mjs` revisa que quepan dos y que no pisen nada.
+- Caminar: el camino lo busca `comun/parque/senderos.js` sobre el plano de `mapa.js`; dónde va cada pie y la cámara que acompaña están en `motor/caminata.js`. Lo de arriba del cuerpo sigue siendo la postura elegida. `caminata.test.mjs` recorre todos los caminos y revisa que ningún pie resbale.
 - Los controles, la cámara y los guiones están en `interfaz/escena.js`; el comando, en `herramientas/metraje.mjs`.
 
 ## Los aéreos

@@ -20,6 +20,7 @@ import { cuerpoActivo } from '../../../comun/avatar/cuerpos.js';
 import { apartarDelTorso, updateOutfit } from '../../../comun/avatar/torso.js';
 import { highlightSkateSurface, skateL, skateR, updateSkateCuff } from '../equipo/patines.js';
 import { ponerZapato, SUELA, zapatos } from '../../../comun/avatar/zapatillas.js';
+import { crearPaso } from './caminata.js';
 import { ACCIONES_DEPIE, ACCIONES_MURO, APOYADO, JUNTOS_DEPIE, JUNTOS_MURO, PARADO, QUIETAS_DEPIE, QUIETAS_MURO } from './descanso-depie.js';
 import { ACCIONES, ADELANTE, ATRAS, espejo, JUNTOS, LUGAR_BOTELLA } from './descanso-posturas.js';
 import { solveTwoBoneIK } from './rodillas.js';
@@ -29,8 +30,9 @@ import { solveTwoBoneIK } from './rodillas.js';
    (es otra copia de este archivo: ver doble.mjs). otro: el segundo rider, si hay (ver companero.js).
    juntos: lo que hacen entre los dos (ver EN_PAREJA); manda sobre modo. rol: 0 quien empieza, 1 el otro. pulso: el reloj de la música, uno para ambos.
    sitio: dónde está y hacia dónde mira, en la escena; su tipo dice qué puede hacer ahí (ver JUEGOS). calzado: patines o zapatillas.
+   camino: si va caminando, por dónde (ver caminata.js); anda: hace cuántos segundos partió; alAndar: se llama en cada cuadro del camino.
    enfoca: 0 la cámara mira al medio de los dos; 1, al personaje propio. */
-export const banca = { corre: 0, hacia: 0, modo: 'auto', manda: true, otro: null, juntos: '', rol: 0, pulso: 0, calzado: 'patines', sitio: null, enfoca: 0 };
+export const banca = { corre: 0, hacia: 0, modo: 'auto', manda: true, otro: null, juntos: '', rol: 0, pulso: 0, calzado: 'patines', sitio: null, enfoca: 0, camino: null, anda: 0, alAndar: null };
 const EN_LA_BANCA = { x: BANCA.x, y: 0, z: BANCA.z, mira: BANCA.mira, tipo: 'banca' };
 banca.sitio = EN_LA_BANCA;
 export const MODOS = [['auto', 'Automático'], ['adelante', 'Quieto, inclinado'], ['atras', 'Quieto, recostado'], ['conversar', 'Conversar'], ['celular', 'Mirar el celular'], ['agua', 'Tomar agua'], ['patines', 'Ajustarse los patines'],
@@ -256,11 +258,20 @@ export function ponerModo(modo) {
 }
 // Dónde se pone. null = en la banca. Quien llama lo hace partir de nuevo con empezarDescanso()
 export function ponerSitio(s) {
-  banca.sitio = s || EN_LA_BANCA;
+  banca.sitio = s ? { ...s } : EN_LA_BANCA;
+  ponerCamino(null);
   _giroBanca.setFromAxisAngle(_arriba, banca.sitio.mira);
   girar(_derecha.set(1, 0, 0));
   if (!juego().modos.some(([id]) => id === banca.modo)) banca.modo = 'auto';
   dejarBotella();
+}
+// Por dónde camina (crearCaminata), o null para quedarse en su lugar. De pie parte ya caminando
+let leerPaso = null;
+export function ponerCamino(camino) {
+  banca.camino = camino;
+  banca.anda = 0;
+  const pies = [PARADO.pieI, PARADO.pieD].map(p => p.slice(0, 3));
+  leerPaso = camino && crearPaso(camino, { corre: banca.corre, zapatillas: conZapatillas(), parado: pies, desfase: banca.manda ? 0 : 0.63 });
 }
 // Cambió la talla o el calzado: la postura se acomoda a lo nuevo, sin esperar al próximo movimiento
 export function rehacer() {
@@ -275,6 +286,7 @@ calzar(false);
 export function ponerCalzado(cual) {
   banca.calzado = cual === 'zapatillas' ? cual : 'patines';
   rehacer();
+  if (banca.camino) { const { anda } = banca; ponerCamino(banca.camino); banca.anda = anda; } // pasa de dar pasos a rodar, o al revés
 }
 function arrancarEnPaso() {
   const { arranca, pasos } = juego().acciones[modoQueSirve()] || {};
@@ -303,7 +315,7 @@ export function empezarDescanso() {
   arco.fill(0); rodeo.fill(0);
   if (enPareja()) quieto = 0.5;
   else arrancarEnPaso();
-  if (banca.manda) banca.pulso = 0;
+  if (banca.manda) banca.pulso = banca.anda = 0;
   if (banca.otro) banca.otro.empezar();
 }
 // Al salir: la botella vuelve a la banca y el celular al bolsillo
@@ -320,7 +332,8 @@ export function terminarDescanso() {
 export function pasoDescanso(dt) {
   reloj += dt;
   if (banca.manda) banca.pulso += dt;
-  if (banca.otro) banca.otro.banca.pulso = banca.pulso;
+  if (banca.manda && banca.camino) banca.anda += dt;
+  if (banca.otro) Object.assign(banca.otro.banca, { pulso: banca.pulso, anda: banca.anda });
   const antes = aire;
   aire += dt * Math.PI * 2 * ritmo;
   if (Math.floor(aire / (Math.PI * 2)) !== Math.floor(antes / (Math.PI * 2))) ritmo = entre(0.19, 0.27); // cada respiro dura distinto
@@ -380,8 +393,24 @@ function dejarBotella() {
 }
 dejarBotella();
 
+// Si una pierna no alcanza a su apoyo (al bajar un peldaño), la cadera baja lo que falte
+function alcanzarElPiso({ pies, suelta }) {
+  if (suelta >= 1) return;
+  const largo = (THIGH_LEN + SHIN_LEN) * talla.pierna * 0.992;
+  let falta = 0;
+  cuerpo.forEach((l, i) => {
+    l.anclaCadera.getWorldPosition(l.cadera);
+    const h = Math.hypot(pies[i].x - l.cadera.x, pies[i].z - l.cadera.z), alto = l.cadera.y - pies[i].y, puede = Math.sqrt(Math.max(0, largo * largo - h * h));
+    falta = Math.max(falta, alto - puede);
+  });
+  if (falta <= 0) return;
+  pelvisGroup.position.y -= falta;
+  pelvisGroup.updateMatrixWorld(true);
+}
 export function dibujarDescanso() {
   if (banca.manda) ubicarParque('descanso');
+  const paso_ = leerPaso && banca.camino ? leerPaso(banca.anda) : null, w = paso_ ? paso_.andando : 0;
+  if (paso_) { Object.assign(banca.sitio, paso_.sitio); _giroBanca.setFromAxisAngle(_arriba, banca.sitio.mira); }
   const { x, y, z, mira: frente } = banca.sitio, zap = conZapatillas(), depie = !sentado();
   if (zap !== zapatos.L.visible) calzar(zap);
   if (depie) botella.visible = false;
@@ -397,16 +426,20 @@ export function dibujarDescanso() {
   const risa = rie * Math.sin(tr * 19) * (0.35 + 0.65 * Math.max(0, Math.sin(tr * 2.6)));
   const golpe = Math.abs(Math.cos(banca.pulso * Math.PI * COMPAS / 60)) ** 3 * sigue, balanceo = Math.sin(banca.pulso * Math.PI * COMPAS / 60) * sigue;
   const { pierna, brazo } = talla;
+  // Caminando: la cadera va con la pierna de adelante, el pecho y los brazos al revés, y con las piernas juntas va más derecho que parado
+  const abierto = paso_ ? paso_.separa * w : 0, carga = paso_ ? paso_.carga : 0, quieta = 1 - w * 0.85;
+  const baja = paso_ ? w * (paso_.rueda ? 0.030 : -0.055) + abierto * abierto * (paso_.rueda ? 0.10 : 0.17) : 0, contonea = paso_ ? abierto * (paso_.rueda ? 0.25 : 0.20) : 0;
   pelvisGroup.scale.setScalar(talla.tronco);
-  enParque(pelvisGroup.position.set(cx + vaiven * (depie ? 0.007 : 0.003), cy, cz));
-  pelvisGroup.rotation.set(rad(inclinaCadera), frente, rad(vaiven * 0.35 + ladeaCadera));
-  const torso = rad(inclinaTorso - aliento * 1.5 + vaiven * 0.4 - tiron * 1.4 + risa * 1.5 + golpe * 2), gt = rad(giraTorso), lt = rad(ladeaTorso + balanceo * 2);
+  enParque(pelvisGroup.position.set(cx * quieta + vaiven * (depie ? 0.007 : 0.003) * quieta + carga * (paso_ && paso_.rueda ? 0.055 : 0.018), cy - baja, cz * quieta));
+  pelvisGroup.rotation.set(rad(inclinaCadera), frente + contonea, rad(vaiven * 0.35 + ladeaCadera * quieta - carga * 2.2));
+  const torso = rad(inclinaTorso - aliento * 1.5 + vaiven * 0.4 - tiron * 1.4 + risa * 1.5 + golpe * 2 + (paso_ ? w * (paso_.rueda ? 9 : 2.5) : 0)), gt = rad(giraTorso), lt = rad(ladeaTorso * quieta + balanceo * 2 + carga * 1.6);
   waistPivot.position.set(0, 0.09, 0);
   waistPivot.rotation.set(torso * 0.45, giro * 0.05 + gt * 0.4, lt * 0.45);
   chestPivot.position.set(0, 0.22, 0);
-  chestPivot.rotation.set(torso * 0.55, giro * 0.10 + gt * 0.6, rad(-vaiven * 0.3) + lt * 0.55);
-  headPivot.rotation.set(rad(cabeza + sube.valor * mira + aliento * 0.9 + risa * 1.6 + golpe * 9), giro * 0.85 + rad(giraCabeza), rad(vaiven * 0.7) - giro * 0.06 - lt * 0.5);
+  chestPivot.rotation.set(torso * 0.55, giro * 0.10 + gt * 0.6 - contonea * 1.7, rad(-vaiven * 0.3) + lt * 0.55);
+  headPivot.rotation.set(rad(cabeza + sube.valor * mira + aliento * 0.9 + risa * 1.6 + golpe * 9 - (paso_ ? w * (paso_.rueda ? 8 : 2) : 0)), giro * 0.85 + rad(giraCabeza) + contonea * 0.7, rad(vaiven * 0.7) - giro * 0.06 - lt * 0.5);
   pelvisGroup.updateMatrixWorld(true);
+  if (paso_) alcanzarElPiso(paso_);
   headPivot.localToWorld(_boca.set(0, BOCA_Y, BOCA_Z));
 
   updateOutfit();
@@ -415,10 +448,15 @@ export function dibujarDescanso() {
     const { lado } = l, [px, pz0, abre, puntaPie, rodilla, sube_, enAire] = ahora[l.pie], pz = pz0 + (enAire ? enAire * ((zap ? SUELA : TOBILLO) + 0.012) : 0), punta = puntaPie + (lado < 0 ? (sigue - golpe) * 11 : 0); // el pie derecho lleva el compás
     l.anclaCadera.getWorldPosition(l.cadera);
     enParque(l.tobillo.set(lado * px, THREE.MathUtils.lerp(alturaPie(rad(punta)), sube_, enAire), pz));
+    const pisa = paso_ && paso_.pies[i], suelto = paso_ ? 1 - paso_.suelta : 0; // al detenerse, los pies pasan a los de la postura
+    if (pisa) l.tobillo.lerp(_a.copy(pisa), suelto);
     _polo.lerpVectors(l.cadera, l.tobillo, 0.5).add(girar(depie ? _a.set(lado * rodilla, 0.05, 0.60) : _a.set(lado * rodilla, 0.45, 0.40)));
     solveTwoBoneIK(l.cadera, l.tobillo, _polo, THIGH_LEN * pierna, SHIN_LEN * pierna, l.rodilla);
     l.patin.root.position.copy(l.tobillo);
     l.patin.root.quaternion.setFromEuler(_euler.set(-rad(punta), frente + lado * rad(abre), 0));
+    if (pisa) l.patin.root.quaternion.slerp(_ladeo.setFromEuler(_euler.set(-rad(pisa.punta), pisa.mira, 0)), suelto);
+    if (pisa && pisa.rueda && l.antes) l.patin.wheels.forEach(r => { r.rotation.x += Math.min(0.2, l.antes.distanceTo(l.tobillo)) / RUEDA; });
+    if (paso_) (l.antes ||= new THREE.Vector3()).copy(l.tobillo);
     if (l.z !== null && l.z !== pz) l.patin.wheels.forEach(w => { w.rotation.x += (pz - l.z) / RUEDA; }); // las ruedas giran al mover el pie
     l.z = pz;
     updateLeg(l.pierna, l.cadera, l.rodilla, l.tobillo, _derecha);
@@ -433,7 +471,7 @@ export function dibujarDescanso() {
     // Dos maneras de llegar, que se mezclan: codo apoyado en el muslo, o la muñeca a un punto
     apoyarCodo(l);
     const ancho = radioPierna(0.6) - 0.08; // cuánto más grueso que lo normal es el pantalón
-    enParque(l.muneca.set(mx + vaiven * 0.004 * apoyo + lado * (afuera * ancho + rodeo[i]), my + arco[i] + Math.sin(reloj * 0.6 + i * 2) * 0.006 * apoyo + muslo * ancho + tiron * 0.035 + (sigue - golpe) * 0.022, mz));
+    enParque(l.muneca.set(mx + vaiven * 0.004 * apoyo + lado * (afuera * ancho + rodeo[i]), my + arco[i] + Math.sin(reloj * 0.6 + i * 2) * 0.006 * apoyo + muslo * ancho + tiron * 0.035 + (sigue - golpe) * 0.022 + suelta * Math.abs(abierto) * 0.10, mz + suelta * w * 0.03 + suelta * lado * abierto * (paso_ && paso_.rueda ? 0.45 : 0.36)));
     const onda = Math.max(0, agita * lado) * Math.sin(reloj * 9.5); // al saludar
     if (onda) l.muneca.add(girar(_a.set(onda * 0.045, 0, 0)));
     _apoyado.copy(l.muneca).sub(l.codo).setLength(FARM_LEN * brazo).add(l.codo);
@@ -473,11 +511,13 @@ export function dibujarDescanso() {
   contactLight.intensity = 0;
   chispas.color = 0xf59e0b;
   // Escritas para la banca, que mira a -x: en otro lugar giran con el rider
-  const luz = (l, a, b, c) => { l.position.copy(_a.set(a, b, c).applyAxisAngle(_arriba, frente - BANCA.mira)); l.position.x += x; l.position.y += y; l.position.z += z; };
+  const alumbra = banca.camino ? banca.camino.luz : frente; // caminando, la luz no gira con él
+  const luz = (l, a, b, c) => { l.position.copy(_a.set(a, b, c).applyAxisAngle(_arriba, alumbra - BANCA.mira)); l.position.x += x; l.position.y += y; l.position.z += z; };
   luz(keyLight, -4.6, 9.0, 4.4);
   keyLight.target.position.set(x, y, z);
   keyLight.target.updateMatrixWorld();
   luz(neonMagentaLight, 4.5, 3.6, 2.6);
   luz(fillLight, -4.5, 2.8, 3.4);
-  girar(sceneFocus.set(banca.enfoca * banca.corre, depie ? 1 : 0.80, 0.15)); sceneFocus.x += x; sceneFocus.y += y; sceneFocus.z += z; // al centro de la banca, estén uno o dos
+  girar(sceneFocus.set(banca.enfoca * banca.corre, depie ? 1 : 0.80, 0.15)); sceneFocus.x += x; sceneFocus.y += y; sceneFocus.z += z;
+  if (paso_ && banca.alAndar) banca.alAndar(); // al centro de la banca, estén uno o dos
 }

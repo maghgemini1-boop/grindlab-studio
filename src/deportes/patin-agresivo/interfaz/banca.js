@@ -20,7 +20,7 @@ let quien = typeof leido.quien === 'string' ? leido.quien : '';
 if (deEstudio) leerEscena(leido); // en la página de todos lo de Estudio no cuenta: cada uno hace lo suyo
 
 export const elegibles = () => [...listaAvatares(), ...ELENCO];
-export const elOtro = () => escena.otro || elegibles().find(a => a.id === quien) || null; // un guion puede traer el suyo
+export const elOtro = () => (escena.guion ? escena.otro : elegibles().find(a => a.id === quien) || null); // un guion trae el suyo
 export const guardar = () => { if (!escena.guion) escribir(CLAVE, { ...escena, quien }, 'la banca', true); };
 
 const tiras = []; // la de Parque y la del perfil: muestran lo mismo
@@ -43,7 +43,7 @@ export function aplicar() {
 }
 export function elegirOtro(id, alCambiar) {
   quien = id;
-  escena.otro = null;
+  if (escena.guion) { escena.guion = null; escena.otro = null; } // desde aquí manda lo que se toca
   guardar();
   pintar();
   return aplicar().then(alCambiar).catch(error => console.error('[GrindLab] No se pudo sentar al otro rider:', error));
