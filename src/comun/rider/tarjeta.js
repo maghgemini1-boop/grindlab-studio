@@ -16,7 +16,7 @@ import { nombreDeLista } from './nombres.js';
 
 const $ = id => document.getElementById(id);
 const ANCHO = 1080, ALTO = 1350, PISO = 948, FONDO = 990; // hasta dónde llegan los pies, y dónde parte la franja de los nombres
-const DE_PIE = [3.5, 0.72, 1.05], EN_LA_BANCA = [2.55, 0.42, 0.95]; // cuánto cabe de alto, y a qué altura mira y está la cámara
+const DE_PIE = [3.5, 0.72, 1.05], EN_LA_BANCA = [2.55, 0.42, 0.95], DE_A_DOS = [3.05, 0.53, 1.0]; // cuánto cabe de alto, y a qué altura mira y está la cámara
 const NOCHE = '#07060f', PAPEL = '#fbf8ff', CELESTE = '#00e5ff', MAGENTA = '#ff1fa8', SUAVE = '#c9c1e2', DISCO = { sale: '#00e5ff', proceso: '#ff6ec4' };
 const TITULO = tam => `700 ${tam}px "Chakra Petch", "Arial Black", sans-serif`, LETRA = tam => `700 ${tam}px "Saira Condensed", "Arial Narrow", sans-serif`;
 const enLaWeb = () => /^https?:$/.test(window.location.protocol);
@@ -28,7 +28,7 @@ function foto(ctx) {
   asentarEncuadre();
   updateCamera(0); // recién sentado o parado, la cámara todavía no llega a su lugar
   const c = camera.clone(), hacia = new THREE.Vector3().subVectors(camera.position, sceneFocus).setY(0).normalize();
-  const [metros, mira, ojo] = vestidor.sentado ? EN_LA_BANCA : DE_PIE;
+  const [metros, mira, ojo] = !vestidor.sentado ? DE_PIE : vestidor.deADos() ? DE_A_DOS : EN_LA_BANCA;
   try {
     prestarLienzo(ANCHO, ALTO);
     c.clearViewOffset();

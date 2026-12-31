@@ -113,7 +113,14 @@ function crearHojaTruco() {
 // --- El perfil: va en la hoja del personaje, que pasa a llamarse como diga textos/rider.txt
 /* De pie o en la banca: se elige en el perfil o en Compartir, y se ve en los dos */
 const POSES = [['pie', 'De pie'], ['banca', 'En la banca']];
-function pintarPose() { document.querySelectorAll('.rider-pose button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pose === elRider().pose))); }
+function pintarPose() {
+  const junto = $('rider-junto');
+  if (junto && vestidor.elegirCompanero) { // el deporte lo pone al conectarse: se arma la primera vez que se ve
+    if (!junto.firstChild) junto.append(vestidor.elegirCompanero(() => enganches.alCambiarTamano()));
+    junto.hidden = elRider().pose !== 'banca';
+  }
+  document.querySelectorAll('.rider-pose button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pose === elRider().pose)));
+}
 function elegirPose(alCambiar = () => {}) {
   const tira = crear('div', { className: 'segmentos rider-pose', aria: { role: 'group', label: 'Cómo se ve tu rider' } }, ...POSES.map(([id, nombre]) => crear('button', { type: 'button', textContent: nombre, datos: { pose: id } })));
   tira.addEventListener('click', e => {
@@ -159,7 +166,7 @@ function crearPerfil() {
   traer.addEventListener('click', () => archivo.click());
   archivo.addEventListener('change', async () => { const f = archivo.files[0]; archivo.value = ''; if (f) recuperar(await f.text().catch(() => '')); });
   $('panel-avatar-content').prepend(vistas, crear('section', { id: 'vista-rider', aria: { label: 'Perfil' } }, form, crear('div', { id: 'rider-ficha' },
-    crear('div', { id: 'rider-nombre' }, crear('h3'), editar), pose, crear('div', { id: 'rider-cual', className: 'segmentos', aria: { role: 'group', label: 'Deporte' } }),
+    crear('div', { id: 'rider-nombre' }, crear('h3'), editar), pose, crear('div', { id: 'rider-junto' }), crear('div', { id: 'rider-cual', className: 'segmentos', aria: { role: 'group', label: 'Deporte' } }),
     crear('p', { id: 'rider-cuenta' }), crear('div', { id: 'rider-barra', aria: { hidden: true } }, ...LISTAS.map(([id]) => crear('i', { datos: { lista: id } }))),
     crear('div', { id: 'rider-listas' }), compartir, crear('p', { id: 'rider-otro', className: 'ayuda' }), crear('div', { id: 'rider-copias' }, guardar)), crear('div', { id: 'rider-otra' }, traer, archivo)));
 }

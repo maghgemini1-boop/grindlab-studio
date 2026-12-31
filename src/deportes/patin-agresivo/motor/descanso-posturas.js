@@ -74,9 +74,30 @@ function espejo(p) {
   return { ...p, tronco: t, cabeza: c, pieI: p.pieD, pieD: p.pieI, manoI: manoEspejo(p.manoD), manoD: manoEspejo(p.manoI) };
 }
 
+// Conversar con quien está a su izquierda (para el otro lado, su espejo): lo mira, abre la mano, la baja y asiente
+const ESCUCHA = { ...ADELANTE, tronco: [0.01, BANCA.alto + 0.125, 0.02, 10, 30, 8, 0], cabeza: [-26, 42, 0.12] };
+const ASIENTE = { ...ESCUCHA, cabeza: [-13, 42, 0.12] };
+const HABLA = {
+  ...ESCUCHA, tronco: [0.01, BANCA.alto + 0.125, 0.03, 7, 18, 12, 0], cabeza: [-14, 40, 0.12],
+  manoI: mano([0.27, 0.83, 0.44], { codo: [0.50, 0.66, 0.06], dedos: [0.25, 0.25, 1], palma: [-0.35, 0.9, -0.1] })
+};
+const HABLA_BAJO = { ...HABLA, cabeza: [-17, 36, 0.12], manoI: mano([0.20, 0.74, 0.50], { codo: [0.48, 0.64, 0.10], dedos: [0.10, 0.05, 1], palma: [-0.6, 0.7, -0.1] }) };
+
 /* Acciones: pasos en orden. dura = segundos en llegar, espera = [mínimo, máximo] que se queda.
    botella / celular = 1 mientras lo tiene en la mano (parte al comenzar el paso). */
 export const ACCIONES = {
+  conversar: {
+    puede: (_, hacia) => Boolean(hacia), // por su cuenta, solo si hay alguien al lado
+    pasos: hacia => {
+      const p = pose => (hacia < 0 ? espejo(pose) : pose);
+      return [
+        { pose: p(ESCUCHA), dura: 1.7, espera: [0.6, 2.4] },
+        { pose: p(HABLA), dura: 0.9, espera: [0.2, 0.5] }, { pose: p(HABLA_BAJO), dura: 0.6, espera: [0.1, 0.4] }, { pose: p(HABLA), dura: 0.6, espera: [0.3, 0.8] },
+        { pose: p(ESCUCHA), dura: 1.3, espera: [1.2, 2.6] },
+        { pose: p(ASIENTE), dura: 0.32, espera: [0, 0] }, { pose: p(ESCUCHA), dura: 0.32, espera: [0, 0] }, { pose: p(ASIENTE), dura: 0.32, espera: [0, 0] }, { pose: p(ESCUCHA), dura: 0.4, espera: [0.8, 1.8] }
+      ];
+    }
+  },
   patines: {
     pasos: () => {
       const primero = Math.random() < 0.5 ? PATIN : espejo(PATIN), segundo = primero === PATIN ? espejo(PATIN) : PATIN;

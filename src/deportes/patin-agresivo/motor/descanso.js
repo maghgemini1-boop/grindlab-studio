@@ -21,6 +21,11 @@ import { highlightSkateSurface, skateL, skateR, updateSkateCuff } from '../equip
 import { ACCIONES, ADELANTE, ATRAS, LUGAR_BOTELLA } from './descanso-posturas.js';
 import { solveTwoBoneIK } from './rodillas.js';
 
+/* Dónde y cómo se sienta. corre: metros desde el centro de la banca, hacia su izquierda. hacia: 1 si tiene a alguien a su izquierda, -1 si
+   lo tiene a su derecha, 0 si está solo. modo: qué hace (ver MODOS). manda: pone el parque, las luces y la cámara; el segundo rider no
+   (es otra copia de este archivo: ver doble.mjs). otro: el segundo rider, si hay (ver companero.js). */
+export const banca = { corre: 0, hacia: 0, modo: 'auto', manda: true, otro: null };
+export const MODOS = [['auto', 'Automático'], ['adelante', 'Quieto, inclinado'], ['atras', 'Quieto, recostado'], ['conversar', 'Conversar'], ['celular', 'Mirar el celular'], ['agua', 'Tomar agua'], ['patines', 'Ajustarse los patines']];
 const rad = THREE.MathUtils.degToRad;
 const entre = (a, b) => a + (b - a) * Math.random();
 
@@ -120,13 +125,21 @@ function empezarPaso(p) {
   quieto = entre(...p.espera);
 }
 // Cuando no queda nada pendiente: cambia de postura o hace algo. No repite hasta haber pasado por todo.
+const SIGUE = 600; // segundos: se queda ahí hasta que le pidan otra cosa
 function planear() {
+  const { hacia } = banca, modo = banca.modo === 'agua' && !ACCIONES.agua.puede(state.avatar) ? 'adelante' : banca.modo; // tapado no bebe
+  if (modo === 'adelante' || modo === 'atras') { cola.push({ pose: modo === 'atras' ? ATRAS : ADELANTE, dura: 2.2, espera: [SIGUE, SIGUE] }); return; }
+  if (modo !== 'auto') { // la acción pedida, una y otra vez, con una pausa corta
+    if (elegido.v) cola.push({ pose: ADELANTE, dura: 2.2, espera: [1.2, 2.2] }); else cola.push(...ACCIONES[modo].pasos(hacia || 1));
+    elegido.v = elegido.v ? 0 : 1;
+    return;
+  }
   if (elegido.v > 0) { // vuelve de una acción a una de las dos posturas
     elegido.v = 0;
     cola.push({ pose: echado ? ATRAS : ADELANTE, dura: 2.6, espera: [7, 13] });
     return;
   }
-  const sirve = n => n === 'postura' || !ACCIONES[n].puede || ACCIONES[n].puede(state.avatar);
+  const sirve = n => n === 'postura' || !ACCIONES[n].puede || ACCIONES[n].puede(state.avatar, hacia);
   bolsa = bolsa.filter(sirve);
   if (!bolsa.length) {
     bolsa = ['postura', ...Object.keys(ACCIONES)].filter(sirve).sort(() => Math.random() - 0.5);
@@ -139,7 +152,7 @@ function planear() {
   } else {
     elegido.v = 1;
     if (Math.random() < 0.5) echado = !echado; // al terminar puede quedar en la otra
-    cola.push(...ACCIONES[ultima].pasos());
+    cola.push(...ACCIONES[ultima].pasos(hacia));
   }
 }
 function avanzarPose(dt) {
@@ -163,22 +176,32 @@ function avanzarPose(dt) {
   mCelular = hacia(mCelular, (paso && paso.celular) || 0);
 }
 
+// Cambia lo que hace, desde donde esté
+export function ponerModo(modo) {
+  banca.modo = MODOS.some(([id]) => id === modo) ? modo : 'auto';
+  cola = [];
+  elegido.v = 0;
+  quieto = Math.min(quieto, 0.2);
+}
 export function empezarDescanso() {
+  const parte = banca.modo === 'atras' ? ATRAS : ADELANTE;
   mirada = MIRADAS[0];
   [gira, sube].forEach(r => { r.valor = r.meta = r.vel = 0; });
   falta = entre(2.5, 4);
-  copiarPose(preparar(ADELANTE), ahora);
+  copiarPose(preparar(parte), ahora);
   copiarPose(ahora, desde);
-  hasta = preparar(ADELANTE);
-  paso = null; avance = 1; quieto = entre(7, 10); cola = []; bolsa = []; ultima = ''; echado = false;
+  hasta = preparar(parte);
+  paso = null; avance = 1; quieto = banca.modo === 'auto' ? entre(7, 10) : parte === ATRAS || banca.modo === 'adelante' ? SIGUE : entre(0.3, 0.9); cola = []; bolsa = []; ultima = ''; echado = false;
   elegido.v = mBotella = mCelular = 0;
   arco.fill(0); rodeo.fill(0);
+  if (banca.otro) banca.otro.empezar();
 }
 // Al salir: la botella vuelve a la banca y el celular al bolsillo
 export function terminarDescanso() {
   mBotella = mCelular = 0;
   celular.visible = false;
   dejarBotella();
+  if (banca.otro) banca.otro.terminar();
 }
 // Avanza el tiempo; lo llama el bucle en cada cuadro
 export function pasoDescanso(dt) {
@@ -190,14 +213,15 @@ export function pasoDescanso(dt) {
   seguir(gira, dt, 4.5);
   seguir(sube, dt, 4.5);
   avanzarPose(dt);
-  dibujarDescanso();
+  if (banca.otro) banca.otro.avanzar(dt);
+  if (banca.manda) dibujarDescanso();
 }
 
 const _v = () => new THREE.Vector3();
 // De medidas de la banca (x: a su izquierda, z: hacia adelante) a posiciones del parque
 const _arriba = new THREE.Vector3(0, 1, 0);
 const girar = v => v.applyAxisAngle(_arriba, BANCA.mira);
-const enParque = v => { girar(v); v.x += BANCA.x; v.z += BANCA.z; return v; };
+const enParque = v => { v.x += banca.corre; girar(v); v.x += BANCA.x; v.z += BANCA.z; return v; };
 const cuerpo = [
   { lado: 1, pie: 'pieI', mano: 'manoI', patin: skateL, pierna: legL, brazo: armL, anclaCadera: hipAnchorL, anclaHombro: shAnchorL },
   { lado: -1, pie: 'pieD', mano: 'manoD', patin: skateR, pierna: legR, brazo: armR, anclaCadera: hipAnchorR, anclaHombro: shAnchorR }
@@ -239,7 +263,7 @@ function dejarBotella() {
 dejarBotella();
 
 export function dibujarDescanso() {
-  ubicarParque('descanso');
+  if (banca.manda) ubicarParque('descanso');
   const { x, z } = BANCA;
   const aliento = Math.sin(aire) * 0.8 + Math.sin(aire * 2 - 0.6) * 0.12; // sube más lento de lo que baja
   const vaiven = Math.sin(reloj * 0.31) + Math.sin(reloj * 0.47 + 1.3) * 0.6;
@@ -312,6 +336,8 @@ export function dibujarDescanso() {
     celular.quaternion.copy(h).multiply(_qCelular[1]);
   }
 
+  if (!banca.manda) return;
+  if (banca.otro) banca.otro.dibujar();
   // Nada de efectos de grindeo; las luces y la sombra se van con él
   haloLeft.visible = haloRight.visible = grindTrailMesh.visible = false;
   contactLight.intensity = 0;
@@ -321,5 +347,5 @@ export function dibujarDescanso() {
   keyLight.target.updateMatrixWorld();
   neonMagentaLight.position.set(x + 4.5, 3.6, z + 2.6);
   fillLight.position.set(x - 4.5, 2.8, z + 3.4);
-  enParque(sceneFocus.set(0, 0.80, 0.15));
+  girar(sceneFocus.set(0, 0.80, 0.15)); sceneFocus.x += x; sceneFocus.z += z; // al centro de la banca, estén uno o dos
 }

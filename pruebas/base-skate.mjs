@@ -4,6 +4,7 @@
    Con { lanzado: true } el interruptor del skate está encendido, como el día que salga al público.
    Con { publica: true } es la página de todos, y no Estudio.
    Con { avisos: [] } ahí queda lo que se avisa en la pantalla.
+   Con { plugins: [segundoRider] } se puede importar el segundo rider de la banca (doble.mjs).
    Con { pagina: true } hay botones de mentira y los paneles no pintan nada: sirve para probar el bucle, la cámara y mostrarTruco(). */
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -42,10 +43,10 @@ function elemento() {
   };
 }
 
-export async function cargar(contents, { navegador, define = {}, direccion = '', pagina = false, lanzado = false, avisos = null, publica = false } = {}) {
+export async function cargar(contents, { navegador, define = {}, direccion = '', pagina = false, lanzado = false, avisos = null, publica = false, plugins = [] } = {}) {
   const r = await build({
     stdin: { contents: `export * as THREE from 'three'; ${contents}`, resolveDir: raiz },
-    bundle: true, format: 'iife', globalName: 'app', write: false, logLevel: 'error', plugins: [falso(pagina, lanzado, avisos)], define: { __SKATE__: 'true', __LABORATORIO__: 'true', ...define }
+    bundle: true, format: 'iife', globalName: 'app', write: false, logLevel: 'error', plugins: [...plugins, falso(pagina, lanzado, avisos)], define: { __SKATE__: 'true', __LABORATORIO__: 'true', ...define }
   });
   const document = { body: elemento(), head: elemento(), documentElement: { ...elemento(), outerHTML: '' }, getElementById: () => (pagina ? { ...elemento(), querySelector: elemento } : null), querySelector: () => null, querySelectorAll: () => [], createElement: elemento, createElementNS: elemento, addEventListener() {}, fonts: { ready: Promise.resolve() } };
   const localStorage = navegador ? navegador.localStorage : { getItem: () => null, setItem() {}, removeItem() {} };

@@ -8,7 +8,7 @@ import { state } from '../estado/estado.js';
 import { canvas, renderer } from '../parque/escena.js';
 import { grabarLienzo, puedeGrabar } from './grabador.js';
 import { FORMATOS } from './rotulo.js';
-import { copiarPantalla, enVideo, tomarEscena } from './toma-video.js';
+import { copiarPantalla, enVideo, tomarBanca, tomarEscena } from './toma-video.js';
 
 const $ = id => document.getElementById(id);
 const QUIETO = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -27,8 +27,9 @@ let detenerBucle = () => () => {}, soltarBucle = () => {}; // deja quieta la esc
 const grabando = () => $('grabadora').open;
 const hayGrafica = () => !renderer.getContext().isContextLost();
 
+const enLaBanca = () => Boolean(enVideo.banca && enVideo.banca.activa());
 const nombreArchivo = tipo => {
-  const truco = $('hud-trick-title').textContent.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const truco = enLaBanca() ? 'en-la-banca' : $('hud-trick-title').textContent.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   return `grindlab-${truco || 'truco'}.${tipo.includes('webm') ? 'webm' : 'mp4'}`;
 };
 const sePuedeCompartir = archivo => {
@@ -112,7 +113,7 @@ async function hacerVideo() {
     await esperarParque(senal);
     const blob = await grabarLienzo({
       lienzo, senal, tamanos: calidadBaja() ? [liviana] : [medida, liviana],
-      preparar: (ancho, alto) => tomarEscena({ lienzo, formato, ancho, alto, lenta, tomas, alAvanzar: mostrarAvance })
+      preparar: (ancho, alto) => (enLaBanca() ? tomarBanca : tomarEscena)({ lienzo, formato, ancho, alto, lenta, tomas, alAvanzar: mostrarAvance })
     });
     if (senal.aborted) throw senal.reason;
     await ponerVideo(blob, senal);
@@ -139,11 +140,12 @@ async function hacerVideo() {
 }
 const grabarOtraVez = () => { if (!control) tarea = hacerVideo().catch(error => console.error('[GrindLab]', error)); };
 
-function abrirGrabadora() {
-  // En la banca no hay truco que grabar, y en el vestidor la escena es otra
-  if (grabando() || state.descanso || state.sheet === 'avatar' || !puedeGrabar()) return;
+// formato: con cuál parte; si no se dice, en vertical
+export function abrirGrabadora(formato = 'vertical') {
+  // En la banca no hay truco que grabar (en Estudio sí se graban tomas: ver enVideo.banca), y en el vestidor la escena es otra
+  if (grabando() || (state.descanso && !enLaBanca()) || state.sheet === 'avatar' || !puedeGrabar()) return;
   if (!hayGrafica()) { showToast(SIN_GRAFICA, true); return; }
-  Object.assign(opciones, { formato: 'vertical', lenta: state.speed < 1 });
+  Object.assign(opciones, { formato, lenta: state.speed < 1 && !enLaBanca() });
   tomas = {};
   soltarBucle = detenerBucle();
   $('grabadora').append($('toast-msg')); // el diálogo tapa todo lo demás, también los avisos

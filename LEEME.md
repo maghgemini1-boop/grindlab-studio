@@ -139,6 +139,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Free ride: líneas al azar. Los spots salen de `spotsDelParque` (`comun/parque/parques.js`): donde hay rampas para deslizar, también van | `deportes/patin-agresivo/motor/free-ride.js` y `interfaz/free-ride.js` |
 | Modo SKATE (o BLADE): las reglas, qué truco sale, la hoja y el marcador (interruptor `duelo`) | `comun/duelo/` |
 | Modo SKATE: qué trucos tiene cada deporte y cómo se muestran | `duelo/`, en cada deporte |
+| La banca (interruptor `banca`): el largo; dónde se sienta y qué hace cada uno; el segundo rider; los botones | `comun/parque/banca.js`; `motor/descanso.js`, `motor/companero.js` e `interfaz/banca.js`, del patín |
 | Mi rider: los nombres de la sección y de las tres listas (Me sale, En eso estoy, Algún día) | `textos/rider.txt` (fuera de `src/`) |
 | Mi rider (interruptor `rider`): lo que se guarda, y la copia | `comun/rider/marcas.js` |
 | Mi rider: el perfil, las marcas y la hoja del truco | `comun/rider/index.js` y `estilos/rider.css` |
@@ -287,6 +288,14 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 - De pie o en la banca se elige en el perfil o en Compartir (`vestidor.sentar`, en `interfaz/vestidor.js` de cada deporte). En el patín es el mismo descanso de siempre; en el skate, una postura propia. Ninguna toca las poses de los trucos.
 - Quien abre un enlace ve al personaje de su amigo, prestado: el suyo no se toca.
 - Al lanzarlo, hay que decir en `textos/privacidad.txt` que el navegador guarda también el apodo y las listas, y qué muestra el enlace al compartirlo.
+
+## Dos en la banca
+
+- Por ahora es solo del patín, que tiene el modo "Descansar en la banca". La banca más larga se ve en todos los parques.
+- El público elige con quién sentarse, y cada uno hace lo suyo. Qué hace cada uno, cambiar de lado y grabar la toma son solo de Estudio (`IS_READ_ONLY`, en `interfaz/banca.js`).
+- El personaje está escrito para ser uno solo. El segundo es otra copia de esos mismos módulos, que hace `doble.mjs` al construir cuando un import termina en `?dos`. No hay código repetido: lo que se cambie en `comun/avatar`, `equipo` o el descanso vale para los dos. Se arma recién cuando alguien se sienta al lado.
+- Un movimiento nuevo se agrega en `ACCIONES` (`motor/descanso-posturas.js`) y su nombre en `MODOS` (`motor/descanso.js`).
+- La toma sale sin letras ni marca, con el encuadre de la pantalla, y parte siempre desde el comienzo del movimiento.
 
 ## Los aéreos
 

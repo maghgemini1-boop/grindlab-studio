@@ -1,5 +1,6 @@
 /* Las formas de Localhost Skatepub: piso con el hoyo del bowl, la media tubería, quarters, rampa en esquina, plataforma, escaleras y muros.
    Una curva se arma recorriendo su pie: cada punto dice hacia dónde sube, y con eso salen iguales las rectas, las esquinas y el bowl. */
+import { corridoDe, largoDeBanca } from '../banca.js';
 import * as THREE from 'three';
 import { DECK_H } from '../medidas.js';
 import { crearSpots } from '../piezas/spots.js';
@@ -127,8 +128,8 @@ function muros(g) {
 }
 function banca(g) {
   const poner = ponerEn(g);
-  poner.caja(2.1, 0.08, 0.46, M.cemento, 0, 0.42, 0, { sombra: true });
-  [-0.8, 0.8].forEach(x => poner.caja(0.14, 0.38, 0.4, M.acero, x, 0.19, 0, { sombra: true }));
+  poner.caja(largoDeBanca(2.1), 0.08, 0.46, M.cemento, 0, 0.42, 0, { sombra: true });
+  [-0.8 - corridoDe(2.1), 0.8 + corridoDe(2.1)].forEach(x => poner.caja(0.14, 0.38, 0.4, M.acero, x, 0.19, 0, { sombra: true }));
 }
 export function armarFormas(g) {
   suelo(g); mediaTuberia(g); rectos(g); bowl(g); pintura(g); rampaEnEsquina(g); plataforma(g); muros(g);

@@ -422,7 +422,11 @@ function aplicarSubida(dt) {
   if (Math.abs(zoom - zoomActual) < 0.001) zoomActual = zoom;
   const cambio = camera.zoom !== zoomActual;
   camera.zoom = zoomActual;
-  if (!sube && !encuadre.corre && !subeActual && !correActual) { if (cambio) camera.updateProjectionMatrix(); return; }
+  if (!sube && !encuadre.corre && !subeActual && !correActual) {
+    if (camera.view && camera.view.enabled) camera.clearViewOffset(); // si partió de nuevo, no arrastra el corrimiento de antes
+    else if (cambio) camera.updateProjectionMatrix();
+    return;
+  }
   subeActual = acercar(subeActual, sube);
   correActual = acercar(correActual, encuadre.corre);
   const [w, h] = medidaPantalla();

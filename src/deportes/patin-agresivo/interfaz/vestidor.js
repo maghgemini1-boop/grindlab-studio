@@ -20,6 +20,7 @@ import { BANCA } from '../../../comun/parque/banca.js';
 import { camera, contactLight, fillLight, keyLight, neonMagentaLight } from '../../../comun/parque/escena.js';
 import { ubicarParque } from '../../../comun/parque/parques.js';
 import { highlightSkateSurface, skateL, skateR, updateSkateCuff } from '../equipo/patines.js';
+import { hayCompanero, pararse, sentarse } from '../motor/companero.js';
 import { dibujarDescanso, empezarDescanso, pasoDescanso, terminarDescanso } from '../motor/descanso.js';
 import { updateSceneForProgress } from '../motor/mover.js';
 import { solveTwoBoneIK } from '../motor/rodillas.js';
@@ -37,7 +38,7 @@ const CABEZA = 'cabeza';
 const TOMAS = {
   cara: [CABEZA, 0.09, 0.47, 0.46, 1.53, 0.16], pelo: [CABEZA, 0.10, 0.66, 0.60, 1.50, 0.36], cyber: [CABEZA, 0.06, 0.54, 0.50, 1.53, -0.30],
   ropa: ['piso', 1.10, 1.98, 0.95, 1.50, 0.22], cuerpo: ['piso', 1.10, 2.38, 1.06, 1.52, 0.12], patines: ['piso', 0.26, 0.76, 0.88, 1.33, 0.62],
-  banca: ['piso', 0.64, 1.80, 1.30, 1.48, 0]
+  banca: ['piso', 0.64, 1.80, 1.30, 1.48, 0], deADos: ['piso', 0.64, 1.80, 2.15, 1.48, 0]
 };
 const QUIETO = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -141,12 +142,12 @@ export function encuadrarVestidor(suave) {
   const w = window.innerWidth, h = window.innerHeight, caja = elSidePanel.getBoundingClientRect(), abajo = caja.width > w * 0.8;
   const dock = document.getElementById('dock-barra').getBoundingClientRect(), pisa = dock.height ? h - dock.top : 0; // en pantallas grandes las secciones siguen abajo
   const altoLibre = Math.max(120, h - (abajo ? elSidePanel.offsetHeight : pisa)), anchoLibre = Math.max(160, abajo ? w : w - elSidePanel.offsetWidth);
-  const [desde, y0, alto0, ancho0, phi, gira] = TOMAS[vestidor.sentado ? 'banca' : toma], crece = desde === CABEZA ? talla.cabeza : toma === 'ropa' ? altoDeTalla() : 1;
+  const [desde, y0, alto0, ancho0, phi, gira] = TOMAS[vestidor.sentado ? (hayCompanero() ? 'deADos' : 'banca') : toma], crece = desde === CABEZA ? talla.cabeza : toma === 'ropa' ? altoDeTalla() : 1;
   const y = y0 * crece, alto = alto0 * crece, ancho = ancho0 * crece;
   const cerca = h / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
   const radius = Math.max(alto / (altoLibre * 0.94), ancho / (anchoLibre * 0.94)) * cerca;
   Object.assign(encuadre, { lejos: 1, cabe: 0, escala: 1, sube: Math.round((h - altoLibre) / 2), corre: abajo ? 0 : Math.round((w - anchoLibre) / 2) });
-  const meta = { theta: BANCA.mira + (vestidor.sentado ? DE_LADO : 0), phi, radius, yOffset: (desde === CABEZA ? headPivot.getWorldPosition(_dir).y : 0) + y - (vestidor.sentado ? 0.8 : 1) }; // desde sceneFocus
+  const meta = { theta: BANCA.mira + (!vestidor.sentado ? 0 : hayCompanero() ? DE_LADO * 0.6 : DE_LADO), phi, radius, yOffset: (desde === CABEZA ? headPivot.getWorldPosition(_dir).y : 0) + y - (vestidor.sentado ? 0.8 : 1) }; // desde sceneFocus
   if (suave) { giro.meta = Math.round(giro.meta / (Math.PI * 2)) * Math.PI * 2 + gira; llevarCamara(meta); }
   else { encuadrar(meta); asentarEncuadre(); }
 }
@@ -189,8 +190,9 @@ export function cerrarVestidor() {
 vestidor.sentar = si => {
   if (vestidor.sentado === si || (si && !antes)) return;
   vestidor.sentado = si;
-  if (si) empezarDescanso(); else terminarDescanso();
+  if (si) sentarse(() => { if (antes) dibujar(); }); else { pararse(); terminarDescanso(); }
   if (antes) dibujar();
 };
+vestidor.deADos = hayCompanero;
 vestidor.paraFoto = () => { if (vestidor.sentado) empezarDescanso(); dibujar(); }; // ni a medio trago ni mirando el celular
 vestidor.enfocar = parte => { toma = parte || 'cuerpo'; encuadrarVestidor(true); };

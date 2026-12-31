@@ -1,4 +1,5 @@
 // La calle: niveles, escaleras, canal, río, spots, quarters, banca, y los edificios a cada lado
+import { corridoDe, largoDeBanca } from '../banca.js';
 import * as THREE from 'three';
 import { lienzo } from '../piezas/lienzos.js';
 import { crearSpots } from '../piezas/spots.js';
@@ -115,7 +116,7 @@ function porton(g) {
 }
 
 function banca(g) {
-  const poner = ponerEn(g), alto = 0.46, fondo = 0.46, largo = 2.3;
+  const poner = ponerEn(g), alto = 0.46, fondo = 0.46, largo = largoDeBanca(2.3), corre = corridoDe(2.3);
   // Muro de ladrillo de verdad detrás, con zócalo de cobre: recibe la sombra
   poner(new THREE.PlaneGeometry(4.0, 4.9), M.ladrilloReal, 0, 2.45, -0.275);
   poner.caja(4.0, 0.16, 0.10, M.chapa, 0, 1.62, -0.24); poner.caja(4.0, 0.22, 0.08, M.chapa, 0, 0.11, -0.25);
@@ -123,10 +124,10 @@ function banca(g) {
   // Asiento de tablones con patas de hierro enrollado
   [-0.17, -0.055, 0.06, 0.175].forEach(z => poner.caja(largo, 0.045, 0.10, M.tablon, 0, alto - 0.023, z, { sombra: true }));
   poner.barra([-largo / 2, alto - 0.05, fondo / 2], [largo / 2, alto - 0.05, fondo / 2], 0.018, M.laton);
-  [-0.86, 0, 0.86].forEach(x => { const pata = rincon(g, x, 0, PI / 2), pp = ponerEn(pata); voluta(pp, 0.10, 0.20, 0, 0.17, 1, 1.4, 0.022, M.fierro, PI / 2); voluta(pp, -0.13, 0.17, 0, 0.14, -1, 1.4, 0.022, M.fierro, PI / 2); pp.caja(0.42, 0.035, 0.05, M.fierro, 0, alto - 0.07, 0, { sombra: true }); });
+  [-0.86 - corre, 0, 0.86 + corre].forEach(x => { const pata = rincon(g, x, 0, PI / 2), pp = ponerEn(pata); voluta(pp, 0.10, 0.20, 0, 0.17, 1, 1.4, 0.022, M.fierro, PI / 2); voluta(pp, -0.13, 0.17, 0, 0.14, -1, 1.4, 0.022, M.fierro, PI / 2); pp.caja(0.42, 0.035, 0.05, M.fierro, 0, alto - 0.07, 0, { sombra: true }); });
   // Rollo de cable y caja de herramientas
-  [0, 1, 2, 3].forEach(i => poner(new THREE.TorusGeometry(0.135 - (i % 2) * 0.008, 0.019, 7, 26), i % 2 ? M.laton : M.cuero, 0.76, alto + 0.02 + i * 0.034, -0.02, { rx: PI / 2, sombra: true }));
-  poner.caja(0.40, 0.17, 0.20, M.chapa, -0.84, alto + 0.087, -0.06, { sombra: true, ry: 0.1 }); poner(new THREE.TorusGeometry(0.07, 0.010, 6, 16, PI), M.laton, -0.84, alto + 0.17, -0.06, { ry: 0.1 });
+  [0, 1, 2, 3].forEach(i => poner(new THREE.TorusGeometry(0.135 - (i % 2) * 0.008, 0.019, 7, 26), i % 2 ? M.laton : M.cuero, 0.76 + corre, alto + 0.02 + i * 0.034, -0.02, { rx: PI / 2, sombra: true }));
+  poner.caja(0.40, 0.17, 0.20, M.chapa, -0.84 - corre, alto + 0.087, -0.06, { sombra: true, ry: 0.1 }); poner(new THREE.TorusGeometry(0.07, 0.010, 6, 16, PI), M.laton, -0.84 - corre, alto + 0.17, -0.06, { ry: 0.1 });
   // Farolito sobre la banca
   tuboPor([V(0, 2.5, -0.25), V(0, 2.95, 0.02), V(0, 2.9, 0.42), V(0, 2.72, 0.5)], 0.03, M.laton, poner, 14, 6);
   poner(new THREE.SphereGeometry(0.16, 14, 10), M.globo, 0, 2.52, 0.5); poner(new THREE.SphereGeometry(0.19, 14, 6, 0, PI * 2, 0, PI / 2), M.chapa, 0, 2.55, 0.5);

@@ -1,5 +1,6 @@
 // Banca de concreto y metal, apoyada en el muro de la plataforma: ahí se sienta el personaje en el modo descanso
 import * as THREE from 'three';
+import { hayNovedad } from '../base/novedades.js';
 import { DECK_EDGE_X } from './medidas.js';
 import { scene } from './escena.js';
 import { darkSteelMat, parkSteelMat } from './entorno.js';
@@ -7,7 +8,10 @@ import { createGlowTexture, registerFontTextureRedraw } from './texturas.js';
 
 // Centro, altura del asiento y hacia dónde mira (radianes; 0 = +Z). El muro queda de respaldo y al frente están el cajón y la baranda.
 export const BANCA = { x: DECK_EDGE_X - 0.28, z: -7.45, mira: -Math.PI / 2, alto: 0.46, fondo: 0.46 };
-const LARGO = 2.1, NEON = 0xffb238;
+/* Con dos sentados hace falta más largo. Es el mismo en todos los parques; cada uno corre lo que tiene en las puntas con corridoDe */
+export const largoDeBanca = antes => (hayNovedad('banca') ? 2.9 : antes);
+export const corridoDe = antes => (largoDeBanca(antes) - antes) / 2;
+const LARGO = largoDeBanca(2.1), CORRE = corridoDe(2.1), NEON = 0xffb238;
 
 // Concreto gastado: poros, manchas y vetas
 function texturaConcreto() {
@@ -125,11 +129,11 @@ function armarMochila() {
   const pata = LARGO / 2 - 0.32, cara = (fondo - 0.12) / 2 + 0.002;
   sticker(0, 0.155, 0.10, pata - 0.012, 0.265, cara); sticker(2, 0.10, -0.22, pata + 0.03, 0.165, cara);
   sticker(1, 0.14, -0.08, -pata, 0.235, cara); sticker(5, 0.095, 0.3, -pata + 0.03, 0.135, cara);
-  sticker(4, 0.20, 0.12, -0.66, alto + 0.002, 0.10, true); sticker(3, 0.15, -0.35, -0.86, alto + 0.002, -0.03, true);
-  sticker(7, 0.11, 0.25, 0.93, alto + 0.002, 0.13, true); sticker(6, 0.17, -0.10, 0.47, alto + 0.002, 0.16, true);
+  sticker(4, 0.20, 0.12, -0.66 - CORRE, alto + 0.002, 0.10, true); sticker(3, 0.15, -0.35, -0.86 - CORRE, alto + 0.002, -0.03, true);
+  sticker(7, 0.11, 0.25, 0.93 + CORRE, alto + 0.002, 0.13, true); sticker(6, 0.17, -0.10, 0.47, alto + 0.002, 0.16, true);
 
   const mochila = armarMochila();
-  mochila.position.set(0.72, alto + 0.004, -0.185);
+  mochila.position.set(0.72 + CORRE, alto + 0.004, -0.185);
   mochila.rotation.set(-0.11, -0.16, 0);
   g.add(mochila);
 

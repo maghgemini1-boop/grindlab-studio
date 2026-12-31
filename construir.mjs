@@ -16,6 +16,7 @@ import tailwind from 'tailwindcss';
 import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { watch } from 'node:fs';
+import { segundoRider } from './doble.mjs';
 import { hayNovedad } from './src/comun/base/novedades.js';
 import { armarPaginas } from './src/paginas/armar.mjs';
 import { CAMPOS_PUBLICOS, normalizarPaquete } from './src/deportes/patin-agresivo/estado/paquete.js';
@@ -86,7 +87,7 @@ async function estilos(conSkate) {
 async function codigo(conSkate) {
   const { outputFiles } = await build({
     entryPoints: [ruta('src/main.js')], bundle: true, format: 'iife', target: 'es2020', charset: 'utf8', define: { __LABORATORIO__: String(laboratorio), __SKATE__: String(conSkate), ...Object.fromEntries(NUEVOS.map(d => [`__${d.id.toUpperCase()}__`, String(conSkate && abiertos.includes(d))])) },
-    minify: !legible, legalComments: 'inline', write: false, loader: { '.webp': 'dataurl' }, plugins: externo ? [porTurnos, threeGlobal] : [porTurnos], logLevel: 'error'
+    minify: !legible, legalComments: 'inline', write: false, loader: { '.webp': 'dataurl' }, plugins: externo ? [porTurnos, segundoRider, threeGlobal] : [porTurnos, segundoRider], logLevel: 'error'
   });
   return outputFiles[0].text;
 }
