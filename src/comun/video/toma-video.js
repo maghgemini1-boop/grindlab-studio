@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { deporte } from '../base/deporte.js';
 import { devolverLienzo, prestarLienzo } from '../base/calidad.js';
 import { altoDeTalla, headPivot, talla } from '../avatar/esqueleto.js';
-import { activeCamKeys, asentarEncuadre, copiarCamara, encuadre, pies, updateCamera, volverCamara } from '../camara/camara.js';
+import { activeCamKeys, asentarEncuadre, cam, copiarCamara, encuadre, pies, updateCamera, volverCamara } from '../camara/camara.js';
 import { distanciaQueCabe } from '../camara/cabe.js';
 import { camaraQuieta, cineParaVideo, copiarCine, volverCine } from '../camara/cine.js';
 import { copiarDron, dronParaVideo, volverDron } from '../camara/dron.js';
@@ -19,9 +19,10 @@ import { crearRotulo, FORMATOS } from './rotulo.js';
    segundosEntre(desde, hasta, ritmo)  cuánto demora ese tramo de la vuelta
    leerFicha()                         { nombre, nivel, cadena }, lo que dice la ficha en este momento
    prestar()                           apaga lo que no debe pasar en un video; devuelve cómo dejarlo igual que antes */
-export const enVideo = { pasoEscena() {}, segundosEntre: () => 1, leerFicha: () => ({ nombre: '', nivel: null, cadena: [] }), prestar: () => () => {} };
+export const enVideo = { pasoEscena() {}, segundosEntre: () => 1, leerFicha: () => ({ nombre: '', nivel: null, cadena: [] }), prestar: () => () => {}, banca: null };
 const dibujarEscena = () => renderer.render(scene, camera);
 
+const SIN_LETRAS = { leer: () => 0, pintar() {} };
 const DESDE = 0.06, HASTA = 0.965;           // parte de la vuelta que se graba
 // Los momentos de la vuelta (cámara lenta, y con la cámara quieta cuándo entra y sale del cuadro) son de cada deporte: deporte.momentos()
 const BORDE = 0.07;                          // en cuánto se frena y en cuánto se suelta la cámara lenta
@@ -134,8 +135,52 @@ export function copiarPantalla(lienzo, ancho, alto) {
    salida se corta apenas se va: el video se repite, y terminaría con el parque vacío. */
 const seVe = ({ arriba, abajo, izq, der, delante }, cielo) => delante && izq > 0.02 && der < 0.98 && arriba > cielo && abajo < 0.98;
 
-/* tomas: objeto donde quedan las tomas de Cine, para repetirlas si se graba de nuevo. alAvanzar(parte): de 0 a 1. */
-export function tomarEscena({ lienzo, formato, ancho, alto, lenta, tomas, alAvanzar }) {
+/* Una toma de la banca, para usar de metraje: sin letras encima, con el encuadre que se ve en pantalla, durante los segundos pedidos. Todo
+   parte de nuevo al grabar, así cada acción sale completa. Lo del deporte llega en enVideo.banca: activa(), empezar(), segundos(),
+   ancho() en metros, y cuadro(u, segundos), que se llama antes de cada cuadro y puede mover la cámara (u: de 0 a 1) */
+export function tomarBanca({ lienzo, ancho, alto, lenta, alAvanzar, de = enVideo.banca }) {
+  const antes = { camara: copiarCamara(), encuadre: { ...encuadre } }, total = de.segundos(), ritmo = lenta ? 0.5 : 1;
+  let pasado = 0, seg = performance.now() / 1000, partio = false;
+  const soltar = () => {
+    Object.assign(encuadre, antes.encuadre);
+    volverCamara(antes.camara);
+    devolverLienzo();
+    asentarEncuadre();
+    enVideo.pasoEscena(0, seg);
+    dibujarEscena();
+  };
+  try {
+    activeCamKeys.clear();
+    prestarLienzo(ancho, alto);
+    Object.assign(encuadre, { video: [ancho, alto], ...(de.comoSeVe ? { limpia: true } : { lejos: 1, sube: 0, corre: 0, piso: 0, cabe: 0, escala: 1, achica: 1 }) });
+    // Angosto, se aleja lo que haga falta para que quepan los dos; si no, se respeta lo que se ve
+    cam.radius = Math.max(cam.radius, de.ancho() / 2 / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * ancho / alto) + 0.35);
+    de.empezar();
+    de.cuadro(0, 0);
+    enVideo.pasoEscena(0, seg);
+    asentarEncuadre();
+    updateCamera(1);
+    const ctx = lienzo.getContext('2d', { alpha: false });
+    return {
+      avanzar(dt) {
+        if (partio) de.cuadro(Math.min(1, (pasado + dt) / total), (pasado + dt) * ritmo);
+        if (partio) enVideo.pasoEscena(dt * ritmo, seg += dt * ritmo);
+        partio = true;
+        pasado += dt;
+        alAvanzar(Math.min(0.99, pasado / total));
+        return pasado < total;
+      },
+      pintar() { dibujarEscena(); ctx.drawImage(canvas, 0, 0, ancho, alto); },
+      soltar
+    };
+  } catch (error) {
+    soltar();
+    throw error;
+  }
+}
+/* limpia: para usarla de metraje (Rodaje): sin letras, y con el mismo encuadre que se ve en pantalla. alPartir: se llama al empezar la vuelta.
+   tomas: objeto donde quedan las tomas de Cine, para repetirlas si se graba de nuevo. alAvanzar(parte): de 0 a 1. */
+export function tomarEscena({ lienzo, formato, ancho, alto, lenta, tomas, alAvanzar, limpia = false, cae = false, alPartir = () => {} }) {
   const antes = { estado: {}, camara: copiarCamara(), cine: copiarCine(), dron: copiarDron(), devolver: enVideo.prestar() };
   let acomodar = null;
   ['progress', 'playing', 'studyPose', 'speed', 'freeRide'].forEach(k => { antes.estado[k] = state[k]; });
@@ -152,7 +197,7 @@ export function tomarEscena({ lienzo, formato, ancho, alto, lenta, tomas, alAvan
   const soltar = () => {
     Object.assign(state, antes.estado);
     antes.devolver();
-    Object.assign(encuadre, { video: null, achica: 1 });
+    Object.assign(encuadre, { video: null, achica: 1, limpia: false, cae: false });
     volverCine(antes.cine);
     volverDron(antes.dron);
     volverCamara(antes.camara);
@@ -168,9 +213,11 @@ export function tomarEscena({ lienzo, formato, ancho, alto, lenta, tomas, alAvan
     Object.assign(state, { progress: 0, playing: true, studyPose: false, speed: 1, freeRide: false });
     prestarLienzo(ancho, alto);
     deporte.dibujar(0); // también pone el nombre con que parte un combo
-    const rotulo = crearRotulo({ formato, ancho, alto, leer: enVideo.leerFicha, direccion: direccionWeb() });
-    acomodar = crearEncuadre(formato, ancho, alto, rotulo);
-    cineParaVideo(tomas);
+    const rotulo = limpia ? SIN_LETRAS : crearRotulo({ formato, ancho, alto, leer: enVideo.leerFicha, direccion: direccionWeb() });
+    if (limpia) Object.assign(encuadre, { video: [ancho, alto], limpia, cae });
+    acomodar = limpia ? Object.assign(() => {}, { techo: () => 0 }) : crearEncuadre(formato, ancho, alto, rotulo);
+    if (!limpia || !state.camFixed) cineParaVideo(tomas); // quieta, ya está donde se la dejó
+    alPartir();
     dronParaVideo(tomas);
     asentarEncuadre();
     updateCamera(1); // un segundo de una vez: llega ya acomodada al punto de partida, sin deslizarse

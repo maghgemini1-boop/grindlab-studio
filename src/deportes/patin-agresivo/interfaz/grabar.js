@@ -1,9 +1,12 @@
 /* "Grabar" vive en comun/video/grabar.js. Aquí va lo propio del patín: el combo en la ficha, el empalme entre vueltas y Seguir patinando. */
+import { IS_READ_ONLY } from '../../../comun/base/arranque.js';
+import { hayNovedad } from '../../../comun/base/novedades.js';
 import { state } from '../../../comun/estado/estado.js';
 import { conectarGrabar as conectar } from '../../../comun/video/grabar.js';
 import { bucle, pasoEscena, reloj } from '../base/bucle.js';
 import { empalme } from '../motor/cuadro.js';
 import { segundosEntre } from '../motor/ritmo.js';
+import { tomasDeEscena } from './escena.js';
 import { elHudDiff, elHudSubtitle, elHudTitle } from './elementos.js';
 import { despertar } from './mirando.js';
 import { llegarParaGrabar, seguir } from './seguir.js';
@@ -26,8 +29,8 @@ function prestar() {
     seguir.activo = antes.seguir;
   };
 }
-function detener() {
-  llegarParaGrabar();
+export function detener() {
+  if (!state.descanso) llegarParaGrabar();
   bucle.detenido = true;
   return () => {
     reloj.ultimo = performance.now();
@@ -35,4 +38,5 @@ function detener() {
     despertar();
   };
 }
-export const conectarGrabar = () => conectar({ detener, pasoEscena, segundosEntre, leerFicha, prestar });
+// En Estudio, en la banca o en una escena, se graban tomas sueltas
+export const conectarGrabar = () => conectar({ detener, pasoEscena, segundosEntre, leerFicha, prestar, banca: IS_READ_ONLY || !hayNovedad('banca') ? null : tomasDeEscena });

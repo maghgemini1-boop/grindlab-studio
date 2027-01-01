@@ -5,6 +5,7 @@ import { encuadre, syncCameraModeUI } from '../../camara/camara.js';
 import { deporte } from '../../base/deporte.js';
 import { state } from '../../estado/estado.js';
 import { ponerCapa, quitarCapa } from '../../interfaz/atras.js';
+import { encuadreDeRodaje } from '../../rodaje/modo.js';
 import { momentosDe } from '../tiempos.js';
 import { trucoActivo } from './estado.js';
 
@@ -63,6 +64,7 @@ export function acomodar() {
   document.body.style.setProperty('--hoja-alto', `${elSidePanel.offsetHeight}px`);
   ajustarNombre();
   if (state.sheet === 'avatar') { alAbrir.avatar[2](false); return; }
+  if (encuadreDeRodaje(0.55)) return;
   const w = window.innerWidth, h = window.innerHeight, chica = window.matchMedia(PANTALLA_CHICA).matches, limpio = controlesOcultos(), abajo = HOJA_ABAJO.matches;
   const depie = Math.min(1, Math.max(0, (0.9 - w / h) / 0.4)), dock = limpio ? 0 : h - $('dock-barra').getBoundingClientRect().top + 20, hoja = state.panelOpen && abajo ? elSidePanel.offsetHeight : 0;
   const tapado = hoja ? hoja + $('dock-barra').offsetHeight : dock, libre = h - tapado - (hoja ? 42 : chica && w > h ? 34 : chica ? 130 : 80), [cabe, baja] = hoja && state.sheet === 'estudio' ? [0.74, 0.10] : [1, 0];

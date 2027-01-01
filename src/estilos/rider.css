@@ -1,0 +1,129 @@
+/* --- Mi rider (interruptor `rider`; ver comun/rider): las marcas de los trucos, su hoja y el perfil --- */
+.marca { display: block; flex: none; width: 28px; height: 28px; }
+.marca svg { display: block; width: 100%; height: 100%; }
+.marca circle { fill: #00e5ff; }
+.marca[data-lista="proceso"] circle { fill: #ff6ec4; }
+.marca[data-lista="dia"] circle { fill: #c3b5ff; }
+.marca[data-lista=""] circle { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-dasharray: 3.4 3; opacity: 0.6; }
+.marca path { fill: #07060f; }
+.marca path.linea { fill: none; stroke: #07060f; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.marca[data-lista=""] path.linea { stroke: currentColor; stroke-width: 2; }
+
+/* En la lista: la marca va al lado de la fila, no adentro */
+.fila-marcada { display: flex; align-items: center; }
+.fila-marcada > button.truco { flex: 1 1 auto; width: auto; min-width: 0; }
+button.btn-marca { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 44px; min-height: 52px; color: var(--tinta); font-family: var(--letra); font-weight: 700; font-size: 14px; line-height: 1; }
+#listas-rider { gap: 5px; margin-top: 8px; }
+body[data-deporte="skate"] #listas-rider { margin-top: 0; }
+#listas-rider .chip { display: inline-flex; align-items: center; gap: 5px; padding: 0 7px; }
+#listas-rider .marca { width: 19px; height: 19px; }
+#listas-rider b { font-weight: 600; opacity: 0.75; }
+
+/* El truco en pantalla */
+#btn-marca-truco .marca { width: 27px; height: 27px; }
+body.en-duelo #btn-marca-truco { display: none; }
+#marca-pregunta { margin-bottom: 10px; }
+#marca-opciones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+#marca-opciones button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-height: 88px; padding: 8px 4px; border: 2px solid rgba(128, 120, 160, 0.7); border-radius: var(--corte-chico); color: var(--tinta); font-family: var(--letra); font-weight: 700; font-size: 17px; line-height: 1.05; text-align: center; }
+#marca-opciones button[aria-pressed="true"] { border-color: var(--tinta); background-color: var(--sol); }
+#marca-opciones .marca { width: 32px; height: 32px; }
+#side-panel #marca-dice { min-height: 38px; margin: 10px 0; }
+button#marca-ver { width: 100%; }
+
+/* El perfil: en la hoja del personaje. Mientras se ve, lo del personaje se esconde; y al cambiar una parte, los botones de arriba no van */
+#rider-vistas { margin-bottom: 12px; }
+#side-panel:not(.en-perfil) #vista-rider, #side-panel.en-perfil :is(#panel-avatar-content > :not(#rider-vistas, #vista-rider), #vestidor-acciones) { display: none; }
+#side-panel:has(#vista-partes:not(.hidden)) #rider-vistas { display: none; }
+#rider-form { display: flex; flex-direction: column; gap: 8px; }
+#rider-form label, #rider-patina b { font-family: var(--letra); font-weight: 700; font-size: 18px; }
+#rider-patina { margin-top: 4px; font-size: 14px; color: var(--tinta-media); }
+#rider-patina b { color: var(--tinta); }
+#side-panel #rider-apodo { width: 100%; min-height: 48px; padding: 0 12px; border: 2px solid var(--tinta); border-radius: var(--corte-chico); background: transparent; color: var(--tinta); font-size: 17px; }
+#rider-deportes { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 4px; }
+#rider-deportes button { min-height: 54px; border: 2px solid var(--tinta); border-radius: var(--corte-chico); color: var(--tinta); font-family: var(--letra); font-weight: 800; font-size: 21px; }
+#rider-deportes button[aria-pressed="true"] { background-color: var(--tinta); color: var(--papel); }
+#rider-deportes button[aria-pressed="true"]::before { content: "\2713\00a0"; }
+#rider-nombre { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#side-panel #rider-nombre h3 { min-width: 0; overflow-wrap: anywhere; font-family: var(--titulo, var(--letra)); font-size: 28px; text-transform: uppercase; }
+.rider-pose { margin: 4px 0 8px; }
+#rider-cual { margin: 4px 0 8px; }
+#rider-cuenta { font-size: 15px; }
+#rider-cuenta b { font-family: var(--letra); font-weight: 800; font-size: 34px; line-height: 1.1; color: var(--spray-hondo); }
+#rider-barra { display: flex; gap: 2px; height: 11px; margin: 4px 0 8px; overflow: hidden; border-radius: 3px; background: var(--papel-hondo); }
+#rider-barra i { background: #00e5ff; }
+#rider-barra i[data-lista="proceso"] { background: #ff6ec4; }
+#rider-barra i[data-lista="dia"] { background: #c3b5ff; }
+.rider-lista { display: flex; align-items: flex-start; gap: 11px; width: 100%; min-height: 58px; padding: 9px 0; text-align: left; color: var(--tinta); border-top: 1px solid rgba(128, 120, 160, 0.45); }
+.rider-lista b { display: block; font-family: var(--letra); font-weight: 700; font-size: 18px; line-height: 1.15; }
+.rider-lista small { display: block; margin-top: 2px; font-size: 14px; line-height: 1.35; color: var(--tinta-media); }
+#rider-copias, #rider-otra { margin-top: 8px; }
+:is(#rider-copias, #rider-otra) .boton-papel { width: 100%; }
+html[data-tema="rayo"] :is(#side-panel #rider-apodo, #marca-opciones button, #rider-deportes button:not([aria-pressed="true"])) { background-color: #1c1435; }
+html[data-tema="rayo"] #marca-opciones button[aria-pressed="true"] { background-color: var(--sol); border-color: var(--celeste); }
+html[data-tema="rayo"] #rider-deportes button[aria-pressed="true"] { background-color: var(--celeste); color: var(--noche); border-color: var(--celeste); }
+/* Teléfono acostado: arriba no cabe otro botón. Va abajo, junto a Switch */
+@media (max-height: 500px) and (min-width: 560px) {
+  #btn-marca-truco { position: absolute; right: 56px; top: 56px; }
+  body.free-ride #btn-marca-truco { top: 112px; }
+}
+
+/* --- Compartir --- */
+button#rider-compartir { width: 100%; margin-top: 10px; }
+button#rider-compartir[hidden], #tarjeta [hidden] { display: none; }
+#rider-otro:empty { display: none; }
+#tarjeta { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; padding: calc(12px + var(--arriba)) calc(18px + var(--der)) calc(14px + var(--abajo)) calc(18px + var(--izq)); overflow-y: auto; background: var(--papel); color: var(--tinta); }
+#tarjeta[open] { display: flex; flex-direction: column; gap: 12px; }
+#tarjeta > * { width: 100%; max-width: 520px; margin-inline: auto; }
+#tarjeta header { display: flex; align-items: center; justify-content: space-between; }
+#tarjeta-titulo { font-family: var(--titulo, var(--letra)); font-weight: 700; font-size: 26px; text-transform: uppercase; outline: none; }
+#tarjeta-cerrar { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; color: var(--tinta); }
+#tarjeta-cerrar .icono { width: 26px; height: 26px; }
+#tarjeta .rider-pose { flex: none; margin: 0 auto; }
+#tarjeta-imagen { flex: 1 1 auto; min-height: 180px; height: 0; object-fit: contain; }
+#tarjeta-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+#tarjeta-botones button { min-height: 50px; }
+#tarjeta-botones .boton-spray { grid-column: 1 / -1; }
+#tarjeta-guardar.boton-spray + .boton-papel { grid-column: 1 / -1; }
+#tarjeta-dice { min-height: 40px; font-size: 14px; line-height: 20px; color: var(--tinta-media); }
+#tarjeta textarea { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; }
+@media (max-height: 500px) and (min-width: 560px) {
+  #tarjeta[open] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; gap: 10px 24px; }
+  #tarjeta > * { max-width: none; }
+  #tarjeta-imagen { grid-area: 1 / 1 / -1 / 2; height: 100%; min-height: 0; max-height: calc(100dvh - 26px - var(--arriba) - var(--abajo)); }
+  #tarjeta :is(header, .rider-pose, #tarjeta-botones, #tarjeta-dice) { grid-column: 2; }
+}
+
+/* --- El rider de un amigo: su botón ocupa el lugar del de marcar --- */
+body:not(.de-visita) #btn-amigo, body.de-visita #btn-marca-truco, body.en-duelo #btn-amigo { display: none; }
+#btn-amigo { color: var(--celeste, var(--papel)); }
+#amigo-trucos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 12px 0; }
+#amigo-trucos button { min-height: 48px; padding: 4px 10px; border: 2px solid rgba(128, 120, 160, 0.7); border-radius: var(--corte-chico); color: var(--tinta); font-family: var(--letra); font-weight: 700; font-size: 18px; line-height: 1.1; text-align: left; }
+#amigo-trucos button::before { content: "\25B6\FE0E\00a0"; font-size: 13px; }
+#amigo-trucos button[aria-pressed="true"] { border-color: var(--tinta); background-color: var(--sol); }
+html[data-tema="rayo"] #amigo-trucos button { background-color: #1c1435; }
+html[data-tema="rayo"] #amigo-trucos button[aria-pressed="true"] { border-color: var(--celeste); background-color: var(--sol); }
+.amigo-linea { display: flex; align-items: center; gap: 9px; margin: 10px 0; font-size: 14px; line-height: 1.4; }
+#amigo-otro { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--letra); font-weight: 700; font-size: 17px; text-decoration: underline; text-underline-offset: 3px; color: var(--spray-hondo); }
+button#amigo-mio { position: sticky; bottom: 0; width: 100%; margin-top: 6px; box-shadow: 0 0 0 9px var(--papel), 0 16px 0 9px var(--papel); } /* a la vista aunque sean muchos trucos; la sombra tapa lo que pasa por detrás */
+@media (max-height: 500px) and (min-width: 560px) {
+  #btn-amigo { position: absolute; right: 56px; top: 56px; }
+}
+
+/* --- La banca: quién más se sienta, y lo de Estudio (interruptor `banca`; ver interfaz/banca.js del patín) --- */
+.banca-quien { gap: 6px; padding-bottom: 6px; }
+.banca-quien .ficha { flex-basis: 64px; width: 64px; }
+.banca-quien .mini { width: 64px; height: 64px; }
+.banca-quien .ficha > span:last-child { height: 21px; padding-top: 3px; text-overflow: ellipsis; white-space: nowrap; }
+#rider-junto { margin-bottom: 8px; }
+#rider-junto[hidden] { display: none; }
+#banca-estudio { display: flex; flex-direction: column; gap: 9px; margin-top: 10px; }
+.banca-fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-family: var(--letra); font-weight: 700; font-size: 17px; }
+.banca-fila[hidden], #btn-banca-lado[hidden] { display: none; }
+.banca-fila span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#side-panel .banca-fila select { flex: 0 0 58%; min-height: 44px; padding: 0 10px; border: 2px solid var(--tinta); border-radius: var(--corte-chico); background: var(--papel); color: var(--tinta); font-size: 15px; }
+.banca-botones { display: flex; gap: 8px; }
+.banca-botones button { flex: 1 1 0; }
+#banca-opciones h3, #rider-junto h3 { margin-bottom: 7px; }
+#side-panel .banca-fila select:disabled { opacity: 0.45; }
+.banca-fila input[type="range"] { flex: 0 0 58%; min-width: 0; height: 44px; accent-color: var(--spray); }
+#banca-estudio h3 { margin: 4px 0 0; }

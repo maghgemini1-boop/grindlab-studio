@@ -5,6 +5,8 @@ import { IS_READ_ONLY } from '../../../comun/base/arranque.js';
 import { state } from '../../../comun/estado/estado.js';
 import { distanciaQueCabe } from '../../../comun/camara/cabe.js';
 import { encuadre } from '../../../comun/camara/camara.js';
+import { encuadreDeRodaje } from '../../../comun/rodaje/modo.js';
+import { tapaDuelo, techoDuelo } from '../../../comun/duelo/index.js';
 import { updatePickerOpenState } from './selector.js';
 import { syncSwitchUpHeaderAndBtn } from './switchup-ficha.js';
 import { refreshSwitchUpPanel } from './switchup-cola.js';
@@ -26,6 +28,8 @@ const HOJAS = {
   camara: ['Cámara', 'panel-camara-content'], parque: ['Parque', 'panel-parque-content'], ajustes: ['Ajustes', 'panel-ajustes-content'],
   estudio: ['Estudio', 'panel-studio-content']
 };
+// Una hoja más, de algo que se crea al partir (el modo SKATE)
+export const sumarHoja = (nombre, titulo, panel) => { HOJAS[nombre] = [titulo, panel]; };
 const seccion = hoja => (hoja === 'switchup' ? 'trucos' : hoja); // los combos son parte de Trucos
 let vista = 'lista'; // qué se ve en Trucos: la lista o el truco en pantalla
 
@@ -44,18 +48,19 @@ export function updatePanelVisibility() {
    Con una hoja abajo queda poca escena: ahí tiene que entrar completo, de la cabeza a las ruedas, sin tocar el borde rasgado. */
 const AIRE_ABAJO = 16, AIRE_ARRIBA = 26; // píxeles libres
 function ajustarEncuadre() {
+  if (encuadreDeRodaje(0.42, state.descanso)) return;
   const w = window.innerWidth, h = window.innerHeight, chica = window.matchMedia(PANTALLA_CHICA).matches;
   const depie = Math.min(1, Math.max(0, (0.9 - w / h) / 0.4)); // 0 = cuadrada, 1 = celular de pie
   const limpio = document.body.classList.contains('hud-oculto'), abajo = HOJA_ABAJO.matches;
-  const dock = limpio ? 0 : h - $('dock-barra').getBoundingClientRect().top + 20, hoja = state.panelOpen && abajo ? elSidePanel.offsetHeight : 0;
+  const dock = limpio ? 0 : tapaDuelo() || h - $('dock-barra').getBoundingClientRect().top + 20, hoja = state.panelOpen && abajo ? elSidePanel.offsetHeight : 0;
   const tapado = hoja ? hoja + $('dock-barra').offsetHeight : dock;
   // Sin hoja, abajo ya hay aire (56) y arriba está el nombre del truco
-  const libre = h - tapado - (hoja ? AIRE_ABAJO + AIRE_ARRIBA : chica && w > h ? 34 : chica ? 130 : 80);
+  const techo = techoDuelo(), libre = h - tapado - (techo ? techo + AIRE_ARRIBA : hoja ? AIRE_ABAJO + AIRE_ARRIBA : chica && w > h ? 34 : chica ? 130 : 80);
   encuadre.lejos = !chica ? 1.22 : 1 + 0.42 * depie + (w > h ? 0.12 : 0);
   encuadre.cabe = distanciaQueCabe(Math.max(120, libre), h);
   encuadre.escala = hoja ? Math.max(0.34, libre / (h * 0.72)) : 1;
-  encuadre.sube = limpio ? 0 : Math.round((tapado + (hoja ? AIRE_ABAJO - AIRE_ARRIBA : -56)) / 2);
-  encuadre.piso = !limpio && abajo && !hoja ? h - $('playback-dock').getBoundingClientRect().top + 8 : 0; // lo primero ahí son Grabar y Sorpréndeme; 8: están inclinados y con orilla
+  encuadre.sube = limpio ? 0 : Math.round((tapado + (techo ? AIRE_ABAJO - techo : hoja ? AIRE_ABAJO - AIRE_ARRIBA : -56)) / 2);
+  encuadre.piso = !limpio && abajo && !hoja ? (tapaDuelo() || h - $('playback-dock').getBoundingClientRect().top) + 8 : 0; // lo primero ahí son Grabar y Sorpréndeme; 8: están inclinados y con orilla
   encuadre.corre = state.panelOpen && !abajo ? Math.round(elSidePanel.offsetWidth / 2) : 0;
 }
 
@@ -75,10 +80,11 @@ function syncStudioTabs() {
   $('studio-tabs').classList.toggle('hidden', !inStudio);
   $('sheet-title').classList.toggle('sr-only', inStudio);
   $('pose-actions').classList.toggle('hidden', !inStudio || state.studioTab !== 'pose');
-  $('panel-trick-selector').classList.toggle('hidden', state.studioTab === 'mas');
-  ['truco', 'pose', 'mas'].forEach(t => $(`studio-tab-${t}`).classList.toggle('hidden', state.studioTab !== t));
+  $('panel-trick-selector').classList.toggle('hidden', state.studioTab === 'mas' || state.studioTab === 'aereos');
+  ['truco', 'pose', 'aereos', 'mas'].forEach(t => $(`studio-tab-${t}`).classList.toggle('hidden', state.studioTab !== t));
   document.querySelectorAll('.studio-tab-btn').forEach(b => b.setAttribute('aria-selected', String(b.dataset.studioTab === state.studioTab)));
 }
+export const alCambiarHoja = []; // funciones que se enteran al abrir o cerrar una hoja, y al cambiar de pestaña en Estudio
 function cerrarSelector() {
   if (!state.pickerOpen) return;
   state.pickerOpen = false;
@@ -90,6 +96,7 @@ export function setStudioTab(tab) {
   cerrarSelector();
   syncStudioTabs();
   $('side-panel-scroll').scrollTop = 0;
+  alCambiarHoja.forEach(f => f());
 }
 
 // Dentro de Trucos: la lista o "Variar". Las variaciones son las mismas de Estudio, que se mudan a esta hoja.
@@ -134,9 +141,10 @@ export function setSheet(name) {
   syncSwitchUpHeaderAndBtn();
   if (state.sheet === 'avatar') abrirVestidor();
   updatePanelVisibility();
+  alCambiarHoja.forEach(f => f());
   if (!cerrar && name === 'trucos' && vista === 'lista') verMarcado();
   despertar();
-  if (volverFoco) document.querySelector(`.sheet-btn[data-sheet="${seccion(antes)}"]`).focus({ preventScroll: true });
+  if (volverFoco) (document.querySelector(`.sheet-btn[data-sheet="${seccion(antes)}"]`) || $('btn-duelo')).focus({ preventScroll: true });
 }
 // El botón de una sección la cierra también si se está viendo una de sus partes
 export const alternarSeccion = name => setSheet(name === seccion(state.sheet) ? state.sheet : name);

@@ -1,0 +1,12 @@
+{
+  "nombre": "Reel de ejemplo",
+  "comun": { "parque": "neon", "formato": "vertical", "personaje": "Leaks" },
+  "escenas": [
+    { "nombre": "saluda", "lugar": "plaza", "riders": [{ "personaje": "Leaks", "calzado": "zapatillas", "hace": [{ "desde": 0, "hace": "saludo" }, { "desde": 2.5, "hace": "hablar" }] }], "camara": { "plano": "medio", "movimiento": "acerca" }, "segundos": 6 },
+    { "nombre": "grind", "deporte": "patin", "truco": "FS Royale", "spot": "rail", "entrada": "alley-oop", "camara": { "toma": "ciudad" } },
+    { "nombre": "combo", "deporte": "patin", "combo": ["Soul", "Mizou", "Makio"], "spot": "kink_ledge", "salida": 180 },
+    { "nombre": "flip", "deporte": "skate", "truco": "360 Flip", "lenta": true },
+    { "nombre": "se-cae", "deporte": "skate", "truco": "Boardslide", "spot": "rail", "cara": "fs", "cae": true, "camara": { "toma": "tres-cuartos" } },
+    { "nombre": "derrape", "deporte": "slide", "truco": "Los dos patines en paralelo", "camara": { "angulo": 40, "altura": 8 } }
+  ]
+}

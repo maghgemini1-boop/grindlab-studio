@@ -1,14 +1,15 @@
 /* La lista de trucos por tipo (Soul, Frame, Topside, Negative, Custom) y por nivel. Qué trucos y qué versiones hay lo dice
    trucosParaElegir(); aquí se reparten en su tipo, reciben el nombre que se lee y se ordenan. */
 import { state } from '../../../comun/estado/estado.js';
+import { marcaDe } from '../../../comun/rider/marcas.js';
 import { DIFFICULTY_META } from '../datos/trucos.js';
 import { esCategoriaDeVersion, esVersion, getTrickById, idsEnOrden, sePuedeElegir, trucosParaElegir } from './lista-trucos.js';
 import { nombreConPostura } from './nombres.js';
 
 const ORDEN_NIVEL = Object.keys(DIFFICULTY_META);
 export const NIVELES = { todos: ORDEN_NIVEL, basico: ['basico'], intermedio: ['intermedio'], avanzado: ['avanzado', 'pro'] };
-export const filtro = { tipo: 'all', nivel: 'todos' }; // lo que está elegido en la hoja Trucos
-export const hayFiltro = () => filtro.tipo !== 'all' || filtro.nivel !== 'todos';
+export const filtro = { tipo: 'all', nivel: 'todos', lista: 'todas' }; // lista: una de Mi rider; lo que está elegido en la hoja Trucos
+export const hayFiltro = () => filtro.tipo !== 'all' || filtro.nivel !== 'todos' || filtro.lista !== 'todas';
 export const nivelDe = t => (DIFFICULTY_META[t.difficulty] ? t.difficulty : 'intermedio');
 
 const fila = ({ t, variacion }) => ({ t, variacion, clave: `${t.id}:${variacion}`, nombre: nombreConPostura(t, variacion) });
@@ -24,8 +25,9 @@ function delTipo(tipo) {
   const orden = idsEnOrden(tipo); // en Estudio, Topside y Negative se ordenan por su cuenta
   return filas.sort((a, b) => orden.indexOf(a.t.id) - orden.indexOf(b.t.id));
 }
-// Lo que dejan ver los dos filtros, del más fácil al más difícil
-export const trucosDe = (tipo = filtro.tipo, nivel = filtro.nivel) => delTipo(tipo).filter(f => NIVELES[nivel].includes(nivelDe(f.t)))
+// Lo que dejan ver los filtros, del más fácil al más difícil. Al pedir un tipo, la lista de Mi rider cuenta solo si también se pide
+export const trucosDe = (tipo, nivel = filtro.nivel, lista = tipo === undefined ? filtro.lista : 'todas') => delTipo(tipo ?? filtro.tipo)
+  .filter(f => NIVELES[nivel].includes(nivelDe(f.t)) && (lista === 'todas' || marcaDe('patin', f.clave) === lista))
   .sort((a, b) => ORDEN_NIVEL.indexOf(nivelDe(a.t)) - ORDEN_NIVEL.indexOf(nivelDe(b.t)));
 
 /* La fila del truco en pantalla: la que se marca, y desde donde parten anterior y siguiente. Una versión que todavía no

@@ -83,9 +83,10 @@ export function conectarCalibradorBotones() {
       const mod = btn.dataset.mod, val = btn.dataset.val;
       if (mod === 'obstacle') {
         state.obstacle = val;
+        state.sitio = null;
         if (!state.camFixed) applyCameraPreset(state.camPreset);
       }
-      else if (mod === 'ledge') { state.ledgeSide = val; if (!state.camFixed) applyCameraPreset(state.camPreset); }
+      else if (mod === 'ledge') { state.ledgeSide = val; state.sitio = null; if (!state.camFixed) applyCameraPreset(state.camPreset); }
       else if (mod === 'start') { state.startMode = val; cambiarPorEntrada(); }
       else if (mod === 'entry') {
         state.entryMode = val;

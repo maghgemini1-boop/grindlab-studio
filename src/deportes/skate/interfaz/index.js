@@ -8,6 +8,7 @@ import { state } from '../../../comun/estado/estado.js';
 import { showToast } from '../../../comun/interfaz/avisos.js';
 import { conectarObstaculos } from '../../../comun/interfaz/obstaculos.js';
 import { hayNovedad } from '../../../comun/base/novedades.js';
+import { conectarDueloSkate } from '../duelo/index.js';
 import { avisarEstudio, conectarEstudio } from '../estudio/index.js';
 import { guardarSkate, ponerLado } from '../estado/guardado.js';
 import { nombreCompleto, sePuedeEn, tieneCaras, trucoPara, trucoPorId } from '../estado/lista.js';
@@ -18,6 +19,7 @@ import { conectarHojaCamara, repetirToma } from '../../../comun/interfaz/hoja-ca
 import { conectarLista, marcarTruco } from './lista.js';
 import { conectarMirando } from './mirando.js';
 import { conectarPaneles } from './paneles.js';
+import { conectarRiderSkate } from './rider.js';
 import { conectarReproduccion, pintarReproduccion } from './reproduccion.js';
 import { rotular } from './rotulos.js';
 import { conectarSorprendeme, pararSorpresa } from './sorprendeme.js';
@@ -29,7 +31,7 @@ const NOMBRES = { suelo: 'el piso', ledge: 'el cajón', rail: 'la baranda', down
 const COMIENZO = { suelo: 0.30, obstaculo: 0.18 }; // un poco antes de agacharse
 
 // Lo que decide desde qué lado se mira. También el truco: los que cuelgan del cajón se ven por el otro lado
-const queLado = () => `${state.obstacle}${state.cara}${ladoDeCamara()}${deporte.tresCuartos()}`;
+export const queLado = () => `${state.obstacle}${state.cara}${ladoDeCamara()}${deporte.tresCuartos()}`;
 /* Muestra un truco. Sin cara ni spot, se queda donde está si ahí se puede; si no, va al lugar y la cara en que abre, y lo avisa.
    desdeElComienzo: parte un poco antes del salto, reproduciendo. sorpresa: lo pide Sorpréndeme (si no, Sorpréndeme se apaga).
    deEstudio: es uno que se está editando; al volver a abrir la página se parte con el último del catálogo. */
@@ -73,7 +75,7 @@ export function ponerAlDia(cambioElLado) {
   revisarToma(); // Cine y "Dejar quieta"
 }
 // En la hoja Parque. Si el truco puesto no se puede ahí, se cambia a uno que sí, y se avisa
-function irA(spot) {
+export function irA(spot) {
   const actual = trucoPorId(state.activeTrickId), truco = sePuedeEn(actual, spot) ? actual : trucoPara(spot);
   mostrarTruco(truco.id, { spot });
   if (truco !== actual) showToast(`${actual.nombre} no se puede aquí: va un ${truco.nombre}`);
@@ -84,6 +86,8 @@ export function conectarInterfaz() {
   conectarObstaculos();
   document.querySelectorAll('#spot-opciones .mod-btn').forEach(b => b.addEventListener('click', () => irA(b.dataset.val)));
   if (hayNovedad('estudios')) conectarEstudio(); // antes que los paneles: su hoja es una más
+  conectarDueloSkate();
+  conectarRiderSkate();
   conectarPaneles();
   conectarFicha();
   conectarLista();

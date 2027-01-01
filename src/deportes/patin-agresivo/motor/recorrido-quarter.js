@@ -27,6 +27,21 @@ export function cuerpoEnQuarter(aire, t, gira, out) {
   out.pisa = t < aire.canto || t > aire.cae;
   return out;
 }
+/* Carveando una esquina o el bowl (comun/parque/tallar.js): va agachado y con los brazos abiertos. Al saltar adentro o afuera recoge las piernas,
+   y al caer la cadera sigue bajando un poco. */
+const ENTRA_EN_CURVA = 0.45, RECOGE = 0.17;
+export function cuerpoEnCurva(curvo, t, out) {
+  out.peso = 0; out.encoge = 0; out.echa = 0; out.brazos = 0; out.pisa = true;
+  if (t <= curvo.de || t >= curvo.a) return out;
+  out.peso = smoothstep(curvo.de, curvo.de + ENTRA_EN_CURVA, t) * (1 - smoothstep(curvo.a - ENTRA_EN_CURVA, curvo.a, t));
+  out.brazos = 0.9;
+  for (const [sale, cae] of curvo.vuelos) {
+    const u = (t - sale) / (cae - sale), tras = t - cae;
+    if (u > 0 && u < 1) { out.pisa = false; out.encoge += RECOGE * smoothstep(0, 0.4, u) * (1 - smoothstep(0.6, 1, u)); out.brazos = 1; }
+    if (tras > 0) out.encoge += CAE_CON * tras * Math.exp(-tras / SE_REPONE) * (1 - smoothstep(curvo.a - 0.3, curvo.a, t));
+  }
+  return out;
+}
 // Cuánto lleva del 180 en esa parte del vuelo
 export const giroEnVuelo = u => smoothstep(GIRA[0], GIRA[1], u);
 /* Hacia dónde mira en la pasada. atras: cuánto busca, por sobre el hombro, dónde va a caer (fakie); adelanta: cuánto se adelanta la cabeza al 180 */

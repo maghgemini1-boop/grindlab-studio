@@ -12,6 +12,7 @@ Aquí están las palabras de la portada y de las páginas de contenido. Se cambi
 | `grinds.txt`, `grinds-soul.txt` y `grinds-frame.txt` | La sección Grinds (las palabras que van dentro de sus dibujos no se cambian desde aquí) |
 | `guia.txt` | Preguntas frecuentes y glosarios |
 | `privacidad.txt` | Privacidad. Tiene que decir siempre lo que la página hace de verdad |
+| `rider.txt` | Los nombres de Mi rider y de sus listas de trucos, dentro de la app |
 | `quienes-somos.txt` | Quiénes somos y el correo de contacto |
 
 ## Cómo cambiar un texto

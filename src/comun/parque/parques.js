@@ -8,27 +8,31 @@ import { seguirParque } from '../camara/camara.js';
 import { vapor } from '../efectos/clima.js';
 import { state } from '../estado/estado.js';
 import { armarAzotea } from './azotea/index.js';
+import { hayNovedad } from '../base/novedades.js';
+import { armarNeonNuevo } from './neon-nuevo/index.js';
 import { armarSubterraneo } from './subterraneo/index.js';
 import { ambiente, olvidarReflejos, ponerAmbiente } from './ambientes.js';
 import { BANCA } from './banca.js';
 import { camera, domo, scene } from './escena.js';
 import { arrowGroup } from './flechas.js';
 import { botella } from '../avatar/objetos.js';
-import { DECK_EDGE_X, getFloorY, infoDe, OBSTACLE_META, suelo } from './medidas.js';
+import { DECK_EDGE_X, getFloorY, infoDe, OBSTACLE_META, RAMPAS_META, suelo } from './medidas.js';
 import { oasis } from './neon.js';
 import { animarDrones } from './drones.js';
 
 export const PARQUES = {
   neon: { nombre: 'Neon Concrete Oasis', lema: 'Escondido en medio de la ciudad. Solo llegan los que saben.' },
   azotea: { nombre: 'Wireless Skyhood', lema: 'Azotea privada, nivel 94. Acceso restringido.', armar: armarAzotea },
-  subterraneo: { nombre: 'Underground Wiredville', lema: 'Donde bajan todos los cables de la ciudad. No toques el agua.', armar: armarSubterraneo }
+  subterraneo: { nombre: 'Underground Wiredville', lema: 'Donde bajan todos los cables de la ciudad. No toques el agua.', armar: armarSubterraneo },
+  ...(hayNovedad('neonNuevo') ? { neonNuevo: { nombre: 'Localhost Skatepub', lema: 'Los bohemios lo encontraron, lo limpiaron y subieron el volumen. Déjalo limpio o no vuelves.', armar: armarNeonNuevo } } : {})
 };
 /* Para las tomas del Free ride: espacio = metros libres al costado antes de toparse con un muro o el vidrio;
    voltear = spots de las orillas donde la toma lejana va por el otro lado. Clave: spot-lado. */
 const TOMAS = {
   neon: { espacio: { 'rail-right': DECK_EDGE_X - OBSTACLE_META.rail.centerX - 1.1 }, voltear: ['ledge-left', 'kink_rail-right'] },
   azotea: { espacio: { 'ledge-right': 4.1, 'suelo-left': 3.7, 'suelo-right': 3.7 }, voltear: [] },
-  subterraneo: { espacio: { 'ledge-right': 4.2, 'down_ledge-right': 3.3, 'kink_ledge-right': 3.3, 'down_rail-left': 3.9, 'kink_rail-left': 3.9, 'rail-right': 4.4, 'suelo-left': 3.4, 'suelo-right': 3.4 }, voltear: ['down_ledge-right', 'kink_ledge-right'] }
+  subterraneo: { espacio: { 'ledge-right': 4.2, 'down_ledge-right': 3.3, 'kink_ledge-right': 3.3, 'down_rail-left': 3.9, 'kink_rail-left': 3.9, 'rail-right': 4.4, 'suelo-left': 3.4, 'suelo-right': 3.4 }, voltear: ['down_ledge-right', 'kink_ledge-right'] },
+  neonNuevo: { espacio: { 'rail-right': 3, 'down_ledge-left': 3, 'kink_rail-right': 1.4 }, voltear: ['kink_rail-right'] }
 };
 export const tomasDelParque = () => TOMAS[parque.id];
 export const parque = { id: 'neon', lugar: '' };
@@ -48,12 +52,14 @@ const _p = new THREE.Vector3(), _eje = new THREE.Vector3(0, 1, 0), _inversa = ne
 const VUELO = {
   neon: { x: [-14.9, 30.3], z: [-21.6, 15.4], techo: 6.1 },
   azotea: { x: [-24.3, 33], z: [-17.6, 25], techo: 7.2, borde: 1.3 },
-  subterraneo: { x: [-5.6, 5.6], z: [-52.4, 56.5], sobre: 4.8, angulo: 1.22 }
+  subterraneo: { x: [-5.6, 5.6], z: [-52.4, 56.5], sobre: 4.8, angulo: 1.22 },
+  neonNuevo: { x: [-26.4, 26.4], z: [-15.5, 18.1], techo: 6.1 }
 };
 let zona = null, zonaDe = '';
 // La misma zona vista desde el spot actual, con el lugar, el giro y el nivel de cada spot del parque
 export function zonaDeVuelo() {
   if (actual && !parque.lugar) return null; // el parque todavía no se acomoda
+  if (infoDe(state.obstacle).curva) return null; // en la esquina y el bowl el dron todavía no sabe por dónde volar: acompaña de cerca
   const clave = `${parque.id}-${parque.lugar}`;
   if (zona && zonaDe === clave) return zona;
   const v = VUELO[parque.id], m = actual && actual.grupo.matrixWorld, giro = actual ? actual.grupo.rotation.y : 0, base = actual ? actual.grupo.position.y : 0;
@@ -68,10 +74,26 @@ export function zonaDeVuelo() {
   return zona;
 }
 
+/* A una rampa se sube por un solo lado: para entrar por la izquierda o por la derecha se corre en un sentido o en el otro. Cada sentido y cada punto del
+   borde es un lugar, que se calcula la primera vez */
+export function claveDeLugar(spot, lado = state.ledgeSide, sitio = state.sitio) {
+  if (!infoDe(spot) || !infoDe(spot).rampa || !actual) return spot;
+  const clave = `${spot}|${lado}|${sitio === null ? 'fijo' : sitio.toFixed(3)}`;
+  actual.lugares[clave] ||= actual.lugarDeRampa(spot, lado === 'right' ? -1 : 1, sitio === null ? undefined : sitio);
+  return clave;
+}
+export const hayRampas = () => Boolean(actual && actual.lugarDeRampa);
+// Donde se puede hacer un truco en este parque: los de siempre y, donde las hay, las rampas
+export const spotsDelParque = () => [...Object.keys(OBSTACLE_META), ...(hayNovedad('rampas') && hayRampas() ? Object.keys(RAMPAS_META) : [])];
+export const sitioAlAzar = (spot, lado, azar) => (infoDe(spot).rampa ? actual.puntoAlAzar(spot, lado === 'right' ? -1 : 1, azar) : null);
+// Cómo está puesto el parque en la escena: de sus coordenadas a las de la escena. null en el primero, que no se mueve
+export const marcoDelParque = () => (actual ? actual.grupo.matrixWorld : null);
+export const lugarActivo = () => (actual ? actual.lugares[claveDeLugar(state.obstacle)] : null);
 // Acomoda el parque para el spot (o la banca) que se va a dibujar
-export function ubicarParque(lugar) {
+export function ubicarParque(spot) {
+  const lugar = claveDeLugar(spot);
   if (!actual || parque.lugar === lugar) return;
-  const { grupo, lugares } = actual, desde = lugares[lugar], hasta = destino(lugar), giro = hasta.mira - desde.mira;
+  const { grupo, lugares } = actual, desde = lugares[lugar], hasta = destino(spot), giro = hasta.mira - desde.mira;
   const antes = parque.lugar && state.camFixed ? _paso.copy(grupo.matrix).invert() : null, giroAntes = grupo.rotation.y;
   _p.set(desde.x, 0, desde.z).applyAxisAngle(_eje, giro);
   grupo.rotation.y = giro;
@@ -135,6 +157,7 @@ alBajarCalidad(() => soltarOcultos());
 export function cambiarParque(id) {
   if (!PARQUES[id] || id === parque.id) return;
   const { armar } = PARQUES[id];
+  if (infoDe(state.obstacle).rampa) Object.assign(state, { obstacle: 'ledge', sitio: null }); // las rampas para deslizar son de un solo parque
   if (actual) actual.grupo.visible = false;
   if (calidadBaja()) { // antes de armar el nuevo, para no tener los dos en memoria
     actual = null;
@@ -144,7 +167,8 @@ export function cambiarParque(id) {
   if (actual) actual.grupo.visible = true;
   parque.id = id;
   parque.lugar = '';
-  oasis.visible = vapor.visible = botella.visible = domo.visible = !actual; // los demás traen su propio cielo
+  oasis.visible = vapor.visible = botella.visible = !actual;
+  domo.visible = !actual || Boolean(actual.calle); // los demás traen su propio cielo
   suelo.altura = actual ? pisoPropio : getFloorY;
   suelo.muros = Boolean(actual && actual.muros);
   camera.far = actual ? actual.lejos : 160;

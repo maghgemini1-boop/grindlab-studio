@@ -19,6 +19,7 @@ En la web hay estas direcciones:
 | `/patin#ver=fs-royale` | El visor, abierto en ese truco. Es lo que usa el ▶ de las páginas de Grinds (`estado/pedido.js` del patín). Si le cambias el nombre a un truco, cámbialo también en `EN_VISOR`, en `src/paginas/armar.mjs`: las pruebas avisan. |
 | `/sitemap.xml` y `/robots.txt` | La lista de páginas para los buscadores. Se arman solas al construir en Vercel; una página nueva entra sin hacer nada. |
 | `/estudio` | Estudio completo, para configurar. No es secreta, pero lo que alguien edite ahí queda solo en su navegador. |
+| `/rodaje` | Rodaje: armar reels y grabarlos, con todos los deportes (interruptor `rodaje`). Cómo usarlo: `METRAJE.md`. |
 
 El código está repartido en `src/`. Un comando junta todo y genera esos archivos.
 
@@ -136,12 +137,25 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Combos listos | `deportes/patin-agresivo/interfaz/combos.js` |
 | Combos: el giro de 90° al entrar o salir de Frame (interruptor `giro90`) | `cuartoDe`, `sentidoDelCambio` y `dirOutDe90`, en `deportes/patin-agresivo/motor/switchup.js` |
 | Desvío para que las piernas no choquen | `deportes/patin-agresivo/motor/esquive.js` |
-| Free ride: líneas al azar | `deportes/patin-agresivo/motor/free-ride.js` |
+| Free ride: líneas al azar. Los spots salen de `spotsDelParque` (`comun/parque/parques.js`): donde hay rampas para deslizar, también van | `deportes/patin-agresivo/motor/free-ride.js` y `interfaz/free-ride.js` |
+| Modo SKATE (o BLADE): las reglas, qué truco sale, la hoja y el marcador (interruptor `duelo`) | `comun/duelo/` |
+| Modo SKATE: qué trucos tiene cada deporte y cómo se muestran | `duelo/`, en cada deporte |
+| La banca (interruptor `banca`): el largo; dónde se sienta y qué hace cada uno; el segundo rider; los botones | `comun/parque/banca.js`; `motor/descanso.js`, `motor/companero.js` e `interfaz/banca.js`, del patín |
+| Mi rider: los nombres de la sección y de las tres listas (Me sale, En eso estoy, Algún día) | `textos/rider.txt` (fuera de `src/`) |
+| Mi rider (interruptor `rider`): lo que se guarda, y la copia | `comun/rider/marcas.js` |
+| Mi rider: el perfil, las marcas y la hoja del truco | `comun/rider/index.js` y `estilos/rider.css` |
+| Mi rider, compartir: la imagen; lo que lleva el enlace; lo que ve quien lo abre | `tarjeta.js`, `enlace.js` y `visita.js`, en `comun/rider/` |
+| Mi rider: qué trucos se marcan en cada deporte | `interfaz/rider.js`, en cada deporte |
 | "Al terminar": repetir o seguir patinando; cómo elige el truco que viene | `deportes/patin-agresivo/interfaz/seguir.js` |
 | Recorrido entre trucos: cuerpo, luces y empalmes | `deportes/patin-agresivo/motor/recorrido.js` |
 | Recorrido: zancadas, curvas, pasos en la escalera, vueltas y 360 | `deportes/patin-agresivo/motor/recorrido-guion.js` |
 | Quarters: por dónde pasan los patines, cuánto vuela y dónde cae | `comun/parque/aire.js` |
 | Quarters: qué hace el cuerpo (agacharse, recoger las piernas, el 180, la caída). Aquí se suman los trucos aéreos | `deportes/patin-agresivo/motor/recorrido-quarter.js` |
+| Aéreos (interruptor `aereos`): cómo se ven en Estudio, la cámara y la práctica en el quarter | `deportes/patin-agresivo/interfaz/aereos.js` |
+| Aéreos: qué se puede mover, con sus topes y nombres, y los momentos | `deportes/patin-agresivo/aereos/campos.js` |
+| Aéreos: qué hace el cuerpo en el aire, y los agarres | `deportes/patin-agresivo/motor/recorrido-aereo.js` |
+| Aéreos: a qué ritmo gira, el mortal, cuánto recoge las piernas y cuánta altura pide | `deportes/patin-agresivo/motor/acrobacia.js` |
+| Aéreos: en qué quarter se practica y por dónde pasa | `lugarDePractica` y `rutaDePractica`, en `comun/parque/aire.js` |
 | Recorrido: cámara | `deportes/patin-agresivo/motor/recorrido-camara.js` |
 | Recorrido: por dónde va, cuánto dura, a qué velocidad | `comun/parque/rutas.js` |
 | Recorrido: qué estorba en cada parque | `comun/parque/mapa.js` |
@@ -166,6 +180,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Publicidad de neón (textos y dibujos) | `comun/parque/letreros.js` |
 | Neon: murales y rayados (textos, monos, colores) | `comun/parque/grafitis.js` |
 | Neon: drones que cruzan el parque | `comun/parque/drones.js` |
+| Localhost Skatepub: drones (cuántos, cada cuánto) y por dónde vuelan | `comun/parque/neon-nuevo/drones.js` y `vuelos.js` |
 | Skyhood: shows de drones (figuras y tiempos) | `comun/parque/azotea/show.js` |
 | Wiredville: ratones con neón | `comun/parque/subterraneo/ratones.js` |
 | Wiredville: letreros pintados a mano (textos y dibujos) | `comun/parque/subterraneo/letreros.js` |
@@ -183,6 +198,22 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Underground Wiredville: vitrales, letreros y materiales | `comun/parque/subterraneo/materiales.js` |
 | Underground Wiredville: los cuatro ambientes de luz | `comun/parque/subterraneo/luces.js` |
 | Botones para elegir skatepark y nombre al llegar | `comun/interfaz/selector-parque.js` |
+| Neon nuevo (interruptor `neonNuevo`, en construcción): medidas y dónde va cada cosa | `comun/parque/neon-nuevo/trazado.js` |
+| Deslizar en el coping de los quarters y del bowl (interruptor `rampas`): por dónde pasa cada borde y qué parte le toca a cada botón. El truco puede ir en cualquier punto: `state.sitio` | `comun/parque/neon-nuevo/bordes.js` |
+| Lo mismo: cómo cruza el piso, sube, salta, desliza 7 metros y baja. Arriba usa las mismas poses del cajón | `deportes/patin-agresivo/motor/coping.js` (el camino) y `por-rampa.js` (el cuerpo) |
+| Que la cámara dé la vuelta con las curvas, y que no se note el corte al repetir | `giroDelBorde` en `coping.js`, `deVuelta` en `por-rampa.js` y `asomarse` en `comun/camara/camara.js` |
+| Entrar y salir del bowl saltando el borde, al seguir patinando | `comun/parque/neon-nuevo/trazado.js` (`puntaDelBowl`) |
+| Cuántas veces hace un combo al seguir patinando (interruptor `combosAlSeguir`) | `deportes/patin-agresivo/interfaz/seguir.js` |
+| Combo que recorre el bowl (interruptor `bowlLargo`): cuántos metros y a qué velocidad | `deportes/patin-agresivo/motor/tramo-largo.js` (los números) y `deslizamiento.js` |
+| Botones de los grupos Quarters y Bowl, en Parque y en Estudio | `deportes/patin-agresivo/interfaz/obstaculos.js` |
+| Doblar por la pared: esquinas curvas y bowl (altura, velocidad, saltos para entrar y salir) | `comun/parque/tallar.js` |
+| Localhost Skatepub (antes "Neon nuevo"; por dentro sigue como `neonNuevo`): formas y pintura del piso | `comun/parque/neon-nuevo/formas.js` |
+| Localhost Skatepub: materiales, y el color de cada zona (`ZONA`) | `comun/parque/neon-nuevo/materiales.js` |
+| Localhost Skatepub: edificios, pasarelas y lo que quedó de la azotea | `comun/parque/neon-nuevo/torres.js` |
+| Localhost Skatepub: el bar, el DJ, el Root Lounge, la escoba trofeo y las guirnaldas | `comun/parque/neon-nuevo/pub.js` |
+| Localhost Skatepub: letreros de neón (textos en inglés) | `comun/parque/neon-nuevo/letreros.js`, y se colocan en `pub.js` |
+| Localhost Skatepub: grafitis (textos en inglés). Los dibujos son los de Neon | `comun/parque/neon-nuevo/murales.js` y `comun/parque/grafitis.js` |
+| Localhost Skatepub: los cuatro ambientes de luz | `comun/parque/neon-nuevo/luces.js` |
 | Quarter pipes del fondo | `comun/parque/quarters.js` |
 | Edificios y dónde va cada letrero | `comun/parque/ciudad.js` |
 | Ambientes de luz (Neón, Noir, Ocaso, Luna clara) | `comun/parque/ambientes.js` |
@@ -193,6 +224,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Cámara Dron: vuelos y vista amplia | `comun/camara/dron.js` |
 | Cámara Dron: por dónde puede volar en cada parque | `comun/parque/parques.js` (VUELO) |
 | La caída: cuándo pasa y las maneras de caerse | `deportes/patin-agresivo/motor/caida.js` |
+| La caída en los quarters y el bowl (interruptor `caidaRampas`): la forma de las curvas con que choca | `perfil`, en `comun/parque/neon-nuevo/trazado.js` |
 | La caída: física del muñeco | `comun/avatar/muneco.js` |
 | La caída: con qué choca en cada parque | `comun/parque/choques.js` |
 | La caída: cuántas hay, si no se eligió otra cosa en Estudio | `deportes/patin-agresivo/datos/constantes.js` (SUERTE_DE_SIEMPRE) |
@@ -222,10 +254,12 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 | Hacia qué lado gira cada cosa | `motor/signos.js`. Ningún otro archivo decide un signo |
 | Altura de la cadera | `cuerpo/caderas.js` |
 | Brazos, y el toque propio de cada truco | `cuerpo/estilo.js` |
-| Dibujos y colores de la tabla y las zapatillas | `equipo/dibujos.js` y `colores.js` |
+| Dibujos y colores de la tabla y las zapatillas (su forma está en `comun/avatar/zapatillas.js`) | `equipo/dibujos.js` y `colores.js` |
 | Cómo se elige en Sorpréndeme, y qué entiende el buscador | `estado/sorteo.js` y `buscador.js` |
 | Pantallas y botones | `interfaz/` y `estilos/skate.css` |
 | Desde qué lado se mira, y qué tan de frente (`ladoCamara` y `tresCuartos`) | `motor/dibujar.js` |
+| La caída (interruptor `caidaSkate`): cuándo pasa, cuántas hay y las maneras de caerse. La física es la misma del patín | `cuerpo/caida.js` |
+| La tabla suelta: cuánto pesa, rueda y raspa | `cuerpo/tabla-suelta.js` |
 | Que nada del parque tape la cámara | `base/despejado.js` |
 | Qué cierra el botón Atrás del teléfono | `interfaz/atras.js` |
 | Página para elegir deporte | `publico/plantillas/inicio.html` y `estilos/inicio.css` |
@@ -245,6 +279,42 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 - Todo dato que venga de afuera (un archivo importado o lo guardado en el navegador) pasa por `normalizarPose` y compañía antes de usarse. Una pose nueva con más campos los declara en `estado/pose.js`.
 - La página pública guarda el avatar, la lista de avatares y el Switch-Up de cada visita con claves propias (terminan en `_publico_v1`), sin tocar lo de Estudio.
 - Tus poses y trucos creados en la app viven en el navegador hasta que los exportas a `mis-trucos.json`. Respáldalos seguido con Exportar.
+
+## Mi rider
+
+- Es de la página pública: en Estudio no va. No hay cuentas; todo queda en el navegador de cada persona (`grindlab_rider_v1`), y "Guardar copia" lo baja en un archivo.
+- Las listas son de lo que a la persona le sale en la vida real. Un truco está en una sola lista, y FS y BS se marcan por separado.
+- Los nombres se cambian en `textos/rider.txt`. Los ids `sale`, `proceso` y `dia` no se cambian nunca: están en lo que la gente ya guardó. Tampoco los ids de los trucos.
+- El enlace lleva todo adentro (apodo, personaje, Me sale y En eso estoy), después del `#`: no pasa por ningún servidor, y no se actualiza solo. Los enlaces ya mandados tienen que seguir abriendo: si cambia su forma, se sube `VERSION` en `enlace.js` y se siguen leyendo los anteriores.
+- De pie o en la banca se elige en el perfil o en Compartir (`vestidor.sentar`, en `interfaz/vestidor.js` de cada deporte). En el patín es el mismo descanso de siempre; en el skate, una postura propia. Ninguna toca las poses de los trucos.
+- Quien abre un enlace ve al personaje de su amigo, prestado: el suyo no se toca.
+- Al lanzarlo, hay que decir en `textos/privacidad.txt` que el navegador guarda también el apodo y las listas, y qué muestra el enlace al compartirlo.
+
+## Dos en la banca
+
+- Por ahora es solo del patín, que tiene el modo "Descansar en la banca". La banca más larga se ve en todos los parques.
+- El público elige con quién sentarse, y cada uno hace lo suyo. Qué hace cada uno, cambiar de lado y grabar la toma son solo de Estudio (`IS_READ_ONLY`, en `interfaz/banca.js`).
+- El personaje está escrito para ser uno solo. El segundo es otra copia de esos mismos módulos, que hace `doble.mjs` al construir cuando un import termina en `?dos`. No hay código repetido: lo que se cambie en `comun/avatar`, `equipo` o el descanso vale para los dos. Se arma recién cuando alguien se sienta al lado.
+- Un movimiento nuevo se agrega en `ACCIONES` (`motor/descanso-posturas.js`) y su nombre en `MODOS` (`motor/descanso.js`). Con `aPedido: true` solo sale si se elige en Estudio.
+- Las manos: qué hace cada dedo en cada forma (puño, abierta, apuntar...) está en `motor/descanso-gestos.js`, y cada postura dice cuál usa con `forma`. Los mueve `comun/avatar/dedos.js`. En los trucos la mano sigue siendo la de siempre.
+- Lo que hacen entre los dos (chocar las manos, mostrar el celular) está en `JUNTOS`, en el mismo archivo, y sus nombres en `ENTRE_DOS` (`interfaz/banca.js`). Sus tiempos son fijos e iguales para ambos: si uno llega antes, las manos no se encuentran.
+- La toma sale sin letras ni marca, con el encuadre de la pantalla, y parte siempre desde el comienzo del movimiento.
+
+## El Modo escena
+
+- Solo en Estudio (interruptor `escena`): los riders de pie en lugares del parque, con patines o zapatillas, y la cámara que se mueve sola al grabar. Cómo usarlo, a mano o con guiones: `METRAJE.md`.
+- La página Rodaje (`src/rodaje/`) lleva adentro la app sin botones (`comun/rodaje/motor.js`). Cada deporte se conecta en su `rodaje.js`.
+- Es el mismo motor de la banca (`motor/descanso.js`): ahí `JUEGOS` dice qué se puede hacer sentado, de pie y apoyado. Las posturas de pie están en `motor/descanso-depie.js`; no son poses de trucos.
+- Un lugar nuevo es una línea en `motor/lugares.js`. La prueba `escena.test.mjs` revisa que quepan dos y que no pisen nada.
+- Caminar: el camino lo busca `comun/parque/senderos.js` sobre el plano de `mapa.js`; dónde va cada pie y la cámara que acompaña están en `motor/caminata.js`. Las maneras de caminar son los números de `ESTILOS`, ahí mismo. Lo de arriba del cuerpo sigue siendo la postura elegida. `caminata.test.mjs` recorre todos los caminos y revisa que ningún pie resbale.
+- Los controles, la cámara y los guiones están en `interfaz/escena.js`; el comando, en `herramientas/metraje.mjs`.
+
+## Los aéreos
+
+- Los crea su autor en Estudio > Aéreos. Se guardan en su propia lista del navegador, sin tocar las poses ni los trucos de siempre.
+- Viajan en el mismo archivo de **Exportar** (`mis-trucos.json`), en el campo `aereos`. Al importar o al recuperar un respaldo se suman: nunca borran los que ya hay.
+- Las claves de `campos.js` no se cambian: están en los archivos ya guardados.
+- Todavía no salen en la lista de trucos ni en Seguir patinando.
 
 ## Los tipos de truco
 
@@ -271,6 +341,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 - Por eso los cajones, barandas y escaleras de todos los parques tienen las mismas medidas (`medidas.js`), y la banca siempre lleva un muro atrás.
 - Neon Concrete Oasis se arma al abrir la página; los demás, la primera vez que alguien los visita.
 - `mapa.js` es el plano para andar entre trucos (cajas, postes, escaleras y quarters de cada parque) y está escrito a mano. **Si mueves o agregas algo que estorbe, anótalo ahí**, o el patinador lo atravesará al seguir patinando. Un parque nuevo necesita su plano.
+- Un parque puede tener una rampa recta para subir de nivel (`rampa`, en `mapa.js`): al seguir patinando se prefiere a la escalera. Hoy la tiene solo Neon nuevo.
 - Al seguir patinando, el parque se acomoda para el spot que viene apenas parte el recorrido, y el patinador se dibuja lejos de ahí hasta que llega. Para bajar de nivel no usa las escaleras: baja haciendo un truco.
 
 ## Para que ande bien en teléfonos

@@ -2,6 +2,8 @@
    Son los mismos elementos de la página que usa el patín; aquí solo se conecta lo que el skate tiene. */
 import { distanciaQueCabe } from '../../../comun/camara/cabe.js';
 import { encuadre } from '../../../comun/camara/camara.js';
+import { encuadreDeRodaje } from '../../../comun/rodaje/modo.js';
+import { tapaDuelo, techoDuelo } from '../../../comun/duelo/index.js';
 import { hayNovedad } from '../../../comun/base/novedades.js';
 import { deporte } from '../../../comun/base/deporte.js';
 import { state } from '../../../comun/estado/estado.js';
@@ -21,6 +23,8 @@ const HOJAS = {
   parque: ['Parque', 'panel-parque-content'], ajustes: ['Ajustes', 'panel-ajustes-content'],
   ...(hayNovedad('estudios') ? { estudio: ['Estudio', 'panel-estudio-comun'] } : {})
 };
+// Una hoja más, de algo que se crea al partir (el modo SKATE)
+export const sumarHoja = (nombre, titulo, panel) => { HOJAS[nombre] = [titulo, panel]; };
 let vista = 'lista'; // qué se ve en Trucos: la lista o el truco en pantalla
 
 export function acomodar() {
@@ -38,16 +42,17 @@ export function acomodar() {
 // De pie se aleja más que en el patín: aquí va de lado, con los brazos abiertos, y no cabrían
 const AIRE_ABAJO = 16, AIRE_ARRIBA = 26, EN_ESTUDIO = [0.76, 0.10]; // en Estudio, más lejos y más abajo: en lo más alto del salto se ve de la cabeza a la tabla
 function ajustarEncuadre() {
+  if (encuadreDeRodaje(0.60)) return;
   const w = window.innerWidth, h = window.innerHeight, chica = window.matchMedia(PANTALLA_CHICA).matches;
   const depie = Math.min(1, Math.max(0, (0.9 - w / h) / 0.4)), limpio = controlesOcultos(), abajo = HOJA_ABAJO.matches;
-  const dock = limpio ? 0 : h - $('dock-barra').getBoundingClientRect().top + 20, hoja = state.panelOpen && abajo ? elSidePanel.offsetHeight : 0;
+  const dock = limpio ? 0 : tapaDuelo() || h - $('dock-barra').getBoundingClientRect().top + 20, hoja = state.panelOpen && abajo ? elSidePanel.offsetHeight : 0;
   const tapado = hoja ? hoja + $('dock-barra').offsetHeight : dock;
-  const libre = h - tapado - (hoja ? AIRE_ABAJO + AIRE_ARRIBA : chica && w > h ? 34 : chica ? 130 : 80), [cabe, baja] = hoja && state.sheet === 'estudio' ? EN_ESTUDIO : [1, 0];
+  const techo = techoDuelo(), libre = h - tapado - (techo ? techo + AIRE_ARRIBA : hoja ? AIRE_ABAJO + AIRE_ARRIBA : chica && w > h ? 34 : chica ? 130 : 80), [cabe, baja] = hoja && state.sheet === 'estudio' ? EN_ESTUDIO : [1, 0];
   encuadre.lejos = !chica ? 1.22 : 1 + 0.60 * depie + (w > h ? 0.12 : 0);
   encuadre.cabe = distanciaQueCabe(Math.max(120, libre * cabe), h);
   encuadre.escala = hoja ? Math.max(0.34, libre / (h * 0.72)) : 1;
-  encuadre.sube = limpio ? 0 : Math.round((tapado + (hoja ? AIRE_ABAJO - AIRE_ARRIBA : -56)) / 2 - libre * baja);
-  encuadre.piso = !limpio && abajo && !hoja ? h - $('playback-dock').getBoundingClientRect().top + 8 : 0;
+  encuadre.sube = limpio ? 0 : Math.round((tapado + (techo ? AIRE_ABAJO - techo : hoja ? AIRE_ABAJO - AIRE_ARRIBA : -56)) / 2 - libre * baja);
+  encuadre.piso = !limpio && abajo && !hoja ? (tapaDuelo() || h - $('playback-dock').getBoundingClientRect().top) + 8 : 0;
   encuadre.corre = state.panelOpen && !abajo ? Math.round(elSidePanel.offsetWidth / 2) : 0;
 }
 
@@ -98,7 +103,7 @@ export function setSheet(name) {
   if (!cerrar && name === 'trucos' && vista === 'lista') verMarcado();
   despertar();
   if (state.sheet) ponerCapa('hoja', () => { if (state.sheet) setSheet(state.sheet); }); else quitarCapa('hoja');
-  if (volverFoco) document.querySelector(`.sheet-btn[data-sheet="${antes}"]`).focus({ preventScroll: true });
+  if (volverFoco) (document.querySelector(`.sheet-btn[data-sheet="${antes}"]`) || $('btn-duelo')).focus({ preventScroll: true });
 }
 
 export function conectarPaneles() {

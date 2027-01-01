@@ -1,0 +1,19 @@
+# Los nombres de "Mi rider": tu perfil y las listas de trucos.
+# Cambia solo el texto que está debajo de cada [nombre]. Mientras más cortos, mejor: van en botones de teléfono.
+# Cambiar un nombre no borra lo que la gente ya marcó.
+
+# El botón de abajo y el título de su hoja
+[seccion]
+Mi rider
+
+# Los trucos que ya dominas
+[lista.sale]
+Me sale
+
+# Los que estás practicando
+[lista.proceso]
+En eso estoy
+
+# Los que quieres aprender más adelante
+[lista.dia]
+Algún día

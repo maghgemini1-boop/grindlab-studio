@@ -46,7 +46,7 @@ const ladoDelCajon = () => (state.ledgeSide === 'left' ? 1 : -1);
 const parejas = () => state.switchUpQueue.slice(1).map((it, i) => `${state.switchUpQueue[i].trickId}>${it.trickId}`);
 /* Entrar o salir de Frame es un giro de 90°: las parejas que se acaban de formar parten con él, siguiendo de largo.
    Las que ya estaban (`antes`) quedan como las dejó la persona. */
-function ponerGirosDe90(antes) {
+export function ponerGirosDe90(antes) {
   parejas().forEach((pareja, i) => {
     const item = state.switchUpQueue[i];
     if (antes.includes(pareja)) return;

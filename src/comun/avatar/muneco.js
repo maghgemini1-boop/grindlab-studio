@@ -6,11 +6,12 @@ export const P = {
   caderaI: 0, caderaD: 1, cintura: 2, hombroI: 3, hombroD: 4, cabeza: 5, codoI: 6, codoD: 7, manoI: 8, manoD: 9,
   rodillaI: 10, rodillaD: 11, tobilloI: 12, tobilloD: 13, puntaI: 14, puntaD: 15, tacoI: 16, tacoD: 17
 };
-const N = 18, GRAVEDAD = 9.8, PASO = 1 / 240, VUELTAS = 6, TOPE = 9, TIRON = 70; // velocidad y tirón máximos de un punto
+const GRAVEDAD = 9.8, PASO = 1 / 240, VUELTAS = 6, TOPE = 9, TIRON = 70; // velocidad y tirón máximos de un punto
 const RADIO = [0.120, 0.120, 0.150, 0.095, 0.095, 0.172, 0.065, 0.065, 0.055, 0.055, 0.080, 0.080, 0.085, 0.085, 0.035, 0.035, 0.035, 0.035];
 const LIVIANO = [0.8, 0.8, 0.8, 0.9, 0.9, 1, 1.7, 1.7, 1.9, 1.9, 1.3, 1.3, 0.9, 0.9, 1.3, 1.3, 1.3, 1.3]; // inverso del peso
 const ROCE = [0.34, 0.34, 0.34, 0.34, 0.34, 0.34, 0.30, 0.30, 0.30, 0.30, 0.34, 0.34, 0.10, 0.10, 0.07, 0.07, 0.07, 0.07]; // las ruedas resbalan
 const REBOTE = 0.34;
+const CURVA = 2.2, COPING = 0.038; // radio de las rampas, y del tubo de su borde
 
 const HUESOS = [
   [0, 1], [0, 2], [1, 2], [3, 4], [3, 2], [4, 2],                       // cadera y pecho: dos triángulos que comparten la cintura
@@ -48,7 +49,13 @@ const SE_SUELTA = 0.24, SE_ACOMODA = 0.35; // segundos en soltarse, y en salir d
 
 const suave = u => { const x = u < 0 ? 0 : u > 1 ? 1 : u; return x * x * (3 - 2 * x); };
 
-export function crearMuneco() {
+/* De qué está hecho. El cuerpo es lo normal; con otra lista de puntos y huesos sirve para otra cosa suelta, como la tabla de skate.
+   articulado: tiene rodillas, que doblan hacia un solo lado */
+export const CUERPO = { radio: RADIO, liviano: LIVIANO, roce: ROCE, huesos: HUESOS, limites: LIMITES, largos: LARGOS, medios: MEDIOS, tono: TONO, roces: ROCES, articulado: true };
+const SIN = { limites: [], medios: [], tono: [], roces: [], articulado: false };
+
+export function crearMuneco(forma = CUERPO) {
+  const { radio: RADIO, liviano: LIVIANO, roce: ROCE, huesos: HUESOS, limites: LIMITES, largos: LARGOS, medios: MEDIOS, tono: TONO, roces: ROCES, articulado } = { ...SIN, ...forma }, N = RADIO.length;
   const pos = new Float64Array(N * 3), vel = new Float64Array(N * 3), antes = new Float64Array(N * 3), rapidez = new Float64Array(N);
   const largos = new Float64Array(HUESOS.length), tonos = new Float64Array(TONO.length), permiso = new Map();
   const toca = Array.from({ length: N }, () => ({ si: false, x: 0, y: 0, z: 0 }));
@@ -63,11 +70,30 @@ export function crearMuneco() {
     pos[i] += dx * k * wa; pos[i + 1] += dy * k * wa; pos[i + 2] += dz * k * wa;
     pos[j] -= dx * k * wb; pos[j + 1] -= dy * k * wb; pos[j + 2] -= dz * k * wb;
   }
+  /* Una bola contra la pared curva que le toca: el piso, la curva por dentro, la tarima y el tubo del coping. Se mira de perfil: `f` metros hacia
+     la pared, y la altura contada desde su piso */
+  const q = { fondo: 0, nx: 1, nz: 0, base: 0, alto: 0, sx: 0, sz: 0 };
+  function pared(x, y, z, r, perfil) {
+    if (!perfil(x, z, q)) return;
+    const f = q.fondo, h = y - q.base, sale = (hondo, a, b) => { if (hondo > 0 && hondo > (c.hay ? c.hondo : 0)) { c.hay = true; c.hondo = hondo; c.x = a * q.nx; c.y = b; c.z = a * q.nz; } };
+    if (f <= 0) {
+      const l = Math.hypot(q.sx, 1, q.sz), hondo = r - h / l;
+      if (hondo > 0) { c.hay = true; c.hondo = hondo; c.x = -q.sx / l; c.y = 1 / l; c.z = -q.sz / l; }
+      return;
+    }
+    const cos = 1 - q.alto / CURVA, borde = CURVA * Math.sqrt(1 - cos * cos), hastaElCentro = Math.hypot(f, CURVA - h) || 1e-6;
+    const dentro = hastaElCentro + r - CURVA, encima = q.alto + r - h;
+    if (f >= borde) { if (h < q.alto && dentro < encima) sale(dentro, -f / hastaElCentro, (CURVA - h) / hastaElCentro); else sale(encima, 0, 1); }
+    else if (h < q.alto) sale(dentro, -f / hastaElCentro, (CURVA - h) / hastaElCentro);
+    const df = f - borde, dh = h - q.alto, d = Math.hypot(df, dh) || 1e-6;
+    if (d > COPING) sale(r + COPING - d, df / d, dh / d);
+  }
   /* Cuánto se mete una bola en el sólido `k` (null = el piso), y hacia dónde sale */
   function choque(x, y, z, r, k) {
     c.hay = false;
     if (!k) { c.hondo = piso + r - y; c.x = 0; c.y = 1; c.z = 0; c.hay = c.hondo > 0; return; }
     if (k.a) { tubo(x, y, z, x, y, z, r, r, k); return; }
+    if (k.perfil) { pared(x, y, z, r, k.perfil); return; }
     // Cuánto sobresale de cada cara: el lado, la de arriba (con su inclinación) y las puntas
     let arriba, ny = 1, nz = 0;
     if (k.rampa) {
@@ -149,7 +175,8 @@ export function crearMuneco() {
     const pasa = (x0, x1, z0, z1, y1) => x1 > _de[0] - SOBRA && x0 < _a[0] + SOBRA && z1 > _de[2] - SOBRA && z0 < _a[2] + SOBRA && y1 > _de[1] - SOBRA;
     cerca = [null];
     for (const k of solidos) {
-      if (k.a ? pasa(Math.min(k.a[0], k.b[0]), Math.max(k.a[0], k.b[0]), Math.min(k.a[2], k.b[2]), Math.max(k.a[2], k.b[2]), Math.max(k.a[1], k.b[1]))
+      if (k.perfil) cerca.push(k);
+      else if (k.a ? pasa(Math.min(k.a[0], k.b[0]), Math.max(k.a[0], k.b[0]), Math.min(k.a[2], k.b[2]), Math.max(k.a[2], k.b[2]), Math.max(k.a[1], k.b[1]))
         : pasa(k.x0, k.x1, k.z0, k.z1, k.rampa ? Math.max(k.y0, k.y1) : k.y1)) cerca.push(k);
     }
   }
@@ -198,7 +225,7 @@ export function crearMuneco() {
         const d = dist(a, b), f = (b === P.cabeza ? 0.9 : 0.6) * (1 - tono * 0.9);
         if (min && d < min) juntar(a, b, min, f); else if (max && d > max) juntar(a, b, max, f);
       });
-      rodillas(1 - tono);
+      if (articulado) rodillas(1 - tono);
       HUESOS.forEach(([a, b], i) => juntar(a, b, largos[i], 1));
       chocar(tolera);
     }
@@ -227,12 +254,13 @@ export function crearMuneco() {
   }
   return {
     pos, vel,
+    apoyado: i => toca[i].si, // si el punto i está tocando algo
     /* Lo suelta: `pos` y `vel` ya vienen con la pose y la velocidad que llevaba. `donde` = { piso, solidos }, ver parque/choques.js.
        cuerpo = cuánto cambia cada parte contra el cuerpo de siempre (lo que entrega proporciones()) */
     soltar(donde, cuerpo = DE_SIEMPRE) {
       piso = donde.piso;
       const [x, , z] = pos;
-      solidos = donde.solidos.filter(k => (k.a ? Math.min(Math.hypot(k.a[0] - x, k.a[2] - z), Math.hypot(k.b[0] - x, k.b[2] - z)) : Math.hypot(Math.max(k.x0 - x, 0, x - k.x1), Math.max(k.z0 - z, 0, z - k.z1))) < CERCA);
+      solidos = donde.solidos.filter(k => k.perfil || (k.a ? Math.min(Math.hypot(k.a[0] - x, k.a[2] - z), Math.hypot(k.b[0] - x, k.b[2] - z)) : Math.hypot(Math.max(k.x0 - x, 0, x - k.x1), Math.max(k.z0 - z, 0, z - k.z1))) < CERCA);
       LIMITES.forEach(([a, b, min, max], i) => { const e = escalaLimite(a, b, cuerpo); limites[i][2] = min * e; limites[i][3] = max * e; });
       RADIO.forEach((r, i) => { radios[i] = r * grosor(i, cuerpo); });
       MEDIOS.forEach(([a, b, , r], i) => { medios[i][3] = r * (a >= P.puntaI ? 1 : esPierna(b) || esBrazo(b) ? cuerpo.extremidad : (grosor(a, cuerpo) + grosor(b, cuerpo)) / 2); });

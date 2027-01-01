@@ -5,6 +5,7 @@
 import { hayNovedad } from '../../../comun/base/novedades.js';
 import { redondear } from '../../../comun/util/curvas.js';
 import { columnaEn, loma, smoothstep } from '../../../comun/util/matematica.js';
+import { avanceAcrobacia } from './acrobacia.js';
 import { giroEnVuelo } from './recorrido-quarter.js';
 
 const RITMO = 1.35 / 0.32 * 0.175;     // zancadas por segundo, las mismas de la entrada y la salida de un truco
@@ -29,10 +30,16 @@ export function armarGuion(mapa, r, partida, llegada, azar = Math.random) {
   /* La escalera se corre de frente y al quarter se entra de frente: queda así antes de lo primero que venga, y si hay que llegar en
      fakie se da vuelta después de lo último. Del quarter puede caer en fakie, así que ahí la vuelta puede venir hecha. */
   const sube = CORRE ? [r.escala.indexOf(1), r.escala.lastIndexOf(1)].map(i => (i < 0 ? -1 : r.t[i])) : [-1, -1], { aire } = r;
-  const antesDe = sube[0] > 0 ? sube[0] : aire ? aire.entra : -1, despuesDe = aire ? aire.plano : sube[1];
+  // A una pared curva también se entra de frente. Puede venir antes de la escalera: manda lo primero, y lo último
+  const { curvo } = r, entradas = [sube[0], aire ? aire.entra : -1, curvo ? curvo.de : -1].filter(t => t > 0);
+  const antesDe = entradas.length ? Math.min(...entradas) : -1, despuesDe = curvo ? Math.max(curvo.a, sube[1]) : aire ? aire.plano : sube[1];
   if (partida === -1) {
     let t = antesDe > 0 ? buscar(0.45, antesDe, 0.1, GIRO, 99) : -1;
-    if (t < 0 && aire) return null;
+    if (t < 0 && curvo && curvo.de === 0) { // viene saliendo del bowl: sale en fakie y se da vuelta afuera
+      t = buscar(curvo.a + 0.1, r.dura - 1.4, 0.1, GIRO, 99);
+      if (t < 0) return null;
+    }
+    if (t < 0 && (aire || curvo)) return null;
     if (t < 0) t = buscar(0.45, r.dura * 0.6, 0.1, GIRO, 3.2);
     if (t < 0) t = buscar(0.45, r.dura * 0.6, 0.1, GIRO, 99);
     if (t < 0) return null;
@@ -72,6 +79,7 @@ export function armarGuion(mapa, r, partida, llegada, azar = Math.random) {
     if (r.escala[i]) { agacha[i] = 0.12; brazos[i] = 0; }
     if (aire && r.t[i] > aire.entra && r.t[i] < aire.sale) { agacha[i] = 0.4; brazos[i] = 0; } // lo demás, en recorrido-quarter.js
   }
+  if (curvo) for (let i = 0; i < n; i++) if (r.t[i] > curvo.de && r.t[i] < curvo.a) { agacha[i] = 0.55; brazos[i] = 0.9; }
   for (const g of giros) if (!g.aire) for (let i = indiceEn(r, g.t - 0.12); i <= indiceEn(r, g.t + g.dura + 0.08); i++) { zancada[i] = 0; agacha[i] = 0.35; brazos[i] = 0.8; }
   // Tiene que haber un momento con las piernas quietas: ahí se cambia de la zancada con que sale a la zancada con que llega
   let quieto = -1;
@@ -88,6 +96,14 @@ export function armarGuion(mapa, r, partida, llegada, azar = Math.random) {
   return g;
 }
 
+/* El guion de un salto de práctica: va deslizando, sin zancadas ni vueltas, y todo pasa en el aire. grados: el giro, + hacia un lado y
+   - hacia el otro. Con media vuelta de más (180, 540) cae de frente; con vueltas enteras (0, 360, 720), en fakie. */
+export function guionDePractica(r, grados) {
+  const nada = new Float64Array(r.n), { aire } = r, a = Math.abs(grados) % 360 === 180 ? 1 : -1, hombro = grados < 0 ? -1 : 1;
+  const agacha = Float64Array.from(r.t, t => 0.3 + 0.1 * smoothstep(aire.entra - 0.4, aire.entra, t)), brazos = nada.slice().fill(0.25);
+  return { giros: [{ t: aire.canto, dura: aire.cae - aire.canto, aire: true, a, hombro, queda: false, grados }], pasos: [], zancada: nada, agacha, brazos, fase: nada, partida: 1, llegada: a, quieto: 0 };
+}
+
 /* Hacia dónde va el cuerpo en el segundo t. frente: 1 o -1, cómo empuja. giro: lo que lleva girado desde ahí.
    total: el ángulo del cuerpo contado desde el rumbo, sin cortes. u: por dónde va el saltito. entera: está dando un 360. */
 export function girosEn(g, t, lado, out) {
@@ -99,7 +115,8 @@ export function girosEn(g, t, lado, out) {
     if (v.aire) { // si cae de frente, giró 180. Al caer el rumbo se da vuelta, así que quien no giró queda en fakie
       const hombro = v.a === -1 && v.queda ? lado.llega : v.hombro;
       out.aire = v.a; out.hombro = hombro;
-      if (u < 1) { if (v.a === 1) { out.giro = out.total = giroEnVuelo(u) * Math.PI * hombro; out.vuela = 1; } } else { out.frente = v.a; out.total = v.a === -1 ? hombro * Math.PI : 0; }
+      if (v.grados !== undefined && u < 1) { out.giro = out.total = avanceAcrobacia(u) * v.grados * Math.PI / 180; out.vuela = 1; } // un aéreo: gira lo que le pidan
+      else if (u < 1) { if (v.a === 1) { out.giro = out.total = giroEnVuelo(u) * Math.PI * hombro; out.vuela = 1; } } else { out.frente = v.a; out.total = v.a === -1 ? hombro * Math.PI : 0; }
       continue;
     }
     if (v.entera) { if (u < 1) { out.giro = w * Math.PI * 2 * v.entera; out.u = u; out.entera = 1; } continue; }

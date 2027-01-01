@@ -1,7 +1,10 @@
 // Botón y reproducción de "Sorpréndeme", el Free ride (las líneas se arman en motor/free-ride.js)
 import { state } from '../../../comun/estado/estado.js';
 import { copiarCamara, setCameraFixed, syncCameraModeUI, volverCamara } from '../../../comun/camara/camara.js';
+import { infoDe } from '../../../comun/parque/medidas.js';
+import { hayRampas, sitioAlAzar, spotsDelParque } from '../../../comun/parque/parques.js';
 import { armarLinea, revisarLinea } from '../motor/free-ride.js';
+import { hayCaminoDeRampa } from '../motor/por-rampa.js';
 import { updateSceneForProgress } from '../motor/mover.js';
 import { updatePlayUI } from './calibrador.js';
 import { cortarA, pasoCine } from './cine.js';
@@ -23,6 +26,23 @@ let corteHecho = false;
 function cortar(momento) {
   if (state.camPreset === 'cine' && !state.camFixed) cortarA(momento);
 }
+// Una línea en cualquier spot del parque. En una rampa va en un punto cualquiera del borde, siempre que desde ahí haya por dónde llegar y salir
+const azar = (a, b) => a + (b - a) * Math.random();
+function lineaDelParque(como) {
+  const linea = { ...armarLinea({ ...como, spots: spotsDelParque() }), sitio: null };
+  for (let i = 0; infoDe(linea.obstacle).rampa && i < 6; i++) {
+    linea.sitio = sitioAlAzar(linea.obstacle, linea.ledgeSide, azar);
+    if (withTemporaryState(linea, hayCaminoDeRampa)) return linea;
+    linea.sitio = null; // el punto de Estudio, que siempre sirve
+  }
+  return linea;
+}
+// Al cambiar de parque, lo que estaba listo puede ser de una rampa que aquí no existe
+function otroParque() {
+  if (!state.freeRide) return;
+  proxima = null;
+  if (infoDe(antes.estado.obstacle).rampa && !hayRampas()) Object.assign(antes.estado, { obstacle: 'ledge', sitio: null });
+}
 function ponerLinea(linea) {
   Object.assign(state, linea, { progress: INICIO });
   corteHecho = Math.random() < 0.4; // algunas líneas van en una sola toma
@@ -36,7 +56,7 @@ function ponerLinea(linea) {
 function prepararProxima(ms) {
   const hasta = performance.now() + ms;
   while (performance.now() < hasta) {
-    if (!proxima) proxima = { linea: armarLinea(), pasos: revisarLinea(), lista: false };
+    if (!proxima) proxima = { linea: lineaDelParque(), pasos: revisarLinea(), lista: false };
     if (proxima.lista) return;
     const r = withTemporaryState(proxima.linea, () => proxima.pasos.next());
     if (!r.done) continue;
@@ -56,7 +76,7 @@ export function iniciarFreeRide() {
   // La primera es corta, para partir al tiro
   let linea, limpia = false;
   for (let i = 0; i < 6 && !limpia; i++) {
-    linea = armarLinea({ simple: true });
+    linea = lineaDelParque({ simple: true });
     limpia = withTemporaryState(linea, () => { const pasos = revisarLinea(); let r; do r = pasos.next(); while (!r.done); return r.value; });
   }
   mostrarEstado();
@@ -104,8 +124,9 @@ export function pasoFreeRide() {
 }
 
 // Botones que piden un truco u obstáculo propio (también terminan el descanso)
-export const DE_TRUCOS = '#spot-opciones button, #lista-trucos button, #combos-listos button, #btn-step-prev, #btn-step-next, [data-vista="este"], [data-sheet="estudio"], [data-sheet="switchup"]';
+export const DE_TRUCOS = '#spot-opciones button, body .rampa-opciones button, #lista-trucos button, #combos-listos button, #btn-step-prev, #btn-step-next, [data-vista="este"], [data-sheet="estudio"], [data-sheet="switchup"]';
 export function conectarFreeRide() {
+  document.addEventListener('otro-parque', otroParque);
   conectarFreeRideAvatar();
   document.getElementById('texto-sorpresa').textContent = NOMBRE_FREE_RIDE;
   document.getElementById('btn-free-ride').addEventListener('click', () => { if (state.freeRide) pararFreeRide(); else iniciarFreeRide(); });

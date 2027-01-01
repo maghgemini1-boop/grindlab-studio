@@ -2,6 +2,7 @@
 import { deporte } from '../base/deporte.js';
 import { state } from '../estado/estado.js';
 import { camera } from '../parque/escena.js';
+import { infoDe } from '../parque/medidas.js';
 import { tomasDelParque } from '../parque/parques.js';
 import { encuadre } from './camara.js';
 import { ladoDeCamara } from './lado.js';
@@ -27,6 +28,7 @@ export function elegirToma(momento, distintaDe = '') {
 }
 export function datosToma(nombre) {
   let [angulo, phi, radius, yOffset] = TOMAS[nombre];
+  if (infoDe(state.obstacle).curva) angulo = Math.min(2.2, Math.max(0.85, angulo)); // el borde dobla: de frente o por detrás hay muro
   // El espacio libre se busca hacia donde va la cámara, que no siempre es el lado del obstáculo (ver lado.js)
   const { espacio, voltear } = tomasDelParque(), mira = ladoDeCamara(), spot = `${state.obstacle}-${mira === 1 ? 'left' : 'right'}`;
   // Si a ese lado hay un muro, la cámara se cierra hacia el frente para quedar delante de él

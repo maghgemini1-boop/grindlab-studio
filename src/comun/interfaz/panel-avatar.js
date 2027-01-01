@@ -21,7 +21,11 @@ import { applyAvatarThemeMaterials, rebuildAvatar } from '../avatar/armado.js';
 import { talla } from '../avatar/esqueleto.js';
 
 // Lo reemplaza el deporte: recibe la pestaña abierta (null = cuerpo entero) y si la persona acaba de cambiarla
-export const vestidor = { enfocar() {} };
+// deADos(): si tiene a alguien al lado. elegirCompanero(alCambiar): los botones para elegirlo, donde el deporte sabe sentar a dos (si no, null)
+// sentar(si): lo sienta en la banca o lo para; paraFoto(): lo deja en una postura tranquila. sentado: cómo está ahora
+export const vestidor = { enfocar() {}, sentar() {}, paraFoto() {}, sentado: false, deADos: () => false, elegirCompanero: null };
+// Funciones que se enteran al abrir (true) y al cerrar (false) la hoja
+export const alAbrirVestidor = [];
 
 const LISTAS = {
   figura: [], // no se elige de una lista
@@ -248,6 +252,7 @@ function abrirPestana(tab, foco = false) {
 // Lo llama el armazón al abrir y al cerrar la hoja
 export function mostrarVestidor(ver) {
   abierto = ver;
+  alAbrirVestidor.forEach(f => f(ver));
   if (ver) {
     historial = [];
     armadoCon = JSON.stringify(state.avatar); // al abrir se ve tal cual lo que ya estaba armado

@@ -1,6 +1,7 @@
 // Hoja Trucos, primer nivel: busca, filtra por tipo y nivel, y elige. Al elegir se cierra y el truco parte desde el principio.
 import { state } from '../../../comun/estado/estado.js';
 import { crearBoton, mostrarEnTira } from '../../../comun/interfaz/iconos.js';
+import { conMarca, explicarLista, pintarListas, pintarTruco } from '../../../comun/rider/index.js';
 import { getCategoryLabel, getCategoryOrder, guardado } from '../estado/guardado.js';
 import { extractPoseFromEntry, getTrickById } from '../estado/lista-trucos.js';
 import { buildDefaultPoseFor, loadPoseForCurrentTrick } from '../estado/pose-activa.js';
@@ -26,14 +27,18 @@ let nivelBuscado = 'todos'; // el nivel mientras se busca; al borrar lo escrito 
 const limpio = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const cuantos = (n, nivel = 'todos') => `${n} ${n === 1 ? 'truco' : 'trucos'}${NIVEL[nivel][n === 1 ? 1 : 2]}`;
 
-function elegir({ t, variacion }) {
+// Lo pone en pantalla, sin tocar la hoja
+export function ponerTruco({ t, variacion }) {
   state.switchUpActive = false;
   fichaSU.clave = '';
   Object.assign(state, { activeTrickId: t.id, variation: variacion, studyPose: false, playing: true, progress: ENTRADA });
   loadPoseForCurrentTrick();
   updatePlayUI();
-  setSheet('trucos');
   syncUI();
+}
+function elegir(f) {
+  setSheet('trucos');
+  ponerTruco(f);
 }
 const etiquetas = ({ t, variacion }) => (variacion !== 'normal' ? [variacion] : t.isCustom ? [t.family, 'custom'] : [t.family]).map(getCategoryLabel).join(' ');
 // Lo que alguien puede escribir y no se lee en la fila: "negativo", "groove", "difícil", "backside"
@@ -80,7 +85,7 @@ function armarTipos() {
     return b;
   }));
 }
-function ponerFiltro(cual) {
+export function ponerFiltro(cual) {
   Object.assign(filtro, cual);
   $('buscar-truco').value = '';
   $('side-panel-scroll').scrollTop = 0;
@@ -107,10 +112,11 @@ function filtrar() {
   if (!texto) nivelBuscado = 'todos';
   const nivel = texto ? nivelBuscado : filtro.nivel;
   const ver = texto ? buscar(texto).filter(f => NIVELES[nivel].includes(nivelDe(f.t))) : trucosDe().map(f => filas.find(x => x.clave === f.clave));
-  $('lista-trucos').replaceChildren(...ver.map(f => f.boton));
+  $('lista-trucos').replaceChildren(...ver.map(f => conMarca(f.boton, [f])));
+  pintarListas(texto ? '' : filtro.lista, lista => ponerFiltro({ lista }));
 
   document.querySelectorAll('#filtros-truco button').forEach(b => {
-    const puesto = !texto && b.dataset.tipo === tipo, n = trucosDe(b.dataset.tipo, nivel).length;
+    const puesto = !texto && b.dataset.tipo === tipo, n = trucosDe(b.dataset.tipo, nivel, texto ? 'todas' : filtro.lista).length;
     b.setAttribute('aria-pressed', String(puesto));
     b.setAttribute('aria-label', `${getCategoryLabel(b.dataset.tipo)} ${cuantos(n)}`); // el número solo no dice qué cuenta
     b.querySelector('i').textContent = n;
@@ -128,7 +134,14 @@ function filtrar() {
 }
 // Una lista vacía dice por qué, y su botón siempre lleva a trucos
 function explicarVacio(texto, tipo, nivel) {
-  const [p, b] = $('sin-trucos').children, hayEnOtroNivel = nivel !== 'todos' && (texto ? buscar(texto) : trucosDe(tipo, 'todos')).length > 0;
+  const [p, b] = $('sin-trucos').children;
+  if (!texto && filtro.lista !== 'todas') {
+    p.textContent = explicarLista(filtro.lista);
+    b.textContent = 'Ver todos los trucos';
+    b.onclick = e => { ponerFiltro({ tipo: 'all', nivel: 'todos', lista: 'todas' }); if (!e.detail) enfocarTipo(); };
+    return;
+  }
+  const hayEnOtroNivel = nivel !== 'todos' && (texto ? buscar(texto) : trucosDe(tipo, 'todos')).length > 0;
   p.textContent = texto ? `No hay trucos${NIVEL[nivel][2]} con ese nombre.` : hayEnOtroNivel ? `En ${getCategoryLabel(tipo)} no hay trucos${NIVEL[nivel][2]}.` : `Todavía no hay trucos en ${getCategoryLabel(tipo)}.`;
   b.textContent = texto ? (hayEnOtroNivel ? 'Buscar en todos los niveles' : 'Borrar la búsqueda') : hayEnOtroNivel ? `Ver ${getCategoryLabel(tipo)} en todos los niveles` : 'Ver todos los trucos';
   b.onclick = e => { if (texto && hayEnOtroNivel) ponerNivel('todos'); else ponerFiltro(texto ? {} : hayEnOtroNivel ? { nivel: 'todos' } : { tipo: 'all', nivel: 'todos' }); if (!e.detail) enfocarTipo(); };
@@ -150,6 +163,7 @@ export function verMarcado() {
 // Marca el truco en pantalla entre los que se ven
 let deslizo = -Infinity;
 export function marcarTruco() {
+  pintarTruco();
   const vistas = filas.filter(f => f.boton.isConnected), actual = !state.switchUpActive && filaEnPantalla(vistas);
   const cambia = actual && actual.boton.getAttribute('aria-pressed') !== 'true' && state.sheet === 'trucos';
   // Si el truco cambia solo, la lista lo sigue; pero no si la persona está mirando otra parte, deslizando o buscando
@@ -167,7 +181,7 @@ export function conectarHojaTrucos() {
   $('nivel-truco').append(...Object.entries(NIVEL).map(([id, [nombre]]) => new Option(nombre, id)));
   $('nivel-truco').addEventListener('change', e => ponerNivel(e.target.value));
   $('side-panel-scroll').addEventListener('scroll', () => { deslizo = performance.now(); }, { passive: true });
-  $('btn-quitar-filtros').addEventListener('click', e => { ponerFiltro({ tipo: 'all', nivel: 'todos' }); if (!e.detail) enfocarTipo(); });
+  $('btn-quitar-filtros').addEventListener('click', e => { ponerFiltro({ tipo: 'all', nivel: 'todos', lista: 'todas' }); if (!e.detail) enfocarTipo(); });
   campo.addEventListener('input', buscarYMarcar);
   campo.addEventListener('keydown', e => {
     if (e.key === 'Escape' && campo.value) { e.stopPropagation(); campo.value = ''; buscarYMarcar(); return; }

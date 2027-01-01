@@ -38,7 +38,8 @@ export const chispas = {
   color: 0xff2e4c
 };
 
-export function updateSparks(dt, active, originPos, surfaceHex) {
+export function updateSparks(dt, active, originPos, surfaceHex, rumbo = 0) { // rumbo: hacia dónde va, si el borde dobla
+  const S = Math.sin(rumbo), C = Math.cos(rumbo);
   sparkPoints.visible = active;
   if (!active) return;
   _sparkColSurf.setHex(surfaceHex || 0xf59e0b);
@@ -47,8 +48,8 @@ export function updateSparks(dt, active, originPos, surfaceHex) {
     sparkLife[i] -= dt * 2.1;
     if (sparkLife[i] <= 0) {
       sparkLife[i] = 0.22 + Math.random() * 0.58;
-      const spZ = originPos.z + (Math.random() - 0.5) * 0.42;
-      sparkPositions[i * 3]     = originPos.x + (Math.random() - 0.5) * 0.07;
+      const largo = (Math.random() - 0.5) * 0.42, ancho = (Math.random() - 0.5) * 0.07, spZ = originPos.z + largo * C - ancho * S;
+      sparkPositions[i * 3]     = originPos.x + largo * S + ancho * C;
       sparkPositions[i * 3 + 1] = getObstacleCopingY(state.obstacle, spZ) + 0.015;
       sparkPositions[i * 3 + 2] = spZ;
       sparkVel[i].set(
@@ -56,6 +57,7 @@ export function updateSparks(dt, active, originPos, surfaceHex) {
         0.45 + Math.random() * 1.15,
         -1.6 - Math.random() * 1.8
       );
+      if (rumbo) { const { x, z } = sparkVel[i]; sparkVel[i].x = x * C + z * S; sparkVel[i].z = z * C - x * S; }
       const r = Math.random();
       const col = r < 0.35 ? _sparkColA : (r < 0.72 ? _sparkColB : _sparkColSurf);
       sparkColors[i * 3] = col.r;

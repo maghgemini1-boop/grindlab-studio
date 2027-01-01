@@ -8,7 +8,8 @@
   "scripts": {
     "construir": "node construir.mjs",
     "trabajar": "node construir.mjs --vigilar",
-    "probar": "cd pruebas && node --test"
+    "probar": "cd pruebas && node --test",
+    "metraje": "node herramientas/metraje.mjs"
   },
   "devDependencies": {
     "esbuild": "0.25.0",

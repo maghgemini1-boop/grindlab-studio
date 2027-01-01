@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { crearNavegador } from './base.mjs';
 import { cargar } from './base-skate.mjs';
 
-const MODULOS = ['comun/base/deporte.js', 'comun/estado/estado.js', 'deportes/skate/equipo/colores.js', 'deportes/skate/equipo/dibujos.js', 'deportes/skate/equipo/zapatillas.js', 'deportes/skate/equipo/panel-tabla.js', 'deportes/skate/equipo/tabla.js', 'deportes/skate/estado/guardado.js', 'deportes/skate/estado/estado-skate.js'];
+const MODULOS = ['comun/base/deporte.js', 'comun/estado/estado.js', 'deportes/skate/equipo/colores.js', 'deportes/skate/equipo/dibujos.js', 'comun/avatar/zapatillas.js', 'deportes/skate/equipo/panel-tabla.js', 'deportes/skate/equipo/tabla.js', 'deportes/skate/estado/guardado.js', 'deportes/skate/estado/estado-skate.js'];
 const abrir = navegador => cargar(MODULOS.map(m => `export * from './src/${m}';`).join('\n'), { navegador });
 
 test('los colores se guardan en su propia clave y vuelven; el personaje no cambia', async () => {

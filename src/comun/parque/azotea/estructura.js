@@ -1,5 +1,6 @@
 /* La azotea: losa, plataforma central con escaleras a los dos lados, quarters, agua, jardín, ascensor y pista de aterrizaje.
    Coordenadas propias: X crece hacia el este y Z hacia el sur, con el centro en la plataforma. */
+import { corridoDe, largoDeBanca } from '../banca.js';
 import * as THREE from 'three';
 import { DECK_H } from '../medidas.js';
 import { registerFontTextureRedraw } from '../texturas.js';
@@ -171,7 +172,7 @@ function nombre(g) {
 }
 
 function banca(g) {
-  const poner = ponerEn(g), alto = 0.46, fondo = 0.46, largo = 2.5;
+  const poner = ponerEn(g), alto = 0.46, fondo = 0.46, largo = largoDeBanca(2.5), corre = corridoDe(2.5);
   poner.caja(largo, 0.07, fondo, M.madera, 0, alto - 0.035, 0, { sombra: true });
   poner.caja(largo + 0.02, 0.016, fondo + 0.02, M.champana, 0, alto - 0.078, 0);
   poner.caja(largo - 0.5, alto - 0.09, fondo - 0.2, M.marmol, 0, (alto - 0.09) / 2, -0.06, { sombra: true });
@@ -180,10 +181,10 @@ function banca(g) {
   // Bolso de cuero y manta doblada
   const bolso = new THREE.CapsuleGeometry(0.092, 0.25, 6, 18);
   bolso.rotateZ(PI / 2); bolso.scale(1, 0.92, 1.15);
-  poner(bolso, M.cuero, 0.80, alto + 0.082, -0.05, { ry: 0.14, sombra: true });
-  poner(new THREE.TorusGeometry(0.075, 0.006, 8, 20, PI), M.cuero, 0.80, alto + 0.155, -0.05, { ry: 0.14 });
-  [-0.13, 0.13].forEach(x => poner(new THREE.TorusGeometry(0.096, 0.005, 8, 28), M.champana, 0.80 + x, alto + 0.082, -0.05 - x * 0.14, { ry: PI / 2 + 0.14 }));
-  [0, 1, 2].forEach(i => poner.caja(0.40 - i * 0.012, 0.030, 0.32 - i * 0.01, i % 2 ? M.piedra : M.grafito, -0.88, alto + 0.016 + i * 0.030, -0.02, { ry: 0.06 * (i - 1) }));
+  poner(bolso, M.cuero, 0.80 + corre * 1.8, alto + 0.082, -0.05, { ry: 0.14, sombra: true });
+  poner(new THREE.TorusGeometry(0.075, 0.006, 8, 20, PI), M.cuero, 0.80 + corre * 1.8, alto + 0.155, -0.05, { ry: 0.14 });
+  [-0.13, 0.13].forEach(x => poner(new THREE.TorusGeometry(0.096, 0.005, 8, 28), M.champana, 0.80 + corre * 1.8 + x, alto + 0.082, -0.05 - x * 0.14, { ry: PI / 2 + 0.14 }));
+  [0, 1, 2].forEach(i => poner.caja(0.40 - i * 0.012, 0.030, 0.32 - i * 0.01, i % 2 ? M.piedra : M.grafito, -0.88 - corre, alto + 0.016 + i * 0.030, -0.02, { ry: 0.06 * (i - 1) }));
 }
 
 // Pista de aterrizaje: un disco en voladizo unido por una pasarela

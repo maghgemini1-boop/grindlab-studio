@@ -7,12 +7,12 @@ import {
   UARM_LEN, waistPivot
 } from '../../../comun/avatar/esqueleto.js';
 import { cuerpoActivo } from '../../../comun/avatar/cuerpos.js';
-import { armL, armR, legL, legR, updateArm, updateLeg } from '../../../comun/avatar/extremidades.js';
+import { armL, armR, legL, legR, radioBrazo, radioPierna, updateArm, updateLeg } from '../../../comun/avatar/extremidades.js';
 import { solveTwoBoneIK } from '../../../comun/avatar/rodillas.js';
 import { apartarDelTorso, updateOutfit } from '../../../comun/avatar/torso.js';
 import { apagarVida } from '../../../comun/avatar/vida.js';
 import { deporte } from '../../../comun/base/deporte.js';
-import { asentarEncuadre, copiarCamara, encuadrar, encuadre, llevarCamara, sceneFocus, volverCamara } from '../../../comun/camara/camara.js';
+import { asentarEncuadre, cam, copiarCamara, encuadrar, encuadre, llevarCamara, sceneFocus, volverCamara } from '../../../comun/camara/camara.js';
 import { gesto } from '../../../comun/camara/gestos.js';
 import { grindTrailMesh, haloLeft, haloRight } from '../../../comun/efectos/contacto.js';
 import { state } from '../../../comun/estado/estado.js';
@@ -22,7 +22,7 @@ import { camera, contactLight, fillLight, keyLight, neonMagentaLight, renderer }
 import { ubicarParque } from '../../../comun/parque/parques.js';
 import { roce } from '../cuerpo/efectos.js';
 import { alumbrarMadera, ponerTabla } from '../equipo/tabla.js';
-import { ponerZapato } from '../equipo/zapatillas.js';
+import { ponerZapato } from '../../../comun/avatar/zapatillas.js';
 import { dibujar as dibujarTruco } from '../motor/dibujar.js';
 import { ANCHO, LIJA, SOBRE_PISO, SUELA } from '../motor/medidas.js';
 import { elSidePanel } from './paneles.js';
@@ -37,7 +37,7 @@ const CABEZA = 'cabeza';
 const TOMAS = {
   cara: [CABEZA, 0.09, 0.47, 0.46, 1.53, 0.16], pelo: [CABEZA, 0.10, 0.66, 0.60, 1.50, 0.36], cyber: [CABEZA, 0.06, 0.54, 0.50, 1.53, -0.30],
   ropa: ['piso', 1.02, 1.98, 0.95, 1.50, 0.22], cuerpo: ['piso', 1.02, 2.38, 1.06, 1.52, 0.12], patines: ['piso', 0.16, 0.86, 1.30, 1.16, 0.50],
-  deCanto: ['piso', -0.13, 0.98, 1.10, 1.42, 0.12]
+  deCanto: ['piso', -0.13, 0.98, 1.10, 1.42, 0.12], banca: ['piso', 0.64, 1.80, 1.30, 1.48, 0]
 };
 const QUIETO = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -56,7 +56,67 @@ const lados = [
 // De medidas del personaje (x: su izquierda, z: hacia adelante) a posiciones del parque
 const enLugar = v => { v.applyQuaternion(_qGiro); v.x += LUGAR.x; v.z += LUGAR.z; return v; };
 
+/* Sentado en la banca, para su perfil y su foto: los codos en los muslos y los pies sobre la tabla, que está en el piso. Medidas desde el
+   centro de la banca. Arrastrar mueve la cámara, no al personaje */
+const DE_LADO = 0.42, HASTA = 1.05; // desde dónde se mira, y cuánto se puede rodear sin entrar al muro
+const SENTADO = { cadera: [0.125, 0.02], inclina: [0.21, 0.66], tabla: 0.47, pies: [[0.215, 0.10], [0.205, 0.16]], manos: [[0.030, 0.60, 0.66], [-0.045, 0.56, 0.62]] };
+const _qBanca = new THREE.Quaternion().setFromAxisAngle(_arriba, BANCA.mira), _a = _v(), _alza = _v(), _derecha = _v().set(1, 0, 0).applyQuaternion(_qBanca);
+const enBanca = v => { v.applyQuaternion(_qBanca); v.x += BANCA.x; v.z += BANCA.z; return v; };
+function dibujarSentado() {
+  ubicarParque('descanso');
+  const vida = QUIETO.matches ? 0 : 1, aire = Math.sin(reloj * 1.5) * vida, vaiven = Math.sin(reloj * 0.31) * vida, { pierna, brazo, tronco } = talla;
+  const [sube, cz] = SENTADO.cadera, [caderaX, torso] = SENTADO.inclina, y = BANCA.alto + sube * tronco, pz = cz + (SENTADO.tabla - cz) * pierna; // con otra talla, los pies se acercan o se alejan
+  enBanca(tablaQuieta.pos.set(0, SOBRE_PISO, pz + 0.03));
+  tablaQuieta.quat.setFromEuler(_euler.set(0, BANCA.mira + Math.PI / 2, 0));
+  ponerTabla(tablaQuieta);
+  alumbrarMadera(1);
+
+  pelvisGroup.scale.setScalar(tronco);
+  enBanca(pelvisGroup.position.set(vaiven * 0.003, y, cz));
+  pelvisGroup.rotation.set(caderaX, BANCA.mira, 0);
+  const t = torso - aire * 0.02;
+  waistPivot.rotation.set(t * 0.45, vaiven * 0.02, 0);
+  chestPivot.rotation.set(t * 0.55, vaiven * 0.03, 0);
+  headPivot.rotation.set(-0.59 + aire * 0.012, vaiven * 0.12, vaiven * 0.012);
+  pelvisGroup.updateMatrixWorld(true);
+  conVistaPrevia(updateOutfit);
+
+  _pecho.set(1, 0, 0).transformDirection(chestPivot.matrixWorld);
+  lados.forEach((l, i) => {
+    const { lado } = l, [px, abre] = SENTADO.pies[i], [mx, my, mz] = SENTADO.manos[i];
+    l.anclaCadera.getWorldPosition(l.cadera);
+    enBanca(l.tobillo.set(lado * px, SUELA + SOBRE_TABLA, pz));
+    _polo.lerpVectors(l.cadera, l.tobillo, 0.5).add(_dir.set(lado * 0.10, 0.45, 0.40).applyQuaternion(_qBanca));
+    solveTwoBoneIK(l.cadera, l.tobillo, _polo, THIGH_LEN * pierna, SHIN_LEN * pierna, l.rodilla);
+    l.quat.setFromEuler(_euler.set(0, BANCA.mira + lado * abre, 0));
+    updateLeg(l.pierna, l.cadera, l.rodilla, l.tobillo, _derecha);
+    ponerZapato(l.letra, l.tobillo, l.quat, l.rodilla);
+
+    // El codo va donde el largo del brazo alcanza el muslo, y el antebrazo cuelga hacia el centro
+    l.anclaHombro.getWorldPosition(l.hombro);
+    const largo = UARM_LEN * brazo;
+    _dir.subVectors(l.rodilla, l.cadera).normalize();
+    _alza.set(0, 1, 0).addScaledVector(_dir, -_dir.y).normalize().multiplyScalar(radioPierna(0.36) + radioBrazo(0.5) * 0.85);
+    _a.copy(l.cadera).add(_alza).sub(l.hombro);
+    const b = _a.dot(_dir), disc = b * b - (_a.lengthSq() - largo * largo);
+    l.codo.copy(_a).addScaledVector(_dir, THREE.MathUtils.clamp(-b + Math.sqrt(Math.max(0, disc)), 0.12, THIGH_LEN * pierna - 0.02)).setLength(largo).add(l.hombro);
+    enBanca(l.muneca.set(mx, my, mz)).sub(l.codo).setLength(FARM_LEN * brazo).add(l.codo);
+    apartarDelTorso(l.muneca, cuerpoActivo.spec);
+    _polo.copy(l.codo);
+    solveTwoBoneIK(l.hombro, l.muneca, _polo, largo, FARM_LEN * brazo, l.codo);
+    updateArm(l.brazo, l.hombro, l.codo, l.muneca, _pecho);
+    // La mano cuelga suelta, un poco más que el antebrazo
+    _dir.subVectors(l.muneca, l.codo).normalize().applyQuaternion(_q.copy(_qBanca).invert());
+    _dir.y -= 0.55;
+    l.brazo.hand.quaternion.copy(_qBanca).multiply(_q.setFromUnitVectors(_abajo, _dir.normalize()));
+  });
+  roce.activo = haloLeft.visible = haloRight.visible = grindTrailMesh.visible = false;
+  contactLight.intensity = 0;
+  alumbrar(BANCA.x, BANCA.z);
+  enBanca(sceneFocus.set(0, 0.8, 0.15));
+}
 function dibujar() {
+  if (vestidor.sentado) { dibujarSentado(); return; }
   ubicarParque('descanso');
   const mira = BANCA.mira + giro.valor, vida = QUIETO.matches ? 0 : 1, aire = Math.sin(reloj * 1.5) * vida, vaiven = Math.sin(reloj * 0.6) * vida;
   _qGiro.setFromAxisAngle(_arriba, mira);
@@ -103,17 +163,19 @@ function dibujar() {
 
   roce.activo = haloLeft.visible = haloRight.visible = grindTrailMesh.visible = false;
   contactLight.intensity = 0;
-  // La luz principal entra de frente y de lado: la cara nunca queda en sombra
-  const luz = (l, x, y, z) => enLuz(l.position.set(x, y, z));
+  alumbrar(LUGAR.x, LUGAR.z);
+  sceneFocus.set(LUGAR.x, 1, LUGAR.z);
+}
+// La luz principal entra de frente y de lado: la cara nunca queda en sombra
+function alumbrar(x, z) {
+  const luz = (l, a, b, c) => { l.position.set(a, b, c).applyQuaternion(_qFrente); l.position.x += x; l.position.z += z; };
   luz(keyLight, 2.6, 5.4, 5.2);
-  keyLight.target.position.set(LUGAR.x, 0.9, LUGAR.z);
+  keyLight.target.position.set(x, 0.9, z);
   keyLight.target.updateMatrixWorld();
   luz(neonMagentaLight, -3.4, 2.6, -1.0);
   luz(fillLight, 3.4, 2.4, 0.4);
-  sceneFocus.set(LUGAR.x, 1, LUGAR.z);
 }
 const _qFrente = new THREE.Quaternion().setFromAxisAngle(_arriba, BANCA.mira);
-const enLuz = v => { v.applyQuaternion(_qFrente); v.x += LUGAR.x; v.z += LUGAR.z; };
 
 function paso(ahora) {
   cuadro = requestAnimationFrame(paso);
@@ -133,11 +195,11 @@ export function encuadrarVestidor(suave) {
   const w = window.innerWidth, h = window.innerHeight, caja = elSidePanel.getBoundingClientRect(), abajo = caja.width > w * 0.8;
   const dock = document.getElementById('dock-barra').getBoundingClientRect(), pisa = dock.height ? h - dock.top : 0;
   const altoLibre = Math.max(120, h - (abajo ? elSidePanel.offsetHeight : pisa)), anchoLibre = Math.max(160, abajo ? w : w - elSidePanel.offsetWidth);
-  const [desde, y0, alto0, ancho0, phi, gira] = TOMAS[toma], crece = desde === CABEZA ? talla.cabeza : toma === 'ropa' ? altoDeTalla() : 1;
+  const [desde, y0, alto0, ancho0, phi, gira] = TOMAS[vestidor.sentado ? 'banca' : toma], crece = desde === CABEZA ? talla.cabeza : toma === 'ropa' ? altoDeTalla() : 1;
   const cerca = h / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
   const radius = Math.max(alto0 * crece / (altoLibre * 0.94), ancho0 * crece / (anchoLibre * 0.94)) * cerca;
   Object.assign(encuadre, { lejos: 1, cabe: 0, escala: 1, sube: Math.round((h - altoLibre) / 2), corre: abajo ? 0 : Math.round((w - anchoLibre) / 2) });
-  const meta = { theta: BANCA.mira, phi, radius, yOffset: (desde === CABEZA ? headPivot.getWorldPosition(_dir).y : 0) + y0 * crece - 1 };
+  const meta = { theta: BANCA.mira + (vestidor.sentado ? DE_LADO : 0), phi, radius, yOffset: (desde === CABEZA ? headPivot.getWorldPosition(_dir).y : 0) + y0 * crece - (vestidor.sentado ? 0.8 : 1) }; // desde sceneFocus
   if (suave) { giro.meta = Math.round(giro.meta / (Math.PI * 2)) * Math.PI * 2 + gira; llevarCamara(meta); }
   else { encuadrar(meta); asentarEncuadre(); }
 }
@@ -151,7 +213,10 @@ export function abrirVestidor() {
   giro.valor = giro.meta = TOMAS.cuerpo[5];
   canto.valor = canto.meta = 0;
   deporte.dibujar = () => { ultimo = performance.now(); dibujar(); }; // y `paso` no repite ese cuadro
-  gesto.girar = dx => { giro.meta += dx * 0.011; };
+  gesto.girar = dx => {
+    if (vestidor.sentado) cam.theta = THREE.MathUtils.clamp(cam.theta - dx * 0.008, BANCA.mira - HASTA, BANCA.mira + HASTA);
+    else giro.meta += dx * 0.011;
+  };
   document.body.classList.add('vestidor');
   mostrarVestidor(true);
   dibujar();
@@ -161,6 +226,7 @@ export function abrirVestidor() {
 export function cerrarVestidor() {
   if (!antes) return;
   cancelAnimationFrame(cuadro);
+  vestidor.sentar(false);
   gesto.girar = null;
   deporte.dibujar = dibujarTruco;
   document.body.classList.remove('vestidor');
@@ -174,6 +240,12 @@ export function cerrarVestidor() {
   asentarEncuadre();
   pintarReproduccion();
 }
+vestidor.sentar = si => {
+  if (vestidor.sentado === si || (si && !antes)) return;
+  vestidor.sentado = si;
+  if (antes) dibujar();
+};
+vestidor.paraFoto = () => dibujar();
 vestidor.enfocar = parte => {
   canto.meta = parte && SE_VE_ABAJO.includes(parteElegida()) ? 1 : 0;
   toma = canto.meta ? 'deCanto' : parte || 'cuerpo';

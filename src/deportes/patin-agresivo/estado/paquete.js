@@ -5,6 +5,7 @@ import {
   normalizeCategoryConfig, SWITCHUP_MAX_ITEMS, VALID_SU_ENTRY_SET, VALID_SU_ENTRY_SPINS, VALID_SU_EXIT_SPINS,
   VALID_SU_START_SET, VALID_SU_TRANS_SPINS, VALID_VARIATIONS_SET
 } from '../datos/constantes.js';
+import { normalizarAereos } from '../aereos/campos.js';
 import { TRICKS } from '../datos/trucos.js';
 import { normalizarFichas, normalizarPose, normalizarPoses, normalizarTrucos, tienePose } from './pose.js';
 
@@ -64,7 +65,8 @@ const REVISAR = {
   hiddenTricks: normalizarQuitados,
   categories: normalizeCategoryConfig,
   switchUp: normalizeSwitchUpConfig,
-  malaSuerte: normalizarSuerte
+  malaSuerte: normalizarSuerte,
+  aereos: normalizarAereos
 };
 export const CAMPOS_PUBLICOS = ['exportedAt', ...Object.keys(REVISAR)];
 

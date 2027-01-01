@@ -1,6 +1,7 @@
 // Bucle de animación
 import * as THREE from 'three';
 import { deporte } from '../../../comun/base/deporte.js';
+import { vueltaDelDuelo } from '../../../comun/duelo/index.js';
 import { state } from '../../../comun/estado/estado.js';
 import { camera, renderer, scene } from '../../../comun/parque/escena.js';
 import { haloLeft, haloRight } from '../../../comun/efectos/contacto.js';
@@ -10,6 +11,7 @@ import { animarParque } from '../../../comun/parque/parques.js';
 import { medirCuadro } from '../../../comun/base/calidad.js';
 import { avanceDelCuadro } from '../motor/ritmo.js';
 import { prepareDodges } from '../motor/esquive.js';
+import { rumboEnRampa } from '../motor/por-rampa.js';
 import { isCurrentlyGrinding, sparkOrigin, updateSceneForProgress } from '../motor/mover.js';
 import { pasoDescanso } from '../motor/descanso.js';
 import { activeCamKeys, sceneFocus, seguirParque, updateCamera, updateCameraFreeMove } from '../../../comun/camara/camara.js';
@@ -17,6 +19,7 @@ import { calmarVida } from '../../../comun/avatar/vida.js';
 import { pasoRostro } from '../../../comun/avatar/rostro-vivo.js';
 import { elScrubber } from '../interfaz/elementos.js';
 import { pasoFreeRide } from '../interfaz/free-ride.js';
+import { pasoPractica, practica } from '../interfaz/aereos.js';
 import { pasoSeguir, seguir } from '../interfaz/seguir.js';
 import { updatePoseWarning } from '../interfaz/aviso-choque.js';
 
@@ -49,10 +52,12 @@ export function pasoEscena(dt, seg, ritmo = 1) {
       prepareDodges(3);
       state.progress += avanceDelCuadro(state.progress, dt);
     }
-    if (!seguir.activo || !pasoSeguir(dt)) pasoFreeRide();
+    if (practica.activa) pasoPractica(dt);
+    else if (!seguir.activo || !pasoSeguir(dt)) pasoFreeRide();
     const otraVuelta = state.progress > 1;
     if (otraVuelta) state.progress -= 1;
-    elScrubber.value = Math.round(state.progress * 1000);
+    if (otraVuelta) vueltaDelDuelo(); // en el modo SKATE, ahora le toca mostrarlo al otro rider
+    if (!practica.activa) elScrubber.value = Math.round(state.progress * 1000);
     _antes.copy(sceneFocus);
     updateSceneForProgress(state.progress, dt * state.speed); // en cámara lenta el cuerpo también se mueve lento
     seguirVuelta(otraVuelta, dt);
@@ -65,7 +70,7 @@ export function pasoEscena(dt, seg, ritmo = 1) {
   if (haloRight.visible) haloRight.scale.set(pulse, pulse, 1);
 
   pasoRostro(dt * ritmo);
-  updateSparks(dt * ritmo, isCurrentlyGrinding, sparkOrigin, chispas.color);
+  updateSparks(dt * ritmo, isCurrentlyGrinding, sparkOrigin, chispas.color, rumboEnRampa());
   updateDust(dt * ritmo, seg);
   animarParque(seg);
   updateCameraFreeMove(dt);

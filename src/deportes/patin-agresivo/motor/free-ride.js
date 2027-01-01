@@ -1,8 +1,8 @@
 /* Free ride: arma líneas al azar con los trucos que existen.
-   Una línea es un Switch-Up de 1 a 4 trucos en uno de los seis spots. Antes de mostrarla
+   Una línea es un Switch-Up de 1 a 4 trucos en uno de los spots del parque (en una rampa, hasta 3). Antes de mostrarla
    se calcula completa, por partes, y se descarta si alguna pierna o patín choca. */
 import { conPeso } from '../../../comun/camara/tomas.js';
-import { OBSTACLE_META } from '../../../comun/parque/medidas.js';
+import { infoDe, OBSTACLE_META } from '../../../comun/parque/medidas.js';
 import { state } from '../../../comun/estado/estado.js';
 import { caeAlOtroLado, getValidEntrySpinsForTrick, getValidExitSpinsForTrick } from '../estado/giros.js';
 import { trucosParaElegir } from '../estado/lista-trucos.js';
@@ -18,14 +18,15 @@ function mezclar(lista) {
   return out;
 }
 
-const CUANTOS = [[1, 20], [2, 34], [3, 30], [4, 16]];
-let porVisitar = [], ultimoSpot = '';
+const CUANTOS = [[1, 20], [2, 34], [3, 30], [4, 16]], EN_RAMPA = CUANTOS.slice(0, 3);
+let porVisitar = [], ultimoSpot = '', deEstos = '';
 let recientes = []; // trucos de las últimas líneas: se evitan para no repetir
 
-// Pasa por los seis spots antes de repetir uno
-function siguienteSpot() {
-  if (!porVisitar.length) {
-    porVisitar = mezclar(Object.keys(OBSTACLE_META));
+// Pasa por todos los spots antes de repetir uno. Al cambiar de parque, empieza de nuevo
+function siguienteSpot(spots) {
+  if (!porVisitar.length || deEstos !== spots.join()) {
+    deEstos = spots.join();
+    porVisitar = mezclar(spots);
     if (porVisitar[0] === ultimoSpot) porVisitar.push(porVisitar.shift());
   }
   return (ultimoSpot = porVisitar.shift());
@@ -37,22 +38,23 @@ function elegirTrucos(cuantos, todos) {
   return elegidos;
 }
 // Los giros chicos salen más seguido que los grandes
-const giro = valores => conPeso(valores.slice(0, 2).map((v, i) => [v, i ? 1 : 3]));
+export const giro = valores => conPeso(valores.slice(0, 2).map((v, i) => [v, i ? 1 : 3]));
 
 // Los grados que dejan el truco mirando a su lado
-function entradasQueCalzan({ t, variacion }, startMode, entryMode) {
+export function entradasQueCalzan({ t, variacion }, startMode, entryMode) {
   const { trick, pose } = resolveSwitchUpItem({ trickId: t.id, variation: variacion });
   return getValidEntrySpinsForTrick(t).filter(entrySpin => !caeAlOtroLado(trick, pose, { startMode, entryMode, entrySpin }));
 }
 
-/* simple: un solo truco, sin adornos. solo: un solo truco. spot: dónde (vacío = el que toque).
+/* simple: un solo truco, sin adornos. solo: un solo truco. cuantos: esa cantidad. spot: dónde (vacío = el que toque, de `spots`).
    filas: de cuáles elegir, [{ t, variacion }]; vacío = de todos los de la lista */
-export function armarLinea({ simple = false, solo = false, spot = '', filas = [] } = {}) {
-  const elegidos = elegirTrucos(simple || solo ? 1 : conPeso(CUANTOS), filas.length ? filas : trucosParaElegir()), trucos = elegidos.map(x => x.t);
+export function armarLinea({ simple = false, solo = false, cuantos = 0, spot = '', spots = Object.keys(OBSTACLE_META), filas = [] } = {}) {
+  const obstacle = spot || siguienteSpot(spots);
+  const elegidos = elegirTrucos(simple || solo ? 1 : cuantos || conPeso(infoDe(obstacle).rampa ? EN_RAMPA : CUANTOS), filas.length ? filas : trucosParaElegir()), trucos = elegidos.map(x => x.t);
   const entrada = simple ? 'direct' : conPeso([['direct', 62], ['alleyoop', 21], ['truespin', 17]]);
   const ultimo = trucos[trucos.length - 1], startMode = !simple && moneda(0.2) ? 'fakie' : 'regular';
   return {
-    obstacle: spot || siguienteSpot(),
+    obstacle,
     ledgeSide: azar(['left', 'right']),
     studyPose: false,
     legCollision: true,

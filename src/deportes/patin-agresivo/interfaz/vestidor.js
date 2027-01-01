@@ -3,7 +3,7 @@
    Qué se puede cambiar y cómo se ven las fichas está en comun/interfaz/panel-avatar.js. */
 import * as THREE from 'three';
 import { deporte } from '../../../comun/base/deporte.js';
-import { asentarEncuadre, copiarCamara, encuadrar, encuadre, llevarCamara, sceneFocus, volverCamara } from '../../../comun/camara/camara.js';
+import { asentarEncuadre, cam, copiarCamara, encuadrar, encuadre, llevarCamara, sceneFocus, volverCamara } from '../../../comun/camara/camara.js';
 import { gesto } from '../../../comun/camara/gestos.js';
 import { state } from '../../../comun/estado/estado.js';
 import { armL, armR, legL, legR, updateArm, updateLeg } from '../../../comun/avatar/extremidades.js';
@@ -20,6 +20,8 @@ import { BANCA } from '../../../comun/parque/banca.js';
 import { camera, contactLight, fillLight, keyLight, neonMagentaLight } from '../../../comun/parque/escena.js';
 import { ubicarParque } from '../../../comun/parque/parques.js';
 import { highlightSkateSurface, skateL, skateR, updateSkateCuff } from '../equipo/patines.js';
+import { hayCompanero, pararse, sentarse } from '../motor/companero.js';
+import { dibujarDescanso, empezarDescanso, pasoDescanso, terminarDescanso } from '../motor/descanso.js';
 import { updateSceneForProgress } from '../motor/mover.js';
 import { solveTwoBoneIK } from '../motor/rodillas.js';
 import { updatePlayUI } from './calibrador.js';
@@ -35,7 +37,8 @@ const LUGAR = { x: BANCA.x + Math.sin(BANCA.mira) * 1.5, z: BANCA.z + Math.cos(B
 const CABEZA = 'cabeza';
 const TOMAS = {
   cara: [CABEZA, 0.09, 0.47, 0.46, 1.53, 0.16], pelo: [CABEZA, 0.10, 0.66, 0.60, 1.50, 0.36], cyber: [CABEZA, 0.06, 0.54, 0.50, 1.53, -0.30],
-  ropa: ['piso', 1.10, 1.98, 0.95, 1.50, 0.22], cuerpo: ['piso', 1.10, 2.38, 1.06, 1.52, 0.12], patines: ['piso', 0.26, 0.76, 0.88, 1.33, 0.62]
+  ropa: ['piso', 1.10, 1.98, 0.95, 1.50, 0.22], cuerpo: ['piso', 1.10, 2.38, 1.06, 1.52, 0.12], patines: ['piso', 0.26, 0.76, 0.88, 1.33, 0.62],
+  banca: ['piso', 0.64, 1.80, 1.30, 1.48, 0], deADos: ['piso', 0.64, 1.80, 2.15, 1.48, 0]
 };
 const QUIETO = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -52,7 +55,14 @@ const lados = [
 // De medidas del personaje (x: su izquierda, z: hacia adelante) a posiciones del parque
 const enLugar = v => { v.applyQuaternion(_qGiro); v.x += LUGAR.x; v.z += LUGAR.z; return v; };
 
+// Sentado en la banca, para su perfil y su foto: es el mismo descanso de Trucos, con la luz de aquí. Arrastrar mueve la cámara, no al personaje
+const DE_LADO = 0.42, HASTA = 1.05; // desde dónde se mira, y cuánto se puede rodear sin entrar al muro
+function dibujarSentado() {
+  dibujarDescanso();
+  alumbrar(BANCA.x, BANCA.z);
+}
 function dibujar() {
+  if (vestidor.sentado) { dibujarSentado(); return; }
   ubicarParque('descanso');
   const mira = BANCA.mira + giro.valor, vida = QUIETO.matches ? 0 : 1;
   const aire = Math.sin(reloj * 1.5) * vida, vaiven = Math.sin(reloj * 0.6) * vida;
@@ -100,17 +110,19 @@ function dibujar() {
 
   haloLeft.visible = haloRight.visible = grindTrailMesh.visible = false;
   contactLight.intensity = 0;
-  // La luz principal entra de frente y de lado: la cara nunca queda en sombra
-  const luz = (l, x, y, z) => enLuz(l.position.set(x, y, z));
+  alumbrar(LUGAR.x, LUGAR.z);
+  sceneFocus.set(LUGAR.x, 1, LUGAR.z);
+}
+// La luz principal entra de frente y de lado: la cara nunca queda en sombra
+function alumbrar(x, z) {
+  const luz = (l, a, b, c) => { l.position.set(a, b, c).applyQuaternion(_qFrente); l.position.x += x; l.position.z += z; };
   luz(keyLight, 2.6, 5.4, 5.2);
-  keyLight.target.position.set(LUGAR.x, 0.9, LUGAR.z);
+  keyLight.target.position.set(x, 0.9, z);
   keyLight.target.updateMatrixWorld();
   luz(neonMagentaLight, -3.4, 2.6, -1.0);
   luz(fillLight, 3.4, 2.4, 0.4);
-  sceneFocus.set(LUGAR.x, 1, LUGAR.z);
 }
 const _qFrente = new THREE.Quaternion().setFromAxisAngle(_arriba, BANCA.mira);
-const enLuz = v => { v.applyQuaternion(_qFrente); v.x += LUGAR.x; v.z += LUGAR.z; };
 
 function paso(ahora) {
   cuadro = requestAnimationFrame(paso);
@@ -118,6 +130,7 @@ function paso(ahora) {
   const dt = Math.min(0.05, (ahora - ultimo) / 1000), gira = Math.abs(giro.meta - giro.valor) > 0.002;
   if (dt < (gira ? 0.012 : 0.03)) return; // quieto alcanza con 30 cuadros
   ultimo = ahora;
+  if (vestidor.sentado) { pasoDescanso(dt); dibujar(); return; }
   reloj += dt;
   giro.valor += (giro.meta - giro.valor) * (1 - Math.pow(0.80, dt * 60));
   dibujar();
@@ -129,12 +142,12 @@ export function encuadrarVestidor(suave) {
   const w = window.innerWidth, h = window.innerHeight, caja = elSidePanel.getBoundingClientRect(), abajo = caja.width > w * 0.8;
   const dock = document.getElementById('dock-barra').getBoundingClientRect(), pisa = dock.height ? h - dock.top : 0; // en pantallas grandes las secciones siguen abajo
   const altoLibre = Math.max(120, h - (abajo ? elSidePanel.offsetHeight : pisa)), anchoLibre = Math.max(160, abajo ? w : w - elSidePanel.offsetWidth);
-  const [desde, y0, alto0, ancho0, phi, gira] = TOMAS[toma], crece = desde === CABEZA ? talla.cabeza : toma === 'ropa' ? altoDeTalla() : 1;
+  const [desde, y0, alto0, ancho0, phi, gira] = TOMAS[vestidor.sentado ? (hayCompanero() ? 'deADos' : 'banca') : toma], crece = desde === CABEZA ? talla.cabeza : toma === 'ropa' ? altoDeTalla() : 1;
   const y = y0 * crece, alto = alto0 * crece, ancho = ancho0 * crece;
   const cerca = h / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
   const radius = Math.max(alto / (altoLibre * 0.94), ancho / (anchoLibre * 0.94)) * cerca;
   Object.assign(encuadre, { lejos: 1, cabe: 0, escala: 1, sube: Math.round((h - altoLibre) / 2), corre: abajo ? 0 : Math.round((w - anchoLibre) / 2) });
-  const meta = { theta: BANCA.mira, phi, radius, yOffset: (desde === CABEZA ? headPivot.getWorldPosition(_dir).y : 0) + y - 1 };
+  const meta = { theta: BANCA.mira + (!vestidor.sentado ? 0 : hayCompanero() ? DE_LADO * 0.6 : DE_LADO), phi, radius, yOffset: (desde === CABEZA ? headPivot.getWorldPosition(_dir).y : 0) + y - (vestidor.sentado ? 0.8 : 1) }; // desde sceneFocus
   if (suave) { giro.meta = Math.round(giro.meta / (Math.PI * 2)) * Math.PI * 2 + gira; llevarCamara(meta); }
   else { encuadrar(meta); asentarEncuadre(); }
 }
@@ -148,7 +161,10 @@ export function abrirVestidor() {
   toma = 'cuerpo';
   giro.valor = giro.meta = TOMAS.cuerpo[5];
   deporte.dibujar = () => { ultimo = performance.now(); dibujar(); }; // y `paso` no repite ese cuadro
-  gesto.girar = dx => { giro.meta += dx * 0.011; };
+  gesto.girar = dx => {
+    if (vestidor.sentado) cam.theta = THREE.MathUtils.clamp(cam.theta - dx * 0.008, BANCA.mira - HASTA, BANCA.mira + HASTA);
+    else giro.meta += dx * 0.011;
+  };
   document.body.classList.add('vestidor');
   mostrarVestidor(true);
   dibujar();
@@ -158,6 +174,7 @@ export function abrirVestidor() {
 export function cerrarVestidor() {
   if (!antes) return;
   cancelAnimationFrame(cuadro);
+  vestidor.sentar(false);
   gesto.girar = null;
   deporte.dibujar = updateSceneForProgress;
   document.body.classList.remove('vestidor');
@@ -170,4 +187,12 @@ export function cerrarVestidor() {
   asentarEncuadre();
   updatePlayUI();
 }
+vestidor.sentar = si => {
+  if (vestidor.sentado === si || (si && !antes)) return;
+  vestidor.sentado = si;
+  if (si) sentarse(() => { if (antes) dibujar(); }); else { pararse(); terminarDescanso(); }
+  if (antes) dibujar();
+};
+vestidor.deADos = hayCompanero;
+vestidor.paraFoto = () => { if (vestidor.sentado) empezarDescanso(); dibujar(); }; // ni a medio trago ni mirando el celular
 vestidor.enfocar = parte => { toma = parte || 'cuerpo'; encuadrarVestidor(true); };
