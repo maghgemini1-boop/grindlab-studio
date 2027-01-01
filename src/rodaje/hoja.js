@@ -22,7 +22,7 @@ function dibujo(svg, caja) { const s = crear('span', { className: 'dibujo', aria
 /* ver: lo que se recuerda de la hoja (pestaña, filtros, a quién se le cambia la acción). api: { cambiar(hacer), clase(cual), editar(), pintar() } */
 export function crearHoja({ caja, pestanas, ver, api }) {
   let lista = null, caras = null, toma = null;
-  const acciones = new Map(); // id -> nombre: también mientras está abierto un deporte que no las tiene
+  let escenas = null; // la última lista que traía escenas: para nombrarlas también mientras está abierto otro deporte
   const PESTANAS = [['que', 'Qué pasa'], ['donde', 'Dónde'], ['quien', 'Quién'], ['camara', 'Cámara']];
   const caraDe = p => (!caras ? null : p === undefined || p === null ? caras.tuyo : typeof p === 'string' ? caras.todos.find(c => c.nombre === p || c.id === p) : null) || { nombre: typeof p === 'string' ? p : 'Personaje del guion', dibujo: '' };
   const cambiar = api.cambiar;
@@ -100,7 +100,7 @@ export function crearHoja({ caja, pestanas, ver, api }) {
     partes.push(nota('Abajo, en la línea de tiempo, sumas otra acción después de esta.'));
     return partes;
   }
-  const lugares = g => (lista.lugares ? lista.lugares[g.parque || 'neon'] : []);
+  const lugares = g => (escenas ? escenas.lugares[g.parque || 'neon'] : []);
   const tipoDe = g => (g.camina ? 'pie' : typeof g.lugar === 'object' ? 'pie' : (lugares(g).find(l => l.id === (g.lugar || 'banca')) || { tipo: 'banca' }).tipo);
   // Lo que no se puede hacer en el lugar nuevo vuelve a Automático
   function acomodar(g) {
@@ -173,7 +173,7 @@ export function crearHoja({ caja, pestanas, ver, api }) {
 
   const HOJAS = { que: g => [opciones('Qué se graba', CLASES.filter(([id]) => api.deportes().includes(id)).map(([id, nombre]) => ({ id, nombre })), claseDe(g), api.clase, 'segmentos'), ...(claseDe(g) === 'escena' ? deEscena(g) : deTruco(g))], donde, quien: personas, camara };
   function pintar(datos = {}) {
-    if ('lista' in datos) { ({ lista, caras } = datos); Object.values(lista.hace || {}).flat().forEach(h => acciones.set(h.id, h.nombre)); }
+    if ('lista' in datos) { ({ lista, caras } = datos); if (lista.hace) escenas = lista; }
     if (datos.toma) toma = datos.toma;
     pestanas.replaceChildren(...PESTANAS.map(([id, nombre]) => boton(nombre, () => { ver.pestana = id; caja.scrollTop = 0; pintar(); }, { puesto: id === ver.pestana })));
     if (!lista || !toma || lista.deporte !== (toma.guion.deporte || 'patin')) { caja.replaceChildren(nota('Abriendo la escena…')); return; }
@@ -182,5 +182,5 @@ export function crearHoja({ caja, pestanas, ver, api }) {
     caja.scrollTop = arriba;
     if (foco >= 0) { const e = caja.querySelectorAll('button, input, select')[foco]; if (e) e.focus({ preventScroll: true }); }
   }
-  return { pintar, caraDe, nombreDeAccion: id => acciones.get(id) || id };
+  return { pintar, caraDe, nombreDeAccion: (g, id) => ((escenas && escenas.hace[tipoDe(g)].find(h => h.id === id)) || { nombre: id }).nombre };
 }

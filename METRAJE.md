@@ -2,9 +2,23 @@
 
 Dos maneras. Las dos usan lo mismo por dentro.
 
-- **A mano:** Estudio > Parque > "¿Quién más sale?" y "Dónde". Eliges, mueves la cámara con el dedo y tocas **Grabar toma**.
-- **Con un guion:** un archivo de texto (`.json`) dice qué pasa en cada escena, y un comando deja los videos en una carpeta. Es lo que conviene
+- **A mano:** la página **Rodaje** (`/rodaje`).
+- **Con un guion:** un archivo de texto (`.json`) dice qué pasa en cada toma, y un comando deja los videos en una carpeta. Es lo que conviene
   para que otro programa (Antigravity, un editor con código, un script) pida las tomas.
+
+## La página Rodaje
+
+| Parte | Para qué |
+|---|---|
+| Izquierda | Las tomas del reel. Se ordenan arrastrando, se duplican y se les pone nombre |
+| Centro | La toma, con la forma exacta del video. Arrastra para girar la cámara; con la rueda te acercas |
+| Derecha | **Qué pasa** (escena, patín, skate, quads o slide), **Dónde**, **Quién** y **Cámara** |
+| Abajo | La línea de tiempo: en una escena sumas acciones y las alargas arrastrando el borde |
+
+- **Grabar esta toma** o **Grabar todo el reel**: los videos quedan en tus descargas, numerados en orden.
+- **Guardar guion** baja el reel como archivo, y **Abrir guion** trae uno (por ejemplo, uno que escribió Antigravity).
+- Los reels se guardan solos en tu navegador. Desde Rodaje no se puede cambiar un truco ni una pose.
+- No funciona abriendo el archivo con doble clic: se usa desde su dirección web.
 
 ## Con un guion
 
@@ -21,7 +35,7 @@ Después, cada vez:
 npm run metraje -- guiones/ejemplo.json
 ```
 
-Los videos quedan en `metraje/`, uno por escena: mp4, 30 cuadros por segundo, sin letras ni marca y **sin sonido**.
+Los videos quedan en `metraje/`, uno por toma: mp4, 30 cuadros por segundo, sin letras ni marca y **sin sonido**.
 
 | Opción | Para qué |
 |---|---|
@@ -29,7 +43,7 @@ Los videos quedan en `metraje/`, uno por escena: mp4, 30 cuadros por segundo, si
 | `--escena muro` | Solo la escena con ese nombre |
 | `--salida carpeta` | Otra carpeta |
 | `--chrome "ruta"` | Si no encuentra Chrome |
-| `--lista` | Muestra todo lo que se puede poner hoy: parques, lugares, personajes, movimientos |
+| `--lista` | Muestra todo lo que se puede poner hoy, en los cuatro deportes. `--lista skate`: solo ese |
 
 ## Cómo se escribe
 
@@ -75,6 +89,30 @@ Para que haga varias cosas en la misma toma, `hace` puede ser una lista con el s
 "hace": [{ "desde": 0, "hace": "saludo" }, { "desde": 3, "hace": "hablar" }]
 ```
 
+## Trucos, combos y aéreos
+
+Una toma con `truco`, `combo` o `aereo` muestra un deporte en vez de una escena. `guiones/reel.json` tiene un ejemplo de cada cosa.
+
+```json
+{ "nombre": "grind", "deporte": "patin", "truco": "FS Royale", "spot": "rail", "entrada": "alley-oop", "camara": { "toma": "ciudad" } }
+```
+
+| Campo | Qué es |
+|---|---|
+| `deporte` | `patin` (si no se dice), `skate`, `quads` o `slide` |
+| `truco` | El nombre del truco, como sale en `--lista` |
+| `combo` | Solo patín: una lista de trucos, o el nombre de un combo listo |
+| `aereo` | Solo patín: el nombre de un aéreo. Con `camara.vista`: `lado`, `otro`, `piso` o `cerca` |
+| `spot` | Dónde: `ledge`, `rail`... (los de cada truco, en `--lista`) |
+| `personaje` | Quién patina |
+| `entrada`, `giro`, `salida` | Patín: `de-frente`, `fakie`, `alley-oop` o `truespin`, y los grados al entrar y al salir |
+| `lado` | Patín, quads y slide: `izquierda` o `derecha` |
+| `cara`, `pies` | Skate: `fs` o `bs`, y `regular` o `goofy` |
+| `lenta`, `cae` | `true` para cámara lenta, o para que termine en el suelo (patín y skate) |
+| `camara.toma` | `tres-cuartos`, `cine`, `dron`, `frente`, `ciudad`, `pies`, `rostro`, `arriba` o `quieta` |
+
+La toma dura lo que dura el truco. `parque`, `luces`, `lluvia` y `formato` funcionan igual que en las escenas.
+
 ## Caminar
 
 ```json
@@ -89,6 +127,10 @@ Para que haga varias cosas en la misma toma, `hace` puede ser una lista con el s
 
 Dos tomas del mismo guion no salen idénticas: las miradas y algunos gestos cambian, como en una persona.
 
+**Lo que solo existe en tu navegador.** El comando abre un Chrome limpio: usa los trucos del proyecto (`mis-trucos.json`). Un aéreo, un truco o una
+pose que creaste en Estudio y no están ahí no salen en los videos del comando; para esos, graba desde la página Rodaje. Los personajes propios sí
+sirven, porque **Guardar guion** los escribe completos.
+
 ## Para un agente (Antigravity u otro)
 
 1. Corre `npm run metraje -- --lista` y usa solo lo que aparece ahí.
@@ -96,5 +138,5 @@ Dos tomas del mismo guion no salen idénticas: las miradas y algunos gestos camb
 3. Prueba con `--rapido`, mira los videos, y al final graba sin esa opción.
 4. Edita los mp4 de `metraje/` con las herramientas de siempre. La voz, la música y los textos se agregan en la edición.
 
-Si prefieres manejar la página abierta (Estudio, no la pública), en la consola está `window.grindlab`: `lista()`, `await poner(guion)` para verla,
+Si prefieres manejar la página abierta (Estudio o Rodaje, no la pública), en la consola de Estudio está `window.grindlab`: `lista()`, `await poner(guion)` para verla,
 `await descargar(guion, 'nombre')` para bajar el video, `await grabar(guion)` para recibirlo como Blob, y `salir()`.

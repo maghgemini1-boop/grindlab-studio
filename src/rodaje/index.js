@@ -134,7 +134,7 @@ function nombreDe(t) {
   if (g.combo !== undefined) return Array.isArray(g.combo) ? g.combo.join(' + ') : g.combo;
   if (g.aereo !== undefined) return g.aereo;
   const primero = bloques(g.riders[0], g.segundos || 8)[0].hace;
-  return g.camina ? 'Camina' : g.juntos ? 'Juntos' : primero === 'auto' ? 'Escena' : hoja.nombreDeAccion(primero);
+  return g.camina ? 'Camina' : g.juntos ? 'Juntos' : primero === 'auto' ? 'Escena' : hoja.nombreDeAccion(g, primero);
 }
 
 /* --- La lista de tomas --- */
@@ -203,7 +203,7 @@ function pintarTiempo() {
     g.riders.forEach((r, k) => {
       const b = bloques(r, dura), fila = crear('div', { className: 'pista' });
       b.forEach((x, i) => {
-        const pieza = boton(hoja.nombreDeAccion(x.hace), () => { Object.assign(ver, { rider: k, bloque: i, pestana: 'que' }); pintarTiempo(); hoja.pintar(); }, { clase: 'bloque', puesto: !g.juntos && ver.rider === k && ver.bloque === i, apagado: Boolean(g.juntos), ayuda: 'Tócalo para cambiar lo que hace' });
+        const pieza = boton(hoja.nombreDeAccion(g, x.hace), () => { Object.assign(ver, { rider: k, bloque: i, pestana: 'que' }); pintarTiempo(); hoja.pintar(); }, { clase: 'bloque', puesto: !g.juntos && ver.rider === k && ver.bloque === i, apagado: Boolean(g.juntos), ayuda: 'Tócalo para cambiar lo que hace' });
         pieza.style.flexGrow = x.dura;
         fila.append(pieza);
         if (i < b.length - 1) fila.append(borde(k, i, dura, fila));
@@ -315,4 +315,6 @@ new ResizeObserver(acomodar).observe($('escenario'));
 $('listo-personaje').addEventListener('click', terminarDeEditar);
 acomodar();
 pintarTodo();
-mostrar();
+// Abierta como archivo, el navegador no deja que la página maneje la escena que lleva adentro
+if (window.location.protocol === 'file:') $('cuadro').append(crear('p', { className: 'nota', textContent: 'Rodaje no funciona abriendo el archivo con doble clic. Ábrelo desde su dirección web (termina en /rodaje).' }));
+else mostrar();
