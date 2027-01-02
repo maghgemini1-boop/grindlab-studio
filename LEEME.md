@@ -20,6 +20,7 @@ En la web hay estas direcciones:
 | `/sitemap.xml` y `/robots.txt` | La lista de páginas para los buscadores. Se arman solas al construir en Vercel; una página nueva entra sin hacer nada. |
 | `/estudio` | Estudio completo, para configurar. No es secreta, pero lo que alguien edite ahí queda solo en su navegador. |
 | `/rodaje` | Rodaje: armar reels y grabarlos, con todos los deportes (interruptor `rodaje`). Cómo usarlo: `METRAJE.md`. |
+| `/juego` | El juego, una prueba de concepto: moverse libre por Neon en patines, grindear y subir de nivel desbloqueando trucos (interruptor `juego`). |
 
 El código está repartido en `src/`. Un comando junta todo y genera esos archivos.
 
@@ -304,6 +305,7 @@ La página pública (`/`) se puede instalar como app: en Android, menú del nave
 
 - Solo en Estudio (interruptor `escena`): los riders de pie en lugares del parque, con patines o zapatillas, y la cámara que se mueve sola al grabar. Cómo usarlo, a mano o con guiones: `METRAJE.md`.
 - La página Rodaje (`src/rodaje/`) lleva adentro la app sin botones (`comun/rodaje/motor.js`). Cada deporte se conecta en su `rodaje.js`.
+- El juego vive en `src/deportes/patin-agresivo/juego/`: `fisica.js` mueve (se prueba sola, en `pruebas/juego.test.mjs`), `dibujo.js` usa las poses del visor y las lleva a su lugar en el parque, `mandos.js` lee dedos, teclas y un control de consola, `trucos.js` dice qué truco sale con cada familia y dirección (si creas uno en Estudio, agrégalo ahí: una prueba avisa si falta), `puntos.js` cuenta y `niveles.js` es el tutorial: diez niveles de Rider, qué se practica en cada uno y qué se gana. El avance se guarda en el navegador de cada persona. Si cambia una pose en Estudio, cambia también en el juego.
 - Es el mismo motor de la banca (`motor/descanso.js`): ahí `JUEGOS` dice qué se puede hacer sentado, de pie y apoyado. Las posturas de pie están en `motor/descanso-depie.js`; no son poses de trucos.
 - Un lugar nuevo es una línea en `motor/lugares.js`. La prueba `escena.test.mjs` revisa que quepan dos y que no pisen nada.
 - Caminar: el camino lo busca `comun/parque/senderos.js` sobre el plano de `mapa.js`; dónde va cada pie y la cámara que acompaña están en `motor/caminata.js`. Las maneras de caminar son los números de `ESTILOS`, ahí mismo. Lo de arriba del cuerpo sigue siendo la postura elegida. `caminata.test.mjs` recorre todos los caminos y revisa que ningún pie resbale.

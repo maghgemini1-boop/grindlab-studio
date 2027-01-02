@@ -1,0 +1,73 @@
+/* El juego (página /juego). Del visor solo queda la escena */
+html[data-juego] body > :not(#canvas-container, #portada, #juego, script, style) { display: none !important; }
+html[data-juego] #portada .p-otro { display: none; }
+#juego { position: fixed; inset: 0; z-index: 20; color: #fbf8ff; font-family: var(--letra); -webkit-user-select: none; user-select: none; touch-action: none; pointer-events: none; }
+#juego :is(h1, h2, p, ul, dl, dd) { margin: 0; padding: 0; list-style: none; }
+#juego h1, #juego h2, #juego .j-truco b { font-family: var(--titulo, var(--letra)); font-weight: 800; }
+#juego [hidden] { display: none; }
+.j-mision { position: absolute; left: calc(14px + env(safe-area-inset-left)); top: calc(12px + env(safe-area-inset-top)); padding: 9px 14px 10px; background: rgba(7, 6, 15, 0.78); border-left: 4px solid #00e5ff; }
+.j-mision small, .j-inicio small { display: block; color: #00e5ff; font-size: 15px; font-weight: 700; }
+.j-mision h1 { font-size: 19px; line-height: 1.1; }
+.j-mision { max-width: min(430px, calc(100% - 92px - env(safe-area-inset-left) - env(safe-area-inset-right))); box-sizing: border-box; }
+#juego[data-puntos] .j-mision { max-width: min(430px, calc(100% - 172px)); }
+#juego kbd { display: inline-block; text-shadow: none; padding: 1px 8px 2px; color: #07060f; background: #ffe14a; border-radius: 5px; font: 800 0.92em/1.25 var(--letra); white-space: nowrap; }
+.j-pasos { display: flex; flex-wrap: wrap; gap: 3px 12px; margin-top: 8px; font-size: 15px; }
+.j-pasos i { width: 26px; height: 7px; background: #4a4266; } .j-pasos i.lista { background: #7dffb0; } .j-pasos .cerca b { color: #7dffb0; }
+.j-pista { color: #ffe14a; font-size: 16px; line-height: 1.25; } .j-pista:not(:empty) { margin-top: 7px !important; }
+#juego:not([data-puntos]) .j-total { display: none; }
+.j-ahora { position: absolute; left: 0; right: 0; top: 66%; text-align: center; font: 800 clamp(40px, 10vw, 72px)/1 var(--titulo, var(--letra)); color: #ffe14a; text-shadow: 0 4px 0 #07060f, 0 0 18px #07060f; animation: j-late 0.3s ease-in-out infinite alternate; }
+@keyframes j-late { to { transform: scale(1.08); } }
+.j-marca { position: absolute; margin: -44px 0 0 -18px; width: 36px; text-align: center; font-size: 34px; line-height: 1; color: #ffe14a; text-shadow: 0 2px 0 #07060f, 0 0 10px #07060f; }
+.j-truco.bien { color: #7dffb0; text-shadow: 0 3px 0 #07060f, 0 0 12px #07060f; }
+.j-eq b { position: absolute; top: -17px; font-size: 38px; line-height: 1; color: #ffe14a; text-shadow: 0 2px 0 #07060f; } .j-eq .der { left: calc(100% + 10px); } .j-eq .izq { right: calc(100% + 10px); }
+#juego .j-como { padding: 10px 0 20px; font-weight: 700; } #juego .j-como:empty { padding: 6px; }
+.j-ahora small { display: block; margin-top: 8px; font: 700 20px/1.3 var(--letra); color: #fbf8ff; text-shadow: 0 2px 0 #07060f, 0 0 8px #07060f; }
+.j-lista .cerrado { color: #8a82a6; }
+.j-total { position: absolute; right: calc(70px + env(safe-area-inset-right)); top: calc(12px + env(safe-area-inset-top)); text-align: right; text-shadow: 0 2px 0 #07060f, 0 0 8px #07060f; }
+.j-total b { display: block; font-size: 32px; line-height: 1; font-variant-numeric: tabular-nums; }
+.j-total small { font-size: 15px; }
+.j-reinicia { position: absolute; right: calc(12px + env(safe-area-inset-right)); top: calc(12px + env(safe-area-inset-top)); width: 46px; height: 46px; background: rgba(7, 6, 15, 0.78); border: 2px solid #4a4266; border-radius: 6px; font-size: 24px; pointer-events: auto; }
+.j-truco { position: absolute; left: 23%; right: 23%; bottom: 4%; text-align: center; opacity: 0; text-shadow: -2px 0 0 #00e5ff, 2px 0 0 #ff1fa8, 0 3px 10px #07060f; }
+.j-truco.visible { animation: j-entra 0.18s ease-out both; }
+.j-truco b { display: block; padding: 0 16px; font-size: clamp(28px, 7.5vw, 50px); line-height: 1.02; text-wrap: balance; }
+.j-truco.linea { animation: none; opacity: 1; }
+.j-truco.linea b { font-size: clamp(22px, 5.6vw, 36px); }
+.j-truco span { display: block; margin-top: 6px; padding: 0 24px; font-size: 24px; font-weight: 700; text-shadow: 0 2px 0 #07060f, 0 0 8px #07060f; }
+.j-truco.mal { text-shadow: 0 3px 0 #07060f; color: #ff6ac1; }
+@keyframes j-entra { from { opacity: 0; transform: scale(1.16); } to { opacity: 1; transform: none; } }
+.j-zona { position: absolute; bottom: 0; top: 24%; width: 50%; display: none; }
+.j-zona[data-izq] { left: 0; } .j-zona[data-der] { right: 0; }
+#juego[data-tactil] .j-zona { display: block; pointer-events: auto; touch-action: none; }
+.j-palo { position: absolute; left: calc(30px + env(safe-area-inset-left)); bottom: calc(44px + env(safe-area-inset-bottom)); width: 118px; height: 118px; border: 2px solid rgba(251, 248, 255, 0.45); border-radius: 50%; background: rgba(7, 6, 15, 0.35); }
+.j-palo i { position: absolute; left: 33px; top: 33px; width: 48px; height: 48px; border-radius: 50%; background: #fbf8ff; }
+.j-botones { position: absolute; right: calc(10px + env(safe-area-inset-right)); bottom: calc(26px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3, 60px); grid-template-rows: repeat(3, 60px); gap: 5px; }
+.j-botones button { box-sizing: border-box; width: 60px; height: 60px; padding: 0; display: grid; place-content: center; text-align: center; color: #fbf8ff; background: rgba(7, 6, 15, 0.72); border: 2px solid var(--color); border-radius: 50%; font: 700 13px/1.1 var(--letra); touch-action: none; }
+#juego[data-tactil]:not([data-control]) .j-botones button { pointer-events: auto; }
+.j-botones i { font-size: 17px; font-style: normal; font-weight: 800; color: var(--color); } .j-botones i:empty { display: none; }
+.j-botones :is(.apretado, .puesto) { background: var(--color); color: #07060f; } .j-botones .puesto i { color: #07060f; }
+.j-botones [data-boton='topside'] { --color: #ffe14a; } .j-botones [data-boton='soul'] { --color: #00e5ff; grid-area: 2 / 1; } .j-botones [data-boton='frame'] { --color: #ff6ac1; grid-area: 2 / 3; }
+.j-botones [data-boton='salta'] { --color: #7dffb0; grid-area: 3 / 2; } .j-botones [data-boton='negative'] { --color: #c9a4ff; } .j-botones [data-boton='bs'] { --color: #fbf8ff; border-radius: 12px; height: 46px; align-self: center; }
+.j-guia { position: absolute; right: calc(10px + env(safe-area-inset-right)); bottom: calc(226px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3, auto); gap: 5px 10px; padding: 8px 10px; background: rgba(7, 6, 15, 0.8); text-align: center; font-size: 14px; font-weight: 700; line-height: 1.05; opacity: 0; transition: opacity 0.15s; }
+.j-guia.visible { opacity: 1; }
+.j-guia i { display: block; font-size: 17px; font-style: normal; color: #00e5ff; } .j-guia .elegida { color: #ffe14a; }
+#juego:not([data-tactil]) [data-der] { display: block; width: 100%; top: 0; pointer-events: auto; cursor: grab; }
+.j-ver { top: calc(64px + env(safe-area-inset-top)); font-weight: 800; }
+.j-lista table { width: 100%; margin: 12px 0; border-collapse: collapse; font-size: 15px; line-height: 1.2; text-align: left; }
+.j-lista :is(th, td) { padding: 4px 3px; border-bottom: 1px solid #2c2642; } .j-lista thead th { color: #00e5ff; } .j-lista tbody th { font-size: 18px; }
+.j-lista p { font-size: 16px !important; margin-bottom: 14px !important; } .j-lista > div { padding: 18px 14px !important; }
+.j-eq { position: absolute; left: 50%; bottom: 21%; width: 190px; height: 12px; margin-left: -95px; background: linear-gradient(90deg, #ff1f6b, rgba(7, 6, 15, 0.8) 32%, rgba(7, 6, 15, 0.8) 68%, #ff1f6b); border: 2px solid #fbf8ff; }
+.j-eq i { position: absolute; top: -8px; width: 8px; height: 24px; margin-left: -4px; background: #00e5ff; }
+.j-eq.peligro i { background: #ffe14a; }
+.j-inicio { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(7, 4, 15, 0.62); pointer-events: auto; }
+.j-inicio > div { width: min(400px, 100%); max-height: 100%; overflow: auto; padding: 22px; box-sizing: border-box; background: #0d0a1a; border-left: 5px solid #00e5ff; border-right: 5px solid #ff1fa8; }
+.j-inicio h2 { font-size: 30px; line-height: 1.1; }
+.j-inicio p { margin-top: 8px !important; font-size: 18px; line-height: 1.35; }
+.j-inicio button { width: 100%; min-height: 52px; background: #ff3db4; color: #07060f; border-radius: 5px; font: 800 23px/1 var(--titulo, var(--letra)); }
+.j-inicio .j-otro { min-height: 46px; margin-top: 8px; background: none; color: #fbf8ff; border: 2px solid #4a4266; font: 700 17px/1 var(--letra); }
+@media (max-height: 480px) { .j-mision h1 { font-size: 16px; } .j-zona { top: 34%; } .j-palo { bottom: 18px; } .j-botones { bottom: 10px; } .j-guia { right: calc(214px + env(safe-area-inset-right)); bottom: 84px; font-size: 13px; } .j-lista table { margin: 4px 0; font-size: 14px; } .j-lista :is(th, td) { padding: 1px 3px; } .j-eq { bottom: 24%; } .j-inicio > div { padding: 14px 18px; width: min(560px, 100%); } #juego .j-como { padding: 6px 0 12px; } .j-ahora { top: 60%; font-size: 40px; } .j-otros { display: flex; gap: 8px; } }
+@media (orientation: portrait) { .j-truco { left: 0; right: 0; top: 19%; bottom: auto; } .j-eq { top: calc(19% + 74px); bottom: auto; } }
+@media (prefers-reduced-motion: reduce) { .j-truco.visible { animation-duration: 0.01s; } }
+@media (orientation: portrait) and (max-height: 620px) { .j-ahora small { display: none; } .j-truco { top: 27%; } .j-truco b { font-size: 24px; } .j-eq { top: calc(27% + 68px); } }
+#juego[data-control] .j-palo { display: none; }
+@media (max-width: 350px) { .j-botones { right: 6px; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 52px); } .j-botones button { width: 52px; height: 52px; font-size: 12px; } .j-palo { left: 12px; } .j-guia { bottom: calc(202px + env(safe-area-inset-bottom)); font-size: 13px; } }
+@media (max-height: 480px) and (orientation: landscape) { .j-lista > div { display: grid; grid-template-columns: 1fr 180px; gap: 0 18px; align-items: center; width: min(640px, 100%) !important; } .j-lista h2 { display: none; } .j-lista table { grid-row: 1 / 3; } .j-lista p { align-self: end; } .j-pie { align-self: start; } }

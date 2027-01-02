@@ -33,6 +33,7 @@ export const NOVEDADES = {
   rodaje: false, // la página /rodaje, para armar reels con todos los deportes. Usa el Modo escena (escena) y el skate
   caidaRampas: false, // la caída también en los quarters y el bowl donde se desliza
   caidaSkate: false, // el skater también se cae, y la tabla sale por su lado
+  juego: false, // la página /juego: una prueba de concepto para jugar en el parque, con un tutorial por niveles. Usa el patín
   combosAlSeguir: false, // al seguir patinando, a veces hace un combo en vez de un truco solo
   caida: true // la caída, y "Mala suerte" en Estudio
 };
