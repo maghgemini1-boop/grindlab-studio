@@ -29,7 +29,7 @@ test('rueda solo, empuja hasta un tope y frena', () => {
 });
 test('girar media vuelta cuenta 180 y sigue de espaldas; al empujar se da vuelta; a medio camino se cae', () => {
   const girar = (seg, sigue = NADA) => { const f = nuevo(LLANO); correr(f, 1); f.saltar(1); return [f, [...correr(f, seg, { ...NADA, dobla: 1 }), ...correr(f, 1.2, sigue)]]; };
-  const [f, a] = girar(Math.PI / 6.2);
+  const [f, a] = girar(Math.PI / 6.6);
   assert.equal(a.find(x => x.que === 'aterriza').giro, 180); assert.ok(Math.cos(f.s.vuelta) < -0.95);
   correr(f, 1, { ...NADA, empuja: true }); assert.ok(Math.cos(f.s.vuelta) > 0.95);
   const g = nuevo(LLANO); correr(g, 1); g.saltar(0); // girando sin parar hasta tocar el piso
@@ -154,4 +154,42 @@ test('un truco que falta sale como el básico; una familia sin ganar no sale', (
   const tiene = c => [SOUL, 'makio', 'frontside'].includes(c);
   assert.equal(elegirTruco('soul', 0, -1, { tiene }).clave, 'makio'); assert.equal(elegirTruco('soul', -1, 0, { tiene }).clave, SOUL);
   assert.equal(elegirTruco('topside', 0, 0, { tiene }), null); assert.equal(elegirTruco('frame', 0, 0, { tiene, bs: true, doble: true }).clave, 'frontside');
+});
+
+test('fakie: rodando de espaldas entra, desliza y sale de espaldas', () => {
+  const f = nuevo(JUNTO_AL_CAJON);
+  llegar(f, 4.6); f.s.vuelta = Math.PI; f.saltar(0.5);
+  const a = correr(f, 0.75, equilibra), entra = a.find(x => x.que === 'engancha');
+  assert.ok(entra && entra.fakie && entra.atras && entra.giro === 0, JSON.stringify(a));
+  f.saltar(0); correr(f, 1.5);
+  assert.ok(!f.s.caido && Math.cos(f.s.vuelta) < -0.9);
+});
+test('entra girando: mantener la dirección sigue girando, y el 180 y el 360 quedan como se cayó', () => {
+  for (const [grados, atras] of [[180, true], [360, false]]) {
+    const f = nuevo(JUNTO_AL_CAJON), seg = grados * Math.PI / 180 / 6.6;
+    llegar(f, 5.6); f.saltar(1);
+    const a = correr(f, 1.1, s => (s.grind ? equilibra(s) : { ...NADA, dobla: s.tiempoAire < seg ? 1 : 0 })), entra = a.find(x => x.que === 'engancha');
+    assert.ok(entra, `${grados}: ${JSON.stringify(a)}`);
+    assert.equal(entra.giro, grados); assert.equal(entra.atras, atras);
+  }
+});
+test('entrar muy cruzado se cae', () => {
+  const f = nuevo(JUNTO_AL_CAJON);
+  llegar(f, 4.6); f.saltar(0.5);
+  const a = correr(f, 1, s => ({ ...NADA, dobla: s.tiempoAire < 0.23 ? 1 : 0 }));
+  assert.equal(a.find(x => x.que === 'cae')?.porque, 'torcido', JSON.stringify(a));
+});
+test('al salir saltando gira solo si se suelta y se vuelve a apretar, y alcanza para un 360', () => {
+  const salir = pide => { const f = nuevo(JUNTO_AL_CAJON); llegar(f, 4.6); f.saltar(0.5); correr(f, 0.75, equilibra); f.saltar(0); let t = 0; return [f, correr(f, 1.5, () => pide(t += 1 / 60))]; };
+  const [f, a] = salir(() => ({ ...NADA, dobla: 1 }));
+  assert.equal(a.find(x => x.que === 'aterriza').giro, 0); assert.ok(!f.s.caido);
+  for (const grados of [180, 360]) {
+    const [g, b] = salir(t => ({ ...NADA, dobla: t > 0.15 && t < 0.15 + grados * Math.PI / 180 / 6.6 ? 1 : 0 }));
+    assert.equal(b.find(x => x.que === 'aterriza')?.giro, grados, JSON.stringify(b)); assert.ok(!g.s.caido);
+  }
+});
+test('los puntos: fakie y giro de entrada van pegados al nombre, también si se corrige el truco', () => {
+  const p = crearPuntos(id => ({ nombre: id, nivel: 'basico' }));
+  p.engancha({ truco: 'a', giro: 180, fakie: true }); p.cambia({ truco: 'b', corrige: true });
+  assert.deepEqual(p.actual().nombres, ['Fakie 180 b']);
 });

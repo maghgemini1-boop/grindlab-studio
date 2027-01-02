@@ -2,9 +2,12 @@
    Metros, segundos y radianes. rumbo: hacia dónde avanza (0 = +Z). vuelta: cuánto está girado el cuerpo respecto de eso (media vuelta = de espaldas). */
 export const GRAVEDAD = 9.8;
 export const ANDAR = 4.2, RAPIDO = 7.2;            // a cuánto rueda solo, y a cuánto llega si empuja
-const DOBLA = 2.3, GIRA = 6.2, ESCALON = 0.24, BORDE = 0.14;
+const DOBLA = 2.3, GIRA = 6.6, ESCALON = 0.24, BORDE = 0.14;
 const SALTO = { chico: 3.9, grande: 4.9 };          // de un toque, o cargando con el botón apretado
 const TORCIDO = 1.0;                                // más atravesado que esto al caer, se cae
+// Al enganchar girando: hasta 45° se acomoda solo. sobre: a qué altura del borde ya no se puede seguir girando
+const CRUZADO = Math.PI / 4, ULTIMO = 0.08;
+const SALIDA = 4.2;                                 // con cuánto sale saltando del borde: alcanza para un 360
 // El enganche: qué tan lejos del borde, a qué altura sobre él, y cuánto espera para volver a agarrar el que acaba de soltar.
 // Ese mismo borde solo lo agarra de nuevo si se pide otro truco en el aire: así, saltar sirve para salir
 const IMAN = { lado: 0.72, bajo: -0.14, alto: 0.6, subiendo: 2.4, angulo: 0.55, espera: 0.32 };
@@ -17,6 +20,8 @@ export function crearFisica(terreno, partida = { x: -6.4, z: 12, rumbo: Math.PI 
   const s = {
     x: 0, y: 0, z: 0, rumbo: 0, v: 0, vy: 0, vuelta: 0, aire: false, caido: false, rodado: 0, inclina: 0,
     normal: { x: 0, y: 1, z: 0 }, tiempoAire: 0, falta: 0, desdeY: 0, girado: 0, deQuarter: false,
+    fakie: false, // si el salto partió rodando de espaldas
+    espera: false, // al salir de un borde, la dirección que venía apretada equilibraba: hay que soltarla para girar
     grind: null, truco: 'frontside' // el que toca si se engancha
   };
   const avisos = [], avisar = (que, datos = {}) => avisos.push({ que, ...datos }), n = { x: 0, y: 1, z: 0 };
@@ -25,7 +30,7 @@ export function crearFisica(terreno, partida = { x: -6.4, z: 12, rumbo: Math.PI 
   let salto = false, soltado = null, sinAgarrar = 0, otraVez = false;
 
   const poner = donde => {
-    Object.assign(s, { x: donde.x, z: donde.z, rumbo: donde.rumbo, v: 0, vy: 0, vuelta: 0, aire: false, caido: false, girado: 0, inclina: 0, deQuarter: false, grind: null });
+    Object.assign(s, { x: donde.x, z: donde.z, rumbo: donde.rumbo, v: 0, vy: 0, vuelta: 0, aire: false, caido: false, girado: 0, inclina: 0, deQuarter: false, grind: null, fakie: false, espera: false });
     s.y = terreno.altura(s.x, s.z);
     terreno.normal(s.x, s.z, s.normal);
     soltado = null;
@@ -42,7 +47,7 @@ export function crearFisica(terreno, partida = { x: -6.4, z: 12, rumbo: Math.PI 
     return t;
   }
   function despegar(vy) {
-    Object.assign(s, { aire: true, vy, tiempoAire: 0, desdeY: s.y, girado: 0 });
+    Object.assign(s, { aire: true, vy, tiempoAire: 0, desdeY: s.y, girado: 0, fakie: Math.cos(s.vuelta) < 0, espera: false });
     s.falta = caeEn();
   }
   const darseVuelta = () => { s.rumbo = vuelta(s.rumbo + Math.PI); s.vuelta = vuelta(s.vuelta + Math.PI); };
@@ -50,7 +55,7 @@ export function crearFisica(terreno, partida = { x: -6.4, z: 12, rumbo: Math.PI 
     if (s.aire || s.caido) return false;
     const fuerza = SALTO.chico + (SALTO.grande - SALTO.chico) * tope(carga, 0, 1);
     salto = true;
-    if (s.grind) soltar(3.5 + 0.8 * tope(carga, 0, 1), false);
+    if (s.grind) soltar(SALIDA + 0.8 * tope(carga, 0, 1), false);
     else {
       const subiendo = Math.max(0, -(s.normal.x * Math.sin(s.rumbo) + s.normal.z * Math.cos(s.rumbo))) * s.v; // en una rampa, lo que ya sube
       if (terreno.enQuarter(s.x, s.z) && subiendo > 1) { // subiendo una curva: salta derecho hacia arriba y vuelve a caer en ella
@@ -83,7 +88,7 @@ export function crearFisica(terreno, partida = { x: -6.4, z: 12, rumbo: Math.PI 
   }
 
   /* --- Grindear --- */
-  function enganchar() {
+  function enganchar(pide) {
     const c = Math.cos(s.rumbo), dir = c > 0 ? 1 : -1;
     if (s.deQuarter || s.v < 1.2 || s.vy > IMAN.subiendo || Math.abs(c) < IMAN.angulo) return false;
     let mejor = null;
@@ -96,34 +101,40 @@ export function crearFisica(terreno, partida = { x: -6.4, z: 12, rumbo: Math.PI 
     }
     if (!mejor) return false;
     const { spot, x } = mejor;
+    const deEspaldas = Math.cos(s.vuelta) < 0, cruzado = Math.abs(vuelta(s.vuelta - (deEspaldas ? Math.PI : 0)));
+    // Mientras mantiene la dirección sigue girando en el aire, y engancha al soltarla o cuando ya llega al borde
+    if ((pide.dobla || cruzado > CRUZADO) && (s.vy > 0 || s.y - terreno.canto(spot, s.z) > ULTIMO)) return false;
+    if (cruzado > CRUZADO) { caerse('torcido'); return true; }
     // De qué lado queda el cuerpo: en un cajón, afuera; en una baranda, por donde venía
     const afuera = spot.baranda ? Math.sign(s.x - x) || 1 : Math.sign(x - spot.x);
-    s.grind = { spot, dir, afuera, t: 0, desde: 0, cambios: 0, eq: (azar() < 0.5 ? -1 : 1) * ajustes.parte, veq: 0, entra: s.z };
+    s.grind = { spot, dir, afuera, atras: deEspaldas, pegado: Boolean(pide.dobla), t: 0, desde: 0, cambios: 0, eq: (azar() < 0.5 ? -1 : 1) * ajustes.parte, veq: 0, entra: s.z };
     const giro = Math.round(Math.abs(s.girado) / Math.PI) * 180, antes = s.rumbo;
-    Object.assign(s, { aire: false, x, rumbo: dir > 0 ? 0 : Math.PI, v: s.v * (0.55 + 0.45 * Math.abs(c)), vy: 0, inclina: 0 });
+    Object.assign(s, { aire: false, x, vuelta: deEspaldas ? Math.PI : 0, rumbo: dir > 0 ? 0 : Math.PI, v: s.v * (0.55 + 0.45 * Math.abs(c)), vy: 0, inclina: 0 });
     s.normal.x = s.normal.z = 0; s.normal.y = 1;
     s.y = terreno.canto(spot, s.z);
     s.giroRumbo = vuelta(antes - s.rumbo); // lo que se enderezó de golpe: quien dibuja lo reparte
-    avisar('engancha', { truco: s.truco, giro, spot: spot.id });
+    avisar('engancha', { truco: s.truco, giro, fakie: s.fakie, atras: deEspaldas, spot: spot.id });
     return true;
   }
   function soltar(vy, hastaElFinal) {
-    const { spot, dir, afuera, t, entra } = s.grind;
+    const { spot, dir, afuera, atras, t, entra } = s.grind;
     s.grind = null;
     soltado = spot; sinAgarrar = IMAN.espera; otraVez = false;
     s.rumbo = Math.atan2(afuera * 0.17, dir);
-    s.vuelta = 0;
+    s.vuelta = atras ? Math.PI : 0; // sale como venía: de frente o de fakie
     avisar('suelta', { spot: spot.id, baja: spot.baja, hastaElFinal, dura: t, largo: Math.abs(s.z - entra) });
     despegar(vy);
+    s.espera = true;
   }
   function enElBorde(pide, dt) {
     const g = s.grind, { spot, dir } = g, cae = (terreno.canto(spot, s.z + dir * 0.05) - terreno.canto(spot, s.z - dir * 0.05)) / 0.1;
     g.t += dt; g.desde += dt;
+    if (!pide.dobla) g.pegado = false; // lo que venía apretado de girar no mueve el equilibrio hasta soltarlo
     s.v = tope(s.v + (-cae * GRAVEDAD * 0.4 - 0.35) * dt, 1.6, 9);
     s.z += dir * s.v / Math.hypot(1, cae) * dt;
     s.y = terreno.canto(spot, s.z);
     s.rodado += s.v * dt;
-    g.veq += (g.eq * (EQ.huye + EQ.peor * g.t) * ajustes.equilibrio + pide.dobla * EQ.mando * (0.5 + 0.5 * ajustes.equilibrio) * (g.cambios && g.desde < EQ.apunta ? EQ.blando : 1)) * dt;
+    g.veq += (g.eq * (EQ.huye + EQ.peor * g.t) * ajustes.equilibrio + (g.pegado ? 0 : pide.dobla) * EQ.mando * (0.5 + 0.5 * ajustes.equilibrio) * (g.cambios && g.desde < EQ.apunta ? EQ.blando : 1)) * dt;
     g.veq *= Math.exp(-dt * EQ.frena);
     g.eq = ajustes.equilibrio ? g.eq + g.veq * dt : 0;
     if (Math.abs(g.eq) >= 1) return caerse('equilibrio');
@@ -202,15 +213,16 @@ export function crearFisica(terreno, partida = { x: -6.4, z: 12, rumbo: Math.PI 
   function enElAire(pide, dt) {
     s.tiempoAire += dt;
     sinAgarrar -= dt;
-    const g = -pide.dobla * GIRA * dt;
+    if (!pide.dobla) s.espera = false;
+    const g = s.espera ? 0 : -pide.dobla * GIRA * dt;
     s.vuelta += g; s.girado += g;
-    if (!pide.dobla) { // al soltar el joystick termina de cuadrarse solo, si ya va cerca
+    if (!pide.dobla || s.espera) { // al soltar el joystick termina de cuadrarse solo, si ya va cerca
       const v = vuelta(s.vuelta), meta = Math.abs(v) > Math.PI / 2 ? Math.PI * Math.sign(v) : 0;
       if (Math.abs(v - meta) < (s.deQuarter && !s.girado ? 4 : 0.75)) s.vuelta = meta + (v - meta) * Math.exp(-dt * 6);
     }
     s.inclina *= Math.exp(-dt * 8);
     s.vy -= GRAVEDAD * dt;
-    if (enganchar()) return;
+    if (enganchar(pide)) return;
     let nx = s.x + Math.sin(s.rumbo) * s.v * dt, nz = s.z + Math.cos(s.rumbo) * s.v * dt;
     const y = s.y + s.vy * dt;
     if (!terreno.libre(nx, nz, y, 0.12) || terreno.altura(nx, nz, y) - y > ESCALON + 0.2) {

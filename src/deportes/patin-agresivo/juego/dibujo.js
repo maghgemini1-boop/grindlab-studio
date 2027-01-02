@@ -13,6 +13,7 @@ import { getObstacleCopingY } from '../../../comun/parque/medidas.js';
 import { loma, smoothstep } from '../../../comun/util/matematica.js';
 import { _upAxis, skateL, skateR } from '../equipo/patines.js';
 import { wrapAngleRad } from '../estado/giros.js';
+import { getTrickById } from '../estado/lista-trucos.js';
 import { loadPoseForCurrentTrick } from '../estado/pose-activa.js';
 import { caerYa, dibujarCaida, noPedirCaida } from '../motor/caida.js';
 import { _animAnkleL, _animAnkleR, _animPelvisPos, _animQuatL, _animQuatR, _rollPose } from '../motor/comunes.js';
@@ -95,7 +96,10 @@ export function dibujar(s, { empuja, carga }, dt) {
     lado = Math.cos(s.rumbo) * g.afuera < 0 ? 1 : -1;
     Object.assign(state, { obstacle: g.spot.id, ledgeSide: lado === 1 ? 'left' : 'right' });
     elegirPose(s.truco);
-  } else Object.assign(state, { obstacle: LUGAR, ledgeSide: 'left' });
+    // De espaldas se usa la misma postura que el visor arma para entrar con 180: el pie sigue en el borde. En Frame el cuerpo ya va de lado
+    const espejo = g.atras && getTrickById(state.activeTrickId)?.family !== 'groove';
+    Object.assign(state, espejo ? { entryMode: 'alleyoop', entrySpin: 180 } : { entryMode: 'direct' });
+  } else Object.assign(state, { obstacle: LUGAR, ledgeSide: 'left', entryMode: 'direct' });
   computeFrame(g ? 0.60 : 0.10, NO_DODGE);
   const z = g ? s.z * Math.cos(s.rumbo) : 0;
   fr.travelZ = z;
