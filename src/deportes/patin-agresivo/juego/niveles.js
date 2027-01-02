@@ -56,7 +56,7 @@ export const NIVELES = [
     { id: 'mezcla', en: 'ledge', equilibrio: 0.6, dice: () => 'Junta dos familias en el mismo borde', mira: linea(l => new Set(l.trucos.map(grupoDe)).size > 1), casi: e => e.que === 'linea' && 'Haz un truco y cambia con el botón de otra familia' }
   ] }
 ];
-export const FINAL = 'Ya eres Rider. En el circuito, alguien te habla de La Mordida… Continuará.';
+export const FINAL = 'Ya eres Rider, y el parque completo es tuyo. En el circuito, alguien te habla de La Mordida…';
 const TODOS = Object.values(GRUPOS).flat();
 
 /* antes: lo guardado, o {}. Las novedades que devuelve avisa(): { que: 'avanza' } sumó una; 'paso' cumplió el paso; 'nivel' cumplió el nivel; 'final' terminó
@@ -102,6 +102,16 @@ export function crearNiveles(antes = {}) {
     tieneGrupo: grupo => GRUPOS[grupo].some(tiene),
     salta: () => libre || nivel >= 1,
     nivel: () => nivel, paso: () => paso, cuenta: () => cuenta, libre: () => libre,
+    // El premio de una misión: los próximos trucos, uno de cada familia que más falte. Devuelve cuáles ganó
+    regalar(cuantos) {
+      const nuevos = [];
+      while (!libre && nuevos.length < cuantos) {
+        const g = Object.keys(GRUPOS).filter(siguiente).sort((a, b) => GRUPOS[a].filter(tiene).length / GRUPOS[a].length - GRUPOS[b].filter(tiene).length / GRUPOS[b].length)[0];
+        if (!g) break;
+        const clave = siguiente(g); ganar(clave); nuevos.push(clave);
+      }
+      return nuevos;
+    },
     abrirTodo(si) { libre = si; cuenta = 0; memo = {}; },
     // Cuántos lleva de cada familia, y cuántos faltan caer para el próximo
     coleccion: () => Object.keys(GRUPOS).map(g => ({ grupo: g, lleva: GRUPOS[g].filter(tiene).length, de: GRUPOS[g].length, faltan: !libre && siguiente(g) ? POR_TRUCO - practica[g] : 0 })),

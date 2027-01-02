@@ -57,7 +57,7 @@ function curva(ancho, desde, hasta, repite, alza = 0) {
   return g;
 }
 
-function quarter({ x, base, ancho, alto, neon, murales = [] }) {
+export function quarter({ x, base, ancho, alto, neon, murales = [] }) {
   const g = new THREE.Group();
   const fin = Math.acos(1 - alto / RADIO), largo = RADIO * Math.sin(fin);
   const poner = (geo, mat, px, py, pz) => {
@@ -92,6 +92,7 @@ function quarter({ x, base, ancho, alto, neon, murales = [] }) {
 
   g.position.set(x, base, FONDO_Z + largo + TARIMA);
   scene.add(g);
+  return g;
 }
 quarter({ x: -7.6, base: 0, ancho: 16.4, alto: 1.65, neon: 0xe838ff, murales: CON_GRAFITIS ? MURALES.a : [[-3.6, 6.2, 0], [4.6, 5.0, 1]] });
 // Sobre la plataforma van dos, con un paso entre ellos

@@ -28,7 +28,7 @@ for (let i = 0; i < RAIN_COUNT; i++) {
 }
 const rainGeo = new THREE.BufferGeometry();
 rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
-const rainLines = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({
+export const rainLines = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({
   color: 0x93c5fd, transparent: true, opacity: 0.19, depthWrite: false
 }));
 scene.add(rainLines);

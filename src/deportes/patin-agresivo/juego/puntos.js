@@ -41,6 +41,7 @@ export function crearPuntos(fichaDe) {
       return { ...l, puntos: Math.round(l.suma * l.cuantos / 5) * 5 };
     },
     cae() { linea = null; },
+    nuevaRonda() { linea = null; vistos.clear(); },
     actual: () => linea
   };
 }
