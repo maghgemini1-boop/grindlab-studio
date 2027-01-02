@@ -231,6 +231,16 @@ export function caidaMira(p, dt) {
   hayPrevia = !cayendo;
 }
 
+/* El juego lo suelta cuando se cae de verdad (ver juego/dibujo.js). va: su velocidad, en metros por segundo; sube: cuánto más alto va que en la pose
+   que se acaba de dibujar */
+export function caerYa(dt, va, sube) {
+  prepararSusto();
+  [pelvisGroup.position, skateL.root.position, skateR.root.position, _animAnkleL, _animAnkleR, _animElbowL, _animElbowR, _animHandPosL, _animHandPosR, _animKneeL, _animKneeR].forEach(v => { v.y += sube; });
+  pelvisGroup.updateMatrixWorld(true);
+  leer();
+  for (let i = 0; i < pos.length; i += 3) { previa[i] = pos[i]; previa[i + 1] = pos[i + 1] - va.y * dt; previa[i + 2] = pos[i + 2] - va.z * dt; }
+  soltar(azar(DESDE, HASTA), dt);
+}
 const cuerpo = [
   { pierna: legL, brazo: armL, cadera: hipAnchorL, hombro: shAnchorL, rodilla: P.rodillaI, tobillo: P.tobilloI, codo: P.codoI, mano: P.manoI, vRodilla: _animKneeL, vTobillo: _animAnkleL, vCodo: _animElbowL, vMano: _animHandPosL },
   { pierna: legR, brazo: armR, cadera: hipAnchorR, hombro: shAnchorR, rodilla: P.rodillaD, tobillo: P.tobilloD, codo: P.codoD, mano: P.manoD, vRodilla: _animKneeR, vTobillo: _animAnkleR, vCodo: _animElbowR, vMano: _animHandPosR }

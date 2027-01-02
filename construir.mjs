@@ -1,6 +1,7 @@
 /* Genera, cada una en un solo archivo con el motor 3D y las letras adentro:
      dist/index.html              la página pública: solo lectura, con los trucos de mis-trucos.json
      dist/estudio/index.html      Estudio, para configurar (el mismo archivo que dist/GrindLab_v2.html)
+     dist/juego/index.html        El juego, una prueba de concepto (interruptor "juego")
      dist/rodaje/index.html       Rodaje, para armar reels (interruptor "rodaje"). Lleva adentro dist/rodaje/motor/: la app con todos los deportes,
                                   sin botones, manejada con guiones (ver comun/rodaje/motor.js)
    Con el interruptor "skate" encendido, la pública parte en una página de inicio para elegir deporte, y se repite en
@@ -44,6 +45,7 @@ const NUEVOS = [
   { id: 'slide', titulo: 'GrindLab: derrapes en patines en 3D', descripcion: 'Crea y mira derrapes en patines en 3D, en cámara lenta y desde cualquier ángulo. Gratis, en tu teléfono.', resumen: 'Crea y mira derrapes desde cualquier ángulo.' }
 ], abiertos = conSkate ? NUEVOS.filter(d => hayNovedad(d.id, laboratorio)) : [];
 
+const conJuego = hayNovedad('juego', laboratorio); // dist/juego/: se juega en el parque con los patines
 const conRodaje = conSkate && hayNovedad('escena', laboratorio) && hayNovedad('rodaje', laboratorio);
 
 // Cambia import * as THREE por la variable global (solo para pruebas)
@@ -90,7 +92,7 @@ async function estilos(conSkate) {
 }
 async function codigo(conSkate) {
   const { outputFiles } = await build({
-    entryPoints: [ruta('src/main.js')], bundle: true, format: 'iife', target: 'es2020', charset: 'utf8', define: { __LABORATORIO__: String(laboratorio), __SKATE__: String(conSkate), ...Object.fromEntries(NUEVOS.map(d => [`__${d.id.toUpperCase()}__`, String(conSkate && abiertos.includes(d))])) },
+    entryPoints: [ruta('src/main.js')], bundle: true, format: 'iife', target: 'es2020', charset: 'utf8', define: { __LABORATORIO__: String(laboratorio), __SKATE__: String(conSkate), __JUEGO__: String(conJuego), ...Object.fromEntries(NUEVOS.map(d => [`__${d.id.toUpperCase()}__`, String(conSkate && abiertos.includes(d))])) },
     minify: !legible, legalComments: 'inline', write: false, loader: { '.webp': 'dataurl' }, plugins: externo ? [porTurnos, segundoRider, threeGlobal] : [porTurnos, segundoRider], logLevel: 'error'
   });
   return outputFiles[0].text;
@@ -280,6 +282,13 @@ async function rodaje(app, datos) {
   const pagina = sinComentarios(await leer('src/rodaje/pagina.html')).replace('<title>', () => sinIndice).replace('{{logo}}', await logo('r-logo', 'role="img" aria-label="GrindLab"')).replace('{{estilos}}', await sueltos('rodaje')).replace('{{codigo}}', () => outputFiles[0].text);
   return { 'dist/rodaje/motor/index.html': motor, 'dist/rodaje/index.html': pagina };
 }
+// El juego: la misma app, que en vez del visor abre src/deportes/patin-agresivo/juego
+async function juego(app, datos) {
+  const css = await leer('src/estilos/juego.css');
+  return { 'dist/juego/index.html': conDatos(app, datos).replace('<html ', '<html data-juego data-deporte="patin" data-tema="rayo" data-letras="wired" ')
+    .replace(/<title>[^<]*<\/title>/, () => '<meta name="robots" content="noindex" />\n  <link rel="icon" href="data:," />\n  <title>GrindLab: el juego (prueba)</title>')
+    .replace('</head>', () => `<style data-grindlab>${css}</style>\n</head>`) };
+}
 async function construir() {
   const t = performance.now();
   await Promise.all(['sitemap.xml', 'robots.txt'].map(f => rm(ruta(`dist/${f}`), { force: true })));
@@ -293,6 +302,7 @@ async function construir() {
   if (!conSkate) await Promise.all(['patin', 'skate', 'inicio'].map(d => rm(ruta(`dist/${d}`), { recursive: true, force: true })));
   await Promise.all(['portada', 'visor', 'historia', 'la-mordida', 'ciudad', 'grinds', 'grinds-soul', 'grinds-frame', 'guia', 'privacidad', 'quienes-somos', 'paginas'].map(d => rm(ruta(`dist/${d}`), { recursive: true, force: true }))); // se rehacen abajo, si corresponden
   await Promise.all(NUEVOS.filter(d => !abiertos.includes(d)).map(d => rm(ruta(`dist/${d.id}`), { recursive: true, force: true }))); // lo que dejó una construcción anterior
+  if (!conJuego) await rm(ruta('dist/juego'), { recursive: true, force: true });
   if (!conRodaje) await rm(ruta('dist/rodaje'), { recursive: true, force: true });
   const archivos = {};
   if (externo) archivos['dist/GrindLab_v2_pruebas.html'] = salida; // sin trucos adentro: cada prueba pone los suyos
@@ -302,6 +312,7 @@ async function construir() {
     Object.assign(archivos, await publicar(conDatos(salida, { readOnly: true, ...datos }), css));
     archivos['dist/estudio/index.html'] = archivos['dist/GrindLab_v2.html'] = estudio;
     if (conRodaje) Object.assign(archivos, await rodaje(salida, datos));
+    if (conJuego) Object.assign(archivos, await juego(salida, { readOnly: true, ...datos }));
   }
   for (const [nombre, texto] of Object.entries(archivos)) {
     await mkdir(ruta(nombre.slice(0, nombre.lastIndexOf('/'))), { recursive: true });
