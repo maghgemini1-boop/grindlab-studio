@@ -8,7 +8,7 @@ const TECLAS = { KeyA: 'soul', KeyW: 'topside', KeyD: 'frame', KeyE: 'negative' 
 const CARGA = 420, LARGO = 22, RADIO = 52, SEGUIDO = 380, FRENO = 180; // ms hasta el salto más alto; px que ya apuntan; px del joystick; ms entre dos toques; ms antes de que ↓ frene
 const GIRO_DEDO = 0.0075, GIRO_PALANCA = 2.8; // radianes por px, y por segundo
 
-export function conectarMandos({ izquierda, palanca, derecha, botones, alSaltar, alTruco, alReiniciar, alMirar, alCentrar, alLista, alGuia, alCerrado, tiene }) {
+export function conectarMandos({ izquierda, palanca, derecha, botones, alSaltar, alTruco, alReiniciar, alMirar, alCentrar, alLista, alGuia, alCerrado, tiene, enMenu, alMover, alElegir, alPausa }) {
   const teclas = new Set();
   let desde = 0, palo = null, frenar = 0, bsFijo = false, ultimo = { familia: '', cuando: 0 };
   const cargar = () => { desde = performance.now(); }, cuanto = () => (desde ? Math.min(1, (performance.now() - desde) / CARGA) : 0);
@@ -32,6 +32,13 @@ export function conectarMandos({ izquierda, palanca, derecha, botones, alSaltar,
   }
   window.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    // Con una tarjeta abierta, las flechas eligen y Espacio o Enter aceptan
+    if (enMenu() && ['ArrowUp', 'ArrowDown', 'Space', 'Enter'].includes(e.code)) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (e.code.startsWith('Arrow')) alMover(e.code === 'ArrowDown' ? 1 : -1); else if (!e.repeat) alElegir();
+      return;
+    }
+    if (e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) alPausa(); return; }
     if (!(e.code.startsWith('Arrow') || ['Space', 'KeyR', 'KeyQ', 'KeyC', 'KeyT'].includes(e.code) || TECLAS[e.code])) return;
     e.preventDefault(); e.stopImmediatePropagation(); // los atajos del visor no van aquí
     if (e.repeat) return;
@@ -97,7 +104,7 @@ export function conectarMandos({ izquierda, palanca, derecha, botones, alSaltar,
     boton.addEventListener('pointerup', e => termina(e, true));
     boton.addEventListener('pointercancel', e => termina(e, false));
   }
-  const control = conectarControl({ alReiniciar, alMirar, alCentrar, alLista, alGuia, grindear, cargar, soltar, olvidar });
+  const control = conectarControl({ enMenu, alMover, alElegir, alPausa, alMirar, alCentrar, alLista, alGuia, grindear, cargar, soltar, olvidar });
   return { cargando: cuanto, control };
 }
 
@@ -110,8 +117,8 @@ const MARCAS = [
   [/./, { salta: 'A', frame: 'B', soul: 'X', topside: 'Y', negative: 'RB', bs: 'LB', frena: 'LT', empuja: 'RT', lista: 'View' }]
 ];
 const DE_FAMILIA = { 1: 'frame', 2: 'soul', 3: 'topside', 5: 'negative' };
-function conectarControl({ alReiniciar, alMirar, alCentrar, alLista, alGuia, grindear, cargar, soltar, olvidar }) {
-  let antes = [], mandando = false, actual = null;
+function conectarControl({ enMenu, alMover, alElegir, alPausa, alMirar, alCentrar, alLista, alGuia, grindear, cargar, soltar, olvidar }) {
+  let antes = [], mandando = false, actual = null, inclinada = 0;
   function elegido() {
     let todos = [];
     try { todos = [...(navigator.getGamepads?.() || [])].filter(g => g && g.connected && g.axes.length >= 2 && g.buttons.length >= 4); } catch { /* la página que lo contiene no deja usarlo */ }
@@ -133,6 +140,14 @@ function conectarControl({ alReiniciar, alMirar, alCentrar, alLista, alGuia, gri
       const quiere = { dobla: x, empuja: y < -0.55 || fuerza(7) > 0.3, frena: fuerza(6) > 0.3 }, algo = Boolean(x || quiere.empuja || quiere.frena);
       if (algo || mandando) Object.assign(pide, quiere); // quieto no le quita el mando al dedo ni al teclado
       mandando = algo;
+      const sube = y > 0.55 ? 1 : y < -0.55 ? -1 : 0, movio = sube && sube !== inclinada;
+      inclinada = sube;
+      if (enMenu()) { // en una tarjeta: arriba y abajo eligen, el botón de saltar acepta
+        if (movio) alMover(sube);
+        if (recien(0)) alElegir(); else if (recien(1) || recien(9)) alPausa();
+        antes = buttons.map(b => b.pressed);
+        return MARCAS.find(([cual]) => cual.test(actual.id || ' '))[1];
+      }
       const cx = eje(axes[2]), cy = eje(axes[3]);
       if (cx || cy) alMirar(cx * Math.abs(cx) * GIRO_PALANCA * dt, cy * Math.abs(cy) * GIRO_PALANCA * 0.7 * dt);
       for (const n in DE_FAMILIA) if (recien(n)) grindear(DE_FAMILIA[n], x, y, baja(4));
@@ -140,7 +155,7 @@ function conectarControl({ alReiniciar, alMirar, alCentrar, alLista, alGuia, gri
       if (recien(0)) cargar();
       if (!baja(0) && antes[0]) soltar();
       if (recien(8)) alLista();
-      if (recien(9)) alReiniciar();
+      if (recien(9)) alPausa();
       if (recien(11)) alCentrar();
       antes = buttons.map(b => b.pressed);
       return MARCAS.find(([cual]) => cual.test(actual.id || ' '))[1];

@@ -294,10 +294,10 @@ function createNeonSign(text, hexColor, w, h, vertical = false) {
 
 // 4) Farolas nocturnas distribuidas en ambos costados del parque ampliado + cables colgantes
 const lampHaloTex = createGlowTexture('rgba(224,242,254,0.95)', 'rgba(56,189,248,0.28)');
-const groundPoolCyan = createGlowTexture('rgba(0,229,255,0.16)', 'rgba(0,229,255,0.04)');
-const groundPoolPink = createGlowTexture('rgba(232,56,255,0.15)', 'rgba(232,56,255,0.04)');
+export const groundPoolCyan = createGlowTexture('rgba(0,229,255,0.16)', 'rgba(0,229,255,0.04)');
+export const groundPoolPink = createGlowTexture('rgba(232,56,255,0.15)', 'rgba(232,56,255,0.04)');
 
-function addFloodlightPole(x, yBase, z, rotY, poolTex) {
+export function addFloodlightPole(x, yBase, z, rotY, poolTex) {
   const g = new THREE.Group();
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.10, 6.8, 10), darkSteelMat);
   pole.position.y = 3.4;
@@ -340,6 +340,7 @@ function addFloodlightPole(x, yBase, z, rotY, poolTex) {
   g.position.set(x, yBase, z);
   g.rotation.y = rotY;
   scene.add(g);
+  return g;
 }
 addFloodlightPole(PARK_MIN_X + 0.8, 0, -15.5, 1.25, groundPoolCyan);
 addFloodlightPole(PARK_MIN_X + 0.8, 0,  -1.0, 1.35, groundPoolCyan);

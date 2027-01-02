@@ -7,12 +7,13 @@ import { apagarVida } from '../../../comun/avatar/vida.js';
 import { chispas, updateSparks } from '../../../comun/efectos/chispas.js';
 import { grindTrailMesh, haloLeft, haloRight } from '../../../comun/efectos/contacto.js';
 import { state } from '../../../comun/estado/estado.js';
-import { camera, contactLight, fillLight, keyLight, neonMagentaLight, scene } from '../../../comun/parque/escena.js';
+import { camera, contactLight, domo, fillLight, keyLight, neonMagentaLight, scene } from '../../../comun/parque/escena.js';
 import { arrowGroup } from '../../../comun/parque/flechas.js';
 import { getObstacleCopingY } from '../../../comun/parque/medidas.js';
 import { loma, smoothstep } from '../../../comun/util/matematica.js';
 import { _upAxis, skateL, skateR } from '../equipo/patines.js';
 import { wrapAngleRad } from '../estado/giros.js';
+import { getTrickById } from '../estado/lista-trucos.js';
 import { loadPoseForCurrentTrick } from '../estado/pose-activa.js';
 import { caerYa, dibujarCaida, noPedirCaida } from '../motor/caida.js';
 import { _animAnkleL, _animAnkleR, _animPelvisPos, _animQuatL, _animQuatR, _rollPose } from '../motor/comunes.js';
@@ -85,19 +86,23 @@ export const alCambiar = () => empezarMezcla(0.26, 0.16);
 export function alEnganchar(s) { empezarMezcla(0.2); desde.yaw += s.giroRumbo; }
 export const alAterrizar = vy => { golpe = Math.min(1, 0.35 + Math.abs(vy) * 0.12); empezarMezcla(0.12); };
 
-export function dibujar(s, { empuja, carga }, dt) {
+export function dibujar(s, { empuja, carga }, dt, terreno) {
   const g = s.grind;
   tiempo += dt;
   soltarPieza();
   // 1. La pose de rodar, o la del truco, en su lugar fijo
-  let lado = 1;
+  let lado = 1, z = 0;
   if (g) {
-    lado = Math.cos(s.rumbo) * g.afuera < 0 ? 1 : -1;
-    Object.assign(state, { obstacle: g.spot.id, ledgeSide: lado === 1 ? 'left' : 'right' });
+    const [donde, zPose] = terreno.poseEn(g.spot, g.u);
+    z = zPose;
+    lado = g.dir * g.afuera < 0 ? 1 : -1;
+    Object.assign(state, { obstacle: donde, ledgeSide: lado === 1 ? 'left' : 'right' });
     elegirPose(s.truco);
-  } else Object.assign(state, { obstacle: LUGAR, ledgeSide: 'left' });
+    // De espaldas se usa la misma postura que el visor arma para entrar con 180: el pie sigue en el borde. En Frame el cuerpo ya va de lado
+    const espejo = g.atras && getTrickById(state.activeTrickId)?.family !== 'groove';
+    Object.assign(state, espejo ? { entryMode: 'alleyoop', entrySpin: 180 } : { entryMode: 'direct' });
+  } else Object.assign(state, { obstacle: LUGAR, ledgeSide: 'left', entryMode: 'direct' });
   computeFrame(g ? 0.60 : 0.10, NO_DODGE);
-  const z = g ? s.z * Math.cos(s.rumbo) : 0;
   fr.travelZ = z;
   fr.grind = buildGrindWorldTargets(z, lado, tiempo * 0.9);
   golpe *= Math.exp(-dt * 5);
@@ -219,9 +224,11 @@ export function enPantalla(x, y, z) {
   _v.set(x, y, z).project(camera);
   return _v.z < 1 && Math.abs(_v.x) < 1 && Math.abs(_v.y) < 1 ? [(_v.x + 1) / 2, (1 - _v.y) / 2] : null;
 }
+// Hacia qué lado de lo que se ve queda un lugar: negativo a la izquierda, positivo a la derecha
+export const aQueLado = (s, x, z) => -wrapAngleRad(Math.atan2(x - s.x, z - s.z) - rumboCam - gira);
 export function seguirConCamara(s, terreno, dt, deUna = false) {
   const vertical = camera.aspect < 0.8, lejos = vertical ? 4.9 : 4.3, k = deUna ? 1 : 1 - Math.exp(-dt * (s.aire ? 0.6 : 3.4));
-  costado += ((s.grind ? -Math.cos(s.rumbo) * s.grind.afuera * 0.42 : 0) - costado) * (deUna ? 1 : 1 - Math.exp(-dt * 3)); // en el borde se abre, para ver los patines
+  costado += ((s.grind ? -s.grind.dir * s.grind.afuera * 0.42 : 0) - costado) * (deUna ? 1 : 1 - Math.exp(-dt * 3)); // en el borde se abre, para ver los patines
   rumboCam += wrapAngleRad(s.rumbo + costado - rumboCam) * k;
   quieta += dt;
   if (deUna) { gira = alza = 0; } else if (centrando || (quieta > VUELVE && s.v > 1)) { const q = Math.exp(-dt * (centrando ? 9 : 1.6)); gira *= q; alza *= q; if (Math.abs(gira) + Math.abs(alza) < 0.01) centrando = false; }
@@ -236,6 +243,7 @@ export function seguirConCamara(s, terreno, dt, deUna = false) {
   camera.fov += (fov - camera.fov) * (deUna ? 1 : 1 - Math.exp(-dt * 4));
   camera.updateProjectionMatrix();
   camera.position.copy(ojo);
+  domo.position.set(ojo.x, 0, ojo.z); // el cielo va con uno: el parque es más grande que él
   camera.lookAt(mira);
   keyLight.position.set(s.x - 4.6, piso + 9, s.z + 4.4); keyLight.target.position.set(s.x, piso, s.z); keyLight.target.updateMatrixWorld();
   neonMagentaLight.position.set(s.x + 4.5, piso + 3.6, s.z + 2.6); fillLight.position.set(s.x - 4.5, piso + 2.8, s.z + 3.4);

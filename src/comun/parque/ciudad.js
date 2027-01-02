@@ -14,7 +14,7 @@ const entre = (a, b) => a + (b - a) * azar();
 const IZQ = PARK_MIN_X - 4, DER = PARK_MAX_X + 4, FONDO = -27, FRENTE = 23.5;
 
 // Acumula cuadros con posición, textura y color, y los entrega como una sola malla
-function acumulador() {
+export function acumulador() {
   const pos = [], uv = [], col = [], idx = [];
   return {
     cuadro(centro, derecha, arriba, zonaUv, colores) {
@@ -150,6 +150,8 @@ function letrero(arte, x, y, z, w, h, giro, { fallado = false, reflejo = 0 } = {
     reflejos.cuadro(p, der.clone().setY(0).normalize().multiplyScalar(Math.max(1.6, w * 0.55)), frente.clone().multiplyScalar(-largo), [0, 0, 1, 1], color);
   }
 }
+// Para armar otra ciudad con lo mismo (el parque grande del juego)
+export const pinturas = { fachadaMat, localesMat, letreroMat, falladoMat, haloMat, haloFalladoMat, reflejoMat };
 const PI2 = Math.PI / 2;
 // Vallas grandes sobre los techos bajos y en las fachadas
 letrero(valla(0), IZQ + 0.35, 6.6, -13.6, 8.0, 5.0, PI2, { reflejo: 3.4 });
